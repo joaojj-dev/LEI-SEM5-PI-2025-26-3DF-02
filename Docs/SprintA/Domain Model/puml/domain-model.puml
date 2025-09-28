@@ -1,0 +1,204 @@
+@startuml
+
+package "Dock Aggregate" {
+
+    entity Dock <<entity, root>>
+    class Id <<value>>
+    class Name <<value>>
+    class Location <<value>>
+    class Length <<value>>
+    class Depth <<value>>
+    class MaxDraft <<value>>
+
+    Dock "1" --> "1" Id : has >
+    Dock "1" --> "1" Name : has >
+    Dock "1" --> "1" Location : has >
+    Dock "1" --> "1" Length
+    Dock "1" --> "1" Depth
+    Dock "1" --> "1" MaxDraft
+}
+
+
+package "Vessel Aggregate" {
+    entity Vessel <<entity, root>>
+    class ImoNumber <<value>>
+    class Name <<value>>
+    class Operator <<value>>
+    class Type <<value>>
+
+    Vessel "1" --> "1" ImoNumber
+    Vessel "1" --> "1" Name
+    Vessel "1" --> "1" Operator
+    Vessel "1" --> "1" Type
+}
+
+package "Vessel Type Aggregate" {
+
+    entity VesselType <<entity, root>>
+    class Id <<value>>
+    class Name <<value>>
+    class Description <<value>>
+    class Capacity <<value>>
+    class MaxRows <<value>>
+    class MaxBays <<value>>
+    class MaxTiers <<value>>
+    class Size <<value>>
+    class MinDockLength <<value>>
+    class MaxSTSNumber <<value>>
+    class VolumeOfContainers <<value>>
+    class MaxTEUCapacity <<value>>
+
+    VesselType "1" --> "1" Id : has >
+    VesselType "1" --> "1" Name
+    VesselType "1" --> "1" Description
+    VesselType "1" --> "1" Capacity
+    VesselType "1" --> "1" MaxRows
+    VesselType "1" --> "1" MaxBays
+    VesselType "1" --> "1" MaxTiers
+    VesselType "1" --> "1" Size
+    VesselType "1" --> "1" MinDockLength
+    VesselType "1" --> "1" MaxSTSNumber
+    VesselType "1" --> "1" VolumeOfContainers
+    VesselType "1" --> "1" MaxTEUCapacity
+
+}
+
+package "Warehouse Aggregate" {
+    entity "Warehouse" <<entity, root>>
+    class Id <<value>>
+    class Location <<value>>
+    class Capacity <<value>>
+
+    Warehouse "1" --> "1" Id
+    Warehouse "1" --> "1" Location
+    Warehouse "1" --> "1" Capacity
+}
+
+package "Container Aggregate" {
+    entity "Container" <<entity, root>>
+    class Id <<value>>
+    class Type <<value>>
+    class Weight <<value>>
+    class Size <<value>>
+
+    Container "1" --> "1" Id
+    Container "1" --> "1" Type
+    Container "1" --> "1" Weight
+    Container "1" --> "1" Size
+}
+
+package "Crane Aggregate" {
+
+    entity Crane <<entity, root>>
+    class Id <<value>>
+    class Type <<value>>
+    class MaxLoad <<value>>
+    class CapacityPerHour <<value>>
+
+    Crane "1" --> "1" Id_Crane
+    Crane "1" --> "1" Type_Crane
+    Crane "1" --> "1" MaxLoad
+    Crane "1" --> "1" CapacityPerHour
+}
+
+package "Transport Aggregate" {
+
+    entity Transport <<entity, root>>
+    class Id <<value>>
+    class Type <<value>>
+    class Status <<value>>
+
+    Transport "1" --> "1" TransportId
+    Transport "1" --> "1" Type
+
+    entity Truck <<entity>>
+    class Id <<value>>
+    class Type <<value>>
+    class MaxLoad <<value>>
+    class MaxLoad <<value>>
+    class CapacityPerTrip <<value>>
+    class AverageSpeed <<value>>
+
+
+    Truck "1" --> "1" Id
+    Truck "1" --> "1" Type
+    Truck "1" --> "1" MaxLoad
+    Truck "1" --> "1" CapacityPerTrip
+    Truck "1" --> "1" AverageSpeed
+
+    entity Train <<entity>>
+    class Id <<value>>
+    class NumberOfWagons <<value>>
+    class CapacityPerWagon <<value>>
+    class MaxLoad <<value>>
+    class Status <<value>>
+
+    Train "1" --> "1" Id
+    Train "1" --> "1" NumberOfWagons
+    Train "1" --> "1" CapacityPerWagon
+    Train "1" --> "1" MaxLoad
+}
+
+    VesselType "1" -- "0..*" Vessel : classifies >
+    Dock "0..*" -- "0..*" Vessel : has >
+    Dock "1" -- "1..*" Warehouse : has >
+    Transport "1" -- "0..1" Truck : is >
+    Transport "1" -- "0..1" Train : is >
+    Transport "1" -- "0..*" Vessel : is >
+    Truck "1*" -- "1*" Status : has >
+    Train "1*" -- "1*" Status : has >
+    Vessel "1*" -- "1*" Status : has >
+
+package "ShippingAgent Aggregate" {
+    entity ShippingAgent <<entity, root>>
+    class Id_SAO <<value>>
+    class LegalName <<value>>
+    class TaxNumber <<value>>
+
+    entity VesselVisitNotification <<entity>>
+    class Id_VVN <<value>>
+    class SubmissionTime <<value>>
+    class AssignedDock <<value>>
+    class CargoManifest <<value>>
+
+    entity Staff <<entity>>
+    class MecanographicNumber <<value>>
+    class ShortName <<value>>
+    class Email <<value>>
+    class Phone <<value>>
+    class Qualification <<value>>
+    enum Status <<value>> {
+        available
+        unavailable
+    }
+
+    ShippingAgent "1" --> "1" Id_SAO
+    ShippingAgent "1" --> "1" LegalName
+    ShippingAgent "1" --> "1" TaxNumber
+
+    ShippingAgent "1" --> "1..*" Staff
+    ShippingAgent "1" --> "0..*" VesselVisitNotification : submits >
+
+    VesselVisitNotification "1" --> "1" Id_VVN
+    VesselVisitNotification "1" --> "1" SubmissionTime
+    VesselVisitNotification "1" --> "1" AssignedDock
+    VesselVisitNotification "1" --> "1" CargoManifest
+
+    Staff "1" --> "1" MecanographicNumber
+    Staff "1" --> "1" ShortName
+    Staff "1" --> "1" Email
+    Staff "1" --> "1" Phone
+    Staff "1" --> "1" Status
+
+    Staff "0..*" -- "0..*" Qualification : has >
+
+    Staff "1" -- "0..*" VesselVisitNotification : processes >
+
+    VesselVisitNotification "1" -- "1" Status : has >
+    VesselVisitNotification "1" -- "1..*" Vessel : has >
+    Crane "1" -- "1" Status : contains >
+}
+
+Dock "1" -- "0..*" VesselVisitNotification : assignedTo >
+
+@enduml
