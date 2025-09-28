@@ -196,7 +196,6 @@ package "Vessel Visit Notification Aggregate" {
     VesselVisitNotification "1" -down-> "1" SubmissionTime
     VesselVisitNotification "1" -down-> "1" AssignedDock
     VesselVisitNotification "1" -down-> "1" CargoManifest
-    VesselVisitNotification "1" -down-> "1" VNStatus
 
     Staff "1" -down-> "1" MecanographicNumber
     Staff "1" -down-> "1" ShortName
@@ -207,7 +206,7 @@ package "Vessel Visit Notification Aggregate" {
     Staff "0..*" --down- "0..*" Qualification : has >
     Staff "1" --down- "0..*" VesselVisitNotification : processes >
 
-    VesselVisitNotification "1" --down- "1" VNStatus : has >
+    VesselVisitNotification "1" -down-> "1" VNStatus : has >
     VesselVisitNotification "1" --down- "1..*" Vessel : has >
     Crane "1" --down- "1" Status : contains >
 }
