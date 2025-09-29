@@ -1,0 +1,60 @@
+@startuml
+skinparam packageStyle rectangle
+
+title Use Case Diagram
+
+left to right direction
+
+    actor "Project Manager" as PMG
+    actor "Port Authority Officer" as PAO
+    actor "Shipping Agent Representative" as SAR
+    actor "Logistics Operator" as LOP
+
+rectangle System {
+    'ARQSI UCs
+    usecase "UC2.1.1: Set up tools and infrastructure for the project." as UC01
+    PMG --> UC01
+    usecase "UC2.2.1: Create and update vessel types." as UC02
+    PAO --> UC02
+    usecase "UC2.2.2: Register and update vessel records." as UC03
+    PAO --> UC03
+    usecase "UC2.2.3: Register and update docks." as UC04
+    PAO --> UC04
+    usecase "UC2.2.4: Register and update storage areas." as UC05
+    PAO --> UC05
+    usecase "UC2.2.5: Register new shipping agent organizations." as UC06
+    PAO --> UC06
+    usecase "UC2.2.6: Register and manage representatives of a shipping agent organization." as UC07
+    PAO --> UC07
+    usecase "UC2.2.7: Review pending Vessel Visit Notifications and approve/reject." as UC08
+    PAO --> UC08
+    usecase "UC2.2.8: Create/submit a Vessel Visit Notification." as UC09
+    SAR --> UC09
+    usecase "UC2.2.9: Change/complete a Vessel Visit Notification." as UC10
+    SAR --> UC10
+    usecase "UC2.2.10: View the status of all my submitted Vessel Visit Notifications." as UC11
+    SAR --> UC11
+    usecase "UC2.2.11: Register and manage operating staff members." as UC11
+    LOP --> UC11
+    usecase "UC2.2.12: Register and manage physical resources." as UC12
+    LOP --> UC12
+    usecase "UC2.2.13: Register and manage qualifications." as UC13
+    LOP --> UC13
+
+    'GESTA UCs
+    usecase "UC2.3.1: Prepare a summary presentation of the client organization." as UC14
+    PMG --> UC14
+    usecase "UC2.3.2: Analyze the organizational structure of the client." as UC15
+    PMG --> UC15
+    usecase "UC2.3.3: Suggest improvements to the organization's internal structures or rules." as UC16
+    PMG --> UC16
+    usecase "UC2.3.4: Identify and comment on the organization's values, vision, and mission." as UC17
+    PMG --> UC17
+    usecase "UC2.3.5: Propose one SMART objective for each of the three management levels." as UC18
+    PMG --> UC18
+    usecase "UC2.3.6: Conduct a SWOT analysis of the organization." as UC19
+    PMG --> UC19
+    usecase "UC2.3.7: Propose a possible strategy for the organization." as UC20
+    PMG --> UC20
+}
+@enduml
