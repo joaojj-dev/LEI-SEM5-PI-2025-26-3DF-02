@@ -1,4 +1,4 @@
-@startuml
+@startuml domain-model
 '===============================================================
 ' VER ASSOCIAÇÕES, COMPLETAR COM OS TEXTOS E ANALISAR O MODELO TUDO!
 '===============================================================
@@ -64,15 +64,15 @@ package "Vessel Type Aggregate" {
     VesselType "1" -down-> "1" MaxTEUCapacity
 }
 
-package "Warehouse Aggregate" {
-    entity "Warehouse" <<entity, root>>
+package "Storage Area Aggregate" {
+    entity "StorageArea" <<entity, root>>
     class Id <<value>>
     class Location <<value>>
     class Capacity <<value>>
 
-    Warehouse "1" -down-> "1" Id
-    Warehouse "1" -down-> "1" Location
-    Warehouse "1" -down-> "1" Capacity
+    StorageArea "1" -down-> "1" Id
+    StorageArea "1" -down-> "1" Location
+    StorageArea "1" -down-> "1" Capacity
 }
 
 package "Container Aggregate" {
@@ -148,7 +148,7 @@ package "Transport Aggregate" {
 ' === Associações entre agregados físicos ===
 VesselType "1" --down- "0..*" Vessel : classifies >
 Dock "0..*" --down- "0..*" Vessel : has >
-Dock "1" --down- "1..*" Warehouse : has >
+Dock "1" --down- "1..*" StorageArea : has >
 'Transport "1" -- "0..1" Truck : is >
 'Transport "1" -- "0..1" Train : is >
 Transport "1" --down- "1..*" Container : transports >
