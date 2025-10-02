@@ -7,8 +7,7 @@ US2.2.9 - As a Shipping Agent Representative, I want to change / complete a Vess
 
 ### Acceptance Criteria
 
-• Status can be maintained "in progress" or changed to "submitted / approval pending" by the
-representative.
+• Status can be maintained "in progress" or changed to "submitted / approval pending" by the representative.
 
 ### 1.1 Specifications and feedback from client
 
