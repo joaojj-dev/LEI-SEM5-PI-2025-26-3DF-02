@@ -1,0 +1,61 @@
+# US2.2.9 - Change/complete a Vessel Visit Notification
+=======================================
+
+# 1. Requirements
+
+US2.2.9 - As a Shipping Agent Representative, I want to change / complete a Vessel Visit Notification while it is still in progress, so that I can correct errors or withdraw requests if necessary.
+
+### Acceptance Criteria
+
+• Status can be maintained "in progress" or changed to "submitted / approval pending" by the
+representative.
+
+### 1.1 Specifications and feedback from client
+
+> **Question:** Boa tarde, Reparei que na US 2.2.8 refere, no acceptance criteria, que informação pode ser adicionada no futuro. 
+> Apenas deu o exemplo de adicionar informação da carga. Informação de tripulantes ou outros dados podem ser alterados ou adicionados mais tarde? Ou apenas certas informações 
+> podem ser adicionadas/alteradas. Cumprimentos, Grupo 03.<br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=661)<br>
+> **Answer:** [PT] Enquanto o estado do Vessel Visit Notification for "in progress" (US 2.2.8 e US 2.2.9) todos os seus dados podem ser alterados/adicionados.
+Depois de ser submetido, já não pode ser alterado pelo Shipping Agent Representative.[EN]
+While the Vessel Visit Notification status is "in progress" (US 2.2.8 and US 2.2.9), all its data can be changed/added.
+Once submitted, it can no longer be changed by the Shipping Agent Representative.<br>
+
+> **Question:** In the US, the term "withdraw request" is often used. Could you clarify what this action consists of? Specifically:
+When an order is withdrawn, can it later be restored, or does it disappear permanently? If the status of a notification is "submitted", is it possible to withdraw that request?.<br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=661)<br>
+> **Answer:** Under the US 2.2.9, the mention to "withdraw request" refers to the ability of the Shipping Agent Representative to mark a 
+> given Vessel Visit Notification as having no intention to complete it til the point of submitting it for approval. As so, (s)he does not
+> see that Notification as being "in progress" anymore. However, the Notification should not be deleted since, occasionally, (s)he may change her/his mind a resume it from there. 
+> After being submitted, the Shipping Agent Representative cannot change the Notification.<br>
+
+# 2. Analysis
+
+## 2.1 Excerpt from Domain Model
+
+<!-- ![Domain Model](svg/US310-DM.svg) -->
+
+## 2.2 System Sequence Diagram (SSD)
+
+<!-- ![System Sequence Diagram](svg/US310-SSD.svg) -->
+
+
+# 3. Design
+
+## 3.1 Sequence Diagram
+
+<!-- ![Sequence Diagram](svg/US310-SD.svg) -->
+
+## 3.2 Tests (unitários)
+
+### Acceptance Criteria Tests
+
+<!-- ![Date Must Be in The Future Test](DateMustBeInTheFutureTest.png)-->
+
+<br>
+
+<!-- ![Time Must Be Valid Test](TimeMustBeValidTest.png)-->
+
+### Show Proposal Registered Successfully
+
+<!--![ShowProposal Registered Successfully](ShowProposalRegisteredSuccessfully.png)-->
