@@ -1,18 +1,18 @@
-# US 2.2.2 - . Register and update vessel records
+# US 2.2.2 - Register and update vessel records
 
 =======================================
 
 # 1. Requirements
 
-US 2.2.2 - . As a Port Authority Officer, I want to register and update vessel records, so that valid vessels can be referenced in visit notifications.
+US 2.2.2 - As a Port Authority Officer, I want to register and update vessel records, so that valid vessels can be referenced in visit notifications.
 
 
 ### 1.1 Specifications and feedback from client
 
-> **Question:** Segundo a US315, o objetivo é adicionar um vídeo à proposta.
-> Citando a nota de rodapé: "6 In the scope of LAPR4, the team does not need to actually generate the video and can use any suitable video file. " -> para confirmar, será efetivamente um ficheiro de vídeo, ou é suficiente um link para um vídeo? Assumindo que terá de ser efetivamente um ficheiro de vídeo, qual é o limite de tamanho desejado?<br>
-> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=36158)<br>
-> **Answer:** Boa tarde, É um link...<br>
+> **Question:** What vessel attributes can be changed in a vessel record?
+  (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=796)<br>
+> **Answer:** Most often, it is the operator/owner.
+Other information such as name and type is rare and most of the type due user input mistakes.<br>
 
 
 ### 1.2 Acceptance Criteria:
