@@ -1,57 +1,36 @@
 @startuml
-skinparam monochrome true
-skinparam packageStyle rectangle
-skinparam shadowing false
-title System Sequence Diagram (SSD)
+hide methods
+left to right direction
+title Domain Model
 
-autonumber
+package "Vessel Type Aggregate" {
 
-actor "Port Authority Officer" as User
-participant ":System" as System
+    entity VesselType <<entity, root>>
+    class Id <<value>>
+    class Name <<value>>
+    class Description <<value>>
+    class Capacity <<value>>
+    class MaxRows <<value>>
+    class MaxBays <<value>>
+    class MaxTiers <<value>>
+    class Size <<value>>
+    class MinDockLength <<value>>
+    class MaxSTSNumber <<value>>
+    class VolumeOfContainers <<value>>
+    class MaxTEUCapacity <<value>>
 
-activate User
+    VesselType "1" -down-> "1" Id : has >
+    VesselType "1" -down-> "1" Name
+    VesselType "1" -down-> "1" Description
+    VesselType "1" -down-> "1" Capacity
+    VesselType "1" -down-> "1" MaxRows
+    VesselType "1" -down-> "1" MaxBays
+    VesselType "1" -down-> "1" MaxTiers
+    VesselType "1" -down-> "1" Size
+    VesselType "1" -down-> "1" MinDockLength
+    VesselType "1" -down-> "1" MaxSTSNumber
+    VesselType "1" -down-> "1" VolumeOfContainers
+    VesselType "1" -down-> "1" MaxTEUCapacity
+}
 
-User -> System : asks to create/update vessel type
-
-activate System
-
-System --> User : requests to choose an option (create or update a vessel type)
-deactivate System
-
-User -> System : choose the option
-
-alt if user choose create
-
-    activate System
-
-    System --> User : requests vessel type attributes (name, description, capacity, operational constraints)
-    deactivate System
-
-    User -> System : provides the requested data
-
-else if user choose update
-
-
-    System --> User : requests name/description of the vessel type to update
-
-    User -> System : provides the requested data
-
-    activate System
-
-    System --> User : requests new vessel type attributes (name, description, capacity, operational constraints)
-    deactivate System
-
-    User -> System : provides the requested data
-    activate System
-
-end
-
-    activate System
-
-    System --> User : displays operation success
-    deactivate System
-
-    deactivate System
-
-deactivate User
 @enduml
