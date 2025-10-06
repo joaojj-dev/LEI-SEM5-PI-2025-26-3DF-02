@@ -3,6 +3,47 @@
 ' VER ASSOCIAÇÕES, COMPLETAR COM OS TEXTOS E ANALISAR O MODELO TUDO!
 '===============================================================
 
+package "Transport Aggregate" {
+
+    entity Transport <<entity, root>>
+    class Id <<value>>
+    class Type <<value>>
+    enum TransportStatus <<value>> {
+        active
+        inactive
+        under maintenance
+    }
+
+    Transport "1" -down-> "1" Id
+    Transport "1" -down-> "1" Type
+
+    'entity Truck <<entity>>
+    'class Id <<value>>
+    'class Type <<value>>
+    'class MaxLoad <<value>>
+    'class MaxLoad <<value>>
+    'class CapacityPerTrip <<value>>
+    'class AverageSpeed <<value>>
+
+    'Truck "1" --> "1" Id
+    'Truck "1" --> "1" Type
+    'Truck "1" --> "1" MaxLoad
+    'Truck "1" --> "1" CapacityPerTrip
+    'Truck "1" --> "1" AverageSpeed
+
+    'entity Train <<entity>>
+    'class Id <<value>>
+    'class NumberOfWagons <<value>>
+    'class CapacityPerWagon <<value>>
+    'class MaxLoad <<value>>
+    'class Status <<value>>
+
+    'Train "1" --> "1" Id
+    'Train "1" --> "1" NumberOfWagons
+    'Train "1" --> "1" CapacityPerWagon
+    'Train "1" --> "1" MaxLoad
+}
+
 package "Dock Aggregate" {
 
     entity Dock <<entity, root>>
@@ -19,6 +60,7 @@ package "Dock Aggregate" {
     Dock "1" -down-> "1" Length : has >
     Dock "1" -down-> "1" Depth : has >
     Dock "1" -down-> "1" MaxDraft : has >
+    Dock "1" -down-> "1" Transport : has >
 }
 
 package "Vessel Aggregate" {
@@ -26,12 +68,10 @@ package "Vessel Aggregate" {
     class ImoNumber <<value>>
     class Name <<value>>
     class Operator <<value>>
-    class Type <<value>>
 
     Vessel "1" -down-> "1" ImoNumber
     Vessel "1" -down-> "1" Name
     Vessel "1" -down-> "1" Operator
-    Vessel "1" -down-> "1" Type
 }
 
 package "Vessel Type Aggregate" {
@@ -41,9 +81,9 @@ package "Vessel Type Aggregate" {
     class Name <<value>>
     class Description <<value>>
     class Capacity <<value>>
-    class MaxRows <<value>>
-    class MaxBays <<value>>
-    class MaxTiers <<value>>
+    class Rows <<value>>
+    class Bays <<value>>
+    class Tiers <<value>>
     class Size <<value>>
     class MinDockLength <<value>>
     class MaxSTSNumber <<value>>
@@ -54,9 +94,9 @@ package "Vessel Type Aggregate" {
     VesselType "1" -down-> "1" Name
     VesselType "1" -down-> "1" Description
     VesselType "1" -down-> "1" Capacity
-    VesselType "1" -down-> "1" MaxRows
-    VesselType "1" -down-> "1" MaxBays
-    VesselType "1" -down-> "1" MaxTiers
+    VesselType "1" -down-> "1" Rows
+    VesselType "1" -down-> "1" Bays
+    VesselType "1" -down-> "1" Tiers
     VesselType "1" -down-> "1" Size
     VesselType "1" -down-> "1" MinDockLength
     VesselType "1" -down-> "1" MaxSTSNumber
@@ -97,52 +137,16 @@ package "Crane Aggregate" {
     class Type <<value>>
     class MaxLoad <<value>>
     class CapacityPerHour <<value>>
+    enum Status <<value>> {
+            active
+            inactive
+            under maintenance
+    }
 
     Crane "1" -down-> "1" Id
     Crane "1" -down-> "1" Type
     Crane "1" -down-> "1" MaxLoad
     Crane "1" -down-> "1" CapacityPerHour
-}
-
-package "Transport Aggregate" {
-
-    entity Transport <<entity, root>>
-    class Id <<value>>
-    class Type <<value>>
-    enum Status <<value>> {
-        active
-        inactive
-        under maintenance
-    }
-
-    Transport "1" -down-> "1" Id
-    Transport "1" -down-> "1" Type
-
-    'entity Truck <<entity>>
-    'class Id <<value>>
-    'class Type <<value>>
-    'class MaxLoad <<value>>
-    'class MaxLoad <<value>>
-    'class CapacityPerTrip <<value>>
-    'class AverageSpeed <<value>>
-
-    'Truck "1" --> "1" Id
-    'Truck "1" --> "1" Type
-    'Truck "1" --> "1" MaxLoad
-    'Truck "1" --> "1" CapacityPerTrip
-    'Truck "1" --> "1" AverageSpeed
-
-    'entity Train <<entity>>
-    'class Id <<value>>
-    'class NumberOfWagons <<value>>
-    'class CapacityPerWagon <<value>>
-    'class MaxLoad <<value>>
-    'class Status <<value>>
-
-    'Train "1" --> "1" Id
-    'Train "1" --> "1" NumberOfWagons
-    'Train "1" --> "1" CapacityPerWagon
-    'Train "1" --> "1" MaxLoad
 }
 
 ' === Associações entre agregados físicos ===
@@ -152,50 +156,57 @@ Dock "1" --down- "1..*" StorageArea : has >
 'Transport "1" -- "0..1" Truck : is >
 'Transport "1" -- "0..1" Train : is >
 Transport "1" --down- "1..*" Container : transports >
-Transport "1" --down- "1" Status : has >
+Transport "1" --down- "1" TransportStatus : has >
 'Truck "1*" -- "1*" Status : has >
 'Train "1*" -- "1*" Status : has >
 
 package "Vessel Visit Notification Aggregate" {
-    entity ShippingAgent <<entity>>
-    class IdSAO <<value>>
-    ' é o ID Shipping Agent Organization / Owner
-    class LegalName <<value>>
-    class TaxNumber <<value>>
 
     entity VesselVisitNotification <<entity, root>>
     class IdVVN <<value>>
     class SubmissionTime <<value>>
-    class AssignedDock <<value>>
     class CargoManifest <<value>>
     enum VNStatus <<value>>  {
         in progress
         submitted
     }
 
+    VesselVisitNotification "1" -down-> "1" IdVVN
+    VesselVisitNotification "1" -down-> "1" SubmissionTime
+    VesselVisitNotification "1" -down-> "1" Dock
+    VesselVisitNotification "1" -down-> "1" CargoManifest
+
+    VesselVisitNotification "1" --> "1" VNStatus : has >
+    Crane "1" --down- "1" Status : contains >
+}
+
+package "Organization Aggregate" {
+    entity ShippingAgent <<entity>>
+    class IdSAO <<value>>
+    ' é o ID Shipping Agent Organization / Owner
+    class LegalName <<value>>
+    class AlternateName <<value>>
+    class TaxNumber <<value>>
+
     entity Staff <<entity>>
-    class MecanographicNumber <<value>>
-    class ShortName <<value>>
-    class Email <<value>>
-    class Phone <<value>>
-    class Qualification <<value>>
-    enum StaffStatus <<value>> {
-        available
-        unavailable
-        temporarily reassigned
-    }
+        class MecanographicNumber <<value>>
+        class ShortName <<value>>
+        class Email <<value>>
+        class Phone <<value>>
+        class Qualification <<value>>
+        enum StaffStatus <<value>> {
+            available
+            unavailable
+            temporarily reassigned
+        }
 
     ShippingAgent "1" -down-> "1" IdSAO
     ShippingAgent "1" -down-> "1" LegalName
+    ShippingAgent "1" -down-> "1" AlternateName
     ShippingAgent "1" -down-> "1" TaxNumber
 
     ShippingAgent "1" --down- "1..*" Staff
     ShippingAgent "1" --down- "0..*" VesselVisitNotification : submits >
-
-    VesselVisitNotification "1" -down-> "1" IdVVN
-    VesselVisitNotification "1" -down-> "1" SubmissionTime
-    VesselVisitNotification "1" -down-> "1" AssignedDock
-    VesselVisitNotification "1" -down-> "1" CargoManifest
 
     Staff "1" -down-> "1" MecanographicNumber
     Staff "1" -down-> "1" ShortName
@@ -205,13 +216,8 @@ package "Vessel Visit Notification Aggregate" {
 
     Staff "0..*" --down- "0..*" Qualification : has >
     Staff "1" --down- "0..*" VesselVisitNotification : processes >
-
-    VesselVisitNotification "1" -down-> "1" VNStatus : has >
-    VesselVisitNotification "1" --down- "1..*" Vessel : has >
-    Crane "1" --down- "1" Status : contains >
 }
 
 Vessel "1" --down- "0..*" VesselVisitNotification : assignedTo >
 Dock "1" --down- "1..*" Crane : contains >
-
 @enduml
