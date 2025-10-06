@@ -6,13 +6,24 @@ namespace WebApi.Controllers;
 
 [Route("api/vessel-type")]
 [ApiController]
-public class VesselTypeController(IVesselTypeService vesselTypeService) : ControllerBase
+public class VesselTypeController(IVesselTypeService vesselTypeService, ILogger<VesselTypeController> logger) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IEnumerable<VesselTypeDto>>> GetVesselTypes()
     {
-        var vesselTypes = await vesselTypeService.GetAllVesselTypes();
-        return Ok(vesselTypes);
+        logger.LogInformation("=== GetVesselTypes called ===");
+        
+        try
+        {
+            var vesselTypes = await vesselTypeService.GetAllVesselTypes();
+            logger.LogInformation("Retrieved {Count} vessel types", vesselTypes?.Count() ?? 0);
+            return Ok(vesselTypes);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Exception occurred during GetVesselTypes");
+            return BadRequest(new { Error = "An error occurred while retrieving vessel types", Details = ex.Message });
+        }
     }
 
     [HttpGet("{id:int}")]
@@ -36,20 +47,48 @@ public class VesselTypeController(IVesselTypeService vesselTypeService) : Contro
     [HttpPost]
     public async Task<ActionResult<VesselTypeDto>> CreateVesselType([FromBody] CreateVesselTypeDto createVesselTypeDto)
     {
+        logger.LogInformation("=== CreateVesselType called ===");
+        logger.LogInformation("Request data: {@CreateVesselTypeDto}", createVesselTypeDto);
+        
+        // Log ModelState details
         if (!ModelState.IsValid)
         {
+            logger.LogWarning("ModelState is invalid:");
+            foreach (var modelError in ModelState)
+            {
+                logger.LogWarning("Key: {Key}, Errors: {Errors}", 
+                    modelError.Key, 
+                    string.Join(", ", modelError.Value.Errors.Select(e => e.ErrorMessage)));
+            }
             return BadRequest(ModelState);
         }
 
-        var errorMessages = new List<string>();
-        var vesselType = await vesselTypeService.CreateVesselType(createVesselTypeDto, errorMessages);
+        logger.LogInformation("ModelState is valid, proceeding to service call");
         
-        if (vesselType == null)
+        var errorMessages = new List<string>();
+        
+        try
         {
-            return BadRequest(new { Errors = errorMessages });
-        }
+            logger.LogInformation("Calling vesselTypeService.CreateVesselType");
+            var vesselType = await vesselTypeService.CreateVesselType(createVesselTypeDto, errorMessages);
+            
+            logger.LogInformation("Service call completed. Result: {@VesselType}", vesselType);
+            logger.LogInformation("Error messages: {@ErrorMessages}", errorMessages);
+            
+            if (vesselType == null)
+            {
+                logger.LogWarning("VesselType creation failed. Errors: {@ErrorMessages}", errorMessages);
+                return BadRequest(new { Errors = errorMessages });
+            }
 
-        return CreatedAtAction(nameof(GetVesselTypeById), new { id = vesselType.Id }, vesselType);
+            logger.LogInformation("VesselType created successfully with ID: {Id}", vesselType.Id);
+            return CreatedAtAction(nameof(GetVesselTypeById), new { id = vesselType.Id }, vesselType);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Exception occurred during VesselType creation");
+            return BadRequest(new { Error = "An internal error occurred", Details = ex.Message });
+        }
     }
 
     [HttpPut("{id:int}")]

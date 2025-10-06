@@ -29,6 +29,11 @@ builder.Services.AddTransient<IColaboratorFactory, ColaboratorFactory>();
 builder.Services.AddTransient<ColaboratorMapper>();
 builder.Services.AddTransient<ColaboratorService>();
 
+// VesselType services
+builder.Services.AddTransient<IVesselTypeRepository, VesselTypeRepository>();
+builder.Services.AddTransient<IVesselTypeFactory, VesselTypeFactory>();
+builder.Services.AddTransient<IVesselTypeService, VesselTypeService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

@@ -15,6 +15,9 @@ public class VesselType : IVesselType
     public VolumeOfContainers VolumeOfContainers { get; private set; }
     public MaxTEUCapacity MaxTEUCapacity { get; private set; }
 
+    // Parameterless constructor for Entity Framework
+    public VesselType() { }
+
     public VesselType(
         VesselTypeName name,
         VesselTypeDescription description,
@@ -56,6 +59,12 @@ public class VesselType : IVesselType
         MaxSTSNumber = maxSTSNumber ?? throw new ArgumentNullException(nameof(maxSTSNumber));
         VolumeOfContainers = volumeOfContainers ?? throw new ArgumentNullException(nameof(volumeOfContainers));
         MaxTEUCapacity = maxTEUCapacity ?? throw new ArgumentNullException(nameof(maxTEUCapacity));
+    }
+
+    // Method for setting ID from data layer
+    public void SetId(VesselTypeId id)
+    {
+        Id = id ?? throw new ArgumentNullException(nameof(id));
     }
 }
 

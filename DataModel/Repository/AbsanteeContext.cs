@@ -15,80 +15,31 @@ public class AbsanteeContext : DbContext
 	public AbsanteeContext(DbContextOptions<AbsanteeContext> options)
 		: base(options)
 	{
-		Database.EnsureCreated();
+		// Database.EnsureCreated(); // Removed - using migrations instead
 	}
 
 	public virtual DbSet<ColaboratorDataModel> Colaborators { get; set; } = null!;
 	public virtual DbSet<AddressDataModel> Address { get; set; } = null!;
-	public virtual DbSet<VesselType> VesselTypes { get; set; } = null!;
+	public virtual DbSet<VesselTypeDataModel> VesselTypes { get; set; } = null!;
 
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
-		// Configuração para VesselType Value Objects
-		modelBuilder.Entity<VesselType>(entity =>
+		// Configuração para VesselTypeDataModel
+		modelBuilder.Entity<VesselTypeDataModel>(entity =>
 		{
-			entity.Property(e => e.Id)
-				.HasConversion(
-					v => v.Value,
-					v => new VesselTypeId(v));
-					
-			entity.Property(e => e.Name)
-				.HasConversion(
-					v => v.Value,
-					v => new VesselTypeName(v))
-				.HasMaxLength(200);
-					
-			entity.Property(e => e.Description)
-				.HasConversion(
-					v => v.Value,
-					v => new VesselTypeDescription(v))
-				.HasMaxLength(500);
-					
-			entity.Property(e => e.Capacity)
-				.HasConversion(
-					v => v.Value,
-					v => new Capacity(v));
-					
-			entity.Property(e => e.MaxNumberOfRows)
-				.HasConversion(
-					v => v.Value,
-					v => new MaxRows(v));
-					
-			entity.Property(e => e.MaxNumberOfBays)
-				.HasConversion(
-					v => v.Value,
-					v => new MaxBays(v));
-					
-			entity.Property(e => e.MaxNumberOfTiers)
-				.HasConversion(
-					v => v.Value,
-					v => new MaxTiers(v));
-					
-			entity.Property(e => e.Size)
-				.HasConversion(
-					v => v.Value,
-					v => new Size(v));
-					
-			entity.Property(e => e.MinDockLength)
-				.HasConversion(
-					v => v.Value,
-					v => new MinDockLength(v));
-					
-			entity.Property(e => e.MaxSTSNumber)
-				.HasConversion(
-					v => v.Value,
-					v => new MaxSTSNumber(v));
-					
-			entity.Property(e => e.VolumeOfContainers)
-				.HasConversion(
-					v => v.Value,
-					v => new VolumeOfContainers(v));
-					
-			entity.Property(e => e.MaxTEUCapacity)
-				.HasConversion(
-					v => v.Value,
-					v => new MaxTEUCapacity(v));
+			entity.HasKey(e => e.Id);
+			entity.Property(e => e.Name).HasMaxLength(200).IsRequired();
+			entity.Property(e => e.Description).HasMaxLength(500).IsRequired();
+			entity.Property(e => e.Capacity).IsRequired();
+			entity.Property(e => e.MaxNumberOfRows).IsRequired();
+			entity.Property(e => e.MaxNumberOfBays).IsRequired();
+			entity.Property(e => e.MaxNumberOfTiers).IsRequired();
+			entity.Property(e => e.Size).IsRequired();
+			entity.Property(e => e.MinDockLength).IsRequired();
+			entity.Property(e => e.MaxSTSNumber).IsRequired();
+			entity.Property(e => e.VolumeOfContainers).IsRequired();
+			entity.Property(e => e.MaxTEUCapacity).IsRequired();
 		});
 
 		// necessário se Domain.Model.Colaborator fosse usado para persistência, e se pretendesse que os atributos/propriedades fossem privadas
