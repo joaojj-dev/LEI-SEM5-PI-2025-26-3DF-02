@@ -16,12 +16,12 @@ public class DockDto
     /// <summary>
     /// Nome ou número do dock para identificação no porto
     /// </summary>
-    public string Name { get; set; }
+    public required string Name { get; set; }
     
     /// <summary>
     /// Localização específica do dock dentro do porto
     /// </summary>
-    public string Location { get; set; }
+    public required string Location { get; set; }
     
     /// <summary>
     /// Comprimento do dock em metros
@@ -41,7 +41,7 @@ public class DockDto
     /// <summary>
     /// Lista de tipos de embarcações permitidos para atracar neste dock
     /// </summary>
-    public List<VesselTypeDto> AllowedVesselTypes { get; set; }
+    public required List<VesselTypeDto> AllowedVesselTypes { get; set; }
     
     /// <summary>
     /// Data e hora de criação do registo do dock

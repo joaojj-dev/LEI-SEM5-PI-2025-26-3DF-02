@@ -19,14 +19,14 @@ public class DockDataModel
     /// </summary>
     [Required]
     [MaxLength(100)]
-    public string Name { get; set; }
+    public required string Name { get; set; }
     
     /// <summary>
     /// Localização do dock dentro do porto
     /// </summary>
     [Required]
     [MaxLength(200)]
-    public string Location { get; set; }
+    public required string Location { get; set; }
     
     /// <summary>
     /// Comprimento do dock em metros
@@ -50,7 +50,7 @@ public class DockDataModel
     /// IDs dos tipos de embarcação permitidos (armazenados como JSON ou string separada por vírgulas)
     /// </summary>
     [Required]
-    public string AllowedVesselTypeIds { get; set; }
+    public required string AllowedVesselTypeIds { get; set; }
     
     /// <summary>
     /// Data e hora de criação do registo

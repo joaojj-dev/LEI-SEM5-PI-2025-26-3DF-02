@@ -2,14 +2,13 @@
 
 public class Dock
 {
-    public DockId Id { get; set; }
-    public DockName Name { get; set; }
-    public DockLocation Location { get; set; }
-    public DockLength Length { get; set; }
-    public DockDepth Depth { get; set; }
-    public DockMaxDraft MaxDraft { get; set; }
-    public AllowedVesselTypes AllowedVesselTypes { get; set; }
-    public DockCreatedTime CreatedTime { get; set; }
-    public DockUpdatedTime UpdatedTime { get; set; }
-    
+    public required DockId Id { get; set; }
+    public required DockName Name { get; set; }
+    public required DockLocation Location { get; set; }
+    public required DockLength Length { get; set; }
+    public required DockDepth Depth { get; set; }
+    public required DockMaxDraft MaxDraft { get; set; }
+    public required AllowedVesselTypes AllowedVesselTypes { get; set; }
+    public required DockCreatedTime CreatedTime { get; set; }
+    public required DockUpdatedTime UpdatedTime { get; set; }
 }

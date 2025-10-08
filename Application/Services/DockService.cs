@@ -43,7 +43,7 @@ public class DockService : IDockService
         foreach (var id in allowedVesselTypeIds)
         {
             // Busca cada VesselType pelo ID para garantir que existe
-            var vesselType = await _vesselTypeRepository.GetVesselTypeById(new VesselTypeId(id));
+            var vesselType = await _vesselTypeRepository.GetVesselTypeById(id);
             if (vesselType != null)
                 vesselTypes.Add(vesselType);
         }
@@ -67,7 +67,7 @@ public class DockService : IDockService
         var vesselTypes = new List<VesselType>();
         foreach (var vesselTypeId in allowedVesselTypeIds)
         {
-            var vesselType = await _vesselTypeRepository.GetVesselTypeById(new VesselTypeId(vesselTypeId));
+            var vesselType = await _vesselTypeRepository.GetVesselTypeById(vesselTypeId);
             if (vesselType != null)
                 vesselTypes.Add(vesselType);
         }
@@ -107,7 +107,7 @@ public class DockService : IDockService
         VesselType? vesselType = null;
         if (vesselTypeId.HasValue)
         {
-            vesselType = await _vesselTypeRepository.GetVesselTypeById(new VesselTypeId(vesselTypeId.Value));
+            vesselType = await _vesselTypeRepository.GetVesselTypeById(vesselTypeId.Value);
         }
 
         // Aplicação de filtros usando LINQ - permite combinação de critérios

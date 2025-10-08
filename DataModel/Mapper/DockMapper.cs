@@ -18,10 +18,10 @@ public static class DockMapper
     /// <param name="dataModel">Modelo de dados da base de dados</param>
     /// <param name="vesselTypeRepository">Repositório para buscar VesselTypes pelos IDs</param>
     /// <returns>Entidade Dock do domínio</returns>
-    public static async Task<Domain.Model.Dock.Dock> ToDomainAsync(DockDataModel dataModel, IVesselTypeRepository vesselTypeRepository)
+    public static async Task<Dock> ToDomainAsync(DockDataModel dataModel, IVesselTypeRepository vesselTypeRepository)
     {
         // Deserializa os IDs dos tipos de embarcação
-        var vesselTypeIds = JsonSerializer.Deserialize<List<int>>(dataModel.AllowedVesselTypeIds);
+        var vesselTypeIds = JsonSerializer.Deserialize<List<int>>(dataModel.AllowedVesselTypeIds) ?? new List<int>();
         
         // Busca os VesselTypes pelos IDs
         var vesselTypes = new List<VesselType>();
@@ -32,7 +32,7 @@ public static class DockMapper
                 vesselTypes.Add(vesselType);
         }
 
-        return new Domain.Model.Dock.Dock
+        return new Dock
         {
             Id = new DockId(dataModel.Id),
             Name = new DockName(dataModel.Name),
@@ -51,7 +51,7 @@ public static class DockMapper
     /// </summary>
     /// <param name="dock">Entidade Dock do domínio</param>
     /// <returns>Modelo de dados para persistência</returns>
-    public static DockDataModel ToDataModel(Domain.Model.Dock.Dock dock)
+    public static DockDataModel ToDataModel(Dock dock)
     {
         // Serializa os IDs dos tipos de embarcação para JSON
         var vesselTypeIds = dock.AllowedVesselTypes.AllowedTypes.Select(vt => vt.Id.Id).ToList();

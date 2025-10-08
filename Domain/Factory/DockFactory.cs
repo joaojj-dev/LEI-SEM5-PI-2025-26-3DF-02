@@ -10,7 +10,7 @@ namespace Domain.Factory;
 public class DockFactory : IDockFactory
 {
     /// <summary>
-    /// Cria uma nova entidade Dock com ID gerado automaticamente
+    /// Cria uma nova entidade Dock com ID gerado automaticamente pela base de dados
     /// Aplica todas as validações através dos value objects
     /// </summary>
     /// <param name="name">Nome ou número do dock</param>
@@ -19,12 +19,12 @@ public class DockFactory : IDockFactory
     /// <param name="depth">Profundidade em metros</param>
     /// <param name="maxDraft">Calado máximo permitido em metros</param>
     /// <param name="allowedVesselTypes">Lista de tipos de embarcações permitidos</param>
-    /// <returns>Nova entidade Dock com ID único e timestamps definidos</returns>
+    /// <returns>Nova entidade Dock com ID temporário (será substituído pela base de dados)</returns>
     public Dock NewDock(string name, string location, double length, double depth,
                         double maxDraft, List<VesselType> allowedVesselTypes)
     {
-        // Gera ID único para o novo dock
-        var dockId = new DockId(new Random().Next(1, int.MaxValue));
+        // ID temporário - será substituído pela base de dados com valor sequencial
+        var dockId = new DockId(0);
         
         // Cria timestamp atual para criação e atualização
         var currentTime = DateTime.UtcNow;

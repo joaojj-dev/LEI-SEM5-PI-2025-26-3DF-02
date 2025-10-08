@@ -10,13 +10,13 @@ public class CreateDockDto
     /// Nome ou número do dock (obrigatório)
     /// Deve ser único e identificativo no contexto do porto
     /// </summary>
-    public string Name { get; set; }
+    public required string Name { get; set; }
     
     /// <summary>
     /// Localização específica do dock dentro do porto (obrigatório)
     /// Ex: "Cais Norte", "Terminal A", "Berço 5"
     /// </summary>
-    public string Location { get; set; }
+    public required string Location { get; set; }
     
     /// <summary>
     /// Comprimento do dock em metros (obrigatório, > 0)
@@ -40,5 +40,5 @@ public class CreateDockDto
     /// Lista de IDs dos tipos de embarcações permitidos (obrigatório, min 1)
     /// Determina quais tipos de navios podem usar este dock
     /// </summary>
-    public List<int> AllowedVesselTypeIds { get; set; }
+    public required List<int> AllowedVesselTypeIds { get; set; }
 }

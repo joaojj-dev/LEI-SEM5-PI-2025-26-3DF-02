@@ -10,13 +10,13 @@ public class UpdateDockDto
     /// Nome ou número do dock (obrigatório)
     /// Pode ser alterado para refletir mudanças organizacionais no porto
     /// </summary>
-    public string Name { get; set; }
+    public required string Name { get; set; }
     
     /// <summary>
     /// Localização específica do dock dentro do porto (obrigatório)
     /// Pode ser atualizada se houver reorganização física do porto
     /// </summary>
-    public string Location { get; set; }
+    public required string Location { get; set; }
     
     /// <summary>
     /// Comprimento do dock em metros (obrigatório, > 0)
@@ -40,5 +40,5 @@ public class UpdateDockDto
     /// Lista de IDs dos tipos de embarcações permitidos (obrigatório, min 1)
     /// Pode ser modificada para refletir mudanças na política portuária
     /// </summary>
-    public List<int> AllowedVesselTypeIds { get; set; }
+    public required List<int> AllowedVesselTypeIds { get; set; }
 }
