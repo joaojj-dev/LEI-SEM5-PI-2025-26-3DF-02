@@ -21,6 +21,7 @@ public class AbsanteeContext : DbContext
 	public virtual DbSet<ColaboratorDataModel> Colaborators { get; set; } = null!;
 	public virtual DbSet<AddressDataModel> Address { get; set; } = null!;
 	public virtual DbSet<VesselTypeDataModel> VesselTypes { get; set; } = null!;
+	public virtual DbSet<DockDataModel> Docks { get; set; } = null!;
 
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -40,6 +41,20 @@ public class AbsanteeContext : DbContext
 			entity.Property(e => e.MaxSTSNumber).IsRequired();
 			entity.Property(e => e.VolumeOfContainers).IsRequired();
 			entity.Property(e => e.MaxTEUCapacity).IsRequired();
+		});
+
+		// Configuração para DockDataModel
+		modelBuilder.Entity<DockDataModel>(entity =>
+		{
+			entity.HasKey(e => e.Id);
+			entity.Property(e => e.Name).HasMaxLength(100).IsRequired();
+			entity.Property(e => e.Location).HasMaxLength(200).IsRequired();
+			entity.Property(e => e.Length).IsRequired();
+			entity.Property(e => e.Depth).IsRequired();
+			entity.Property(e => e.MaxDraft).IsRequired();
+			entity.Property(e => e.AllowedVesselTypeIds).IsRequired();
+			entity.Property(e => e.CreatedTime).IsRequired();
+			entity.Property(e => e.UpdatedTime).IsRequired();
 		});
 
 		// necessário se Domain.Model.Colaborator fosse usado para persistência, e se pretendesse que os atributos/propriedades fossem privadas
