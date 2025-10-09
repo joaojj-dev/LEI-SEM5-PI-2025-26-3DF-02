@@ -1,0 +1,57 @@
+﻿using DataModel.Model;
+using DataModel.Mapper;
+using Domain.Model.Vessel;
+using Domain.IRepository;
+using Microsoft.EntityFrameworkCore;
+
+namespace DataModel.Repository
+{
+    public class VesselRepository : IVesselRepository
+    {
+        private readonly AbsanteeContext _context;
+
+        public VesselRepository(AbsanteeContext context)
+        {
+            _context = context;
+        }
+
+        public async Task RegisterVessel(Vessel vessel)
+        {
+            var vesselDataModel = VesselMapper.ToDataModel(vessel);
+            _context.Vessels.Add(vesselDataModel);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<Vessel?> UpdateVessel(Vessel vessel)
+        {
+            var existing = await _context.Vessels
+                .Include(v => v.VesselType)
+                .FirstOrDefaultAsync(v => v.Id == vessel.Id);
+
+            if (existing == null) return null;
+
+            existing.ImoNumber = vessel.ImoNumber;
+            existing.Name = vessel.Name;
+            existing.VesselTypeId = vessel.VesselType.Id!.Value;
+            existing.Operator = vessel.Operator;
+
+            await _context.SaveChangesAsync();
+            return VesselMapper.ToDomain(existing);
+        }
+
+        public async Task<List<Vessel>> SearchVessels(string? imo, string? name, string? operatorName)
+        {
+            var query = _context.Vessels.Include(v => v.VesselType).AsQueryable();
+
+            if (!string.IsNullOrEmpty(imo))
+                query = query.Where(v => v.ImoNumber.Contains(imo));
+            if (!string.IsNullOrEmpty(name))
+                query = query.Where(v => v.Name.Contains(name));
+            if (!string.IsNullOrEmpty(operatorName))
+                query = query.Where(v => v.Operator.Contains(operatorName));
+
+            var result = await query.ToListAsync();
+            return result.Select(VesselMapper.ToDomain).ToList();
+        }
+    }
+}

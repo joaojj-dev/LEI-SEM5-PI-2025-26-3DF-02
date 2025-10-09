@@ -152,7 +152,7 @@ package "Crane Aggregate" {
 ' === Associações entre agregados físicos ===
 VesselType "1" --down- "0..*" Vessel : classifies >
 Dock "0..*" --down- "0..*" Vessel : has >
-Dock "1" --down- "1..*" StorageArea : has >
+Dock "1" --down- "*" StorageArea : has >
 'Transport "1" -- "0..1" Truck : is >
 'Transport "1" -- "0..1" Train : is >
 Transport "1" --down- "1..*" Container : transports >
@@ -181,13 +181,19 @@ package "Vessel Visit Notification Aggregate" {
 }
 
 package "Organization Aggregate" {
-    entity ShippingAgent <<entity>>
+    entity Organization <<entity>>
     class IdSAO <<value>>
-    ' é o ID Shipping Agent Organization / Owner
     class LegalName <<value>>
     class AlternateName <<value>>
     class TaxNumber <<value>>
 
+    entity Representative <<entity>>
+        class Name <<value>>
+        class Email <<value>>
+        class Phone <<value>>
+        class Nationality <<value>>
+        class CitizenID <<value>>
+        
     entity Staff <<entity>>
         class MecanographicNumber <<value>>
         class ShortName <<value>>
@@ -200,13 +206,20 @@ package "Organization Aggregate" {
             temporarily reassigned
         }
 
-    ShippingAgent "1" -down-> "1" IdSAO
-    ShippingAgent "1" -down-> "1" LegalName
-    ShippingAgent "1" -down-> "1" AlternateName
-    ShippingAgent "1" -down-> "1" TaxNumber
+    Organization "1" -down-> "1" IdSAO
+    Organization "1" -down-> "1" LegalName
+    Organization "1" -down-> "1" AlternateName
+    Organization "1" -down-> "1" TaxNumber
 
-    ShippingAgent "1" --down- "1..*" Staff
-    ShippingAgent "1" --down- "0..*" VesselVisitNotification : submits >
+    Organization "1" --down- "1..*" Representative
+    Organization "1" --down- "1..*" Staff
+    Organization "1" --down- "0..*" VesselVisitNotification : submits >
+
+    Representative "1" -down-> "1" Name
+    Representative "1" -down-> "1" Email
+    Representative "1" -down-> "1" Phone
+    Representative "1" -down-> "1" Nationality
+    Representative "1" -down-> "1" CitizenID
 
     Staff "1" -down-> "1" MecanographicNumber
     Staff "1" -down-> "1" ShortName

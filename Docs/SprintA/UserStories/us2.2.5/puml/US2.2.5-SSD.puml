@@ -1,0 +1,22 @@
+﻿@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - US230 - Create Show Proposal
+
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant ":System" as System
+
+activate CRM
+
+    PAO -> System : asks System to create a new shipping agent organization
+    activate System
+
+    deactivate System
+
+
+@enduml

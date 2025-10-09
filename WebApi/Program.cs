@@ -34,6 +34,11 @@ builder.Services.AddTransient<IVesselTypeRepository, VesselTypeRepository>();
 builder.Services.AddTransient<IVesselTypeFactory, VesselTypeFactory>();
 builder.Services.AddTransient<IVesselTypeService, VesselTypeService>();
 
+// Dock services
+builder.Services.AddTransient<IDockRepository, DockRepository>();
+builder.Services.AddTransient<IDockFactory, DockFactory>();
+builder.Services.AddTransient<IDockService, DockService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

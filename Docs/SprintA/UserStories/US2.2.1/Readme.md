@@ -1,9 +1,78 @@
-# US2.2.1 - Create and update vessel types
+# US 2.2.1 - Create and update vessel types
 
-[Requirements Engineering](01.requirements-engineering/Readme.md)
+================================================================================================================
 
-[Analysis](02.analysis/Readme.md)
+# 1. Requirements
 
-[Design](03.design/Readme.md)
+US 2.2.1 - As a Port Authority Officer, I want to create and update vessel types, so that vessels can be classified consistently and their operational constraints are properly defined.
 
-[Tests & Implementation](04.tests-and-implementation/Readme.md)
+### 1.1 Customer Specifications and Clarifications
+
+**From the specifications document:**
+
+* Ports accommodate a broad range of vessels, from small feeder vessels to large ocean-going container carriers. <br>
+* The size, type, and carrying capacity of a vessel greatly affect its operational requirements at the port—such as the length of berth it requires, the number of ship-to-shore (STS) cranes that can be operated simultaneously, and the total volume of containers to be handled. <br>
+* The vessel type also determines the maximum number of rows, bays, and tiers it can accommodate, which in turn defines its overall TEU capacity. <br>
+
+**From the client clarifications:**
+
+> **Question:** The vessel type defines the dimensions, capacity and cargo disposition of all vessels of that type or is some variation possible within the same type? <br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=652) <br>
+> **Answer:** For simplicity, you should consider that no variation is possible. <br>
+
+> **Question:** And which are the max dimensions and cargo disposition for each type?  <br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=652) <br>
+> **Answer:** Such dimensions are defined by the user, i.e., the Port Authority Officer.<br>
+> Some examples of vessel types are mentioned of the system description document.<br>
+> Moreover, it states that "The type of vessel determines the maximum number of rows, bays, and tiers, and therefore its maximum TEU capacity.". <br>
+(mentioned in specifications document)
+
+> **Question:** Nesta parte do enunciado - "The size, type, and cargo capacity of a vessel strongly influence its operational needs at the port, such as the length of  dock required, the number of STS cranes that can be engaged, and the volume of containers to be handled." <br>
+> Temos uma dúvida: qual é a diferença entre “cargo capacity” e “volume of containers”? A nossa percepção é que deveriam representar atributos distintos, mas não temos certeza. <br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=684) <br>
+> **Answer:** Ambas as expressões referem-se ao número máximo de contentores (e.g.: 18000) na unidade de medida adotada (TEU). <br>
+
+> **Question:** Can there be more than one vessel type with the same name? <br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=984) <br>
+> **Answer:** No! Names are unique. <br>
+
+> **Question:** Name é o identificador de vessel type? Se sim é alfanumérico? <br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=1039) <br>
+> **Answer:** I've already answered this before. <br>
+
+
+### 1.2 Acceptance Criteria:
+
+* **AC1:** Vessel types must include attributes such as name, description, capacity, and operational constraints (e.g.: maximum number of rows, bays, and tiers).
+* **AC2:** Vessel types must be available for reference when registering vessel records.
+* **AC3:** Vessel types must be searchable and filterable by name and description.
+* **AC4:** The system must prevent the creation of duplicate vessel types based on name.
+* **AC5:** The system must validate all input data for creating and updating vessel types to ensure data integrity.
+
+# 2. Analysis
+
+## 2.1 Excerpt from Domain Model
+
+![Domain Model](svg/domain-model.svg)
+
+## 2.2 System Sequence Diagram (SSD)
+
+![System Sequence Diagram](svg/system-sequence-diagram.svg)
+
+# 3. Design
+
+## 3.1 Sequence Diagram
+
+![Sequence Diagram](svg/sequence-diagram.svg)
+
+## 3.2 Tests
+
+```java
+
+```
+
+### Acceptance Criteria Tests
+
+![Test](Test.png)
+
+
