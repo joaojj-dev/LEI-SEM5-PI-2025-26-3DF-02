@@ -28,24 +28,30 @@ When an order is withdrawn, can it later be restored, or does it disappear perma
 > see that Notification as being "in progress" anymore. However, the Notification should not be deleted since, occasionally, (s)he may change her/his mind a resume it from there. 
 > After being submitted, the Shipping Agent Representative cannot change the Notification.<br>
 
+> **Question:** Should the shipping agent representative who requests to modify or remove a Vessel Visit Notification be allowed to 
+> change only the notifications they created, or any notification in the system, regardless of who created it?<br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=661)<br>
+> **Answer:** Most of the time, Shipping Agent Representative work on the Vessel Visit Notifications created by themselves.
+However, it may be possible to work on Vessel Visit Notifications submitted by other representatives working for the same shipping agent organization.<br>
+
 # 2. Analysis
 
 ## 2.1 Excerpt from Domain Model
 
-<!-- ![Domain Model](svg/US310-DM.svg) -->
+![Domain Model](svg/US2.2.9-DM.svg)
 
 ## 2.2 System Sequence Diagram (SSD)
 
-<!-- ![System Sequence Diagram](svg/US310-SSD.svg) -->
+![System Sequence Diagram](svg/US2.2.9-SSD.svg)
 
 
 # 3. Design
 
 ## 3.1 Sequence Diagram
 
-<!-- ![Sequence Diagram](svg/US310-SD.svg) -->
+<!-- ![Sequence Diagram](svg/US2.2.9-SD.svg) -->
 
-## 3.2 Tests (unitários)
+## 3.2 Tests
 
 ### Acceptance Criteria Tests
 

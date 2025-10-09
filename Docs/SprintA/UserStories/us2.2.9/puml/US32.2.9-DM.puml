@@ -1,0 +1,21 @@
+@startuml
+
+package "Vessel Visit Notification Aggregate" {
+
+    entity VesselVisitNotification <<entity, root>>
+    class IdVVN <<value>>
+    class SubmissionTime <<value>>
+    class CargoManifest <<value>>
+    enum VNStatus <<value>>  {
+        in progress
+        submitted
+    }
+
+    VesselVisitNotification "1" -down-> "1" IdVVN
+    VesselVisitNotification "1" -down-> "1" SubmissionTime
+    VesselVisitNotification "1" -down-> "1" CargoManifest
+
+    VesselVisitNotification "1" --> "1" VNStatus : has >
+}
+
+@enduml
