@@ -1,0 +1,39 @@
+﻿@startuml
+
+package "Organization Aggregate" {
+    entity ShippingAgent <<entity>>
+    class IdSAO <<value>>
+    ' é o ID Shipping Agent Organization / Owner
+    class LegalName <<value>>
+    class AlternateName <<value>>
+    class TaxNumber <<value>>
+
+    entity Staff <<entity>>
+        class MecanographicNumber <<value>>
+        class ShortName <<value>>
+        class Email <<value>>
+        class Phone <<value>>
+        class Qualification <<value>>
+        enum StaffStatus <<value>> {
+            available
+            unavailable
+            temporarily reassigned
+        }
+
+    ShippingAgent "1" -down-> "1" IdSAO
+    ShippingAgent "1" -down-> "1" LegalName
+    ShippingAgent "1" -down-> "1" AlternateName
+    ShippingAgent "1" -down-> "1" TaxNumber
+
+    ShippingAgent "1" --down- "*" Staff
+
+    Staff "1" -down-> "1" MecanographicNumber
+    Staff "1" -down-> "1" ShortName
+    Staff "1" -down-> "1" Email
+    Staff "1" -down-> "1" Phone
+    Staff "1" -down-> "1" StaffStatus
+
+    Staff "0..*" --down- "0..*" Qualification : has >
+}
+
+@enduml
