@@ -7,19 +7,16 @@ using Application.Mappers;
 using Microsoft.EntityFrameworkCore;
 using Domain.IRepository;
 using Domain.Factory;
-using Microsoft.Extensions.Logging;
 
 public class VesselTypeService : IVesselTypeService
 {
     private readonly IVesselTypeRepository _vesselTypeRepository;
     private readonly IVesselTypeFactory _vesselTypeFactory;
-    private readonly ILogger<VesselTypeService> _logger;
     
-    public VesselTypeService(IVesselTypeRepository vesselTypeRepository, IVesselTypeFactory vesselTypeFactory, ILogger<VesselTypeService> logger)
+    public VesselTypeService(IVesselTypeRepository vesselTypeRepository, IVesselTypeFactory vesselTypeFactory)
     {
         _vesselTypeRepository = vesselTypeRepository;
         _vesselTypeFactory = vesselTypeFactory;
-        _logger = logger;
     }
 
     public async Task<IEnumerable<VesselTypeDto>> GetAllVesselTypes()
@@ -50,26 +47,16 @@ public class VesselTypeService : IVesselTypeService
 
     public async Task<VesselTypeDto?> CreateVesselType(CreateVesselTypeDto createVesselTypeDto, List<string> errorMessages)
     {
-        _logger.LogInformation("=== VesselTypeService.CreateVesselType started ===");
-        _logger.LogInformation("Input data: {@CreateVesselTypeDto}", createVesselTypeDto);
         
         try
         {
             // Check if vessel type already exists with same name and description
-            _logger.LogInformation("Checking if vessel type exists with name: {Name} and description: {Description}", 
-                createVesselTypeDto.Name, createVesselTypeDto.Description);
-            
             bool exists = await _vesselTypeRepository.VesselTypeExists(createVesselTypeDto.Name, createVesselTypeDto.Description);
-            _logger.LogInformation("Vessel type exists check result: {Exists}", exists);
-            
             if (exists)
             {
-                _logger.LogWarning("Vessel type already exists with same name and description");
                 errorMessages.Add("Vessel type with same name and description already exists");
                 return null;
             }
-
-            _logger.LogInformation("Creating vessel type using factory...");
             
             // Use factory to create vessel type with proper validation
             VesselType vesselType = _vesselTypeFactory.NewVesselType(
@@ -85,30 +72,17 @@ public class VesselTypeService : IVesselTypeService
                 createVesselTypeDto.VolumeOfContainers,
                 createVesselTypeDto.MaxTEUCapacity);
 
-            _logger.LogInformation("Vessel type created by factory: {@VesselType}", vesselType);
-            _logger.LogInformation("Registering vessel type in repository...");
-
-            await _vesselTypeRepository.RegisterVesselType(vesselType);
-            _logger.LogInformation("Vessel type registered. Saving changes...");
-            
-            await _vesselTypeRepository.SaveChangesAsync();
-            _logger.LogInformation("Changes saved successfully.");
-
-            _logger.LogInformation("Converting to DTO...");
-            VesselTypeDto vesselTypeDTO = VesselTypeMapper.ToDto(vesselType);
-            _logger.LogInformation("Conversion to DTO completed: {@VesselTypeDto}", vesselTypeDTO);
-            
+            var savedDomain = await _vesselTypeRepository.AddAsync(vesselType);
+            VesselTypeDto vesselTypeDTO = VesselTypeMapper.ToDto(savedDomain);
             return vesselTypeDTO;
         }
         catch (ArgumentException ex)
         {
-            _logger.LogError(ex, "ArgumentException occurred during vessel type creation");
             errorMessages.Add(ex.Message);
             return null;
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            _logger.LogError(ex, "Unexpected exception occurred during vessel type creation");
             errorMessages.Add("An error occurred while creating the vessel type");
             return null;
         }
