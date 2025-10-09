@@ -1,0 +1,52 @@
+﻿@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US2.2.5 - Register new shipping agent organizations
+
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant "WebUI" as UI
+participant "OrganizationController" as API
+database "«repository»\nOrganization Repository" as  organizationRepo
+activate PAO
+
+    PAO -> UI : ask to register a new shipping agent organization
+    activate UI
+
+    UI --> PAO : requests port shipping agent organization information
+    deactivate UI
+
+    PAO -> UI : gives requested information
+    activate UI
+    
+    UI -> API : createShippingAgentOrganization(idSAO,legalName,alternateName,taxNumber)
+    activate API
+
+    API --> API : validadeTaxNumber
+    
+    API -> organizationRepo : shippingAgentOrganizationExists(idSAO)
+    
+    activate organizationRepo
+    
+    organizationRepo --> API : returns if organization exists
+    
+    deactivate organizationRepo
+    
+    API -> organizationRepo : saveShippingAgentOrganization(idSAO,legalName,alternateName,taxNumber)
+    
+    activate organizationRepo
+    
+    organizationRepo --> API : returns success of the operation
+    
+    deactivate organizationRepo
+    API --> UI : returns success of the operation
+
+    deactivate API
+
+    UI --> PAO : returns success of the operation
+    deactivate UI
+
+@enduml
