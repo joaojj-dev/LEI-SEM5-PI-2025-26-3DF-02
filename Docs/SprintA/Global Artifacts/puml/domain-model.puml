@@ -152,7 +152,7 @@ package "Crane Aggregate" {
 ' === Associações entre agregados físicos ===
 VesselType "1" --down- "0..*" Vessel : classifies >
 Dock "0..*" --down- "0..*" Vessel : has >
-Dock "1" --down- "1..*" StorageArea : has >
+Dock "1" --down- "*" StorageArea : has >
 'Transport "1" -- "0..1" Truck : is >
 'Transport "1" -- "0..1" Train : is >
 Transport "1" --down- "1..*" Container : transports >
