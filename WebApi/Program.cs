@@ -50,6 +50,11 @@ builder.Services.AddScoped<IVesselRepository, VesselRepository>();
 builder.Services.AddScoped<IVesselFactory, VesselFactory>();
 builder.Services.AddScoped<IVesselService, VesselService>();
 
+// StorageArea services
+builder.Services.AddTransient<IStorageAreaRepository, StorageAreaRepository>();
+builder.Services.AddTransient<IStorageAreaService, StorageAreaService>();
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
