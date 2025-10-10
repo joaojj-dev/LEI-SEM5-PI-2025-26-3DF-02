@@ -1,10 +1,8 @@
 namespace Application.Services;
 
 using Domain.Model;
-using Application.DTO;
-
-using Microsoft.EntityFrameworkCore;
 using Domain.IRepository;
+using Application.DTO;
 
 public class ColaboratorService {
 
@@ -18,61 +16,59 @@ public class ColaboratorService {
     {    
         IEnumerable<Colaborator> colabs = await _colaboratorRepository.GetColaboratorsAsync();
 
-        //IEnumerable<Colaborator> colabs2 = _colaboratorRepository.GetAll();
+        IEnumerable<ColaboratorDTO> colabsDto = ColaboratorDTO.ToDTO(colabs);
 
-        IEnumerable<ColaboratorDTO> colabsDTO = ColaboratorDTO.ToDTO(colabs);
-
-        return colabsDTO;
+        return colabsDto;
     }
 
-    public async Task<ColaboratorDTO> GetByIdWithAddress(long id)
+    public async Task<ColaboratorDTO?> GetByIdWithAddress(long id)
     {    
         Colaborator colaborator = await _colaboratorRepository.GetColaboratorByIdAsync(id);
 
-        if(colaborator!=null)
+        if (colaborator != null)
         {
-            ColaboratorDTO colabDTO = ColaboratorDTO.ToDTO(colaborator);
-            return colabDTO;
+            ColaboratorDTO colabDto = ColaboratorDTO.ToDTO(colaborator);
+            return colabDto;
         }
         return null;
     }
 
-    public async Task<ColaboratorDTO> GetByEmailWithAddress(string strEmail)
+    public async Task<ColaboratorDTO?> GetByEmailWithAddress(string strEmail)
     {    
         Colaborator colaborator =  await _colaboratorRepository.GetColaboratorByEmailAsync(strEmail);
 
-        if(colaborator!=null)
+        if (colaborator != null)
         {
-            ColaboratorDTO colabDTO = ColaboratorDTO.ToDTO(colaborator);
-            return colabDTO;
+            ColaboratorDTO colabDto = ColaboratorDTO.ToDTO(colaborator);
+            return colabDto;
         }
         return null;
     }
 
-    public async Task<ColaboratorDTO> Add(ColaboratorDTO colaboratorDTO, List<string> errorMessages)
+    public async Task<ColaboratorDTO?> Add(ColaboratorDTO colaboratorDto, List<string> errorMessages)
     {
-        bool bExists = await _colaboratorRepository.ColaboratorExists(colaboratorDTO.Email);
+        bool bExists = await _colaboratorRepository.ColaboratorExists(colaboratorDto.Email);
         if(bExists) {
             errorMessages.Add("Already exists");
             return null;
         }
 
-        Colaborator colaborator = ColaboratorDTO.ToDomain(colaboratorDTO);
+        Colaborator colaborator = ColaboratorDTO.ToDomain(colaboratorDto);
 
         Colaborator colaboratorSaved = await _colaboratorRepository.Add(colaborator);
 
-        ColaboratorDTO colabDTO = ColaboratorDTO.ToDTO(colaboratorSaved);
+        ColaboratorDTO colabDto = ColaboratorDTO.ToDTO(colaboratorSaved);
 
-        return colabDTO;
+        return colabDto;
     }
 
-    public async Task<bool> Update(string email, ColaboratorDTO colaboratorDTO, List<string> errorMessages)
+    public async Task<bool> Update(string email, ColaboratorDTO colaboratorDto, List<string> errorMessages)
     {
         Colaborator colaborator = await _colaboratorRepository.GetColaboratorByEmailAsync(email);
 
         if(colaborator!=null)
         {
-            ColaboratorDTO.UpdateToDomain(colaborator, colaboratorDTO);
+            ColaboratorDTO.UpdateToDomain(colaborator, colaboratorDto);
 
             await _colaboratorRepository.Update(colaborator, errorMessages);
 

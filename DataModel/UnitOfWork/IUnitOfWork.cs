@@ -8,5 +8,7 @@ public interface IUnitOfWork : IDisposable
 
     IColaboratorRepository ColaboratorRepository { get; }
 
+    IRepresentativeRepository RepresentativeRepository { get; }
+
     Task<int> CompleteAsync();
 }

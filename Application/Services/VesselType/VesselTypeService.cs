@@ -1,4 +1,4 @@
-namespace Application.Services;
+namespace Application.Services.VesselType;
 
 using Domain.Model.VesselType;
 using Application.DTO.VesselType;

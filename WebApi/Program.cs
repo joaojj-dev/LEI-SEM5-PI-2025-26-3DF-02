@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
 using Application.Services;
+using Application.Services.VesselType;
 using DataModel.Repository;
 using DataModel.Mapper;
 using Domain.Factory;
@@ -54,6 +55,11 @@ builder.Services.AddScoped<IVesselService, VesselService>();
 builder.Services.AddTransient<IStorageAreaRepository, StorageAreaRepository>();
 builder.Services.AddTransient<IStorageAreaService, StorageAreaService>();
 
+// ===============================
+// 🔹 Representative Services
+// ===============================
+builder.Services.AddScoped<Application.Services.Representative.IRepresentativeService, Application.Services.Representative.RepresentativeService>();
+builder.Services.AddScoped<Domain.IRepository.IRepresentativeRepository, DataModel.Repository.RepresentativeRepository>();
 
 var app = builder.Build();
 

@@ -1,8 +1,9 @@
+using DataModel.Model.Representative;
+
 namespace DataModel.Repository;
 
 using DataModel.Model;
 using Domain.Model;
-using Domain.Model.VesselType;
 using Microsoft.EntityFrameworkCore;
 
 using Microsoft.Extensions.Configuration;
@@ -24,7 +25,7 @@ public class AbsanteeContext : DbContext
 	public virtual DbSet<DockDataModel> Docks { get; set; } = null!;
 	public virtual DbSet<VesselDataModel> Vessels { get; set; } = null!;
 	public virtual DbSet<StorageAreaDataModel> StorageAreas { get; set; } = null!;
-	
+	public virtual DbSet<RepresentativeDataModel> Representative { get; set; } = null!;
 
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -1,5 +1,5 @@
-﻿using Domain.Model.Dock;
-using Domain.Model.VesselType;
+﻿using Domain.Model.VesselType;
+using Domain.Model.Dock;
 using Domain.IRepository;
 using Domain.Factory;
 
@@ -38,20 +38,14 @@ public class DockService : IDockService
     public async Task<Dock> RegisterDockAsync(string name, string location,
         double length, double depth, double maxDraft, List<int> allowedVesselTypeIds)
     {
-        // Validação e conversão dos IDs de VesselType para entidades completas
-        var vesselTypes = new List<VesselType>();
+        var vesselTypes = new List<Domain.Model.VesselType.VesselType>();
         foreach (var id in allowedVesselTypeIds)
         {
-            // Busca cada VesselType pelo ID para garantir que existe
             var vesselType = await _vesselTypeRepository.GetVesselTypeById(id);
             if (vesselType != null)
                 vesselTypes.Add(vesselType);
         }
-
-        // Usa o Factory para criar a entidade Dock com todas as validações
         var dock = _dockFactory.NewDock(name, location, length, depth, maxDraft, vesselTypes);
-
-        // Persistência através do repositório
         await _dockRepository.Add(dock);
         return dock;
     }
@@ -63,32 +57,23 @@ public class DockService : IDockService
     public async Task<Dock> UpdateDockAsync(int id, string name, string location,
         double length, double depth, double maxDraft, List<int> allowedVesselTypeIds)
     {
-        // Conversão e validação dos VesselTypes (mesmo processo do RegisterDockAsync)
-        var vesselTypes = new List<VesselType>();
+        var vesselTypes = new List<Domain.Model.VesselType.VesselType>();
         foreach (var vesselTypeId in allowedVesselTypeIds)
         {
             var vesselType = await _vesselTypeRepository.GetVesselTypeById(vesselTypeId);
             if (vesselType != null)
                 vesselTypes.Add(vesselType);
         }
-
-        // Busca o dock existente pelo ID
         var dock = await _dockRepository.GetById(new DockId(id));
-        
-        // Validação de existência - regra de negócio crítica
         if (dock == null)
             throw new ArgumentException("Dock not found");
-
-        // Atualização de todas as propriedades com novos value objects
         dock.Name = new DockName(name);
         dock.Location = new DockLocation(location);
         dock.Length = new DockLength(length);
         dock.Depth = new DockDepth(depth);
         dock.MaxDraft = new DockMaxDraft(maxDraft);
         dock.AllowedVesselTypes = new AllowedVesselTypes(vesselTypes);
-        dock.UpdatedTime = new DockUpdatedTime(DateTime.UtcNow); // Atualiza timestamp
-
-        // Persistência das alterações
+        dock.UpdatedTime = new DockUpdatedTime(DateTime.UtcNow);
         await _dockRepository.Update(dock);
         return dock;
     }
@@ -100,23 +85,15 @@ public class DockService : IDockService
     public async Task<IEnumerable<Dock>> SearchDocksAsync(string? name = null,
         int? vesselTypeId = null, string? location = null)
     {
-        // Obtém todos os docks (em produção poderia usar paginação)
         var allDocks = await _dockRepository.GetAll();
-
-        // Busca o VesselType se foi fornecido um ID para filtragem
-        VesselType? vesselType = null;
+        Domain.Model.VesselType.VesselType? vesselType = null;
         if (vesselTypeId.HasValue)
         {
             vesselType = await _vesselTypeRepository.GetVesselTypeById(vesselTypeId.Value);
         }
-
-        // Aplicação de filtros usando LINQ - permite combinação de critérios
         return allDocks.Where(dock =>
-            // Filtro por nome: busca parcial case-insensitive
             (string.IsNullOrEmpty(name) || dock.Name.Name.Contains(name, StringComparison.OrdinalIgnoreCase)) &&
-            // Filtro por tipo de embarcação: verifica se está na lista de permitidos
             (vesselType == null || dock.AllowedVesselTypes.AllowedTypes.Contains(vesselType)) &&
-            // Filtro por localização: busca parcial case-insensitive
             (string.IsNullOrEmpty(location) || dock.Location.Location.Contains(location, StringComparison.OrdinalIgnoreCase))
         );
     }

@@ -1,5 +1,5 @@
 using Application.DTO.VesselType;
-using Application.Services;
+using Application.Services.VesselType;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Controllers;

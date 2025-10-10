@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CopilotDiffPersistence">
+    <option name="pendingDiffs">
+      <map>
+        <entry key="$PROJECT_DIR$/Domain/Model/Representative/Representative.cs">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/Domain/Model/Representative/Representative.cs" />
+              <option name="originalContent" value="namespace Domain.Model&#10;{&#10;    public class Representative&#10;    {&#10;        public long Id { get; set; }&#10;        public Name Name { get; set; }&#10;        public CitizenId CitizenId { get; set; }&#10;        public Nationality Nationality { get; set; }&#10;        public Email Email { get; set; }&#10;        public Phone Phone { get; set; }&#10;        public bool IsActive { get; set; }&#10;    }&#10;}&#10;" />
+              <option name="updatedContent" value="namespace Domain.Model&#10;{&#10;    public class Representative&#10;    {&#10;        public long Id { get; set; }&#10;        public Name Name { get; set; }&#10;        public CitizenId CitizenId { get; set; }&#10;        public Nationality Nationality { get; set; }&#10;        public Email Email { get; set; }&#10;        public Phone Phone { get; set; }&#10;        public bool IsActive { get; set; }&#10;    }&#10;}" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>
