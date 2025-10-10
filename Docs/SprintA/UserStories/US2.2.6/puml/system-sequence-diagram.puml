@@ -1,0 +1,13 @@
+﻿@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD)
+
+autonumber
+
+actor "Port Authority Officer" as User
+participant ":System" as System
+
+activate User
+@enduml

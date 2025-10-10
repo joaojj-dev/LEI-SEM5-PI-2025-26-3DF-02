@@ -1,0 +1,55 @@
+﻿@startuml
+hide methods
+left to right direction
+title Domain Model
+
+package "Organization Aggregate" {
+    entity Organization <<entity>>
+    class IdSAO <<value>>
+    class LegalName <<value>>
+    class AlternateName <<value>>
+    class TaxNumber <<value>>
+
+    entity Representative <<entity>>
+        class Name <<value>>
+        class Email <<value>>
+        class Phone <<value>>
+        class Nationality <<value>>
+        class CitizenID <<value>>
+        
+    entity Staff <<entity>>
+        class MecanographicNumber <<value>>
+        class ShortName <<value>>
+        class Email <<value>>
+        class Phone <<value>>
+        class Qualification <<value>>
+        enum StaffStatus <<value>> {
+            available
+            unavailable
+            temporarily reassigned
+        }
+
+    Organization "1" -down-> "1" IdSAO
+    Organization "1" -down-> "1" LegalName
+    Organization "1" -down-> "1" AlternateName
+    Organization "1" -down-> "1" TaxNumber
+
+    Organization "1" --down- "1..*" Representative
+    Organization "1" --down- "1..*" Staff
+
+    Representative "1" -down-> "1" Name
+    Representative "1" -down-> "1" Email
+    Representative "1" -down-> "1" Phone
+    Representative "1" -down-> "1" Nationality
+    Representative "1" -down-> "1" CitizenID
+
+    Staff "1" -down-> "1" MecanographicNumber
+    Staff "1" -down-> "1" ShortName
+    Staff "1" -down-> "1" Email
+    Staff "1" -down-> "1" Phone
+    Staff "1" -down-> "1" StaffStatus
+
+    Staff "0..*" --down- "0..*" Qualification : has >
+}
+
+@enduml

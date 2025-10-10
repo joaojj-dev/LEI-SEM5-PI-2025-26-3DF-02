@@ -1,5 +1,5 @@
 #!/bin/sh
-project_root="/mnt/c/Users/dinis/IdeaProjects/LEI-SEM5-PI-2025-26-3DF-02"
+project_root="/mnt/c/Users/dinis/RiderProjects/LEI-SEM5-PI-2025-26-3DF-02"
 cd "$project_root" || exit
 echo "LOG: Generate Plantuml Diagrams"
 exportFormat="svg"

@@ -1,0 +1,48 @@
+﻿# US 2.2.6 - Register and manage representatives of a shipping agent organization
+
+================================================================================================================
+
+# 1. Requirements
+
+US 2.2.6 - As a Port Authority Officer, I want to register and manage representatives of a shipping agent organization (create, update, deactivate), so that the right individuals are authorized to interact with the system on behalf of their organization.
+
+### 1.1 Customer Specifications and Clarifications
+
+**From the client clarifications:**
+
+> **Question:** Which attributes of a representative can be updated after registration? <br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=893) <br>
+> **Answer:** Most often, it is the contact information (email and phone). Other data like name and citizen ID can be updated too, but mainly due to user input mistakes. However, deactivation (and activation) may occur regularly. <br>
+
+### 1.2 Acceptance Criteria:
+
+* **AC1:** Each representative must be associated with exactly one shipping agent organization. <br>
+* **AC2:** Required representative details include name, citizen ID, nationality, email, and phone number. <br>
+
+# 2. Analysis
+
+## 2.1 Excerpt from Domain Model
+
+![Domain Model](svg/domain-model.svg)
+
+## 2.2 System Sequence Diagram (SSD)
+
+![System Sequence Diagram](svg/system-sequence-diagram.svg)
+
+# 3. Design
+
+## 3.1 Sequence Diagram
+
+![Sequence Diagram](svg/sequence-diagram.svg)
+
+## 3.2 Tests
+
+```java
+
+```
+
+### Acceptance Criteria Tests
+
+![Test](Test.png)
+
+
