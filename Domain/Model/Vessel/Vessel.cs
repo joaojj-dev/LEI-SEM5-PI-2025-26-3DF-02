@@ -1,4 +1,5 @@
 ﻿using Domain.Model.VesselType;
+
 namespace Domain.Model.Vessel
 {
     public class Vessel
@@ -8,6 +9,7 @@ namespace Domain.Model.Vessel
         public string Name { get; private set; }
         public VesselType.VesselType VesselType { get; private set; }
         public string Operator { get; private set; }
+        public double Length { get; set; }
 
         public Vessel(string imoNumber, string name, VesselType.VesselType vesselType, string operatorName)
         {
