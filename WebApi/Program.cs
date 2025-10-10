@@ -6,38 +6,49 @@ using DataModel.Mapper;
 using Domain.Factory;
 using Domain.IRepository;
 
-
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
 builder.Services.AddControllers();
 
 builder.Services.AddDbContext<AbsanteeContext>(opt =>
-    //opt.UseInMemoryDatabase("AbsanteeList")
-    //opt.UseSqlite("Data Source=AbsanteeDatabase.sqlite")
+    // opt.UseInMemoryDatabase("AbsanteeList")
+    // opt.UseSqlite("Data Source=AbsanteeDatabase.sqlite")
     opt.UseSqlite(Host.CreateApplicationBuilder().Configuration.GetConnectionString("AbsanteeDatabase"))
-    );
+);
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-
+// ===============================
+// 🔹 Colaborator Services
+// ===============================
 builder.Services.AddTransient<IColaboratorRepository, ColaboratorRepository>();
 builder.Services.AddTransient<IColaboratorFactory, ColaboratorFactory>();
 builder.Services.AddTransient<ColaboratorMapper>();
 builder.Services.AddTransient<ColaboratorService>();
 
-// VesselType services
+// ===============================
+// 🔹 VesselType Services
+// ===============================
 builder.Services.AddTransient<IVesselTypeRepository, VesselTypeRepository>();
 builder.Services.AddTransient<IVesselTypeFactory, VesselTypeFactory>();
 builder.Services.AddTransient<IVesselTypeService, VesselTypeService>();
 
-// Dock services
+// ===============================
+// 🔹 Dock Services
+// ===============================
 builder.Services.AddTransient<IDockRepository, DockRepository>();
 builder.Services.AddTransient<IDockFactory, DockFactory>();
 builder.Services.AddTransient<IDockService, DockService>();
+
+// ===============================
+// 🚢 Vessel Services (adicionados agora)
+// ===============================
+builder.Services.AddScoped<IVesselRepository, VesselRepository>();
+builder.Services.AddScoped<IVesselFactory, VesselFactory>();
+builder.Services.AddScoped<IVesselService, VesselService>();
 
 var app = builder.Build();
 
@@ -48,7 +59,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection(); 
+app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
