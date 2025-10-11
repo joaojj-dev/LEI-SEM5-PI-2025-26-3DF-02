@@ -8,4 +8,5 @@ public interface IStorageAreaRepository
     IEnumerable<StorageArea> GetAll();
     void Add(StorageArea area);
     void Update(StorageArea area);
+    void Delete(StorageArea area);
 }

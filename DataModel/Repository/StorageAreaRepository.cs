@@ -1,6 +1,7 @@
 ﻿using DataModel.Mapper;
 using Domain.IRepository;
 using Domain.Model;
+using Newtonsoft.Json;
 
 namespace DataModel.Repository
 {
@@ -15,9 +16,12 @@ namespace DataModel.Repository
         public StorageArea GetById(int id)
         {
             var dataModel = _context.StorageAreas.Find(id);
-            // Mapeia de DataModel para Domain.Model conforme necessário
+            if (dataModel == null)
+                return null;
+
             return StorageAreaMapper.ToDomain(dataModel);
         }
+
 
         public IEnumerable<StorageArea> GetAll()
         {
@@ -35,9 +39,32 @@ namespace DataModel.Repository
 
         public void Update(StorageArea area)
         {
-            var dataModel = StorageAreaMapper.ToDataModel(area);
-            _context.StorageAreas.Update(dataModel);
-            _context.SaveChanges();
+            var existing = _context.StorageAreas.Find(area.Id);
+            if (existing != null)
+            {
+                existing.Name = area.Name;
+                existing.Type = area.Type;
+                existing.Location = area.Location;
+                existing.MaxCapacity = area.MaxCapacity;
+                existing.CurrentOccupancy = area.CurrentOccupancy;
+                existing.ServedDocks = JsonConvert.SerializeObject(area.ServedDocks);
+                existing.DistancesToDocks = JsonConvert.SerializeObject(area.DistancesToDocks);
+                existing.ComplementaryInfo = area.ComplementaryInfo;
+
+                _context.SaveChanges();
+            }
+
         }
+        
+        public void Delete(StorageArea area)
+        {
+            var existing = _context.StorageAreas.Find(area.Id);
+            if (existing != null)
+            {
+                _context.StorageAreas.Remove(existing);
+                _context.SaveChanges();
+            }
+        }
+
     }
 }

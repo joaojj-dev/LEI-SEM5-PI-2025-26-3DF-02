@@ -9,12 +9,18 @@ namespace DataModel.Model
         [Key]
         public int Id { get; set; }
         [Required]
+        [MaxLength(50)]
+        public string Name { get; set; }
+        [Required]
         public string? Type { get; set; }
         [Required]
+        [MaxLength(50)]
         public string? Location { get; set; }
         [Required]
+        [Range(1, int.MaxValue)]
         public int MaxCapacity { get; set; }
         [Required]
+        [Range(0, int.MaxValue)]
         public int CurrentOccupancy { get; set; }
         // Lista de IDs dos docks servidos
         public string? ServedDocks { get; set; } // Serializado como CSV ou JSON

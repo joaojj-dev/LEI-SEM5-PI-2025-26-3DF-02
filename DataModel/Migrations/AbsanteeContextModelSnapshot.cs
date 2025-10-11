@@ -151,10 +151,16 @@ namespace DataModel.Migrations
 
                     b.Property<string>("Location")
                         .IsRequired()
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("MaxCapacity")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("ServedDocks")
                         .HasColumnType("TEXT");

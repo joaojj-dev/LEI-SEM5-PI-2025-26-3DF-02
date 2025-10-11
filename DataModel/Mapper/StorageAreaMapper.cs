@@ -11,6 +11,7 @@ namespace DataModel.Mapper
             return new StorageAreaDataModel
             {
                 Id = domain.Id,
+                Name = domain.Name,
                 Type = domain.Type,
                 Location = domain.Location,
                 MaxCapacity = domain.MaxCapacity,
@@ -26,6 +27,7 @@ namespace DataModel.Mapper
             return new StorageArea
             {
                 Id = dataModel.Id,
+                Name = dataModel.Name,
                 Type = dataModel.Type,
                 Location = dataModel.Location,
                 MaxCapacity = dataModel.MaxCapacity,

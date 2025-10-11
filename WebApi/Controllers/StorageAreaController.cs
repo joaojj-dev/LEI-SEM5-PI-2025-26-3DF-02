@@ -28,6 +28,39 @@ namespace WebApi.Controllers
                 return BadRequest(ex.Message);
             }
         }
+        
+        // GET: api/StorageArea
+        [HttpGet]
+        public IActionResult GetAll()
+        {
+            try
+            {
+                var result = _service.GetAll();
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        // GET: api/StorageArea/{id}
+        [HttpGet("{id}")]
+        public IActionResult GetById(int id)
+        {
+            try
+            {
+                var result = _service.GetById(id);
+                if (result == null)
+                    return NotFound(new { error = "StorageArea not found." });
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
 
         [HttpPut("{id}")]
         public IActionResult Update(int id, [FromBody] StorageAreaDTO dto)
@@ -40,6 +73,22 @@ namespace WebApi.Controllers
             catch (ArgumentException ex)
             {
                 return BadRequest(ex.Message);
+            }
+        }
+        
+        [HttpDelete("{id}")]
+        public IActionResult Delete(int id)
+        {
+            try
+            {
+                var success = _service.Delete(id);
+                if (!success)
+                    return NotFound(new { error = "StorageArea not found." });
+                return NoContent(); // 204 OK sem corpo
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
             }
         }
     }
