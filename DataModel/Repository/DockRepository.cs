@@ -91,6 +91,14 @@ public class DockRepository : GenericRepository<Dock>, IDockRepository
         {
             _context.Docks.Remove(dataModel);
             await _context.SaveChangesAsync();
+            
+            // Check if this was the last dock in the database
+            var remainingDocksCount = await _context.Docks.CountAsync();
+            if (remainingDocksCount == 0)
+            {
+                // Reset the AUTOINCREMENT sequence to start from 1 again
+                await _context.Database.ExecuteSqlRawAsync("DELETE FROM sqlite_sequence WHERE name='Docks'");
+            }
         }
     }
 }
