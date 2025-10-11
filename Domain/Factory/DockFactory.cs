@@ -23,24 +23,17 @@ public class DockFactory : IDockFactory
     public Dock NewDock(string name, string location, double length, double depth,
                         double maxDraft, List<VesselType> allowedVesselTypes)
     {
-        // ID temporário - será substituído pela base de dados com valor sequencial
-        var dockId = new DockId(0);
-        
-        // Cria timestamp atual para criação e atualização
-        var currentTime = DateTime.UtcNow;
-        
-        // Cria entidade Dock com todos os value objects validados
         return new Dock
         {
-            Id = dockId,
-            Name = new DockName(name),                           // Validação do nome
-            Location = new DockLocation(location),               // Validação da localização
-            Length = new DockLength(length),                     // Validação do comprimento
-            Depth = new DockDepth(depth),                        // Validação da profundidade
-            MaxDraft = new DockMaxDraft(maxDraft),               // Validação do calado máximo
-            AllowedVesselTypes = new AllowedVesselTypes(allowedVesselTypes), // Validação dos tipos permitidos
-            CreatedTime = new DockCreatedTime(currentTime),      // Timestamp de criação
-            UpdatedTime = new DockUpdatedTime(currentTime)       // Timestamp de atualização
+            Id = new DockId(), // Will be set by database auto-increment
+            Name = new DockName(name),
+            Location = new DockLocation(location),
+            Length = new DockLength(length),
+            Depth = new DockDepth(depth),
+            MaxDraft = new DockMaxDraft(maxDraft),
+            AllowedVesselTypes = new AllowedVesselTypes(allowedVesselTypes),
+            CreatedTime = new DockCreatedTime(DateTime.UtcNow),
+            UpdatedTime = new DockUpdatedTime(DateTime.UtcNow)
         };
     }
 }

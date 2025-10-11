@@ -99,7 +99,17 @@ public class DockService : IDockService
     }
 
     /// <summary>
-    /// Obtém um dock específico pelo ID - operação básica de consulta
+    /// Obtém todos os docks registados no sistema
+    /// Usado para listar a capacidade total do porto
+    /// </summary>
+    public async Task<IEnumerable<Dock>> GetAllDocksAsync()
+    {
+        return await _dockRepository.GetAll();
+    }
+
+    /// <summary>
+    /// Obtém um dock específico pelo seu ID
+    /// Retorna null se o dock não for encontrado
     /// </summary>
     public async Task<Dock?> GetDockByIdAsync(int id)
     {
@@ -107,12 +117,16 @@ public class DockService : IDockService
     }
 
     /// <summary>
-    /// Obtém todos os docks do sistema - operação de listagem completa
+    /// Remove um dock do sistema
+    /// Retorna true se removido com sucesso, false se não encontrado
     /// </summary>
-    public async Task<IEnumerable<Dock>> GetAllDocksAsync()
+    public async Task<bool> DeleteDockAsync(int id)
     {
-        return await _dockRepository.GetAll();
-    }
+        var dock = await _dockRepository.GetById(new DockId(id));
+        if (dock == null)
+            return false;
 
-    // ...existing code... (métodos antigos mantidos para compatibilidade)
+        await _dockRepository.Delete(dock);
+        return true;
+    }
 }

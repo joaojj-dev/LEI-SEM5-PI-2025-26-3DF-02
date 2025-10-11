@@ -19,7 +19,7 @@ public static class DockMapper
         return new DockDto
         {
             // Extrai o valor primitivo do value object DockId
-            Id = dock.Id.Id,
+            Id = dock.Id.Value,
             // Extrai o valor string do value object DockName
             Name = dock.Name.Name,
             // Extrai o valor string do value object DockLocation

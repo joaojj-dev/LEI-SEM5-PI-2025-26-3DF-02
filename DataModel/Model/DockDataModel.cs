@@ -1,17 +1,19 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DataModel.Model;
 
 /// <summary>
 /// Modelo de dados para Dock na base de dados
-/// Representa a estrutura da tabela Docks com propriedades simples para EF Core
+/// Representa a estrutura da tabela Docks com auto-incremento de ID
 /// </summary>
 public class DockDataModel
 {
     /// <summary>
-    /// Chave primária do dock
+    /// Chave primária do dock com auto-incremento
     /// </summary>
     [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; set; }
     
     /// <summary>
@@ -47,13 +49,13 @@ public class DockDataModel
     public double MaxDraft { get; set; }
     
     /// <summary>
-    /// IDs dos tipos de embarcação permitidos (armazenados como JSON ou string separada por vírgulas)
+    /// IDs dos tipos de embarcações permitidos (armazenados como JSON ou string separada por vírgulas)
     /// </summary>
     [Required]
     public required string AllowedVesselTypeIds { get; set; }
     
     /// <summary>
-    /// Data e hora de criação do registo
+    /// Data e hora de criação do dock
     /// </summary>
     [Required]
     public DateTime CreatedTime { get; set; }
