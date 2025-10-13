@@ -1,0 +1,42 @@
+@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - US2.2.4 - Register and Update Storage Areas
+
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant ":System" as System
+
+activate PAO
+    alt User wants to register a new Storage Area
+        PAO --> System : asks to register a new storage area
+        activate System
+        System --> PAO : request storage area data
+        deactivate System
+        PAO -> System : provide the data
+        activate System
+        System -> System : validate data
+        System --> PAO : displays operation success
+        deactivate System
+
+    else User wants to update a Storage Area
+        PAO --> System : asks to update a storage area
+        activate System
+        System --> PAO : request storage area id
+        deactivate System
+        PAO -> System : provide the id
+        activate System
+        System -> System : validate id
+        System --> PAO : request data
+        deactivate System
+        PAO -> System : provide updated data
+        activate System
+        System -> System : validate data
+        System --> PAO : displays operation success
+        deactivate System
+    end
+@enduml
