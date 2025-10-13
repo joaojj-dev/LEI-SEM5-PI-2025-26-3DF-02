@@ -1,21 +1,23 @@
 ﻿namespace Domain.Model.Dock;
 
+// Value object que representa o identificador único da doca
 public class DockId
 {
+    // Valor numérico do identificador
     public int Value { get; private set; }
 
-    // Constructor for creating new dock (auto-generated ID)
+    // Construtor para criação de nova doca (ID atribuído pela base de dados)
     public DockId()
     {
-        // Will be set by the database auto-increment
+        // Será definido pela base de dados (ex.: auto-incremento)
         Value = 0;
     }
 
-    // Constructor with specific ID value
+    // Construtor que recebe um ID específico
     public DockId(int id)
     {
         if (id <= 0)
-            throw new ArgumentException("DockId must be a positive integer.", nameof(id));
+            throw new ArgumentException("DockId tem de ser um inteiro positivo.", nameof(id));
         Value = id;
     }
 
@@ -28,6 +30,7 @@ public class DockId
 
     public override int GetHashCode() => Value.GetHashCode();
 
+    // Conversões de conveniência entre DockId e int
     public static implicit operator int(DockId dockId) => dockId.Value;
     public static explicit operator DockId(int value) => new DockId(value);
 }

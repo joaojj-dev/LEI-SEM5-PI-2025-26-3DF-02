@@ -1,29 +1,32 @@
 ﻿namespace Domain.Model.Dock;
 
+// Value object que representa a data/hora de criação da doca
 public class DockCreatedTime
 {
+    // Momento em que a doca foi criada (UTC para evitar problemas de fuso horário)
     public DateTime CreatedTime { get; private set; }
     
-    //Constructor that sets the created time to the current time if no value is provided
+    // Construtor sem parâmetros define automaticamente para o momento atual (UTC)
     public DockCreatedTime()
     {
-        CreatedTime = DateTime.UtcNow; // Uses UTC to avoid timezone issues
+        CreatedTime = DateTime.UtcNow; // Usa UTC para consistência
     }
 
+    // Construtor que recebe um instante específico e valida
     public DockCreatedTime(DateTime createdTime)
     {
-        // Validation: cannot be created in the future
+        // Validação: não pode estar no futuro
         if (createdTime > DateTime.UtcNow)
         {
-            throw new ArgumentException("Dock created time cannot be in the future.", nameof(createdTime));
+            throw new ArgumentException("Data de criação da doca não pode ser no futuro.", nameof(createdTime));
         }
 
-        // Validation: cannot be before 1900
+        // Validação: não pode ser anterior a 1900
         if (createdTime < new DateTime(1900, 1, 1))
         {
-            throw new ArgumentException("Dock created time cannot be before the year 1900.", nameof(createdTime));
+            throw new ArgumentException("Data de criação da doca não pode ser anterior a 1900.", nameof(createdTime));
         }
 
-        CreatedTime = createdTime; // Assigns the validated value
+        CreatedTime = createdTime; // Atribuição do valor validado
     }
 }
