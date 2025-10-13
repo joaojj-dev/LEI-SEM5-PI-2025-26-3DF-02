@@ -1,0 +1,27 @@
+@startuml
+allowmixing
+skinparam backgroundColor #ADD8E6
+
+' --- Atores como círculos ---
+circle "Gestor" as GestorCircle #ADD8E6
+GestorCircle -down-> GestorLabel
+'rectangle "UI Gestor" as GestorLabel
+
+circle "Admin" as AdminCircle #ADD8E6
+AdminCircle -down-> AdminLabel
+rectangle "UI Data Admin" as AdminLabel
+
+circle "Cliente" as ClienteCircle #ADD8E6
+ClienteCircle -down-> ClienteLabel
+rectangle "UI Cliente" as ClienteLabel
+
+' --- Sistema principal ---
+rectangle "Sistema AIT" as SistemaAIT
+
+' --- Ligações ---
+GestorLabel --> SistemaAIT
+AdminLabel --> SistemaAIT
+ClienteLabel --> SistemaAIT
+
+SistemaAIT --> "filesystem API"
+@enduml

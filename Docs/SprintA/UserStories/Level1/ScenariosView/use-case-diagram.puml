@@ -11,7 +11,6 @@ left to right direction
     actor "Logistics Operator" as LOP
 
 rectangle System {
-    'ARQSI UCs
     usecase "UC2.1.1: Set up tools and infrastructure for the project." as UC01
     PMG --> UC01
     usecase "UC2.2.1: Create and update vessel types." as UC02
@@ -40,21 +39,5 @@ rectangle System {
     LOP --> UC12
     usecase "UC2.2.13: Register and manage qualifications." as UC13
     LOP --> UC13
-
-    'GESTA UCs
-    usecase "UC2.3.1: Prepare a summary presentation of the client organization." as UC14
-    PMG --> UC14
-    usecase "UC2.3.2: Analyze the organizational structure of the client." as UC15
-    PMG --> UC15
-    usecase "UC2.3.3: Suggest improvements to the organization's internal structures or rules." as UC16
-    PMG --> UC16
-    usecase "UC2.3.4: Identify and comment on the organization's values, vision, and mission." as UC17
-    PMG --> UC17
-    usecase "UC2.3.5: Propose one SMART objective for each of the three management levels." as UC18
-    PMG --> UC18
-    usecase "UC2.3.6: Conduct a SWOT analysis of the organization." as UC19
-    PMG --> UC19
-    usecase "UC2.3.7: Propose a possible strategy for the organization." as UC20
-    PMG --> UC20
 }
 @enduml
