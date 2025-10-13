@@ -1,14 +1,13 @@
 ﻿namespace Application.Services.Representative;
 
 using Application.DTO.Representative;
-using Domain.Model;
 
 public interface IRepresentativeService
 {
     RepresentativeDTO? GetById(long id);
     IEnumerable<RepresentativeDTO> GetAll();
-    RepresentativeDTO Create(RepresentativeDTO dto);
-    void Update(RepresentativeDTO dto);
+    RepresentativeDTO Create(CreateRepresentativeDTO dto);
+    void Update(long id, UpdateRepresentativeDTO dto);
     void Deactivate(long id);
     void Activate(long id);
 }

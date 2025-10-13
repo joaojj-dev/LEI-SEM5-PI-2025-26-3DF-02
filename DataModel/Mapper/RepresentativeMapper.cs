@@ -5,6 +5,7 @@ namespace DataModel.Mapper
 {
     public static class RepresentativeMapper
     {
+        // Domain to DataModel conversion
         public static RepresentativeDataModel ToDataModel(Representative rep)
         {
             return new RepresentativeDataModel
@@ -19,6 +20,7 @@ namespace DataModel.Mapper
             };
         }
 
+        // DataModel to Domain conversion
         public static Representative ToDomain(RepresentativeDataModel rep)
         {
             return new Representative
@@ -34,5 +36,3 @@ namespace DataModel.Mapper
         }
     }
 }
-
-

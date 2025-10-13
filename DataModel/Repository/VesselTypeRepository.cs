@@ -63,7 +63,7 @@ namespace DataModel.Repository
         public async Task<bool> VesselTypeExists(int id, string name, string description)
         {
             return await _context.VesselTypes
-                .AnyAsync(vt => vt.Id == id && vt.Name == name && vt.Description == description);
+                .AnyAsync(vt => vt.Id != id && vt.Name == name && vt.Description == description);
         }
 
         // Métodos adicionais que podem ser úteis

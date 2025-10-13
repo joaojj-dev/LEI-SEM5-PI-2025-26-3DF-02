@@ -24,7 +24,7 @@ public class RepresentativeController(IRepresentativeService service) : Controll
     }
 
     [HttpPost]
-    public IActionResult Create([FromBody] RepresentativeDTO dto)
+    public IActionResult Create([FromBody] CreateRepresentativeDTO dto)
     {
         // Simple email format validation
         if (string.IsNullOrWhiteSpace(dto.Email) || !Regex.IsMatch(dto.Email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
@@ -43,13 +43,11 @@ public class RepresentativeController(IRepresentativeService service) : Controll
     }
 
     [HttpPut("{id}/update")]
-    public IActionResult Update(long id, [FromBody] RepresentativeDTO dto)
+    public IActionResult Update(long id, [FromBody] UpdateRepresentativeDTO dto)
     {
-        if (id != dto.Id) return BadRequest("ID mismatch between route and body.");
-        
         try
         {
-            service.Update(dto);
+            service.Update(id, dto);
             return NoContent();
         }
         catch (ArgumentException ex)

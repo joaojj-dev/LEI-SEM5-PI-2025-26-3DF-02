@@ -1,8 +1,9 @@
-﻿namespace Application.Services.Representative;
+﻿using Application.Mappers;
+
+namespace Application.Services.Representative;
 
 using Domain.IRepository;
 using Application.DTO.Representative;
-using Application.Mappers;
 
 public class RepresentativeService : IRepresentativeService
 {
@@ -24,16 +25,16 @@ public class RepresentativeService : IRepresentativeService
         return _repository.GetAll().Select(RepresentativeMapper.ToDTO);
     }
 
-    public RepresentativeDTO Create(RepresentativeDTO dto)
+    public RepresentativeDTO Create(CreateRepresentativeDTO dto)
     {
         var rep = RepresentativeMapper.ToDomain(dto);
         var repSaved = _repository.Add(rep);
         return RepresentativeMapper.ToDTO(repSaved);
     }
 
-    public void Update(RepresentativeDTO dto)
+    public void Update(long id, UpdateRepresentativeDTO dto)
     {
-        var rep = RepresentativeMapper.ToDomain(dto);
+        var rep = RepresentativeMapper.ToDomain(dto, id);
         _repository.Update(rep);
     }
 

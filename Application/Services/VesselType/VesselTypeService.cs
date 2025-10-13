@@ -121,8 +121,8 @@ public class VesselTypeService : IVesselTypeService
                 VolumeOfContainers.Create(updateVesselTypeDto.VolumeOfContainers),
                 MaxTEUCapacity.Create(updateVesselTypeDto.MaxTEUCapacity));
 
-            await _vesselTypeRepository.SaveChangesAsync();
-            return true;
+            var updatedVesselType = await _vesselTypeRepository.UpdateAsync(vesselType);
+            return updatedVesselType != null;
         }
         catch (ArgumentException ex)
         {
