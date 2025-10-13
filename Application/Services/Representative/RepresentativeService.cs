@@ -41,4 +41,9 @@ public class RepresentativeService : IRepresentativeService
     {
         _repository.Deactivate(id);
     }
+
+    public void Activate(long id)
+    {
+        _repository.Activate(id);
+    }
 }

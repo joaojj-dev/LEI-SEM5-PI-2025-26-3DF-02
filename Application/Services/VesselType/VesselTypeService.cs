@@ -58,7 +58,6 @@ public class VesselTypeService : IVesselTypeService
                 return null;
             }
             
-            // Use factory to create vessel type with proper validation
             VesselType vesselType = _vesselTypeFactory.NewVesselType(
                 createVesselTypeDto.Name,
                 createVesselTypeDto.Description,
@@ -98,7 +97,7 @@ public class VesselTypeService : IVesselTypeService
             return false;
         }
 
-        // Check if another vessel type exists with same name and description (excluding current one)
+        // Check if another vessel type exists with same name and description
         bool exists = await _vesselTypeRepository.VesselTypeExists(id, updateVesselTypeDto.Name, updateVesselTypeDto.Description);
         if (exists)
         {
@@ -108,7 +107,7 @@ public class VesselTypeService : IVesselTypeService
 
         try
         {
-            // Update vessel type properties using the Update method
+            // Update vessel type properties
             vesselType.Update(
                 VesselTypeName.Create(updateVesselTypeDto.Name),
                 VesselTypeDescription.Create(updateVesselTypeDto.Description),

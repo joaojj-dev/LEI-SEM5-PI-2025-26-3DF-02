@@ -42,18 +42,59 @@ public class RepresentativeController(IRepresentativeService service) : Controll
         }
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id}/update")]
     public IActionResult Update(long id, [FromBody] RepresentativeDTO dto)
     {
-        if (id != dto.Id) return BadRequest();
-        service.Update(dto);
-        return NoContent();
+        if (id != dto.Id) return BadRequest("ID mismatch between route and body.");
+        
+        try
+        {
+            service.Update(dto);
+            return NoContent();
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return NotFound(ex.Message);
+        }
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id}/deactivate")]
     public IActionResult Deactivate(long id)
     {
-        service.Deactivate(id);
-        return NoContent();
+        try
+        {
+            service.Deactivate(id);
+            return NoContent();
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return NotFound("Representative not found.");
+        }
+    }
+
+    [HttpPatch("{id}/activate")]
+    public IActionResult Activate(long id)
+    {
+        try
+        {
+            service.Activate(id);
+            return NoContent();
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return NotFound("Representative not found.");
+        }
     }
 }

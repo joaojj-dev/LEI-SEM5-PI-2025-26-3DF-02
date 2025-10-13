@@ -10,4 +10,5 @@ public interface IRepresentativeService
     RepresentativeDTO Create(RepresentativeDTO dto);
     void Update(RepresentativeDTO dto);
     void Deactivate(long id);
+    void Activate(long id);
 }
