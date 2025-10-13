@@ -1,6 +1,7 @@
 ﻿using Application.DTO;
 using Domain.IRepository;
 using Domain.Model;
+using Application.Mappers;
 
 namespace Application.Services
 {
@@ -48,18 +49,7 @@ namespace Application.Services
                     throw new ArgumentException($"Distance for dock '{key}' must be provided.");
             }
             
-            var domain = new StorageArea
-            {
-                Id = dto.Id,
-                Name = dto.Name,
-                Type = dto.Type,
-                Location = dto.Location,
-                MaxCapacity = dto.MaxCapacity,
-                CurrentOccupancy = dto.CurrentOccupancy,
-                ServedDocks = dto.ServedDocks,
-                DistancesToDocks = dto.DistancesToDocks,
-                ComplementaryInfo = dto.ComplementaryInfo
-            };
+            var domain = StorageAreaMapper.ToDomain(dto);
 
             _repository.Add(domain);
             dto.Id = domain.Id;
@@ -110,16 +100,10 @@ namespace Application.Services
                     throw new ArgumentException($"Distance for dock '{key}' must be provided.");
             }
             
-            existing.Name = dto.Name;
-            existing.Type = dto.Type;
-            existing.Location = dto.Location;
-            existing.MaxCapacity = dto.MaxCapacity;
-            existing.CurrentOccupancy = dto.CurrentOccupancy;
-            existing.ServedDocks = dto.ServedDocks;
-            existing.DistancesToDocks = dto.DistancesToDocks;
-            existing.ComplementaryInfo = dto.ComplementaryInfo;
+            var updated = StorageAreaMapper.ToDomain(dto);
+            updated.Id = id;
 
-            _repository.Update(existing);
+            _repository.Update(updated);
 
             return dto;
         }
@@ -127,18 +111,8 @@ namespace Application.Services
         public IEnumerable<StorageAreaDTO> GetAll()
         {
             return _repository.GetAll()
-                .Select(area => new StorageAreaDTO
-                {
-                    Id = area.Id,
-                    Name = area.Name,
-                    Type = area.Type,
-                    Location = area.Location,
-                    MaxCapacity = area.MaxCapacity,
-                    CurrentOccupancy = area.CurrentOccupancy,
-                    ServedDocks = area.ServedDocks,
-                    DistancesToDocks = area.DistancesToDocks,
-                    ComplementaryInfo = area.ComplementaryInfo
-                }).ToList();
+                .Select(StorageAreaMapper.ToDTO)
+                .ToList();
         }
 
         public StorageAreaDTO GetById(int id)
@@ -146,18 +120,7 @@ namespace Application.Services
             var area = _repository.GetById(id);
             if (area == null) return null;
 
-            return new StorageAreaDTO
-            {
-                Id = area.Id,
-                Name = area.Name,
-                Type = area.Type,
-                Location = area.Location,
-                MaxCapacity = area.MaxCapacity,
-                CurrentOccupancy = area.CurrentOccupancy,
-                ServedDocks = area.ServedDocks,
-                DistancesToDocks = area.DistancesToDocks,
-                ComplementaryInfo = area.ComplementaryInfo
-            };
+            return StorageAreaMapper.ToDTO(area);
         }
         
         public bool Delete(int id)
