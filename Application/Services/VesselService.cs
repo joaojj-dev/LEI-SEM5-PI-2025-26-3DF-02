@@ -11,11 +11,16 @@ namespace Application.Services
     {
         private readonly IVesselRepository _vesselRepository;
         private readonly IVesselFactory _vesselFactory;
+        private readonly IVesselTypeRepository _vesselTypeRepository;
 
-        public VesselService(IVesselRepository vesselRepository, IVesselFactory vesselFactory)
+        public VesselService(
+            IVesselRepository vesselRepository,
+            IVesselFactory vesselFactory,
+            IVesselTypeRepository vesselTypeRepository)
         {
             _vesselRepository = vesselRepository;
             _vesselFactory = vesselFactory;
+            _vesselTypeRepository = vesselTypeRepository;
         }
 
         public async Task<IEnumerable<VesselDto>> GetAllVessels()
@@ -33,19 +38,32 @@ namespace Application.Services
 
         public async Task<VesselDto?> CreateVessel(CreateVesselDto dto, List<string> errorMessages)
         {
+            // Verifica duplicação
             if (await VesselExists(dto.Name))
             {
                 errorMessages.Add("Vessel já existe");
                 return null;
             }
 
-            var vesselType = new Domain.Model.VesselType.VesselType(); // construtor vazio
+            // 🔹 Busca VesselType existente pelo nome
+            var vesselTypes = await _vesselTypeRepository.GetVesselTypes();
+            var vesselType = vesselTypes.FirstOrDefault(vt => vt.Name == dto.Type);
+
+            if (vesselType == null)
+            {
+                errorMessages.Add($"VesselType '{dto.Type}' não encontrado.");
+                return null;
+            }
+
+            // 🔹 Cria o Vessel com um VesselType válido
             var vessel = _vesselFactory.NewVessel(dto.ImoNumber, dto.Name, vesselType, dto.Operator);
             vessel.Length = dto.Length;
 
             await _vesselRepository.RegisterVessel(vessel);
             return VesselMapper.ToDto(vessel);
         }
+
+
 
         public async Task<bool> UpdateVessel(int id, UpdateVesselDto dto, List<string> errorMessages)
         {
@@ -54,12 +72,14 @@ namespace Application.Services
 
             if (vessel == null)
             {
-                errorMessages.Add("Vessel não encontrado");
+                errorMessages.Add("Vessel não encontrado.");
                 return false;
             }
 
+            // Atualiza dados simples
             vessel.Length = dto.Length;
             await _vesselRepository.UpdateVessel(vessel);
+
             return true;
         }
 
