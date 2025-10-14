@@ -1,0 +1,80 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+
+
+class StorageArea {
+  +int Id
+  +string Name
+  +string Type
+  +string Location
+  +int MaxCapacity
+  +int CurrentOccupancy
+  +List<int> ServedDocks
+  +Dictionary<string, double> DistancesToDocks
+  +string ComplementaryInfo
+}
+
+class StorageAreaDto {
+  +int Id
+  +string Name
+  +string Type
+  +string Location
+  +int MaxCapacity
+  +int CurrentOccupancy
+  +List<int> ServedDocks
+  +Dictionary<string, double> DistancesToDocks
+  +string ComplementaryInfo
+}
+
+interface IStorageAreaRepository {
+  +StorageArea GetById(int id)
+  +IEnumerable<StorageArea> GetAll()
+  +void Add(StorageArea area)
+  +void Update(StorageArea area)
+  +void Delete(StorageArea area)
+}
+
+class StorageAreaRepository {
+  -AbsanteeContext _context
+  +StorageAreaRepository(AbsanteeContext context)
+  +StorageArea GetById(int id)
+  +IEnumerable<StorageArea> GetAll()
+  +void Add(StorageArea area)
+  +void Update(StorageArea area)
+  +void Delete(StorageArea area)
+}
+
+class StorageAreaMapper {
+  +StorageArea ToDomain(StorageAreaDataModel dataModel)
+  +StorageAreaDataModel ToDataModel(StorageArea area)
+  +StorageAreaDto ToDto(StorageArea area)
+  +StorageArea UpdateDomain(StorageArea area, StorageAreaDto dto)
+}
+
+class StorageAreaFactory {
+  +StorageArea NewStorageArea(string name, string type, int maxCapacity, int currentOccupancy, List<int> servedDocks, Dictionary<string, double> distancesToDocks, string complementaryInfo)
+}
+
+class StorageAreaService {
+  +StorageAreaDto RegisterStorageArea(StorageAreaDto dto)
+  +StorageAreaDto UpdateStorageArea(int id, StorageAreaDto dto)
+}
+
+class StorageAreaController {
+  +StorageAreaDto RegisterStorageArea(StorageAreaDto dto)
+  +StorageAreaDto UpdateStorageArea(int id, StorageAreaDto dto)
+}
+
+StorageAreaRepository ..|> IStorageAreaRepository
+StorageAreaService --> StorageAreaRepository
+StorageAreaService --> StorageAreaMapper
+StorageAreaService --> StorageAreaFactory
+StorageAreaController --> StorageAreaService
+StorageAreaMapper --> StorageArea
+StorageAreaMapper --> StorageAreaDto
+StorageAreaFactory --> StorageArea
+
+@enduml
