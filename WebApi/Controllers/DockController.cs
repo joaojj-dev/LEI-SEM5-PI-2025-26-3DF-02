@@ -15,9 +15,7 @@ public class DockController : ControllerBase
         _dockService = dockService;
     }
 
-    /// <summary>
-    /// Registra um novo dock no sistema
-    /// </summary>
+    // Registers a new dock in the system
     [HttpPost]
     public async Task<IActionResult> CreateDock([FromBody] CreateDockDto createDockDto)
     {
@@ -51,9 +49,7 @@ public class DockController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Obtém todos os docks do sistema
-    /// </summary>
+    // Gets all docks from the system
     [HttpGet]
     public async Task<ActionResult> GetAllDocks()
     {
@@ -78,9 +74,7 @@ public class DockController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Obtém um dock específico pelo ID
-    /// </summary>
+    // Gets a specific dock by ID
     [HttpGet("{id:int}")]
     public async Task<ActionResult> GetDockById(int id)
     {
@@ -110,9 +104,7 @@ public class DockController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Atualiza um dock existente
-    /// </summary>
+    // Updates an existing dock
     [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdateDock(int id, [FromBody] UpdateDockDto updateDockDto)
     {
@@ -149,9 +141,7 @@ public class DockController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Remove um dock do sistema
-    /// </summary>
+    // Removes a dock from the system
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeleteDock(int id)
     {
@@ -171,9 +161,7 @@ public class DockController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Pesquisa docks por nome, tipo de embarcação ou localização
-    /// </summary>
+    // Searches docks by name, vessel type or location
     [HttpGet("search")]
     public async Task<ActionResult> SearchDocks(
         [FromQuery] string? name = null,

@@ -1,17 +1,17 @@
 ﻿namespace Domain.Model.Dock;
 
-// Value object que representa o nome/número de uma doca
+// Value object representing the name/number of a dock
 public class DockName
 {
-    // Valor interno do nome/número da doca
+    // Internal value of the dock's name/number
     public string Name { get; private set; }
 
-    // Garante que o nome/número não é nulo nem vazio
+    // Ensures that the name/number is not null or empty
     public DockName(string name)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            throw new ArgumentException("DockName não pode ser nulo ou vazio.", nameof(name));
+            throw new ArgumentException("DockName cannot be null or empty.", nameof(name));
         }
 
         Name = name;

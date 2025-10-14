@@ -3,66 +3,46 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DataModel.Model;
 
-/// <summary>
-/// Modelo de dados para Dock na base de dados
-/// Representa a estrutura da tabela Docks com auto-incremento de ID
-/// </summary>
+// Data model for Dock in the database
+// Represents the structure of the Docks table with auto-increment ID
 public class DockDataModel
 {
-    /// <summary>
-    /// Chave primária do dock com auto-incremento
-    /// </summary>
+    // Primary key of the dock with auto-increment
     [Key]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; set; }
     
-    /// <summary>
-    /// Nome ou número do dock
-    /// </summary>
+    // Name or number of the dock
     [Required]
     [MaxLength(100)]
     public required string Name { get; set; }
     
-    /// <summary>
-    /// Localização do dock dentro do porto
-    /// </summary>
+    // Location of the dock within the port
     [Required]
     [MaxLength(200)]
     public required string Location { get; set; }
     
-    /// <summary>
-    /// Comprimento do dock em metros
-    /// </summary>
+    // Length of the dock in meters
     [Required]
     public double Length { get; set; }
     
-    /// <summary>
-    /// Profundidade do dock em metros
-    /// </summary>
+    // Depth of the dock in meters
     [Required]
     public double Depth { get; set; }
     
-    /// <summary>
-    /// Calado máximo permitido em metros
-    /// </summary>
+    // Maximum draft allowed in meters
     [Required]
     public double MaxDraft { get; set; }
     
-    /// <summary>
-    /// IDs dos tipos de embarcações permitidos (armazenados como JSON ou string separada por vírgulas)
-    /// </summary>
+    // IDs of allowed vessel types (stored as JSON or comma-separated string)
     [Required]
     public required string AllowedVesselTypeIds { get; set; }
     
-    /// <summary>
-    /// Data e hora de criação do dock
-    /// </summary>
+    // Date and time when the dock was created
     [Required]
     public DateTime CreatedTime { get; set; }
     
-    /// <summary>
-    /// Data e hora da última atualização
-    /// </summary>
+    // Date and time when the dock was last updated
     [Required]
     public DateTime UpdatedTime { get; set; }
 }

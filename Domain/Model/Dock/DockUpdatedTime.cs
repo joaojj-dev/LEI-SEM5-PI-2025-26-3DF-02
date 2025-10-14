@@ -1,12 +1,12 @@
 ﻿namespace Domain.Model.Dock;
 
-// Value object que representa a data/hora da última atualização da doca
+// Value object representing the last update date/time of the dock
 public class DockUpdatedTime
 {
-    // Momento em que a doca foi atualizada pela última vez
+    // Moment when the dock was last updated
     public DateTime UpdatedTime { get; private set; }
 
-    // Construtor que define explicitamente o instante de atualização
+    // Constructor that explicitly sets the update instant
     public DockUpdatedTime(DateTime updatedTime)
     {
         UpdatedTime = updatedTime;

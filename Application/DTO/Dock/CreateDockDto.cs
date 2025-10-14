@@ -1,44 +1,30 @@
 ﻿namespace Application.DTO.Dock;
 
-/// <summary>
-/// DTO para criação de um novo dock no sistema
-/// Contém os dados mínimos necessários fornecidos pelo Port Authority Officer
-/// </summary>
+// DTO for creating a new dock in the system
+// Contains the minimum necessary data provided by the Port Authority Officer
 public class CreateDockDto
 {
-    /// <summary>
-    /// Nome ou número do dock (obrigatório)
-    /// Deve ser único e identificativo no contexto do porto
-    /// </summary>
+    // Name or number of the dock (required)
+    // Must be unique and identifiable within the port context
     public required string Name { get; set; }
     
-    /// <summary>
-    /// Localização específica do dock dentro do porto (obrigatório)
-    /// Ex: "Cais Norte", "Terminal A", "Berço 5"
-    /// </summary>
+    // Specific location of the dock within the port (required)
+    // E.g.: "North Quay", "Terminal A", "Berth 5"
     public required string Location { get; set; }
     
-    /// <summary>
-    /// Comprimento do dock em metros (obrigatório, > 0)
-    /// Determina o tamanho máximo das embarcações que podem atracar
-    /// </summary>
+    // Length of the dock in meters (required, > 0)
+    // Determines the maximum size of vessels that can berth
     public double Length { get; set; }
     
-    /// <summary>
-    /// Profundidade do dock em metros (obrigatório, > 0)
-    /// Importante para determinar a acessibilidade das embarcações
-    /// </summary>
+    // Depth of the dock in meters (required, > 0)
+    // Important for determining vessel accessibility
     public double Depth { get; set; }
     
-    /// <summary>
-    /// Calado máximo permitido em metros (obrigatório, > 0)
-    /// Limitação física crítica para a segurança das operações portuárias
-    /// </summary>
+    // Maximum draft allowed in meters (required, > 0)
+    // Critical physical limitation for port operation safety
     public double MaxDraft { get; set; }
     
-    /// <summary>
-    /// Lista de IDs dos tipos de embarcações permitidos (obrigatório, min 1)
-    /// Determina quais tipos de navios podem usar este dock
-    /// </summary>
+    // List of allowed vessel type IDs (required, min 1)
+    // Determines which types of ships can use this dock
     public required List<int> AllowedVesselTypeIds { get; set; }
 }

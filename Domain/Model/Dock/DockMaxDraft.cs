@@ -1,12 +1,12 @@
 ﻿namespace Domain.Model.Dock;
 
-// Value object que representa o calado máximo permitido na doca (em metros)
+// Value object representing the maximum draft allowed at the dock (in meters)
 public class DockMaxDraft
 {
-    // Valor numérico do calado máximo
+    // Numeric value of the maximum draft
     public double MaxDraft { get; private set; }
 
-    // Garante que o calado máximo é maior que zero
+    // Ensures that the maximum draft is greater than zero
     public DockMaxDraft(double maxDraft)
     {
         if (maxDraft <= 0)

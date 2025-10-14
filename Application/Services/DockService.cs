@@ -5,25 +5,21 @@ using Domain.Factory;
 
 namespace Application.Services;
 
-/// <summary>
-/// Implementação do serviço de gestão de Docks
-/// Contém a lógica de negócio para registar, atualizar e pesquisar docks
-/// Segue os princípios da Clean Architecture separando regras de negócio da infraestrutura
-/// </summary>
+// Implementation of Dock management service
+// Contains business logic for registering, updating and searching docks
+// Follows Clean Architecture principles separating business rules from infrastructure
 public class DockService : IDockService
 {
-    // Dependências injetadas para acesso aos dados e criação de entidades
+    // Injected dependencies for data access and entity creation
     private readonly IDockRepository _dockRepository;
     private readonly IVesselTypeRepository _vesselTypeRepository;
     private readonly IDockFactory _dockFactory;
 
-    /// <summary>
-    /// Construtor que recebe os repositórios e factory por injeção de dependências
-    /// Permite testabilidade e desacoplamento da camada de dados
-    /// </summary>
-    /// <param name="dockRepository">Repositório para operações com docks</param>
-    /// <param name="vesselTypeRepository">Repositório para validar tipos de embarcações</param>
-    /// <param name="dockFactory">Factory para criação consistente de entidades Dock</param>
+    // Constructor that receives repositories and factory through dependency injection
+    // Enables testability and decoupling from data layer
+    // param dockRepository: Repository for dock operations
+    // param vesselTypeRepository: Repository to validate vessel types
+    // param dockFactory: Factory for consistent Dock entity creation
     public DockService(IDockRepository dockRepository, IVesselTypeRepository vesselTypeRepository, IDockFactory dockFactory)
     {
         _dockRepository = dockRepository;
@@ -31,10 +27,8 @@ public class DockService : IDockService
         _dockFactory = dockFactory;
     }
 
-    /// <summary>
-    /// Regista um novo dock no sistema usando IDs de tipos de embarcação
-    /// Implementa a regra de negócio: "Officer must specify the vessel types allowed to berth there"
-    /// </summary>
+    // Registers a new dock in the system using vessel type IDs
+    // Implements business rule: "Officer must specify the vessel types allowed to berth there"
     public async Task<Dock> RegisterDockAsync(string name, string location,
         double length, double depth, double maxDraft, List<int> allowedVesselTypeIds)
     {
@@ -50,10 +44,8 @@ public class DockService : IDockService
         return dock;
     }
 
-    /// <summary>
-    /// Atualiza um dock existente com novos dados
-    /// Implementa validação de existência e atualiza timestamp automaticamente
-    /// </summary>
+    // Updates an existing dock with new data
+    // Implements existence validation and automatically updates timestamp
     public async Task<Dock> UpdateDockAsync(int id, string name, string location,
         double length, double depth, double maxDraft, List<int> allowedVesselTypeIds)
     {
@@ -78,10 +70,8 @@ public class DockService : IDockService
         return dock;
     }
 
-    /// <summary>
-    /// Implementa pesquisa e filtragem de docks conforme critérios especificados
-    /// Atende ao requisito: "searchable and filterable by name, vessel type, and location"
-    /// </summary>
+    // Implements dock search and filtering according to specified criteria
+    // Meets requirement: "searchable and filterable by name, vessel type, and location"
     public async Task<IEnumerable<Dock>> SearchDocksAsync(string? name = null,
         int? vesselTypeId = null, string? location = null)
     {
@@ -98,28 +88,22 @@ public class DockService : IDockService
         );
     }
 
-    /// <summary>
-    /// Obtém todos os docks registados no sistema
-    /// Usado para listar a capacidade total do porto
-    /// </summary>
+    // Gets all registered docks in the system
+    // Used to list total port capacity
     public async Task<IEnumerable<Dock>> GetAllDocksAsync()
     {
         return await _dockRepository.GetAll();
     }
 
-    /// <summary>
-    /// Obtém um dock específico pelo seu ID
-    /// Retorna null se o dock não for encontrado
-    /// </summary>
+    // Gets a specific dock by its ID
+    // Returns null if dock is not found
     public async Task<Dock?> GetDockByIdAsync(int id)
     {
         return await _dockRepository.GetById(new DockId(id));
     }
 
-    /// <summary>
-    /// Remove um dock do sistema
-    /// Retorna true se removido com sucesso, false se não encontrado
-    /// </summary>
+    // Removes a dock from the system
+    // Returns true if successfully removed, false if not found
     public async Task<bool> DeleteDockAsync(int id)
     {
         var dock = await _dockRepository.GetById(new DockId(id));

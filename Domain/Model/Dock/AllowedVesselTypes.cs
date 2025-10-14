@@ -1,27 +1,27 @@
 ﻿namespace Domain.Model.Dock;
 
-// Value object que encapsula a lista de tipos de navio permitidos numa doca
+// Value object that encapsulates the list of vessel types allowed at a dock
 public class AllowedVesselTypes
 {
-    // Lista somente leitura de tipos de navio permitidos
+    // Read-only list of allowed vessel types
     public IReadOnlyList<Domain.Model.VesselType.VesselType> AllowedTypes { get; private set; }
 
-    // Construtor que valida a coleção recebida e assegura imutabilidade externa
+    // Constructor that validates the received collection and ensures external immutability
     public AllowedVesselTypes(IEnumerable<Domain.Model.VesselType.VesselType> vesselTypes)
     {
         if (vesselTypes == null)
         {
-            throw new ArgumentNullException(nameof(vesselTypes), "VesselTypes não pode ser null.");
+            throw new ArgumentNullException(nameof(vesselTypes), "VesselTypes cannot be null.");
         }
 
         var vesselTypesList = vesselTypes.ToList();
 
         if (vesselTypesList.Any(vt => vt == null))
         {
-            throw new ArgumentException("VesselTypes não pode conter valores null.", nameof(vesselTypes));
+            throw new ArgumentException("VesselTypes cannot contain null values.", nameof(vesselTypes));
         }
         
-        // Armazena como lista somente leitura para evitar alterações externas
+        // Stores as read-only list to prevent external modifications
         AllowedTypes = vesselTypesList.AsReadOnly();
     }
 }

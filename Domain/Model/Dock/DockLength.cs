@@ -1,17 +1,17 @@
 ﻿namespace Domain.Model.Dock;
 
-// Value object que representa o comprimento da doca (em metros)
+// Value object representing the length of the dock (in meters)
 public class DockLength
 {
-    // Valor numérico do comprimento
+    // Numeric value of the length
     public double Length { get; private set; }
 
-    // Garante que o comprimento é um número positivo
+    // Ensures that the length is a positive number
     public DockLength(double length)
     {
         if (length <= 0)
         {
-            throw new ArgumentException("DockLength deve ser um número positivo.", nameof(length));
+            throw new ArgumentException("DockLength must be a positive number.", nameof(length));
         }
 
         Length = length;

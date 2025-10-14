@@ -2,54 +2,34 @@
 
 namespace Application.DTO.Dock;
 
-/// <summary>
-/// DTO (Data Transfer Object) que representa um Dock para transferência de dados entre camadas
-/// Contém todas as informações de um dock em formato serializable para APIs REST
-/// </summary>
+// DTO (Data Transfer Object) representing a Dock for data transfer between layers
+// Contains all dock information in serializable format for REST APIs
 public class DockDto
 {
-    /// <summary>
-    /// Identificador único do dock no sistema
-    /// </summary>
+    // Unique identifier of the dock in the system
     public int Id { get; set; }
     
-    /// <summary>
-    /// Nome ou número do dock para identificação no porto
-    /// </summary>
+    // Name or number of the dock for identification in the port
     public required string Name { get; set; }
     
-    /// <summary>
-    /// Localização específica do dock dentro do porto
-    /// </summary>
+    // Specific location of the dock within the port
     public required string Location { get; set; }
     
-    /// <summary>
-    /// Comprimento do dock em metros
-    /// </summary>
+    // Length of the dock in meters
     public double Length { get; set; }
     
-    /// <summary>
-    /// Profundidade do dock em metros
-    /// </summary>
+    // Depth of the dock in meters
     public double Depth { get; set; }
     
-    /// <summary>
-    /// Calado máximo permitido no dock em metros
-    /// </summary>
+    // Maximum draft allowed at the dock in meters
     public double MaxDraft { get; set; }
     
-    /// <summary>
-    /// Lista de tipos de embarcações permitidos para atracar neste dock
-    /// </summary>
+    // List of vessel types allowed to berth at this dock
     public required List<VesselTypeDto> AllowedVesselTypes { get; set; }
     
-    /// <summary>
-    /// Data e hora de criação do registo do dock
-    /// </summary>
+    // Date and time when the dock record was created
     public DateTime CreatedTime { get; set; }
     
-    /// <summary>
-    /// Data e hora da última atualização do registo do dock
-    /// </summary>
+    // Date and time when the dock record was last updated
     public DateTime UpdatedTime { get; set; }
 }

@@ -1,17 +1,17 @@
 ﻿namespace Domain.Model.Dock;
 
-// Value object que representa a profundidade de água na doca (em metros)
+// Value object representing the water depth at the dock (in meters)
 public class DockDepth
 {
-    // Valor numérico da profundidade
+    // Numeric value of the depth
     public double Depth { get; private set; }
 
-    // Garante que a profundidade é um número positivo
+    // Ensures that the depth is a positive number
     public DockDepth(double depth)
     {
         if (depth <= 0)
         {
-            throw new ArgumentException("DockDepth deve ser um número positivo.", nameof(depth));
+            throw new ArgumentException("DockDepth must be a positive number.", nameof(depth));
         }
 
         Depth = depth;

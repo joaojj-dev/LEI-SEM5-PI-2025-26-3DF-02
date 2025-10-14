@@ -3,52 +3,46 @@ using Application.Mappers;
 
 namespace Application.Mappers;
 
-/// <summary>
-/// Mapper responsável por converter entidades Dock do domínio para DTOs da aplicação
-/// Segue o padrão Mapper para separar as camadas Domain e Application
-/// </summary>
+// Mapper responsible for converting Dock entities from domain to application DTOs
+// Follows the Mapper pattern to separate Domain and Application layers
 public static class DockMapper
 {
-    /// <summary>
-    /// Converte uma entidade Dock do domínio para um DTO da aplicação
-    /// </summary>
-    /// <param name="dock">Entidade Dock do domínio com value objects</param>
-    /// <returns>DTO com propriedades simples para serialização JSON</returns>
+    // Converts a Dock entity from domain to an application DTO
+    // param dock: Domain Dock entity with value objects
+    // returns: DTO with simple properties for JSON serialization
     public static DockDto ToDto(Domain.Model.Dock.Dock dock)
     {
         return new DockDto
         {
-            // Extrai o valor primitivo do value object DockId
+            // Extracts the primitive value from DockId value object
             Id = dock.Id.Value,
-            // Extrai o valor string do value object DockName
+            // Extracts the string value from DockName value object
             Name = dock.Name.Name,
-            // Extrai o valor string do value object DockLocation
+            // Extracts the string value from DockLocation value object
             Location = dock.Location.Location,
-            // Extrai o valor double do value object DockLength
+            // Extracts the double value from DockLength value object
             Length = dock.Length.Length,
-            // Extrai o valor double do value object DockDepth
+            // Extracts the double value from DockDepth value object
             Depth = dock.Depth.Depth,
-            // Extrai o valor double do value object DockMaxDraft
+            // Extracts the double value from DockMaxDraft value object
             MaxDraft = dock.MaxDraft.MaxDraft,
-            // Converte a lista de entidades VesselType para DTOs usando o VesselTypeMapper
+            // Converts the list of VesselType entities to DTOs using VesselTypeMapper
             AllowedVesselTypes = dock.AllowedVesselTypes.AllowedTypes
                 .Select(vt => VesselTypeMapper.ToDto(vt))
                 .ToList(),
-            // Extrai o valor DateTime do value object DockCreatedTime
+            // Extracts the DateTime value from DockCreatedTime value object
             CreatedTime = dock.CreatedTime.CreatedTime,
-            // Extrai o valor DateTime do value object DockUpdatedTime
+            // Extracts the DateTime value from DockUpdatedTime value object
             UpdatedTime = dock.UpdatedTime.UpdatedTime
         };
     }
 
-    /// <summary>
-    /// Converte uma coleção de entidades Dock do domínio para uma coleção de DTOs
-    /// </summary>
-    /// <param name="docks">Coleção de entidades Dock do domínio</param>
-    /// <returns>Coleção de DTOs correspondentes</returns>
+    // Converts a collection of Dock entities from domain to a collection of DTOs
+    // param docks: Collection of domain Dock entities
+    // returns: Collection of corresponding DTOs
     public static IEnumerable<DockDto> ToDto(IEnumerable<Domain.Model.Dock.Dock> docks)
     {
-        // Aplica a conversão ToDto a cada elemento da coleção
+        // Applies ToDto conversion to each element in the collection
         return docks.Select(ToDto);
     }
 }

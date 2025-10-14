@@ -6,21 +6,17 @@ using DataModel.Model;
 
 namespace DataModel.Mapper;
 
-/// <summary>
-/// Mapper para conversão entre entidades Dock do domínio e DockDataModel da base de dados
-/// Gere a serialização/deserialização dos tipos de embarcação permitidos
-/// </summary>
+// Mapper for conversion between Dock domain entities and DockDataModel database models
+// Manages serialization/deserialization of allowed vessel types
 public static class DockMapper
 {
-    /// <summary>
-    /// Converte DockDataModel para entidade Dock do domínio (async devido à necessidade de carregar VesselTypes)
-    /// </summary>
+    // Converts DockDataModel to Dock domain entity (async due to need to load VesselTypes)
     public static async Task<Dock> ToDomainAsync(DockDataModel dataModel, IVesselTypeRepository vesselTypeRepository)
     {
-        // Deserializa os IDs dos tipos de embarcação
+        // Deserializes vessel type IDs
         var vesselTypeIds = JsonSerializer.Deserialize<List<int>>(dataModel.AllowedVesselTypeIds) ?? new List<int>();
         
-        // Carrega os tipos de embarcação da base de dados
+        // Loads vessel types from database
         var vesselTypes = new List<VesselType>();
         foreach (var id in vesselTypeIds)
         {
@@ -43,12 +39,10 @@ public static class DockMapper
         };
     }
 
-    /// <summary>
-    /// Converte entidade Dock do domínio para DockDataModel (para novos docks)
-    /// </summary>
+    // Converts Dock domain entity to DockDataModel (for new docks)
     public static DockDataModel ToDataModelForCreate(Dock dock)
     {
-        // Serializa os IDs dos tipos de embarcação para JSON
+        // Serializes vessel type IDs to JSON
         var vesselTypeIds = dock.AllowedVesselTypes.AllowedTypes.Select(vt => vt.Id.Value).ToList();
         
         return new DockDataModel
@@ -65,12 +59,10 @@ public static class DockMapper
         };
     }
 
-    /// <summary>
-    /// Converte entidade Dock do domínio para DockDataModel (para updates)
-    /// </summary>
+    // Converts Dock domain entity to DockDataModel (for updates)
     public static DockDataModel ToDataModel(Dock dock)
     {
-        // Serializa os IDs dos tipos de embarcação para JSON
+        // Serializes vessel type IDs to JSON
         var vesselTypeIds = dock.AllowedVesselTypes.AllowedTypes.Select(vt => vt.Id.Value).ToList();
         
         return new DockDataModel
@@ -87,9 +79,7 @@ public static class DockMapper
         };
     }
 
-    /// <summary>
-    /// Atualiza um DockDataModel existente com dados de uma entidade Dock
-    /// </summary>
+    // Updates an existing DockDataModel with data from a Dock entity
     public static void UpdateDataModel(DockDataModel dataModel, Dock dock)
     {
         var vesselTypeIds = dock.AllowedVesselTypes.AllowedTypes.Select(vt => vt.Id.Value).ToList();
@@ -101,6 +91,5 @@ public static class DockMapper
         dataModel.MaxDraft = dock.MaxDraft.MaxDraft;
         dataModel.AllowedVesselTypeIds = JsonSerializer.Serialize(vesselTypeIds);
         dataModel.UpdatedTime = dock.UpdatedTime.UpdatedTime;
-        // Não atualiza CreatedTime nem Id
     }
 }
