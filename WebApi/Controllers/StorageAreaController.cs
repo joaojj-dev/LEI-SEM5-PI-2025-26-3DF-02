@@ -84,7 +84,7 @@ namespace WebApi.Controllers
                 var success = _service.Delete(id);
                 if (!success)
                     return NotFound(new { error = "StorageArea not found." });
-                return NoContent(); // 204 OK sem corpo
+                return NoContent();
             }
             catch (Exception ex)
             {

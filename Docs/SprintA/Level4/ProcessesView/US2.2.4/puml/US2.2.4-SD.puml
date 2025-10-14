@@ -1,0 +1,71 @@
+@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US2.2.4 - Register and Update Storage Areas
+
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant "StorageAreaController" as Controller
+participant "StorageAreaService" as Service
+participant "StorageAreaFactory" as Factory
+participant "StorageAreaMapper" as Mapper
+participant "StorageAreaRepository" as Repository
+
+activate PAO
+    alt User wants to register a new Storage Area
+        PAO -> Controller : asks to register a new storage area
+        activate Controller
+        Controller -> Service : Register(dto)
+        activate Service
+        Service -> Mapper : ToDomain(dto)
+        activate Mapper
+        Mapper --> Service : new StorageArea
+        deactivate Mapper
+        Service -> Factory : NewStorageArea(name, type, location, maxCapacity, currentOccupancy, servedDocks, distancesToDocks, complementaryInfo)
+        activate Factory
+        Factory --> Service : storageArea
+        deactivate Factory
+        Service -> Repository : Add(storageArea)
+        activate Repository
+        Repository --> Service : storage area added
+        deactivate Repository
+        Service -> Mapper : ToDto(storageArea)
+        activate Mapper
+        Mapper --> Service : dto
+        deactivate Mapper
+        Service --> Controller : dto
+        deactivate Service
+        Controller --> PAO : displays operation success
+        deactivate Controller
+
+    else User wants to update a Storage Area
+        PAO -> Controller : asks to update a storage area
+        activate Controller
+        Controller -> Service : Update(id, dto)
+        activate Service
+        Service -> Repository : GetById(id)
+        activate Repository
+        Repository --> Service : storageArea
+        deactivate Repository
+        Service -> Mapper : ToDomain(dto)
+        activate Mapper
+        Mapper --> Service : StorageArea
+        deactivate Mapper
+        Service -> Repository : Update(updated)
+        activate Repository
+        Repository --> Service : storage area updated
+        deactivate Repository
+        Service -> Mapper : ToDto(updatedStorageArea)
+        activate Mapper
+        Mapper --> Service : dto
+        deactivate Mapper
+        Service --> Controller : dto
+        deactivate Service
+        Controller --> PAO : displays operation success
+        deactivate Controller
+    end
+@enduml
