@@ -22,10 +22,7 @@ US 2.2.1 - As a Port Authority Officer, I want to create and update vessel types
 
 > **Question:** And which are the max dimensions and cargo disposition for each type?  <br>
 > (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=652) <br>
-> **Answer:** Such dimensions are defined by the user, i.e., the Port Authority Officer.<br>
-> Some examples of vessel types are mentioned of the system description document.<br>
-> Moreover, it states that "The type of vessel determines the maximum number of rows, bays, and tiers, and therefore its maximum TEU capacity.". <br>
-(mentioned in specifications document)
+> **Answer:** Such dimensions are defined by the user, i.e., the Port Authority Officer.<br> Some examples of vessel types are mentioned of the system description document. Moreover, it states that "The type of vessel determines the maximum number of rows, bays, and tiers, and therefore its maximum TEU capacity." (mentioned in specifications document) <br>
 
 > **Question:** Nesta parte do enunciado - "The size, type, and cargo capacity of a vessel strongly influence its operational needs at the port, such as the length of  dock required, the number of STS cranes that can be engaged, and the volume of containers to be handled." <br>
 > Temos uma dúvida: qual é a diferença entre “cargo capacity” e “volume of containers”? A nossa percepção é que deveriam representar atributos distintos, mas não temos certeza. <br>
@@ -40,6 +37,15 @@ US 2.2.1 - As a Port Authority Officer, I want to create and update vessel types
 > (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=1039) <br>
 > **Answer:** I've already answered this before. <br>
 
+> **Question:** When you state "Vessel types must include attributes such as name, description, capacity, and operational constraints (e.g.: maximum number of rows, bays, and tiers).", is the description something general and always the same for each vessel type ? Or is it unique to each record ? <br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=1221) <br>
+> **Answer:** I'm not sure I understood the question. The "description" is the description of the vessel type being registered. A different vessel type has, naturally, a different description. But, this doesn't mean that descriptions of vessel types are unique. What is the doubt, here? <br>
+ 
+> **Question:** As stated in a previous question to the client, your response to the question "Can there be more than one vessel type with the same name?" was "No! Names are unique". Does this mean we can use the name as a business identifier for the Vessel Type or is there another concept to identify it? <br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=1198) <br>
+> **Answer:** Definitely, yes! <br> 
+
+// Dúvida: Dada a pergunta acima, para fazer update ao vessel type devo perguntar o id ou o nome? tendo em conta que o nome seria o id do vessel type.
 
 ### 1.2 Acceptance Criteria:
 

@@ -1,0 +1,115 @@
+﻿@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US2.2.1 - Create and update vessel types
+
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant "VesselTypeController" as Controller
+participant "VesselTypeService" as Service
+participant "VesselTypeFactory" as Factory
+participant "VesselTypeMapper" as Mapper
+participant "VesselTypeRepository" as Repository
+
+activate PAO
+
+PAO -> Controller : asks to create/update vessel type
+activate Controller
+
+Controller --> PAO : requests to choose an option (create or update)
+deactivate Controller
+
+PAO -> Controller : choose the option
+activate Controller
+
+alt if user choose create
+    Controller --> PAO : requests vessel type attributes (name, description, capacity, maxRows, maxBays, maxTiers, ...)
+    deactivate Controller
+
+    PAO -> Controller : provides the requested data (createVesselTypeDto)
+    activate Controller
+
+    Controller -> Service : CreateVesselType(createVesselTypeDto, errorMessages)
+    activate Service
+
+    Service -> Mapper : ToDomain(createVesselTypeDto)
+    activate Mapper
+    Mapper --> Service : vesselTypeData
+    deactivate Mapper
+
+    Service -> Factory : NewVesselType(name, description, capacity, maxRows, maxBays, maxTiers, ...)
+    activate Factory
+    Factory --> Service : vesselType
+    deactivate Factory
+
+    Service -> Repository : Add(vesselType)
+    activate Repository
+    Repository --> Service : vessel type added
+    deactivate Repository
+
+    Service -> Mapper : ToDto(vesselType)
+    activate Mapper
+    Mapper --> Service : vesselTypeDto
+    deactivate Mapper
+
+    Service --> Controller : vesselTypeDto
+    deactivate Service
+
+    Controller --> PAO : displays operation success (CreatedAtAction)
+    deactivate Controller
+
+else if user choose update
+    Controller --> PAO : requests name/description of the vessel type to update
+    deactivate Controller
+
+    PAO -> Controller : provides the requested data (id)
+    activate Controller
+
+    Controller --> PAO : requests new vessel type attributes (name, description, capacity, maxRows, maxBays, maxTiers, ...)
+    deactivate Controller
+
+    PAO -> Controller : provides the requested data (updateVesselTypeDto)
+    activate Controller
+
+    Controller -> Service : UpdateVesselType(id, updateVesselTypeDto, errorMessages)
+    activate Service
+
+    Service -> Repository : GetById(id)
+    activate Repository
+    Repository --> Service : vesselType
+    deactivate Repository
+
+    Service -> Mapper : ToDomain(updateVesselTypeDto)
+    activate Mapper
+    Mapper --> Service : updatedVesselTypeData
+    deactivate Mapper
+
+    Service -> "vesselType" : Update(name, description, capacity, maxRows, maxBays, maxTiers, ...)
+    activate "vesselType"
+    "vesselType" --> Service : attributes updated
+    deactivate "vesselType"
+
+    Service -> Repository : Update(vesselType)
+    activate Repository
+    Repository --> Service : vessel type updated
+    deactivate Repository
+
+    Service -> Mapper : ToDto(vesselType)
+    activate Mapper
+    Mapper --> Service : vesselTypeDto
+    deactivate Mapper
+
+    Service --> Controller : vesselTypeDto
+    deactivate Service
+
+    Controller --> PAO : displays operation success
+    deactivate Controller
+end
+
+deactivate PAO
+
+@enduml

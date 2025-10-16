@@ -1,0 +1,127 @@
+﻿@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+
+class VesselType {
+  +VesselTypeId Id
+  +VesselTypeName Name
+  +VesselTypeDescription Description
+  +Capacity Capacity
+  +MaxRows MaxNumberOfRows
+  +MaxBays MaxNumberOfBays
+  +MaxTiers MaxNumberOfTiers
+  +Size Size
+  +MinDockLength MinDockLength
+  +MaxSTSNumber MaxSTSNumber
+  +VolumeOfContainers VolumeOfContainers
+  +MaxTEUCapacity MaxTEUCapacity
+}
+
+class VesselTypeDto {
+  +int Id
+  +string Name
+  +string Description
+  +int Capacity
+  +int MaxNumberOfRows
+  +int MaxNumberOfBays
+  +int MaxNumberOfTiers
+  +double Size
+  +double MinDockLength
+  +int MaxSTSNumber
+  +double VolumeOfContainers
+  +int MaxTEUCapacity
+}
+
+class VesselTypeDataModel {
+  +int Id
+  +string Name
+  +string Description
+  +int Capacity
+  +int MaxRows
+  +int MaxBays
+  +int MaxTiers
+  +double Size
+  +double MinDockLength
+  +int MaxSTSNumber
+  +double VolumeOfContainers
+  +int MaxTEUCapacity
+}
+
+interface IVesselTypeRepository {
+  +VesselType GetById(int id)
+  +IEnumerable<VesselType> GetAll()
+  +IEnumerable<VesselType> FindByNameOrDescription(string name, string description)
+  +void Add(VesselType vt)
+  +void Update(VesselType vt)
+  +void Delete(VesselType vt)
+}
+
+class VesselTypeRepository {
+  -AbsanteeContext _context
+  +VesselTypeRepository(AbsanteeContext context)
+  +VesselType GetById(int id)
+  +IEnumerable<VesselType> GetAll()
+  +IEnumerable<VesselType> FindByNameOrDescription(string name, string description)
+  +void Add(VesselType vt)
+  +void Update(VesselType vt)
+  +void Delete(VesselType vt)
+}
+
+class VesselTypeMapper {
+  +VesselTypeDto ToDto(VesselType vt)
+  +VesselType UpdateDomain(VesselType vt, VesselTypeDto dto)
+  +VesselType ToDomainFromDto(VesselTypeDto dto)
+}
+
+class VesselTypeDataMapper {
+  +VesselType ToDomain(VesselTypeDataModel dm)
+  +VesselTypeDataModel ToDataModel(VesselType vt)
+}
+
+class VesselTypeFactory {
+  +VesselType NewVesselType(VesselTypeName name, VesselTypeDescription description, Capacity capacity,\n MaxRows maxNumberOfRows, MaxBays maxNumberOfBays, MaxTiers maxNumberOfTiers, Size size,\n MinDockLength minDockLength, MaxSTSNumber maxSTSNumber, VolumeOfContainers volumeOfContainers, MaxTEUCapacity maxTEUCapacity)
+}
+
+interface IVesselTypeService {
+  +VesselTypeDto RegisterVesselType(VesselTypeDto dto)
+  +VesselTypeDto UpdateVesselType(int id, VesselTypeDto dto)
+  +VesselTypeDto GetById(int id)
+  +IEnumerable<VesselTypeDto> Search(string name, string description)
+}
+
+class VesselTypeService {
+  +VesselTypeService(IVesselTypeRepository repo, VesselTypeMapper dtoMapper, VesselTypeDataMapper dataMapper, VesselTypeFactory factory)
+  +VesselTypeDto RegisterVesselType(VesselTypeDto dto)
+  +VesselTypeDto UpdateVesselType(int id, VesselTypeDto dto)
+  +VesselTypeDto GetById(int id)
+  +IEnumerable<VesselTypeDto> Search(string name, string description)
+}
+
+class VesselTypeController {
+  +VesselTypeDto RegisterVesselType(VesselTypeDto dto)
+  +VesselTypeDto UpdateVesselType(int id, VesselTypeDto dto)
+  +VesselTypeDto GetById(int id)
+  +IEnumerable<VesselTypeDto> Search(string name, string description)
+}
+
+VesselTypeRepository ..|> IVesselTypeRepository
+
+VesselTypeService --> IVesselTypeRepository
+VesselTypeService --> VesselTypeMapper
+VesselTypeService --> VesselTypeDataMapper
+VesselTypeService --> VesselTypeFactory
+
+VesselTypeController --> VesselTypeService
+
+VesselTypeMapper --> VesselType
+VesselTypeMapper --> VesselTypeDto
+
+VesselTypeDataMapper --> VesselType
+VesselTypeDataMapper --> VesselTypeDataModel
+
+VesselTypeFactory --> VesselType
+
+VesselTypeService ..|> IVesselTypeService
+@enduml

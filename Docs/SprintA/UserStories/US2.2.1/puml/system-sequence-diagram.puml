@@ -2,7 +2,7 @@
 skinparam monochrome true
 skinparam packageStyle rectangle
 skinparam shadowing false
-title System Sequence Diagram (SSD)
+title System Sequence Diagram (SSD) - US2.2.1 - Create and update vessel types
 
 autonumber
 
@@ -24,7 +24,7 @@ alt if user choose create
 
     activate System
 
-    System --> User : requests vessel type attributes (name, description, capacity, operational constraints)
+    System --> User : requests vessel type attributes (name, description, capacity, maxRows, maxBays, maxTiers, ...)
     deactivate System
 
     User -> System : provides the requested data
@@ -38,7 +38,7 @@ else if user choose update
 
     activate System
 
-    System --> User : requests new vessel type attributes (name, description, capacity, operational constraints)
+    System --> User : requests new vessel type attributes (name, description, capacity, maxRows, maxBays, maxTiers, ...)
     deactivate System
 
     User -> System : provides the requested data

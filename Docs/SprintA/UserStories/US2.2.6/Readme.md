@@ -14,6 +14,10 @@ US 2.2.6 - As a Port Authority Officer, I want to register and manage representa
 > (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=893) <br>
 > **Answer:** Most often, it is the contact information (email and phone). Other data like name and citizen ID can be updated too, but mainly due to user input mistakes. However, deactivation (and activation) may occur regularly. <br>
 
+> **Question:** Good morning, Does the Shipping Agent Representative's Citizen ID have to follow any specific format? Since all Shipping Agent Organizations' Tax Numbers must follow the formats for each european country (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=941), should the Citizen ID work the same way? <br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=1179) <br>
+> **Answer:** Definitely, yes. You are on the right path. <br>
+ 
 ### 1.2 Acceptance Criteria:
 
 * **AC1:** Each representative must be associated with exactly one shipping agent organization. <br>
