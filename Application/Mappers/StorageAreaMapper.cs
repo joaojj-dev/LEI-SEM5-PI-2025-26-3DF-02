@@ -10,7 +10,7 @@ namespace Application.Mappers
         {
             return new StorageArea
             {
-                Id = dto.Id,
+                Id = new SAid(dto.Id),
                 Name = new SAName(dto.Name),
                 Type = new StorageAreaType(dto.Type),
                 Location = new Location(dto.Location),
@@ -26,7 +26,7 @@ namespace Application.Mappers
         {
             return new StorageAreaDTO
             {
-                Id = domain.Id,
+                Id = domain.Id.Value,
                 Name = domain.Name.Value,
                 Type = domain.Type.Value,
                 Location = domain.Location.Value,

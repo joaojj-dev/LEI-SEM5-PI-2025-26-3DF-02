@@ -4,7 +4,7 @@ namespace Domain.IRepository;
 
 public interface IStorageAreaRepository
 {
-    StorageArea GetById(int id);
+    StorageArea GetById(SAid id);
     IEnumerable<StorageArea> GetAll();
     void Add(StorageArea area);
     void Update(StorageArea area);

@@ -2,7 +2,7 @@
 {
     public class StorageArea
     {
-        public int Id { get; set; }
+        public SAid Id { get; set; }
         public SAName Name { get; set; }
         public StorageAreaType Type { get; set; }
         public Location Location { get; set; }

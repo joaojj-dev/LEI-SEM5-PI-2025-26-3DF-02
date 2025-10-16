@@ -11,7 +11,7 @@ namespace DataModel.Mapper
         {
             return new StorageAreaDataModel
             {
-                Id = domain.Id,
+                Id = domain.Id.Value,
                 Name = domain.Name.Value,
                 Type = domain.Type.Value,
                 Location = domain.Location.Value,
@@ -27,7 +27,7 @@ namespace DataModel.Mapper
         {
             return new StorageArea
             {
-                Id = dataModel.Id,
+                Id = new SAid(dataModel.Id),
                 Name = new SAName(dataModel.Name),
                 Type = new StorageAreaType(dataModel.Type),
                 Location = new Location(dataModel.Location),

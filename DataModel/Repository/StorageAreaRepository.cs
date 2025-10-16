@@ -13,9 +13,9 @@ namespace DataModel.Repository
             _context = context;
         }
 
-        public StorageArea GetById(int id)
+        public StorageArea GetById(SAid id)
         {
-            var dataModel = _context.StorageAreas.Find(id);
+            var dataModel = _context.StorageAreas.Find(id.Value);
             if (dataModel == null)
                 return null;
 
@@ -38,7 +38,7 @@ namespace DataModel.Repository
 
         public void Update(StorageArea area)
         {
-            var existing = _context.StorageAreas.Find(area.Id);
+            var existing = _context.StorageAreas.Find(area.Id.Value);
             if (existing != null)
             {
                 existing.Name = area.Name.Value;
@@ -56,7 +56,7 @@ namespace DataModel.Repository
 
         public void Delete(StorageArea area)
         {
-            var existing = _context.StorageAreas.Find(area.Id);
+            var existing = _context.StorageAreas.Find(area.Id.Value);
             if (existing != null)
             {
                 _context.StorageAreas.Remove(existing);

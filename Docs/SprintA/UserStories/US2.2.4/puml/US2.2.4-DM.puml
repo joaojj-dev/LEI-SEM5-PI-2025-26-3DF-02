@@ -2,13 +2,24 @@
 
 package "Storage Area Aggregate" {
     entity "StorageArea" <<entity, root>>
-    class Id <<value>>
+    class SAid <<value>>
     class Location <<value>>
-    class Capacity <<value>>
+    class ComplementaryInfo <<value>>
+    class CurrentOccupancy <<value>>
+    class DistanceToDocks <<value>>
+    class MaxCapacity <<value>>
+    class SAName <<value>>
+    class ServedDocks <<value>>
+    class Type <<value>>
 
-    StorageArea "1" -down-> "1" Id
-    StorageArea "1" -down-> "1" Location
-    StorageArea "1" -down-> "1" Capacity
-}
+    StorageArea "1" --> "1" SAid : represents <
+    StorageArea "1" --> "1" Location : located >
+    StorageArea "1" --> "1" ComplementaryInfo : contains >
+    StorageArea "1" --> "1" CurrentOccupancy : characterized with >
+    StorageArea "1" --> "1" DistanceToDocks : has >
+    StorageArea "1" --> "1" MaxCapacity : defined by >
+    StorageArea "1" --> "1" SAName : contains >
+    StorageArea "1" --> "1" ServedDocks : served >
+    StorageArea "1" --> "1" Type : has >
 
 @enduml
