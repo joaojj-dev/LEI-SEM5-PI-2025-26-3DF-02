@@ -6,15 +6,25 @@ title US2.2.3 - Domain Model Excerpt
 package "Dock Aggregate" <<aggregate>> {
 
     entity Dock <<aggregate root>> {
-        + Id: DockId
-        + Name: DockName
-        + Location: DockLocation
-        + Length: DockLength
-        + Depth: DockDepth
-        + MaxDraft: DockMaxDraft
-        + AllowedVesselTypes: AllowedVesselTypes
-        + CreatedTime: DockCreatedTime
-        + UpdatedTime: DockUpdatedTime
+        + Id: DockId <<readonly>>
+        + Name: DockName <<readonly>>
+        + Location: DockLocation <<readonly>>
+        + Length: DockLength <<readonly>>
+        + Depth: DockDepth <<readonly>>
+        + MaxDraft: DockMaxDraft <<readonly>>
+        + AllowedVesselTypes: AllowedVesselTypes <<readonly>>
+        + CreatedTime: DockCreatedTime <<readonly>>
+        + UpdatedTime: DockUpdatedTime <<readonly>>
+        --
+        + Dock(id: DockId, name: DockName, location: DockLocation, ...)
+        --
+        + UpdateName(name: DockName): void
+        + UpdateLocation(location: DockLocation): void
+        + UpdateLength(length: DockLength): void
+        + UpdateDepth(depth: DockDepth): void
+        + UpdateMaxDraft(maxDraft: DockMaxDraft): void
+        + UpdateAllowedVesselTypes(types: AllowedVesselTypes): void
+        + Update(name: DockName, location: DockLocation, ...): void
     }
 
     object DockId <<value object>> {
@@ -124,7 +134,7 @@ VesselType *-- VesselTypeUpdatedTime : composed of
 ' Cross-aggregate reference
 AllowedVesselTypes --> VesselType : references *
 
-note top of Dock : Aggregate Root\nManages dock registration,\nupdates and vessel type constraints
+note top of Dock : Aggregate Root - IMMUTABLE\nProperties with private setters\nUpdates via methods that automatically\nupdate UpdatedTime timestamp\n\nFollows Domain-Driven Design:\n- Constructor ensures valid state\n- Update methods encapsulate business logic\n- UpdatedTime automatically managed
 note top of VesselType : Referenced Aggregate\nDefines vessel types that\ncan berth at docks
 note bottom of AllowedVesselTypes : Cross-aggregate reference\nMaintains list of permitted\nvessel types for this dock
 

@@ -63,7 +63,8 @@ DockRepo -> DB : SaveChangesAsync()
 DB --> DockRepo : Generated ID
 deactivate DB
 
-DockRepo -> DockRepo : dock.Id = new DockId(dataModel.Id)
+note right of DockRepo : Cannot update dock.Id here\nsince Dock is immutable.\nID will be correct when\nretrieved from database.
+
 DockRepo --> Service : void
 deactivate DockRepo
 
@@ -106,13 +107,11 @@ DockRepo --> Service : Dock
 deactivate DockRepo
 
 alt dock found
-    Service -> Service : dock.Name = new DockName(name)
-    Service -> Service : dock.Location = new DockLocation(location)
-    Service -> Service : dock.Length = new DockLength(length)
-    Service -> Service : dock.Depth = new DockDepth(depth)
-    Service -> Service : dock.MaxDraft = new DockMaxDraft(maxDraft)
-    Service -> Service : dock.AllowedVesselTypes = new AllowedVesselTypes(vesselTypes)
-    Service -> Service : dock.UpdatedTime = new DockUpdatedTime(DateTime.UtcNow)
+    note right of Service : Dock is IMMUTABLE\nUse Update method instead of\ndirect property assignment
+    
+    Service -> Service : dock.Update(\n  new DockName(name),\n  new DockLocation(location),\n  new DockLength(length),\n  new DockDepth(depth),\n  new DockMaxDraft(maxDraft),\n  new AllowedVesselTypes(vesselTypes)\n)
+    
+    note right of Service : Update method automatically\nupdates UpdatedTime timestamp
 
     Service -> DockRepo : Update(dock)
     activate DockRepo

@@ -42,31 +42,31 @@ package "Application.Services" {
 
 package "Application.DTO.Dock" {
     class CreateDockDto {
-        + Name: string {required}
-        + Location: string {required}
+        + Name: string {private set}
+        + Location: string {private set}
         + Length: double
         + Depth: double
         + MaxDraft: double
-        + AllowedVesselTypeIds: List<int> {required}
+        + AllowedVesselTypeIds: List<int> {private set}
     }
 
     class UpdateDockDto {
-        + Name: string {required}
-        + Location: string {required}
+        + Name: string {private set}
+        + Location: string {private set}
         + Length: double
         + Depth: double
         + MaxDraft: double
-        + AllowedVesselTypeIds: List<int> {required}
+        + AllowedVesselTypeIds: List<int> {private set}
     }
 
     class DockDto {
         + Id: int
-        + Name: string {required}
-        + Location: string {required}
+        + Name: string {private set}
+        + Location: string {private set}
         + Length: double
         + Depth: double
         + MaxDraft: double
-        + AllowedVesselTypes: List<VesselTypeDto> {required}
+        + AllowedVesselTypes: List<VesselTypeDto> {private set}
         + CreatedTime: DateTime
         + UpdatedTime: DateTime
     }
@@ -74,15 +74,25 @@ package "Application.DTO.Dock" {
 
 package "Domain.Model.Dock" {
     class Dock <<aggregate root>> {
-        + Id: DockId {required}
-        + Name: DockName {required}
-        + Location: DockLocation {required}
-        + Length: DockLength {required}
-        + Depth: DockDepth {required}
-        + MaxDraft: DockMaxDraft {required}
-        + AllowedVesselTypes: AllowedVesselTypes {required}
-        + CreatedTime: DockCreatedTime {required}
-        + UpdatedTime: DockUpdatedTime {required}
+        + Id: DockId {private set}
+        + Name: DockName {private set}
+        + Location: DockLocation {private set}
+        + Length: DockLength {private set}
+        + Depth: DockDepth {private set}
+        + MaxDraft: DockMaxDraft {private set}
+        + AllowedVesselTypes: AllowedVesselTypes {private set}
+        + CreatedTime: DockCreatedTime {private set}
+        + UpdatedTime: DockUpdatedTime {private set}
+        --
+        + Dock(id: DockId, name: DockName, location: DockLocation, length: DockLength, depth: DockDepth, maxDraft: DockMaxDraft, allowedVesselTypes: AllowedVesselTypes)
+        --
+        + UpdateName(name: DockName): void
+        + UpdateLocation(location: DockLocation): void
+        + UpdateLength(length: DockLength): void
+        + UpdateDepth(depth: DockDepth): void
+        + UpdateMaxDraft(maxDraft: DockMaxDraft): void
+        + UpdateAllowedVesselTypes(types: AllowedVesselTypes): void
+        + Update(name: DockName, location: DockLocation, length: DockLength, depth: DockDepth, maxDraft: DockMaxDraft, allowedVesselTypes: AllowedVesselTypes): void
     }
 
     class DockId <<value object>> {
