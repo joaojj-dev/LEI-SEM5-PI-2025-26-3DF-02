@@ -1,11 +1,10 @@
 ﻿using Application.DTO;
 using Domain.IRepository;
-using Domain.Model;
 using Application.Mappers;
 
 namespace Application.Services
 {
-    public class StorageAreaService: IStorageAreaService
+    public class StorageAreaService : IStorageAreaService
     {
         private readonly IStorageAreaRepository _repository;
         public StorageAreaService(IStorageAreaRepository repository)
@@ -15,6 +14,7 @@ namespace Application.Services
 
         public StorageAreaDTO Register(StorageAreaDTO dto)
         {
+            // Validações
             if (string.IsNullOrWhiteSpace(dto.Name) || dto.Name.Length > 50)
                 throw new ArgumentException("Name is required and cannot exceed 50 characters.");
 
@@ -32,7 +32,7 @@ namespace Application.Services
 
             if (dto.CurrentOccupancy > dto.MaxCapacity)
                 throw new ArgumentException("CurrentOccupancy cannot exceed MaxCapacity.");
-            
+
             if (dto.ServedDocks == null || dto.ServedDocks.Count == 0)
                 throw new ArgumentException("At least one served dock must be specified.");
 
@@ -48,7 +48,7 @@ namespace Application.Services
                 if (!dto.DistancesToDocks.ContainsKey(key))
                     throw new ArgumentException($"Distance for dock '{key}' must be provided.");
             }
-            
+
             var domain = StorageAreaMapper.ToDomain(dto);
 
             _repository.Add(domain);
@@ -62,10 +62,11 @@ namespace Application.Services
             var existing = _repository.GetById(id);
             if (existing == null)
                 throw new ArgumentException("Storage area not found.");
-            
+
             if (dto.Id != id)
                 throw new ArgumentException("ID of the storage area cannot be changed.");
-            
+
+            // Repete as validações do Register
             if (string.IsNullOrWhiteSpace(dto.Name) || dto.Name.Length > 50)
                 throw new ArgumentException("Name is required and cannot exceed 50 characters.");
 
@@ -99,7 +100,7 @@ namespace Application.Services
                 if (!dto.DistancesToDocks.ContainsKey(key))
                     throw new ArgumentException($"Distance for dock '{key}' must be provided.");
             }
-            
+
             var updated = StorageAreaMapper.ToDomain(dto);
             updated.Id = id;
 
@@ -107,7 +108,7 @@ namespace Application.Services
 
             return dto;
         }
-        
+
         public IEnumerable<StorageAreaDTO> GetAll()
         {
             return _repository.GetAll()
@@ -122,7 +123,7 @@ namespace Application.Services
 
             return StorageAreaMapper.ToDTO(area);
         }
-        
+
         public bool Delete(int id)
         {
             var existing = _repository.GetById(id);
@@ -132,6 +133,5 @@ namespace Application.Services
             _repository.Delete(existing);
             return true;
         }
-
     }
 }

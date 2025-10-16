@@ -3,7 +3,6 @@ using System;
 using DataModel.Repository;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
@@ -12,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DataModel.Migrations
 {
     [DbContext(typeof(AbsanteeContext))]
-    [Migration("20251009165520_ConfigureDockIdAutoIncrement")]
-    partial class ConfigureDockIdAutoIncrement
+    [Migration("20251016161456_UpdateSA")]
+    partial class UpdateSA
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -68,10 +67,7 @@ namespace DataModel.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER")
-                        .HasAnnotation("SqlServer:IdentityIncrement", 1)
-                        .HasAnnotation("SqlServer:IdentitySeed", 1L)
-                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("AllowedVesselTypeIds")
                         .IsRequired()
@@ -107,32 +103,78 @@ namespace DataModel.Migrations
                     b.ToTable("Docks");
                 });
 
-            modelBuilder.Entity("DataModel.Model.VesselDataModel", b =>
+            modelBuilder.Entity("DataModel.Model.Representative.RepresentativeDataModel", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("ImoNumber")
+                    b.Property<string>("CitizenId")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Operator")
+                    b.Property<string>("Nationality")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("VesselTypeId")
-                        .HasColumnType("INTEGER");
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("VesselTypeId");
+                    b.ToTable("Representative");
+                });
 
-                    b.ToTable("Vessels");
+            modelBuilder.Entity("DataModel.Model.StorageAreaDataModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ComplementaryInfo")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CurrentOccupancy")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("DistancesToDocks")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("MaxCapacity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ServedDocks")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("StorageAreas");
                 });
 
             modelBuilder.Entity("DataModel.Model.VesselTypeDataModel", b =>
@@ -183,6 +225,34 @@ namespace DataModel.Migrations
                     b.ToTable("VesselTypes");
                 });
 
+            modelBuilder.Entity("VesselDataModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ImoNumber")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Operator")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VesselTypeId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VesselTypeId");
+
+                    b.ToTable("Vessels");
+                });
+
             modelBuilder.Entity("DataModel.Model.ColaboratorDataModel", b =>
                 {
                     b.HasOne("DataModel.Model.AddressDataModel", "Address")
@@ -194,7 +264,7 @@ namespace DataModel.Migrations
                     b.Navigation("Address");
                 });
 
-            modelBuilder.Entity("DataModel.Model.VesselDataModel", b =>
+            modelBuilder.Entity("VesselDataModel", b =>
                 {
                     b.HasOne("DataModel.Model.VesselTypeDataModel", "VesselType")
                         .WithMany()

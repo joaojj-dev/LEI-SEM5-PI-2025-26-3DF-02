@@ -1,6 +1,6 @@
 ﻿using DataModel.Mapper;
 using Domain.IRepository;
-using Domain.Model;
+using Domain.Model.StorageArea;
 using Newtonsoft.Json;
 
 namespace DataModel.Repository
@@ -22,11 +22,10 @@ namespace DataModel.Repository
             return StorageAreaMapper.ToDomain(dataModel);
         }
 
-
         public IEnumerable<StorageArea> GetAll()
         {
             return _context.StorageAreas
-                .Select( StorageAreaMapper.ToDomain)
+                .Select(StorageAreaMapper.ToDomain)
                 .ToList();
         }
 
@@ -42,20 +41,19 @@ namespace DataModel.Repository
             var existing = _context.StorageAreas.Find(area.Id);
             if (existing != null)
             {
-                existing.Name = area.Name;
-                existing.Type = area.Type;
-                existing.Location = area.Location;
-                existing.MaxCapacity = area.MaxCapacity;
-                existing.CurrentOccupancy = area.CurrentOccupancy;
-                existing.ServedDocks = JsonConvert.SerializeObject(area.ServedDocks);
-                existing.DistancesToDocks = JsonConvert.SerializeObject(area.DistancesToDocks);
-                existing.ComplementaryInfo = area.ComplementaryInfo;
+                existing.Name = area.Name.Value;
+                existing.Type = area.Type.Value;
+                existing.Location = area.Location.Value;
+                existing.MaxCapacity = area.MaxCapacity.Value;
+                existing.CurrentOccupancy = area.CurrentOccupancy.Value;
+                existing.ServedDocks = JsonConvert.SerializeObject(area.ServedDocks.Value);
+                existing.DistancesToDocks = JsonConvert.SerializeObject(area.DistancesToDocks.Value);
+                existing.ComplementaryInfo = area.ComplementaryInfo.Value;
 
                 _context.SaveChanges();
             }
-
         }
-        
+
         public void Delete(StorageArea area)
         {
             var existing = _context.StorageAreas.Find(area.Id);
@@ -65,6 +63,5 @@ namespace DataModel.Repository
                 _context.SaveChanges();
             }
         }
-
     }
 }

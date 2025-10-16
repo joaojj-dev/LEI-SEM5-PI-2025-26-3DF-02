@@ -174,34 +174,6 @@ namespace DataModel.Migrations
                     b.ToTable("StorageAreas");
                 });
 
-            modelBuilder.Entity("DataModel.Model.VesselDataModel", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("ImoNumber")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Operator")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("VesselTypeId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("VesselTypeId");
-
-                    b.ToTable("Vessels");
-                });
-
             modelBuilder.Entity("DataModel.Model.VesselTypeDataModel", b =>
                 {
                     b.Property<int>("Id")
@@ -250,6 +222,34 @@ namespace DataModel.Migrations
                     b.ToTable("VesselTypes");
                 });
 
+            modelBuilder.Entity("VesselDataModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ImoNumber")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Operator")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VesselTypeId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VesselTypeId");
+
+                    b.ToTable("Vessels");
+                });
+
             modelBuilder.Entity("DataModel.Model.ColaboratorDataModel", b =>
                 {
                     b.HasOne("DataModel.Model.AddressDataModel", "Address")
@@ -261,7 +261,7 @@ namespace DataModel.Migrations
                     b.Navigation("Address");
                 });
 
-            modelBuilder.Entity("DataModel.Model.VesselDataModel", b =>
+            modelBuilder.Entity("VesselDataModel", b =>
                 {
                     b.HasOne("DataModel.Model.VesselTypeDataModel", "VesselType")
                         .WithMany()

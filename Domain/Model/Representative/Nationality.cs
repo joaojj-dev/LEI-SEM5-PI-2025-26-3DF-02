@@ -2,7 +2,7 @@
 
 public class Nationality
 {
-    public string Value { get; }
+    public string Value { get; private set;}
     public Nationality(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -11,6 +11,7 @@ public class Nationality
             throw new ArgumentException("Nationality is too long.");
         Value = value;
     }
+    private Nationality() { }
     public override bool Equals(object? obj) => obj is Nationality other && Value == other.Value;
     public override int GetHashCode() => Value.GetHashCode();
     public override string ToString() => Value;

@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTO
 {
@@ -18,4 +17,3 @@ namespace Application.DTO
         public string ComplementaryInfo { get; set; }
     }
 }
-

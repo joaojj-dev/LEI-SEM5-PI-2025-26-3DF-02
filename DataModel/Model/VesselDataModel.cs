@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿/*using System.ComponentModel.DataAnnotations;
 using DataModel.Model;
 
 public class VesselDataModel
@@ -20,4 +20,4 @@ public class VesselDataModel
 
     [Required]
     public string Operator { get; set; } = string.Empty;
-}
+}*/

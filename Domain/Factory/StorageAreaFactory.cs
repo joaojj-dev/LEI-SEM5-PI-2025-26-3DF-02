@@ -1,19 +1,19 @@
 ﻿using Domain.Model;
-using System.Collections.Generic;
+using Domain.Model.StorageArea;
 
 namespace Domain.Factory
 {
     public class StorageAreaFactory : IStorageAreaFactory
     {
         public StorageArea NewStorageArea(
-            string name,
-            string type,
-            string location,
-            int maxCapacity,
-            int currentOccupancy,
-            List<int> servedDocks,
-            Dictionary<string, double> distancesToDocks,
-            string complementaryInfo)
+            SAName name,
+            StorageAreaType type,
+            Location location,
+            MaxCapacity maxCapacity,
+            CurrentOccupancy currentOccupancy,
+            ServedDocks servedDocks,
+            DistancesToDocks distancesToDocks,
+            ComplementaryInfo complementaryInfo)
         {
             return new StorageArea
             {

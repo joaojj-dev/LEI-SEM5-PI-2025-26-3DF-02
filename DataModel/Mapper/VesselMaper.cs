@@ -1,4 +1,4 @@
-﻿using DataModel.Model;
+﻿/*using DataModel.Model;
 using Domain.Model.Vessel;
 using DataModel.Mapper;
 
@@ -35,4 +35,4 @@ namespace DataModel.Mapper
         }
 
     }
-}
+}*/

@@ -4,7 +4,7 @@ namespace Domain.Model;
 
 public class Email
 {
-    public string Value { get; }
+    public string Value { get; private set;}
     public Email(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -15,6 +15,7 @@ public class Email
             throw new ArgumentException("Invalid email format.");
         Value = value;
     }
+    private Email() { }
     public override bool Equals(object? obj) => obj is Email other && Value == other.Value;
     public override int GetHashCode() => Value.GetHashCode();
     public override string ToString() => Value;

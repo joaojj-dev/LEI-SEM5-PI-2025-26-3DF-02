@@ -1,5 +1,6 @@
 ﻿using Application.DTO;
 using Domain.Model;
+using Domain.Model.StorageArea;
 
 namespace Application.Mappers
 {
@@ -10,14 +11,14 @@ namespace Application.Mappers
             return new StorageArea
             {
                 Id = dto.Id,
-                Name = dto.Name,
-                Type = dto.Type,
-                Location = dto.Location,
-                MaxCapacity = dto.MaxCapacity,
-                CurrentOccupancy = dto.CurrentOccupancy,
-                ServedDocks = dto.ServedDocks,
-                DistancesToDocks = dto.DistancesToDocks,
-                ComplementaryInfo = dto.ComplementaryInfo
+                Name = new SAName(dto.Name),
+                Type = new StorageAreaType(dto.Type),
+                Location = new Location(dto.Location),
+                MaxCapacity = new MaxCapacity(dto.MaxCapacity),
+                CurrentOccupancy = new CurrentOccupancy(dto.CurrentOccupancy, dto.MaxCapacity),
+                ServedDocks = new ServedDocks(dto.ServedDocks),
+                DistancesToDocks = new DistancesToDocks(dto.DistancesToDocks),
+                ComplementaryInfo = new ComplementaryInfo(dto.ComplementaryInfo)
             };
         }
 
@@ -26,14 +27,14 @@ namespace Application.Mappers
             return new StorageAreaDTO
             {
                 Id = domain.Id,
-                Name = domain.Name,
-                Type = domain.Type,
-                Location = domain.Location,
-                MaxCapacity = domain.MaxCapacity,
-                CurrentOccupancy = domain.CurrentOccupancy,
-                ServedDocks = domain.ServedDocks,
-                DistancesToDocks = domain.DistancesToDocks,
-                ComplementaryInfo = domain.ComplementaryInfo
+                Name = domain.Name.Value,
+                Type = domain.Type.Value,
+                Location = domain.Location.Value,
+                MaxCapacity = domain.MaxCapacity.Value,
+                CurrentOccupancy = domain.CurrentOccupancy.Value,
+                ServedDocks = domain.ServedDocks.Value,
+                DistancesToDocks = domain.DistancesToDocks.Value,
+                ComplementaryInfo = domain.ComplementaryInfo.Value
             };
         }
     }

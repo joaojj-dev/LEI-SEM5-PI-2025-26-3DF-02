@@ -2,7 +2,7 @@
 
 public class CitizenId
 {
-    public string Value { get; }
+    public string Value { get; private set; }
     public CitizenId(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -11,6 +11,8 @@ public class CitizenId
             throw new ArgumentException("CitizenId is too long.");
         Value = value;
     }
+    
+    private CitizenId() { }
     
     public override bool Equals(object? obj) => obj is CitizenId other && Value == other.Value;
     

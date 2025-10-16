@@ -49,14 +49,14 @@ builder.Services.AddTransient<IDockService, DockService>();
 // ===============================
 // 🚢 Vessel Services (adicionados agora)
 // ===============================
-builder.Services.AddScoped<IVesselRepository, VesselRepository>();
+/*builder.Services.AddScoped<IVesselRepository, VesselRepository>();
 builder.Services.AddScoped<IVesselFactory, VesselFactory>();
-builder.Services.AddScoped<IVesselService, VesselService>();
+builder.Services.AddScoped<IVesselService, VesselService>();*/
 
 // StorageArea services
 builder.Services.AddTransient<IStorageAreaRepository, StorageAreaRepository>();
 builder.Services.AddTransient<IStorageAreaService, StorageAreaService>();
-
+builder.Services.AddScoped<IStorageAreaFactory, StorageAreaFactory>();
 // ===============================
 // 🔹 Representative Services
 // ===============================

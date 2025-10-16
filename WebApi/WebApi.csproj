@@ -24,4 +24,7 @@
     <ProjectReference Include="..\DataModel\DataModel.csproj" />
     <ProjectReference Include="..\Application\Application.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Remove="AbsanteeDB.sqlite" />
+  </ItemGroup>
 </Project>

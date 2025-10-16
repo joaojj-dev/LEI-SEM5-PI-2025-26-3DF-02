@@ -12,7 +12,7 @@ public class AbsanteeContext : DbContext
 {
 	protected readonly IConfiguration Configuration;
 
-	//public AbsanteeContext() {}
+	public AbsanteeContext() {}
 	public AbsanteeContext(DbContextOptions<AbsanteeContext> options)
 		: base(options)
 	{
@@ -23,10 +23,10 @@ public class AbsanteeContext : DbContext
 	public virtual DbSet<AddressDataModel> Address { get; set; } = null!;
 	public virtual DbSet<VesselTypeDataModel> VesselTypes { get; set; } = null!;
 	public virtual DbSet<DockDataModel> Docks { get; set; } = null!;
-	public virtual DbSet<VesselDataModel> Vessels { get; set; } = null!;
+	//public virtual DbSet<VesselDataModel> Vessels { get; set; } = null!;
 	public virtual DbSet<StorageAreaDataModel> StorageAreas { get; set; } = null!;
 	public virtual DbSet<RepresentativeDataModel> Representative { get; set; } = null!;
-	public virtual DbSet<OrganizationDataModel> Organizations { get; set; } = null!;
+	//public virtual DbSet<OrganizationDataModel> Organizations { get; set; } = null!;
 
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
