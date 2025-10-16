@@ -108,10 +108,12 @@ namespace DataModel.Migrations
 
                     b.Property<string>("CitizenId")
                         .IsRequired()
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Email")
                         .IsRequired()
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("IsActive")
@@ -119,6 +121,7 @@ namespace DataModel.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Nationality")
@@ -127,9 +130,19 @@ namespace DataModel.Migrations
 
                     b.Property<string>("Phone")
                         .IsRequired()
+                        .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CitizenId")
+                        .IsUnique();
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("Name")
+                        .IsUnique();
 
                     b.ToTable("Representative");
                 });
@@ -222,34 +235,6 @@ namespace DataModel.Migrations
                     b.ToTable("VesselTypes");
                 });
 
-            modelBuilder.Entity("VesselDataModel", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("ImoNumber")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Operator")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("VesselTypeId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("VesselTypeId");
-
-                    b.ToTable("Vessels");
-                });
-
             modelBuilder.Entity("DataModel.Model.ColaboratorDataModel", b =>
                 {
                     b.HasOne("DataModel.Model.AddressDataModel", "Address")
@@ -259,17 +244,6 @@ namespace DataModel.Migrations
                         .IsRequired();
 
                     b.Navigation("Address");
-                });
-
-            modelBuilder.Entity("VesselDataModel", b =>
-                {
-                    b.HasOne("DataModel.Model.VesselTypeDataModel", "VesselType")
-                        .WithMany()
-                        .HasForeignKey("VesselTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("VesselType");
                 });
 #pragma warning restore 612, 618
         }

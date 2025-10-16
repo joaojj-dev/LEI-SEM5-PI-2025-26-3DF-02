@@ -61,6 +61,21 @@ public class AbsanteeContext : DbContext
 			entity.Property(e => e.CreatedTime).IsRequired();
 			entity.Property(e => e.UpdatedTime).IsRequired();
 		});
+		
+		// Configuração para RepresentativeDataModel
+		modelBuilder.Entity<RepresentativeDataModel>(entity =>
+		{
+			entity.HasKey(e => e.Id);
+			entity.Property(e => e.Name).HasMaxLength(200).IsRequired();
+			entity.Property(e => e.Email).HasMaxLength(200).IsRequired();
+			entity.Property(e => e.Phone).HasMaxLength(20).IsRequired();
+			entity.Property(e => e.CitizenId).HasMaxLength(50).IsRequired();
+    
+			entity.HasIndex(e => e.Email).IsUnique();
+			entity.HasIndex(e => e.Name).IsUnique();
+			entity.HasIndex(e => e.CitizenId).IsUnique();
+		});
+
 
 		// necessário se Domain.Model.Colaborator fosse usado para persistência, e se pretendesse que os atributos/propriedades fossem privadas
 

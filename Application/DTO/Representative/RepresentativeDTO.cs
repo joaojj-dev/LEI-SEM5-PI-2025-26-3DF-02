@@ -6,7 +6,7 @@
         string CitizenId,
         string Nationality,
         string Email,
-        long? Phone,
+        string Phone,
         bool IsActive
     );
 
@@ -15,7 +15,7 @@
         string CitizenId,
         string Nationality,
         string Email,
-        long? Phone,
+        string Phone,
         bool IsActive = true
     );
 
@@ -24,7 +24,7 @@
         string CitizenId,
         string Nationality,
         string Email,
-        long? Phone,
+        string Phone,
         bool IsActive
     );
 }

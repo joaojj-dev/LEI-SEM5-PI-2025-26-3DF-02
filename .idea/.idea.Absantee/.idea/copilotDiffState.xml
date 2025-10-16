@@ -3,15 +3,6 @@
   <component name="CopilotDiffPersistence">
     <option name="pendingDiffs">
       <map>
-        <entry key="$PROJECT_DIR$/Application/DTO/Representative/RepresentativeDTO.cs">
-          <value>
-            <PendingDiffInfo>
-              <option name="filePath" value="$PROJECT_DIR$/Application/DTO/Representative/RepresentativeDTO.cs" />
-              <option name="originalContent" value="namespace Application.DTO.Representative&#10;{&#10;    public record RepresentativeDTO(&#10;        long Id,&#10;        string Name,&#10;        string CitizenId,&#10;        string Nationality,&#10;        string Email,&#10;        long? Phone,&#10;        bool IsActive&#10;    );&#10;&#10;    public record CreateRepresentativeDTO(&#10;        string Name,&#10;        string CitizenId,&#10;        string Nationality,&#10;        string Email,&#10;        long? Phone,&#10;        bool IsActive = true&#10;    );&#10;&#10;    public record UpdateRepresentativeDTO(&#10;        string Name,&#10;        string CitizenId,&#10;        string Nationality,&#10;        string Email,&#10;        long? Phone,&#10;        bool IsActive&#10;    );&#10;}&#10;" />
-              <option name="updatedContent" value="namespace Application.DTO.Representative&#10;{&#10;    public record RepresentativeDTO(&#10;        long Id,&#10;        string Name,&#10;        string CitizenId,&#10;        string Nationality,&#10;        string Email,&#10;        long? Phone,&#10;        bool IsActive&#10;    );&#10;&#10;    public record CreateRepresentativeDTO(&#10;        string Name,&#10;        string CitizenId,&#10;        string Nationality,&#10;        string Email,&#10;        long? Phone,&#10;        bool IsActive = true&#10;    );&#10;&#10;    public record UpdateRepresentativeDTO(&#10;        string Name,&#10;        string CitizenId,&#10;        string Nationality,&#10;        string Email,&#10;        long? Phone,&#10;        bool IsActive&#10;    );&#10;}" />
-            </PendingDiffInfo>
-          </value>
-        </entry>
         <entry key="$PROJECT_DIR$/Domain/Model/Representative/Representative.cs">
           <value>
             <PendingDiffInfo>

@@ -8,16 +8,13 @@ namespace Application.Mappers
         // Domain to DTO conversion
         public static RepresentativeDTO ToDTO(Representative rep)
         {
-            long? phoneLong = null;
-            if (long.TryParse(rep.Phone.Value, out var parsed))
-                phoneLong = parsed;
             return new RepresentativeDTO(
                 rep.Id,
                 rep.Name.Value,
                 rep.CitizenId.Value,
                 rep.Nationality.Value,
                 rep.Email.Value,
-                phoneLong,
+                rep.Phone.Value,
                 rep.IsActive
             );
         }
@@ -32,7 +29,7 @@ namespace Application.Mappers
                 CitizenId = new CitizenId(dto.CitizenId),
                 Nationality = new Nationality(dto.Nationality),
                 Email = new Email(dto.Email),
-                Phone = new Phone(dto.Phone?.ToString() ?? string.Empty),
+                Phone = new Phone(dto.Phone),
                 IsActive = dto.IsActive
             };
         }
@@ -47,7 +44,7 @@ namespace Application.Mappers
                 CitizenId = new CitizenId(dto.CitizenId),
                 Nationality = new Nationality(dto.Nationality),
                 Email = new Email(dto.Email),
-                Phone = new Phone(dto.Phone?.ToString() ?? string.Empty),
+                Phone = new Phone(dto.Phone),
                 IsActive = dto.IsActive
             };
         }
@@ -62,7 +59,7 @@ namespace Application.Mappers
                 CitizenId = new CitizenId(dto.CitizenId),
                 Nationality = new Nationality(dto.Nationality),
                 Email = new Email(dto.Email),
-                Phone = new Phone(dto.Phone?.ToString() ?? string.Empty),
+                Phone = new Phone(dto.Phone),
                 IsActive = dto.IsActive
             };
         }
