@@ -57,7 +57,6 @@ namespace Application.Services
 
             // 🔹 Cria o Vessel com um VesselType válido
             var vessel = _vesselFactory.NewVessel(dto.ImoNumber, dto.Name, vesselType, dto.Operator);
-            vessel.Length = dto.Length;
 
             await _vesselRepository.RegisterVessel(vessel);
             return VesselMapper.ToDto(vessel);
@@ -67,6 +66,7 @@ namespace Application.Services
 
         public async Task<bool> UpdateVessel(int id, UpdateVesselDto dto, List<string> errorMessages)
         {
+            // Busca o Vessel existente pelo Id via Repository
             var vessels = await _vesselRepository.SearchVessels(null, null, null);
             var vessel = vessels.FirstOrDefault(v => v.Id == id);
 
@@ -76,12 +76,28 @@ namespace Application.Services
                 return false;
             }
 
-            // Atualiza dados simples
-            vessel.Length = dto.Length;
+            // Busca VesselType válido
+            var vesselTypes = await _vesselTypeRepository.GetVesselTypes();
+            var vesselType = vesselTypes.FirstOrDefault(vt => vt.Name == dto.Type);
+            if (vesselType == null)
+            {
+                errorMessages.Add($"VesselType '{dto.Type}' não encontrado.");
+                return false;
+            }
+
+            // Atualiza campos no Domain
+            vessel.UpdateName(dto.Name);
+            vessel.UpdateOperator(dto.Operator);
+            vessel.UpdateVesselType(vesselType);
+
+
+            // Chama Repository para atualizar no banco
             await _vesselRepository.UpdateVessel(vessel);
 
             return true;
         }
+
+
 
         public async Task<bool> VesselExists(string name)
         {

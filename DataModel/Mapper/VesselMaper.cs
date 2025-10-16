@@ -13,11 +13,11 @@ namespace DataModel.Mapper
                 dataModel.Name,
                 VesselTypeMapper.ToDomain(dataModel.VesselType!),
                 dataModel.Operator
+                
             );
 
             // Atualiza Id para que o Domain tenha o valor correto
             vessel.SetId(dataModel.Id); 
-            
             return vessel;
         }
 
@@ -30,7 +30,7 @@ namespace DataModel.Mapper
                 ImoNumber = domain.ImoNumber,
                 Name = domain.Name,
                 VesselTypeId = domain.VesselType.Id!.Value,
-                Operator = domain.Operator,
+                Operator = domain.Operator
             };
         }
 

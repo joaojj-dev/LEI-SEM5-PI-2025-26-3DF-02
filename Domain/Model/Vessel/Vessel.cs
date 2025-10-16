@@ -9,7 +9,6 @@ namespace Domain.Model.Vessel
         public string Name { get; private set; }
         public VesselType.VesselType VesselType { get; private set; }
         public string Operator { get; private set; }
-        public double Length { get; set; }
 
         public Vessel(string imoNumber, string name, VesselType.VesselType vesselType, string operatorName)
         {
@@ -20,5 +19,8 @@ namespace Domain.Model.Vessel
         }
         public void SetId(int id) => Id = id;
         private Vessel() { } 
+        public void UpdateName(string name) => Name = name;
+        public void UpdateOperator(string operatorName) => Operator = operatorName;
+        public void UpdateVesselType(VesselType.VesselType vesselType) => VesselType = vesselType;
     }
 }

@@ -12,7 +12,6 @@
                 vessel.Id, 
                 vessel.Name,
                 vessel.VesselType?.Name ?? string.Empty,
-                vessel.Length,
                 vessel.Operator
             );
         }
@@ -31,7 +30,7 @@
                 dto.Operator
             );
 
-            vessel.Length = dto.Length;
+           
             return vessel;
         }
     }
