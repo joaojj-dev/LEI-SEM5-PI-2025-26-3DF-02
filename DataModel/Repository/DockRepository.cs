@@ -58,9 +58,9 @@ public class DockRepository : GenericRepository<Dock>, IDockRepository
         var dataModel = DockMapper.ToDataModelForCreate(dock);
         _context.Docks.Add(dataModel);
         await _context.SaveChangesAsync();
-
-        // Atualiza o ID da entidade domain com o ID gerado pela base de dados
-        dock.Id = new DockId(dataModel.Id);
+        
+        // Note: Cannot update dock.Id here since Dock is now immutable
+        // The ID will be correct when the dock is retrieved from the database
     }
 
     /// <summary>

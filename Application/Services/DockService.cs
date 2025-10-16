@@ -59,13 +59,17 @@ public class DockService : IDockService
         var dock = await _dockRepository.GetById(new DockId(id));
         if (dock == null)
             throw new ArgumentException("Dock not found");
-        dock.Name = new DockName(name);
-        dock.Location = new DockLocation(location);
-        dock.Length = new DockLength(length);
-        dock.Depth = new DockDepth(depth);
-        dock.MaxDraft = new DockMaxDraft(maxDraft);
-        dock.AllowedVesselTypes = new AllowedVesselTypes(vesselTypes);
-        dock.UpdatedTime = new DockUpdatedTime(DateTime.UtcNow);
+        
+        // Use the Update method from Dock class which automatically updates the UpdatedTime
+        dock.Update(
+            new DockName(name),
+            new DockLocation(location),
+            new DockLength(length),
+            new DockDepth(depth),
+            new DockMaxDraft(maxDraft),
+            new AllowedVesselTypes(vesselTypes)
+        );
+        
         await _dockRepository.Update(dock);
         return dock;
     }

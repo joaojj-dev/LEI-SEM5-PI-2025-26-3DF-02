@@ -25,18 +25,18 @@ public static class DockMapper
                 vesselTypes.Add(vesselType);
         }
 
-        return new Dock
-        {
-            Id = new DockId(dataModel.Id),
-            Name = new DockName(dataModel.Name),
-            Location = new DockLocation(dataModel.Location),
-            Length = new DockLength(dataModel.Length),
-            Depth = new DockDepth(dataModel.Depth),
-            MaxDraft = new DockMaxDraft(dataModel.MaxDraft),
-            AllowedVesselTypes = new AllowedVesselTypes(vesselTypes),
-            CreatedTime = new DockCreatedTime(dataModel.CreatedTime),
-            UpdatedTime = new DockUpdatedTime(dataModel.UpdatedTime)
-        };
+        // Use the public constructor to create the dock with all value objects
+        var dock = new Dock(
+            new DockId(dataModel.Id),
+            new DockName(dataModel.Name),
+            new DockLocation(dataModel.Location),
+            new DockLength(dataModel.Length),
+            new DockDepth(dataModel.Depth),
+            new DockMaxDraft(dataModel.MaxDraft),
+            new AllowedVesselTypes(vesselTypes)
+        );
+        
+        return dock;
     }
 
     // Converts Dock domain entity to DockDataModel (for new docks)

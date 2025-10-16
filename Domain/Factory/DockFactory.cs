@@ -15,21 +15,19 @@ public class DockFactory : IDockFactory
     // param depth: Depth in meters
     // param maxDraft: Maximum draft allowed in meters
     // param allowedVesselTypes: List of allowed vessel types
-    // returns: New Dock entity with temporary ID (will be replaced by database)
+    // returns: New Dock entity with all value objects initialized
     public Dock NewDock(string name, string location, double length, double depth,
                         double maxDraft, List<VesselType> allowedVesselTypes)
     {
-        return new Dock
-        {
-            Id = new DockId(), // Will be set by database auto-increment
-            Name = new DockName(name),
-            Location = new DockLocation(location),
-            Length = new DockLength(length),
-            Depth = new DockDepth(depth),
-            MaxDraft = new DockMaxDraft(maxDraft),
-            AllowedVesselTypes = new AllowedVesselTypes(allowedVesselTypes),
-            CreatedTime = new DockCreatedTime(DateTime.UtcNow),
-            UpdatedTime = new DockUpdatedTime(DateTime.UtcNow)
-        };
+        // Use the public constructor to create the dock with all validated value objects
+        return new Dock(
+            new DockId(), // Will be set by database auto-increment
+            new DockName(name),
+            new DockLocation(location),
+            new DockLength(length),
+            new DockDepth(depth),
+            new DockMaxDraft(maxDraft),
+            new AllowedVesselTypes(allowedVesselTypes)
+        );
     }
 }
