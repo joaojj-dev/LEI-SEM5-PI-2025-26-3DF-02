@@ -8,23 +8,31 @@ namespace DataModel.Mapper
     {
         public static Vessel ToDomain(VesselDataModel dataModel)
         {
-            return new Vessel(
+            var vessel = new Vessel(
                 dataModel.ImoNumber,
                 dataModel.Name,
                 VesselTypeMapper.ToDomain(dataModel.VesselType!),
                 dataModel.Operator
             );
+
+            // Atualiza Id para que o Domain tenha o valor correto
+            vessel.SetId(dataModel.Id); 
+            
+            return vessel;
         }
+
 
         public static VesselDataModel ToDataModel(Vessel domain)
         {
             return new VesselDataModel
             {
+                // ⚠️ Não atribuir Id, EF Core vai gerar automaticamente
                 ImoNumber = domain.ImoNumber,
                 Name = domain.Name,
                 VesselTypeId = domain.VesselType.Id!.Value,
-                Operator = domain.Operator
+                Operator = domain.Operator,
             };
         }
+
     }
 }
