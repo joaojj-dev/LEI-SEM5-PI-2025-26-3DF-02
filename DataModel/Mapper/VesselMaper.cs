@@ -20,7 +20,6 @@ namespace DataModel.Mapper
         {
             return new VesselDataModel
             {
-                Id = domain.Id,
                 ImoNumber = domain.ImoNumber,
                 Name = domain.Name,
                 VesselTypeId = domain.VesselType.Id!.Value,

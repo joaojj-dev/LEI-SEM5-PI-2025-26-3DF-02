@@ -18,7 +18,6 @@ namespace Domain.Model.Vessel
             VesselType = vesselType;
             Operator = operatorName;
         }
-
-        public void SetId(int id) => Id = id;
+        private Vessel() { } 
     }
 }

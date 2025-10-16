@@ -20,6 +20,9 @@ namespace DataModel.Repository
             var vesselDataModel = VesselMapper.ToDataModel(vessel);
             _context.Vessels.Add(vesselDataModel);
             await _context.SaveChangesAsync();
+            typeof(Vessel)
+                .GetProperty("Id", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public)
+                ?.SetValue(vessel, vesselDataModel.Id);
         }
 
         public async Task<Vessel?> UpdateVessel(Vessel vessel)

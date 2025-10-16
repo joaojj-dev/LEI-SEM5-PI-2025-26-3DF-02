@@ -9,7 +9,7 @@
         public static VesselDto ToDto(Vessel vessel)
         {
             return new VesselDto(
-                vessel.Id,
+                vessel.Id, 
                 vessel.Name,
                 vessel.VesselType?.Name ?? string.Empty,
                 vessel.Length,
