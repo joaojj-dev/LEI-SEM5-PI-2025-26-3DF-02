@@ -1,4 +1,4 @@
-﻿# US 2.2.6 - Register and manage representatives of a shipping agent organization
+﻿# US 2.2.6 - Register and manage representatives 
 
 ================================================================================================================
 
