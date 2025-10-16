@@ -7,5 +7,6 @@ namespace Domain.IRepository
         Task RegisterVessel(Vessel vessel);
         Task<Vessel?> UpdateVessel(Vessel vessel);
         Task<List<Vessel>> SearchVessels(string? imo, string? name, string? operatorName);
+        Task<Vessel?> GetVesselById(int vesselId);
     }
 }

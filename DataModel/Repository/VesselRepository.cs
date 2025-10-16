@@ -56,5 +56,14 @@ namespace DataModel.Repository
             var result = await query.ToListAsync();
             return result.Select(VesselMapper.ToDomain).ToList();
         }
+
+        public async Task<Vessel?> GetVesselById(int vesselId)
+        {
+            var vesselDataModel = await _context.Vessels
+                .Include(v => v.VesselType)
+                .FirstOrDefaultAsync(v => v.Id == vesselId);
+
+            return vesselDataModel == null ? null : VesselMapper.ToDomain(vesselDataModel);
+        }
     }
 }*/
