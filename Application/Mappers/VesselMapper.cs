@@ -10,6 +10,7 @@
         {
             return new VesselDto(
                 vessel.Id, 
+                vessel.ImoNumber,
                 vessel.Name,
                 vessel.VesselType?.Name ?? string.Empty,
                 vessel.Operator

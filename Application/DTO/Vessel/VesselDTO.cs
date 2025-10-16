@@ -2,6 +2,7 @@
 
 public record VesselDto(
     int Id,
+    string ImoNumber,
     string Name,
     string Type,
     string Operator);
