@@ -1,5 +1,6 @@
 ﻿using Application.Mappers;
 using Domain.Model.Representative;
+using Domain.Model.Organization;
 
 namespace Application.Services.Representative;
 
@@ -9,10 +10,12 @@ using Application.DTO.Representative;
 public class RepresentativeService : IRepresentativeService
 {
     private readonly IRepresentativeRepository _repository;
+    private readonly IOrganizationRepository _organizationRepository;
 
-    public RepresentativeService(IRepresentativeRepository repository)
+    public RepresentativeService(IRepresentativeRepository repository, IOrganizationRepository organizationRepository)
     {
         _repository = repository;
+        _organizationRepository = organizationRepository;
     }
 
     public RepresentativeDTO? GetById(long id)
@@ -28,6 +31,12 @@ public class RepresentativeService : IRepresentativeService
 
     public RepresentativeDTO Create(CreateRepresentativeDTO dto)
     {
+        var organization = _organizationRepository.GetById(new OrganizationId(dto.OrganizationId));
+        if (organization == null)
+        {
+            throw new ArgumentException($"Organization with ID {dto.OrganizationId} does not exist.");
+        }
+
         var rep = RepresentativeMapper.ToDomain(dto);
         var repSaved = _repository.Add(rep);
         return RepresentativeMapper.ToDTO(repSaved);
@@ -35,6 +44,12 @@ public class RepresentativeService : IRepresentativeService
 
     public void Update(long id, UpdateRepresentativeDTO dto)
     {
+        var organization = _organizationRepository.GetById(new OrganizationId(dto.OrganizationId));
+        if (organization == null)
+        {
+            throw new ArgumentException($"Organization with ID {dto.OrganizationId} does not exist.");
+        }
+
         var rep = RepresentativeMapper.ToDomain(dto, id);
         _repository.Update(rep);
     }

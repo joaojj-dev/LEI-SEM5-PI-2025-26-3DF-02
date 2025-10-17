@@ -7,6 +7,7 @@
         string Nationality,
         string Email,
         string Phone,
+        long OrganizationId,
         bool IsActive
     );
 
@@ -16,6 +17,7 @@
         string Nationality,
         string Email,
         string Phone,
+        long OrganizationId,
         bool IsActive = true
     );
 
@@ -25,6 +27,7 @@
         string Nationality,
         string Email,
         string Phone,
+        long OrganizationId,
         bool IsActive
     );
 }

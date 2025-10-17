@@ -26,7 +26,7 @@ public class AbsanteeContext : DbContext
 	//public virtual DbSet<VesselDataModel> Vessels { get; set; } = null!;
 	public virtual DbSet<StorageAreaDataModel> StorageAreas { get; set; } = null!;
 	public virtual DbSet<RepresentativeDataModel> Representative { get; set; } = null!;
-	//public virtual DbSet<OrganizationDataModel> Organizations { get; set; } = null!;
+	public virtual DbSet<OrganizationDataModel> Organizations { get; set; } = null!;
 
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -70,10 +70,29 @@ public class AbsanteeContext : DbContext
 			entity.Property(e => e.Email).HasMaxLength(200).IsRequired();
 			entity.Property(e => e.Phone).HasMaxLength(20).IsRequired();
 			entity.Property(e => e.CitizenId).HasMaxLength(50).IsRequired();
+			entity.Property(e => e.OrganizationId).IsRequired();
     
 			entity.HasIndex(e => e.Email).IsUnique();
 			entity.HasIndex(e => e.Name).IsUnique();
 			entity.HasIndex(e => e.CitizenId).IsUnique();
+			
+			entity.HasOne<OrganizationDataModel>()
+				.WithMany(o => o.Representatives)
+				.HasForeignKey(r => r.OrganizationId)
+				.OnDelete(DeleteBehavior.Restrict);
+		});
+		
+		// Configuração para OrganizationDataModel
+		modelBuilder.Entity<OrganizationDataModel>(entity =>
+		{
+			entity.HasKey(e => e.Id);
+			entity.Property(e => e.LegalName).HasMaxLength(200).IsRequired();
+			entity.Property(e => e.AlternateName).HasMaxLength(200).IsRequired();
+			entity.Property(e => e.TaxNumber).HasMaxLength(50).IsRequired();
+			entity.Property(e => e.IdSao).HasMaxLength(50).IsRequired();
+			
+			entity.HasIndex(e => e.TaxNumber).IsUnique();
+			entity.HasIndex(e => e.IdSao).IsUnique();
 		});
 
 
