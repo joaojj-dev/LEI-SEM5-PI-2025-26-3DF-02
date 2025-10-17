@@ -15,4 +15,6 @@ public class SAid
         obj is SAid other && Value == other.Value;
 
     public override int GetHashCode() => Value.GetHashCode();
+    public static implicit operator int(SAid id) => id.Value;
+    public static explicit operator SAid(int v) => new SAid(v);
 }

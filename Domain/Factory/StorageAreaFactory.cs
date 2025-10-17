@@ -6,6 +6,7 @@ namespace Domain.Factory
     public class StorageAreaFactory : IStorageAreaFactory
     {
         public StorageArea NewStorageArea(
+            SAid id,
             SAName name,
             StorageAreaType type,
             Location location,
@@ -17,6 +18,7 @@ namespace Domain.Factory
         {
             return new StorageArea
             {
+                Id = id,
                 Name = name,
                 Type = type,
                 Location = location,

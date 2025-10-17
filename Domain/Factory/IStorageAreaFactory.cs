@@ -7,6 +7,7 @@ namespace Domain.Factory
     public interface IStorageAreaFactory
     {
         StorageArea NewStorageArea(
+            SAid id,
             SAName name,
             StorageAreaType type,
             Location location,
