@@ -1,4 +1,4 @@
-﻿/*using DataModel.Model;
+﻿using DataModel.Model;
 using Domain.Model.Vessel;
 using DataModel.Mapper;
 
@@ -16,7 +16,6 @@ namespace DataModel.Mapper
                 
             );
 
-            // Atualiza Id para que o Domain tenha o valor correto
             vessel.SetId(dataModel.Id); 
             return vessel;
         }
@@ -26,7 +25,6 @@ namespace DataModel.Mapper
         {
             return new VesselDataModel
             {
-                // ⚠️ Não atribuir Id, EF Core vai gerar automaticamente
                 ImoNumber = domain.ImoNumber,
                 Name = domain.Name,
                 VesselTypeId = domain.VesselType.Id!.Value,
@@ -35,4 +33,4 @@ namespace DataModel.Mapper
         }
 
     }
-}*/
+}

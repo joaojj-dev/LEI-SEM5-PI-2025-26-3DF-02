@@ -1,10 +1,10 @@
-﻿/*using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using DataModel.Model;
 
 public class VesselDataModel
 {
     [Key]
-    public int Id { get; set; } // EF Core irá auto-incrementar
+    public int Id { get; set; }
 
     [Required]
     public string ImoNumber { get; set; } = string.Empty;
@@ -20,4 +20,4 @@ public class VesselDataModel
 
     [Required]
     public string Operator { get; set; } = string.Empty;
-}*/
+}

@@ -23,7 +23,7 @@ public class AbsanteeContext : DbContext
 	public virtual DbSet<AddressDataModel> Address { get; set; } = null!;
 	public virtual DbSet<VesselTypeDataModel> VesselTypes { get; set; } = null!;
 	public virtual DbSet<DockDataModel> Docks { get; set; } = null!;
-	//public virtual DbSet<VesselDataModel> Vessels { get; set; } = null!;
+	public virtual DbSet<VesselDataModel> Vessels { get; set; } = null!;
 	public virtual DbSet<StorageAreaDataModel> StorageAreas { get; set; } = null!;
 	public virtual DbSet<RepresentativeDataModel> Representative { get; set; } = null!;
 	public virtual DbSet<OrganizationDataModel> Organizations { get; set; } = null!;
@@ -95,7 +95,25 @@ public class AbsanteeContext : DbContext
 			entity.HasIndex(e => e.IdSao).IsUnique();
 		});
 
+		// Configuração para VesselDataModel
+		modelBuilder.Entity<VesselDataModel>(entity =>
+		{
+			entity.HasKey(e => e.Id);
 
+			entity.Property(e => e.Name).HasMaxLength(200).IsRequired();
+			entity.Property(e => e.ImoNumber).HasMaxLength(50).IsRequired();
+			entity.Property(e => e.VesselTypeId).IsRequired();
+			entity.Property(e => e.Operator).HasMaxLength(200).IsRequired();
+
+			entity.HasIndex(e => e.ImoNumber).IsUnique(false);
+			entity.HasIndex(e => e.Name).IsUnique(false);
+
+			entity.HasOne(v => v.VesselType)
+				.WithMany()
+				.HasForeignKey(v => v.VesselTypeId)
+				.OnDelete(DeleteBehavior.Restrict);
+		});
+		
 		// necessário se Domain.Model.Colaborator fosse usado para persistência, e se pretendesse que os atributos/propriedades fossem privadas
 
 		// var property = typeof(Colaborator).GetProperty("Name", BindingFlags.NonPublic | BindingFlags.Instance);

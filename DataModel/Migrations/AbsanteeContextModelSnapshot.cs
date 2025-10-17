@@ -277,6 +277,41 @@ namespace DataModel.Migrations
                     b.ToTable("VesselTypes");
                 });
 
+            modelBuilder.Entity("VesselDataModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ImoNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Operator")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VesselTypeId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ImoNumber");
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("VesselTypeId");
+
+                    b.ToTable("Vessels");
+                });
+
             modelBuilder.Entity("DataModel.Model.ColaboratorDataModel", b =>
                 {
                     b.HasOne("DataModel.Model.AddressDataModel", "Address")
@@ -295,6 +330,17 @@ namespace DataModel.Migrations
                         .HasForeignKey("OrganizationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("VesselDataModel", b =>
+                {
+                    b.HasOne("DataModel.Model.VesselTypeDataModel", "VesselType")
+                        .WithMany()
+                        .HasForeignKey("VesselTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("VesselType");
                 });
 
             modelBuilder.Entity("DataModel.Model.OrganizationDataModel", b =>

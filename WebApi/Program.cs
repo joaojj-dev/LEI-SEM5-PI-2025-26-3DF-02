@@ -46,9 +46,9 @@ builder.Services.AddScoped<IDockService, DockService>();
 // ===============================
 // 🔹 Vessel Services
 // ===============================
-// builder.Services.AddScoped<IVesselRepository, VesselRepository>();
-// builder.Services.AddScoped<IVesselFactory, VesselFactory>();
-// builder.Services.AddScoped<IVesselService, VesselService>();
+builder.Services.AddScoped<IVesselRepository, VesselRepository>();
+builder.Services.AddScoped<IVesselFactory, VesselFactory>();
+builder.Services.AddScoped<IVesselService, VesselService>();
 
 // ===============================
 // 🔹 StorageArea Services

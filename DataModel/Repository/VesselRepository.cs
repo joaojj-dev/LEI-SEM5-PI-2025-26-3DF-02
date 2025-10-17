@@ -1,4 +1,4 @@
-﻿/*using DataModel.Model;
+﻿using DataModel.Model;
 using DataModel.Mapper;
 using Domain.Model.Vessel;
 using Domain.IRepository;
@@ -66,4 +66,4 @@ namespace DataModel.Repository
             return vesselDataModel == null ? null : VesselMapper.ToDomain(vesselDataModel);
         }
     }
-}*/
+}

@@ -38,14 +38,12 @@ namespace Application.Services
 
         public async Task<VesselDto?> CreateVessel(CreateVesselDto dto, List<string> errorMessages)
         {
-            // Verifica duplicação
             if (await VesselExists(dto.Name))
             {
                 errorMessages.Add("Vessel já existe");
                 return null;
             }
 
-            // 🔹 Busca VesselType existente pelo nome
             var vesselTypes = await _vesselTypeRepository.GetVesselTypes();
             var vesselType = vesselTypes.FirstOrDefault(vt => vt.Name == dto.Type);
 
@@ -55,7 +53,6 @@ namespace Application.Services
                 return null;
             }
 
-            // 🔹 Cria o Vessel com um VesselType válido
             var vessel = _vesselFactory.NewVessel(dto.ImoNumber, dto.Name, vesselType, dto.Operator);
 
             await _vesselRepository.RegisterVessel(vessel);
@@ -66,7 +63,6 @@ namespace Application.Services
 
         public async Task<bool> UpdateVessel(int id, UpdateVesselDto dto, List<string> errorMessages)
         {
-            // Busca o Vessel existente pelo Id via Repository
             var vessels = await _vesselRepository.SearchVessels(null, null, null);
             var vessel = vessels.FirstOrDefault(v => v.Id == id);
 
@@ -76,7 +72,6 @@ namespace Application.Services
                 return false;
             }
 
-            // Busca VesselType válido
             var vesselTypes = await _vesselTypeRepository.GetVesselTypes();
             var vesselType = vesselTypes.FirstOrDefault(vt => vt.Name == dto.Type);
             if (vesselType == null)
@@ -85,13 +80,11 @@ namespace Application.Services
                 return false;
             }
 
-            // Atualiza campos no Domain
             vessel.UpdateName(dto.Name);
             vessel.UpdateOperator(dto.Operator);
             vessel.UpdateVesselType(vesselType);
 
 
-            // Chama Repository para atualizar no banco
             await _vesselRepository.UpdateVessel(vessel);
 
             return true;
