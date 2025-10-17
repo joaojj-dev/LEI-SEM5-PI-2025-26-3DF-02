@@ -1,4 +1,6 @@
-﻿namespace Domain.Model.VesselVisitNotification;
+﻿using Domain.Model.Representative;
+
+namespace Domain.Model.VesselVisitNotification;
 
 public class CrewMember
 {

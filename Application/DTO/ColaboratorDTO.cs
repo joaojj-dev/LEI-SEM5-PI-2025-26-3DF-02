@@ -8,10 +8,10 @@ public class ColaboratorDTO
 	//public long Id { get; set; }
 
 	// atenção: embora possa ser chave única, email não deve servir de chave primária para foreign keys; está assim para servir de exemplo.
-	public string Email { get; set; }
-	public string Name { get; set; }
-	public string Street { get; set; }
-	public string PostalCode { get; set; }
+	public string Email { get; set; } = string.Empty;
+	public string Name { get; set; } = string.Empty;
+	public string Street { get; set; } = string.Empty;
+	public string PostalCode { get; set; } = string.Empty;
 	
 	public ColaboratorDTO() {
 	}

@@ -1,7 +1,6 @@
 ﻿using Application.DTO;
-using Application.Services;
+using Application.Services.StorageArea;
 using Microsoft.AspNetCore.Mvc;
-using System;
 
 namespace WebApi.Controllers
 {
@@ -51,9 +50,9 @@ namespace WebApi.Controllers
             try
             {
                 var result = _service.GetById(id);
-                if (result == null)
-                    return NotFound(new { error = "StorageArea not found." });
-                return Ok(result);
+                return result == null 
+                    ? NotFound(new { error = $"StorageArea with ID {id} not found." })
+                    : Ok(result);
             }
             catch (Exception ex)
             {

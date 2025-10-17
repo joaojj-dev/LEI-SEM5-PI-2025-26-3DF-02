@@ -2,9 +2,8 @@ namespace Application.Services.VesselType;
 
 using Domain.Model.VesselType;
 using Application.DTO.VesselType;
-using Application.Mappers;
+using Mappers;
 
-using Microsoft.EntityFrameworkCore;
 using Domain.IRepository;
 using Domain.Factory;
 
@@ -22,8 +21,8 @@ public class VesselTypeService : IVesselTypeService
     public async Task<IEnumerable<VesselTypeDto>> GetAllVesselTypes()
     {    
         List<VesselType> vesselTypes = await _vesselTypeRepository.GetVesselTypes();
-        IEnumerable<VesselTypeDto> vesselTypesDTO = VesselTypeMapper.ToDto(vesselTypes);
-        return vesselTypesDTO;
+        IEnumerable<VesselTypeDto> vesselTypesDto = VesselTypeMapper.ToDto(vesselTypes);
+        return vesselTypesDto;
     }
 
     public async Task<VesselTypeDto?> GetVesselTypeById(int id)
@@ -32,8 +31,8 @@ public class VesselTypeService : IVesselTypeService
 
         if (vesselType != null)
         {
-            VesselTypeDto vesselTypeDTO = VesselTypeMapper.ToDto(vesselType);
-            return vesselTypeDTO;
+            VesselTypeDto vesselTypeDto = VesselTypeMapper.ToDto(vesselType);
+            return vesselTypeDto;
         }
         return null;
     }
@@ -41,8 +40,8 @@ public class VesselTypeService : IVesselTypeService
     public async Task<IEnumerable<VesselTypeDto>> SearchVesselTypes(string? nameOrDescription)
     {    
         List<VesselType> vesselTypes = await _vesselTypeRepository.SearchVesselTypes(nameOrDescription);
-        IEnumerable<VesselTypeDto> vesselTypesDTO = VesselTypeMapper.ToDto(vesselTypes);
-        return vesselTypesDTO;
+        IEnumerable<VesselTypeDto> vesselTypesDto = VesselTypeMapper.ToDto(vesselTypes);
+        return vesselTypesDto;
     }
 
     public async Task<VesselTypeDto?> CreateVesselType(CreateVesselTypeDto createVesselTypeDto, List<string> errorMessages)
@@ -72,8 +71,8 @@ public class VesselTypeService : IVesselTypeService
                 createVesselTypeDto.MaxTEUCapacity);
 
             var savedDomain = await _vesselTypeRepository.AddAsync(vesselType);
-            VesselTypeDto vesselTypeDTO = VesselTypeMapper.ToDto(savedDomain);
-            return vesselTypeDTO;
+            VesselTypeDto vesselTypeDto = VesselTypeMapper.ToDto(savedDomain);
+            return vesselTypeDto;
         }
         catch (ArgumentException ex)
         {
@@ -129,7 +128,7 @@ public class VesselTypeService : IVesselTypeService
             errorMessages.Add(ex.Message);
             return false;
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             errorMessages.Add("An error occurred while updating the vessel type");
             return false;

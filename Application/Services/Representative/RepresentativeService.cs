@@ -1,4 +1,5 @@
 ﻿using Application.Mappers;
+using Domain.Model.Representative;
 
 namespace Application.Services.Representative;
 
@@ -16,7 +17,7 @@ public class RepresentativeService : IRepresentativeService
 
     public RepresentativeDTO? GetById(long id)
     {
-        var rep = _repository.GetById(id);
+        var rep = _repository.GetById(new RepresentativeId(id));
         return rep == null ? null : RepresentativeMapper.ToDTO(rep);
     }
 
@@ -40,11 +41,11 @@ public class RepresentativeService : IRepresentativeService
 
     public void Deactivate(long id)
     {
-        _repository.Deactivate(id);
+        _repository.Deactivate(new RepresentativeId(id));
     }
 
     public void Activate(long id)
     {
-        _repository.Activate(id);
+        _repository.Activate(new RepresentativeId(id));
     }
 }

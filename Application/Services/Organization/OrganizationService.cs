@@ -1,10 +1,10 @@
 ﻿using Application.DTO.Organization;
 using Application.Mappers;
+using Domain.Model.Organization;
 
 namespace Application.Services.Organization;
 
 using Domain.IRepository;
-using Application.DTO.Representative;
 
 public class OrganizationService : IOrganizationService
 {
@@ -17,7 +17,7 @@ public class OrganizationService : IOrganizationService
 
     public OrganizationDTO? GetById(long id)
     {
-        var org = _repository.GetById(id);
+        var org = _repository.GetById(new OrganizationId(id));
         return org == null ? null : OrganizationMapper.ToDto(org);
     }
 

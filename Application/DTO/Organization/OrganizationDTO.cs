@@ -1,4 +1,6 @@
-﻿namespace Application.DTO.Organization
+﻿using Application.DTO.Representative;
+
+namespace Application.DTO.Organization
 {
     public record OrganizationDTO(
         long Id,
@@ -6,24 +8,22 @@
         string AlternateName,
         string TaxNumber,
         string IdSao,
-        List<Domain.Model.Representative> Representatives
+        List<RepresentativeDTO> Representatives
     );
 
     public record CreateOrganizationDTO(
-        long Id,
         string LegalName,
         string AlternateName,
         string TaxNumber,
         string IdSao,
-        List<Domain.Model.Representative> Representatives
+        List<RepresentativeDTO> Representatives
     );
 
     public record UpdateOrganizationDTO(
-        long Id,
         string LegalName,
         string AlternateName,
         string TaxNumber,
         string IdSao,
-        List<Domain.Model.Representative> Representatives
+        List<RepresentativeDTO> Representatives
     );
 }

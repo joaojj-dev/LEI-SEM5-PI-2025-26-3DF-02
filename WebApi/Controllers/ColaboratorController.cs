@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 
 using Application.Services;
 using Application.DTO;
-using Domain.Factory;
 
 namespace WebApi.Controllers
 {
@@ -23,9 +22,9 @@ namespace WebApi.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<ColaboratorDTO>>> GetColaborators()
         {
-            IEnumerable<ColaboratorDTO> colabsDTO = await _colaboratorService.GetAllWithAddress();
+            IEnumerable<ColaboratorDTO> colabsDto = await _colaboratorService.GetAllWithAddress();
 
-            return Ok(colabsDTO);
+            return Ok(colabsDto);
         }
 
 
@@ -33,42 +32,42 @@ namespace WebApi.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<ColaboratorDTO>> GetColaboratorById(long id)
         {
-            var colaboratorDTO = await _colaboratorService.GetByIdWithAddress(id);
+            var colaboratorDto = await _colaboratorService.GetByIdWithAddress(id);
 
-            if (colaboratorDTO == null)
+            if (colaboratorDto == null)
             {
                 return NotFound();
             }
 
-            return Ok(colaboratorDTO);
+            return Ok(colaboratorDto);
         }
 
         // GET: api/Colaborator/a@bc
         [HttpGet("email/{email}")]
         public async Task<ActionResult<ColaboratorDTO>> GetColaboratorByEmail(string email)
         {
-            var colaboratorDTO= await _colaboratorService.GetByEmailWithAddress(email);
+            var colaboratorDto = await _colaboratorService.GetByEmailWithAddress(email);
 
-            if (colaboratorDTO == null)
+            if (colaboratorDto == null)
             {
                 return NotFound();
             }
 
-            return Ok(colaboratorDTO);
+            return Ok(colaboratorDto);
         }
 
 
         // PUT: api/Colaborator/a@bc
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{email}")]
-        public async Task<IActionResult> PutColaborator(string email, ColaboratorDTO colaboratorDTO)
+        public async Task<IActionResult> PutColaborator(string email, ColaboratorDTO colaboratorDto)
         {
-            if (email != colaboratorDTO.Email)
+            if (email != colaboratorDto.Email)
             {
                 return BadRequest();
             }
 
-            bool wasUpdated = await _colaboratorService.Update(email, colaboratorDTO, _errorMessages);
+            bool wasUpdated = await _colaboratorService.Update(email, colaboratorDto, _errorMessages);
 
             if (!wasUpdated /* && _errorMessages.Any() */)
             {
@@ -81,12 +80,12 @@ namespace WebApi.Controllers
         // POST: api/Colaborator
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
-        public async Task<ActionResult<ColaboratorDTO>> PostColaborator(ColaboratorDTO colaboratorDTO)
+        public async Task<ActionResult<ColaboratorDTO>> PostColaborator(ColaboratorDTO colaboratorDto)
         {
-            ColaboratorDTO colaboratorResultDTO = await _colaboratorService.Add(colaboratorDTO, _errorMessages);
+            ColaboratorDTO? colaboratorResultDto = await _colaboratorService.Add(colaboratorDto, _errorMessages);
 
-            if(colaboratorResultDTO != null)
-                return CreatedAtAction(nameof(GetColaboratorByEmail), new { email = colaboratorDTO.Email }, colaboratorResultDTO);
+            if(colaboratorResultDto != null)
+                return CreatedAtAction(nameof(GetColaboratorByEmail), new { email = colaboratorDto.Email }, colaboratorResultDto);
             else
                 return BadRequest(_errorMessages);
         }

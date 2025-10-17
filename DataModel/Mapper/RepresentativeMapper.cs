@@ -1,4 +1,5 @@
-﻿using Domain.Model;
+﻿using DomainRepresentative = Domain.Model.Representative.Representative;
+using Domain.Model.Representative;
 using DataModel.Model.Representative;
 
 namespace DataModel.Mapper
@@ -6,11 +7,11 @@ namespace DataModel.Mapper
     public static class RepresentativeMapper
     {
         // Domain to DataModel conversion
-        public static RepresentativeDataModel ToDataModel(Representative rep)
+        public static RepresentativeDataModel ToDataModel(DomainRepresentative rep)
         {
             return new RepresentativeDataModel
             {
-                Id = rep.Id,
+                Id = rep.Id.Value,
                 Name = rep.Name.Value,
                 CitizenId = rep.CitizenId.Value,
                 Nationality = rep.Nationality.Value,
@@ -21,11 +22,11 @@ namespace DataModel.Mapper
         }
 
         // DataModel to Domain conversion
-        public static Representative ToDomain(RepresentativeDataModel rep)
+        public static DomainRepresentative ToDomain(RepresentativeDataModel rep)
         {
-            return new Representative
+            return new DomainRepresentative
             {
-                Id = rep.Id,
+                Id = new RepresentativeId(rep.Id),
                 Name = new Name(rep.Name),
                 CitizenId = new CitizenId(rep.CitizenId),
                 Nationality = new Nationality(rep.Nationality),

@@ -1,13 +1,14 @@
-﻿using Domain.Model;
+﻿using RepresentativeDataModel = DataModel.Model.Representative.RepresentativeDataModel;
+
 namespace DataModel.Model
 {
     public class OrganizationDataModel
     {
         public long Id { get; set; }
-        public Name LegalName { get; set; }
-        public Name AlternateName { get; set; }
-        public TaxNumber TaxNumber { get; set; }
-        public IdSAO IdSao { get; set; }
-        public List<Domain.Model.Representative> Representatives { set; get;}
+        public string LegalName { get; set; }
+        public string AlternateName { get; set; }
+        public string TaxNumber { get; set; }
+        public string IdSao { get; set; }
+        public List<RepresentativeDataModel> Representatives { set; get;}
     }
 }

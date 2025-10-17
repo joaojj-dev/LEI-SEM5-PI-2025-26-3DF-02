@@ -54,9 +54,9 @@ public class RepresentativeController(IRepresentativeService service) : Controll
         {
             return BadRequest(ex.Message);
         }
-        catch (InvalidOperationException ex)
+        catch (InvalidOperationException)
         {
-            return NotFound(ex.Message);
+            return NotFound($"Representative with ID {id} not found.");
         }
     }
 
@@ -72,9 +72,9 @@ public class RepresentativeController(IRepresentativeService service) : Controll
         {
             return BadRequest(ex.Message);
         }
-        catch (InvalidOperationException ex)
+        catch (InvalidOperationException)
         {
-            return NotFound("Representative not found.");
+            return NotFound($"Representative with ID {id} not found.");
         }
     }
 
@@ -90,9 +90,9 @@ public class RepresentativeController(IRepresentativeService service) : Controll
         {
             return BadRequest(ex.Message);
         }
-        catch (InvalidOperationException ex)
+        catch (InvalidOperationException)
         {
-            return NotFound("Representative not found.");
+            return NotFound($"Representative with ID {id} not found.");
         }
     }
 }

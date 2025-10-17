@@ -3,7 +3,7 @@ using Domain.IRepository;
 using Application.Mappers;
 using Domain.Model.StorageArea;
 
-namespace Application.Services
+namespace Application.Services.StorageArea
 {
     public class StorageAreaService : IStorageAreaService
     {
@@ -115,7 +115,7 @@ namespace Application.Services
                 .ToList();
         }
 
-        public StorageAreaDTO GetById(int id)
+        public StorageAreaDTO? GetById(int id)
         {
             var saId = new SAid(id);
             var area = _repository.GetById(saId);

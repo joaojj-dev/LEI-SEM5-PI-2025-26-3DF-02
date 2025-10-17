@@ -1,12 +1,12 @@
-﻿using Domain.Model;
+﻿using Domain.Model.Organization;
 
 namespace Domain.IRepository
 {
     public interface IOrganizationRepository
     {
-        Organization GetById(long id);
+        Organization GetById(OrganizationId id);
         IEnumerable<Organization> GetAll();
-        Organization Add(Organization representative);
-        void Update(Organization representative);
+        Organization Add(Organization organization);
+        void Update(Organization organization);
     }
 }
