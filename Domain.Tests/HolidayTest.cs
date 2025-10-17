@@ -23,7 +23,7 @@ public class HolidayTest
     [Fact]
     public void WhenPassingNullAsColaborator_ThenThrowsException()
     {
-        Assert.Throws<ArgumentException>(() => new Holiday(null));
+        Assert.Throws<ArgumentException>(() => new Holiday(null!));
     }
 
     [Fact]

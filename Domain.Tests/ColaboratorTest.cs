@@ -5,10 +5,10 @@ using Domain.Model;
 public class ColaboradorTest
 {
     [Theory]
-    [InlineData("Catarina Moreira", "catarinamoreira@email.pt", "street", "4000-000")]
-    [InlineData("a", "catarinamoreira@email.pt", "street", "4000-000")]
-    [InlineData("kasdjflkadjf lkasdfj laksdjf alkdsfjv alkdsfjv asl", "catarinamoreira@email.pt", "street", "4000-000")]
-    public void WhenPassingCorrectData_ThenColaboradorIsInstantiated(string strName, string strEmail, string strStreet, string strPostalCode)
+    [InlineData("Catarina Moreira", "catarinamoreira@email.pt", "street")]
+    [InlineData("a", "catarinamoreira@email.pt", "street")]
+    [InlineData("kasdjflkadjf lkasdfj laksdjf alkdsfjv alkdsfjv asl", "catarinamoreira@email.pt", "street")]
+    public void WhenPassingCorrectData_ThenColaboradorIsInstantiated(string strName, string strEmail, string strStreet)
     {
         new Colaborator( strName, strEmail, strStreet, strEmail);
     }
@@ -62,8 +62,7 @@ public class ColaboradorTest
     [Fact]
     public void WhenPassingName_ShouldGetAttributes()
     {
-        // assert
-        string nameExpected = "Catarina Moreira";
+        // arrange
         var colaborator = new Colaborator("Catarina Moreira", "catarinamoreira@email.pt", "street", "4000-000");
 
         // act
