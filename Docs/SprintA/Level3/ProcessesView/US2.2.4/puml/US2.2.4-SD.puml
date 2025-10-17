@@ -1,0 +1,76 @@
+@startuml
+title System Sequence Diagram (SSD) - US2.2.4 - Register and Update Storage Areas
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant "WebApi" as WebApi
+participant "Application " as App
+participant "Domain" as Domain
+participant "DataModel" as Data
+
+activate PAO
+alt User wants to register a new Storage Area
+    PAO -> WebApi : asks to register a new storage area
+    activate WebApi
+    WebApi -> PAO : request storage area data
+    deactivate WebApi
+    PAO -> WebApi : provide the data
+    activate WebApi
+    WebApi -> App : Register
+    activate App
+    App -> App : validate all data
+    App -> Domain : create domain entity
+    activate Domain
+    Domain --> App : new StorageArea
+    deactivate Domain
+    App -> Domain : persist StorageArea
+    activate Domain
+    Domain -> Data : insert storageArea
+    activate Data
+    Data --> Domain : success
+    deactivate Data
+    Domain --> App : storage area added
+    deactivate Domain
+    App --> WebApi : storage area added
+    deactivate App
+    WebApi --> PAO : displays operation success
+    deactivate WebApi
+else User wants to update a Storage Area
+    PAO -> WebApi : asks to update a storage area
+    activate WebApi
+    WebApi -> PAO : request storage area id
+    deactivate WebApi
+    PAO -> WebApi : provide the id
+    activate WebApi
+    WebApi -> PAO : request data
+    deactivate WebApi
+    PAO -> WebApi : provide updated data
+    activate WebApi
+    WebApi -> App : Update
+    activate App
+    App -> Domain : checks if the id is valid
+    activate Domain
+    Domain -> Data : get storageArea by id
+    activate Data
+    Data --> Domain : storageArea
+    deactivate Data
+    Domain --> App : storageArea
+    deactivate Domain
+    App -> App : validate the other attributes left
+    App -> Domain : persist updated StorageArea
+    activate Domain
+    Domain -> Data : update storageArea
+    activate Data
+    Data --> Domain : success
+    deactivate Data
+    Domain --> App : storage area updated
+    deactivate Domain
+    App --> WebApi : storage area updated
+    deactivate App
+    WebApi --> PAO : displays operation success
+    deactivate WebApi
+end
+@enduml

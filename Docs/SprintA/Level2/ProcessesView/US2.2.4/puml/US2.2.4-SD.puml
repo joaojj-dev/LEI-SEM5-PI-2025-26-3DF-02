@@ -1,0 +1,47 @@
+@startuml
+title System Sequence Diagram (SSD) - US2.2.4 - Register and Update Storage Areas
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant "Web Application" as WA
+database "SQLite Database" as DB
+
+activate PAO
+alt User wants to register a new Storage Area
+    PAO -> WA : asks to register a new storage area
+    activate WA
+    WA -> PAO : request storage area data
+    deactivate WA
+    PAO -> WA : provide the data
+    activate WA
+    WA -> WA : validate data
+    WA -> DB : insert new storage area record
+    activate DB
+    DB --> WA : notification of the registration
+    deactivate DB
+    WA --> PAO : displays operation success
+    deactivate WA
+else User wants to update a Storage Area
+    PAO -> WA : asks to update a storage area
+    activate WA
+    WA -> PAO : request storage area id
+    deactivate WA
+    PAO -> WA : provide the id
+    activate WA
+    WA -> WA : validate id
+    WA -> PAO : request data
+    deactivate WA
+    PAO -> WA : provide updated data
+    activate WA
+    WA -> WA : validate data
+    WA -> DB : update the storage area record
+    activate DB
+    DB --> WA : notification of the update
+    deactivate DB
+    WA --> PAO : displays operation success
+    deactivate WA
+end
+@enduml
