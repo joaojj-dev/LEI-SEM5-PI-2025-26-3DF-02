@@ -1,0 +1,15 @@
+@startuml
+actor "Administrator" as Admin
+actor "Shipping Agent Representative" as Agent
+actor "Logistic Operator" as Operator
+actor "Port Authority Officer" as PortOfficer
+
+title Components Diagram
+
+rectangle "Shipping Management System" as SMS
+
+Admin --> SMS
+Agent --> SMS
+Operator --> SMS
+PortOfficer --> SMS
+@enduml
