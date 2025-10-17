@@ -15,7 +15,7 @@ public class VesselTypeController(IVesselTypeService vesselTypeService) : Contro
         return Ok(vesselTypes);
     }
 
-    [HttpGet("{id:int}")]
+    [HttpGet("{id}")]
     public async Task<ActionResult<VesselTypeDto>> GetVesselTypeById(int id)
     {
         var vesselType = await vesselTypeService.GetVesselTypeById(id);
@@ -59,7 +59,7 @@ public class VesselTypeController(IVesselTypeService vesselTypeService) : Contro
         }
     }
 
-    [HttpPut("{id:int}")]
+    [HttpPut("update")]
     public async Task<IActionResult> UpdateVesselType(int id, [FromBody] UpdateVesselTypeDto updateVesselTypeDto)
     {
         if (!ModelState.IsValid)

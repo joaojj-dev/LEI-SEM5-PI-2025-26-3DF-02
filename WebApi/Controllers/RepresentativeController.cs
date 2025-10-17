@@ -42,7 +42,7 @@ public class RepresentativeController(IRepresentativeService service) : Controll
         }
     }
 
-    [HttpPut("{id}/update")]
+    [HttpPut("update")]
     public IActionResult Update(long id, [FromBody] UpdateRepresentativeDTO dto)
     {
         try
@@ -60,7 +60,7 @@ public class RepresentativeController(IRepresentativeService service) : Controll
         }
     }
 
-    [HttpDelete("{id}/deactivate")]
+    [HttpDelete("deactivate")]
     public IActionResult Deactivate(long id)
     {
         try
@@ -78,7 +78,7 @@ public class RepresentativeController(IRepresentativeService service) : Controll
         }
     }
 
-    [HttpPatch("{id}/activate")]
+    [HttpPatch("activate")]
     public IActionResult Activate(long id)
     {
         try

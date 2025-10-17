@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Application.Services;
+using Application.Services.Representative;
 using Application.Services.StorageArea;
 using Application.Services.VesselType;
 using DataModel.Repository;
@@ -9,61 +10,66 @@ using Domain.IRepository;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllers();
 
 builder.Services.AddDbContext<AbsanteeContext>(opt =>
-    // opt.UseInMemoryDatabase("AbsanteeList")
-    // opt.UseSqlite("Data Source=AbsanteeDatabase.sqlite")
-    opt.UseSqlite(Host.CreateApplicationBuilder().Configuration.GetConnectionString("AbsanteeDatabase"))
+    opt.UseSqlite(builder.Configuration.GetConnectionString("AbsanteeDatabase"))
 );
 
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddScoped<IVesselTypeRepository, VesselTypeRepository>();
 
+builder.Services.AddScoped<IVesselTypeRepository, VesselTypeRepository>();
 
 // ===============================
 // 🔹 Colaborator Services
 // ===============================
-builder.Services.AddTransient<IColaboratorRepository, ColaboratorRepository>();
+builder.Services.AddScoped<IColaboratorRepository, ColaboratorRepository>();
 builder.Services.AddTransient<IColaboratorFactory, ColaboratorFactory>();
 builder.Services.AddTransient<ColaboratorMapper>();
-builder.Services.AddTransient<ColaboratorService>();
+builder.Services.AddScoped<ColaboratorService>();
 
 // ===============================
 // 🔹 VesselType Services
 // ===============================
-builder.Services.AddTransient<IVesselTypeRepository, VesselTypeRepository>();
-builder.Services.AddTransient<IVesselTypeFactory, VesselTypeFactory>();
-builder.Services.AddTransient<IVesselTypeService, VesselTypeService>();
+builder.Services.AddScoped<IVesselTypeFactory, VesselTypeFactory>();
+builder.Services.AddScoped<IVesselTypeService, VesselTypeService>();
 
 // ===============================
 // 🔹 Dock Services
 // ===============================
-builder.Services.AddTransient<IDockRepository, DockRepository>();
+builder.Services.AddScoped<IDockRepository, DockRepository>();
 builder.Services.AddTransient<IDockFactory, DockFactory>();
-builder.Services.AddTransient<IDockService, DockService>();
+builder.Services.AddScoped<IDockService, DockService>();
 
 // ===============================
-// 🚢 Vessel Services (adicionados agora)
+// 🔹 Vessel Services
 // ===============================
-/*builder.Services.AddScoped<IVesselRepository, VesselRepository>();
-builder.Services.AddScoped<IVesselFactory, VesselFactory>();
-builder.Services.AddScoped<IVesselService, VesselService>();*/
+// builder.Services.AddScoped<IVesselRepository, VesselRepository>();
+// builder.Services.AddScoped<IVesselFactory, VesselFactory>();
+// builder.Services.AddScoped<IVesselService, VesselService>();
 
-// StorageArea services
-builder.Services.AddTransient<IStorageAreaRepository, StorageAreaRepository>();
-builder.Services.AddTransient<IStorageAreaService, StorageAreaService>();
-builder.Services.AddScoped<IStorageAreaFactory, StorageAreaFactory>();
+// ===============================
+// 🔹 StorageArea Services
+// ===============================
+builder.Services.AddScoped<IStorageAreaRepository, StorageAreaRepository>();
+builder.Services.AddScoped<IStorageAreaService, StorageAreaService>();
+builder.Services.AddTransient<IStorageAreaFactory, StorageAreaFactory>();
+
 // ===============================
 // 🔹 Representative Services
 // ===============================
-builder.Services.AddScoped<Application.Services.Representative.IRepresentativeService, Application.Services.Representative.RepresentativeService>();
+builder.Services.AddScoped<IRepresentativeService, RepresentativeService>();
 builder.Services.AddScoped<IRepresentativeRepository, RepresentativeRepository>();
 
 var app = builder.Build();
+
+// Apply migrations automatically on startup (optional, useful for dev)
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AbsanteeContext>();
+    db.Database.Migrate();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
