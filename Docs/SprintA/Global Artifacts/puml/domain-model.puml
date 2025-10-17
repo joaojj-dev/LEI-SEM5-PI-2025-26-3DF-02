@@ -65,9 +65,9 @@ package "Vessel Type Aggregate" {
     VesselType "1" -down-> "1" Name : has >
     VesselType "1" -down-> "1" Description : has >
     VesselType "1" -down-> "1" Capacity : has >
-    VesselType "1" -down-> "1" Rows : has >
-    VesselType "1" -down-> "1" Bays : has >
-    VesselType "1" -down-> "1" Tiers : has >
+    VesselType "1" -down-> "1" MaxRows : has >
+    VesselType "1" -down-> "1" MaxBays : has >
+    VesselType "1" -down-> "1" MaxTiers : has >
     VesselType "1" -down-> "1" Size : has >
     VesselType "1" -down-> "1" MinDockLength : has >
     VesselType "1" -down-> "1" MaxSTSNumber : has >

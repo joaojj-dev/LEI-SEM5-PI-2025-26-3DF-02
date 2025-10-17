@@ -1,0 +1,144 @@
+﻿@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+
+class Organization {
+  +OrganizationId Id
+  +LegalName LegalName
+  +TaxNumber TaxNumber
+  +MecanographicNumber MecanographicNumber
+  +AlternateName AlternateName
+  +IdSAO IdSAO
+  +Qualification Qualification
+  +StaffStatus StaffStatus
+  +bool State
+}
+
+class Representative {
+  +RepresentativeId Id
+  +RepresentativeName Name
+  +RepresentativeEmail Email
+  +RepresentativePhone Phone
+  +RepresentativeNationality Nationality
+  +RepresentativeCitizenId CitizenId
+  +RepresentativeState State
+  +OrganizationId OrganizationId
+}
+
+class RepresentativeDto {
+  +int Id
+  +string Name
+  +string Email
+  +string Phone
+  +string Nationality
+  +string CitizenId
+  +bool State
+  +int OrganizationId
+}
+
+class RepresentativeDataModel {
+  +int Id
+  +string Name
+  +string Email
+  +string Phone
+  +string Nationality
+  +string CitizenId
+  +bool State
+  +int OrganizationId
+}
+
+interface IRepresentativeRepository {
+  +Representative GetById(int id)
+  +Representative GetByCitizenId(string citizenId)
+  +IEnumerable~Representative~ GetAll()
+  +IEnumerable~Representative~ FindByName(string name)
+  +IEnumerable~Representative~ FindByOrganizationId(int organizationId)
+  +void Add(Representative rep)
+  +void Update(Representative rep)
+  +void Delete(Representative rep)
+}
+
+class RepresentativeRepository {
+  -AbsanteeContext _context
+  +RepresentativeRepository(AbsanteeContext context)
+  +Representative GetById(int id)
+  +Representative GetByCitizenId(string citizenId)
+  +IEnumerable~Representative~ GetAll()
+  +IEnumerable~Representative~ FindByName(string name)
+  +IEnumerable~Representative~ FindByOrganizationId(int organizationId)
+  +void Add(Representative rep)
+  +void Update(Representative rep)
+  +void Delete(Representative rep)
+}
+
+class RepresentativeMapper {
+  +RepresentativeDto ToDto(Representative rep)
+  +Representative UpdateDomain(Representative rep, RepresentativeDto dto)
+  +Representative ToDomainFromDto(RepresentativeDto dto)
+}
+
+class RepresentativeDataMapper {
+  +Representative ToDomain(RepresentativeDataModel dm)
+  +RepresentativeDataModel ToDataModel(Representative rep)
+}
+
+class RepresentativeFactory {
+  +Representative NewRepresentative(RepresentativeName name, RepresentativeEmail email,
+    RepresentativePhone phone, RepresentativeNationality nationality,
+    RepresentativeCitizenId citizenId, OrganizationId organizationId)
+}
+
+interface IOrganizationRepository {
+  +Organization GetById(int id)
+  +IEnumerable~Organization~ GetAll()
+  +void Add(Organization org)
+  +void Update(Organization org)
+  +void Delete(Organization org)
+}
+
+interface IRepresentativeService {
+  +RepresentativeDto RegisterRepresentative(RepresentativeDto dto)
+  +RepresentativeDto UpdateRepresentative(string citizenId, RepresentativeDto dto)
+  +RepresentativeDto DeactivateRepresentative(string citizenId)
+  +RepresentativeDto GetByCitizenId(string citizenId)
+  +IEnumerable~RepresentativeDto~ Search(string name)
+  +IEnumerable~RepresentativeDto~ GetByOrganization(int organizationId)
+}
+
+class RepresentativeService {
+  +RepresentativeService(IRepresentativeRepository repo, RepresentativeMapper dtoMapper,
+    RepresentativeDataMapper dataMapper, RepresentativeFactory factory, IOrganizationRepository orgRepo)
+  +RepresentativeDto RegisterRepresentative(RepresentativeDto dto)
+  +RepresentativeDto UpdateRepresentative(string citizenId, RepresentativeDto dto)
+  +RepresentativeDto DeactivateRepresentative(string citizenId)
+  +RepresentativeDto GetByCitizenId(string citizenId)
+  +IEnumerable~RepresentativeDto~ Search(string name)
+  +IEnumerable~RepresentativeDto~ GetByOrganization(int organizationId)
+}
+
+class RepresentativeController {
+  +RepresentativeDto RegisterRepresentative(RepresentativeDto dto)
+  +RepresentativeDto UpdateRepresentative(string citizenId, RepresentativeDto dto)
+  +RepresentativeDto DeactivateRepresentative(string citizenId)
+  +RepresentativeDto GetByCitizenId(string citizenId)
+  +IEnumerable~RepresentativeDto~ Search(string name)
+  +IEnumerable~RepresentativeDto~ GetByOrganization(int organizationId)
+}
+
+RepresentativeRepository ..|> IRepresentativeRepository
+RepresentativeService ..|> IRepresentativeService
+RepresentativeService --> IRepresentativeRepository
+RepresentativeService --> RepresentativeMapper
+RepresentativeService --> RepresentativeDataMapper
+RepresentativeService --> RepresentativeFactory
+RepresentativeService --> IOrganizationRepository
+RepresentativeController --> RepresentativeService
+RepresentativeMapper --> Representative
+RepresentativeMapper --> RepresentativeDto
+RepresentativeDataMapper --> Representative
+RepresentativeDataMapper --> RepresentativeDataModel
+
+Organization "1" <|-- "0..*" Representative : belongsTo
+@enduml

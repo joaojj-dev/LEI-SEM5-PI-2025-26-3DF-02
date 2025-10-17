@@ -27,19 +27,23 @@ US 2.2.6 - As a Port Authority Officer, I want to register and manage representa
 
 ## 2.1 Excerpt from Domain Model
 
-![Domain Model](svg/domain-model.svg)
+![Domain Model](svg/US2.2.6-DM.svg)
 
 ## 2.2 System Sequence Diagram (SSD)
 
-![System Sequence Diagram](svg/system-sequence-diagram.svg)
+![System Sequence Diagram](svg/US2.2.6-SSD.svg
 
 # 3. Design
 
 ## 3.1 Sequence Diagram
 
-![Sequence Diagram](svg/sequence-diagram.svg)
+![Sequence Diagram](svg/US2.2.6-SD.svg)
 
-## 3.2 Tests
+## 3.2 Class Diagram
+
+![Sequence Diagram](svg/US2.2.6-CD.svg)
+
+## 3.3 Tests
 
 ```java
 

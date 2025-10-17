@@ -1,0 +1,154 @@
+﻿@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US2.2.6 - Register and manage representative
+
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant "RepresentativeController" as Controller
+participant "RepresentativeService" as Service
+participant "RepresentativeFactory" as Factory
+participant "RepresentativeMapper" as Mapper
+participant "RepresentativeRepository" as Repository
+
+activate PAO
+
+PAO -> Controller : asks to register/manage representative
+activate Controller
+
+Controller --> PAO : requests to choose an option (register or manage)
+deactivate Controller
+
+PAO -> Controller : choose the option
+activate Controller
+
+alt if user choose register
+    Controller --> PAO : requests representative attributes (name, email, phone, nationality, citizenId)
+    deactivate Controller
+
+    PAO -> Controller : provides the requested data (createRepresentativeDto)
+    activate Controller
+
+    Controller -> Service : CreateRepresentative(createRepresentativeDto, errorMessages)
+    activate Service
+
+    Service -> Mapper : ToDomain(createRepresentativeDto)
+    activate Mapper
+    Mapper --> Service : representativeData
+    deactivate Mapper
+
+    Service -> Factory : NewRepresentative(name, email, phone, nationality, citizenId)
+    activate Factory
+    Factory --> Service : representative
+    deactivate Factory
+
+    Service -> Repository : Add(representative)
+    activate Repository
+    Repository --> Service : representative added
+    deactivate Repository
+
+    Service -> Mapper : ToDto(representative)
+    activate Mapper
+    Mapper --> Service : representativeDto
+    deactivate Mapper
+
+    Service --> Controller : representativeDto
+    deactivate Service
+
+    Controller --> PAO : displays operation success (CreatedAtAction)
+    deactivate Controller
+
+else if user choose manage
+    Controller --> PAO : requests citizenId of the representative to manage
+    deactivate Controller
+
+    PAO -> Controller : provides the requested data (citizenId)
+    activate Controller
+
+    Controller --> PAO : requests to choose an option (update or deactivate)
+    deactivate Controller
+
+    PAO -> Controller : choose the option
+    activate Controller
+
+    alt if user choose update
+        Controller --> PAO : requests new representative attributes (name, email, phone, nationality, citizenId)
+        deactivate Controller
+
+        PAO -> Controller : provides the requested data (updateRepresentativeDto)
+        activate Controller
+
+        Controller -> Service : UpdateRepresentative(citizenId, updateRepresentativeDto, errorMessages)
+        activate Service
+
+        Service -> Repository : GetByCitizenId(citizenId)
+        activate Repository
+        Repository --> Service : representative
+        deactivate Repository
+
+        Service -> Mapper : ToDomain(updateRepresentativeDto)
+        activate Mapper
+        Mapper --> Service : updatedRepresentativeData
+        deactivate Mapper
+
+        Service -> "representative" : Update(name, email, phone, nationality, citizenId)
+        activate "representative"
+        "representative" --> Service : attributes updated
+        deactivate "representative"
+
+        Service -> Repository : Update(representative)
+        activate Repository
+        Repository --> Service : representative updated
+        deactivate Repository
+
+        Service -> Mapper : ToDto(representative)
+        activate Mapper
+        Mapper --> Service : representativeDto
+        deactivate Mapper
+
+        Service --> Controller : representativeDto
+        deactivate Service
+
+        Controller --> PAO : displays operation success
+        deactivate Controller
+
+    else if user choose deactivate
+        Controller --> PAO : requests confirmation to deactivate
+        deactivate Controller
+
+        PAO -> Controller : provides confirmation
+        activate Controller
+
+        Controller -> Service : DeactivateRepresentative(citizenId, errorMessages)
+        activate Service
+
+        Service -> Repository : GetByCitizenId(citizenId)
+        activate Repository
+        Repository --> Service : representative
+        deactivate Repository
+
+        Service -> "representative" : Deactivate()
+        activate "representative"
+        "representative" --> Service : representative deactivated
+        deactivate "representative"
+
+        Service -> Repository : Update(representative)
+        activate Repository
+        Repository --> Service : representative updated
+        deactivate Repository
+
+        Service --> Controller : deactivation success
+        deactivate Service
+
+        Controller --> PAO : displays operation success
+        deactivate Controller
+    end
+end
+
+deactivate PAO
+
+@enduml

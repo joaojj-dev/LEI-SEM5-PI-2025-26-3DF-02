@@ -1,0 +1,74 @@
+﻿@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - US2.2.6 - Register and manage representatives
+
+autonumber
+
+actor "Port Authority Officer" as User
+participant ":System" as System
+
+activate User
+
+User -> System : asks to register/manage representative
+
+activate System
+
+System --> User : requests to choose an option (register or manage representative)
+deactivate System
+
+User -> System : choose the option
+
+alt if user choose register
+
+    activate System
+
+    System --> User : requests representative attributes (name, email, phone, nationality, citizendId)
+    deactivate System
+
+    User -> System : provides the requested data
+
+else if user choose manage
+
+    System --> User : requests citizendId of the representative to manage
+    deactivate System
+    
+    User -> System : provides the requested data
+    
+    activate System
+    
+    System --> User : requests to choose an option (update or deactivate representative)
+    deactivate System
+    
+    User -> System : choose the option
+    
+    alt if user choose update
+    
+        activate System
+    
+        System --> User : requests new representative attributes (name, email, phone, nationality, citizendId)
+        deactivate System
+    
+        User -> System : provides the requested data
+    
+    else if user choose deactivate
+    
+        System --> User : requests confirmation to deactivate the representative
+        
+        User -> System : provides confirmation
+        activate System
+    
+    end
+
+end
+
+    activate System
+
+    System --> User : displays operation success
+    deactivate System
+
+    deactivate System
+
+deactivate User
+@enduml
