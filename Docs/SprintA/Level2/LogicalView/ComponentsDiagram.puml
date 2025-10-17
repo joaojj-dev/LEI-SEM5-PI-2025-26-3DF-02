@@ -1,7 +1,6 @@
 @startuml
 left to right direction
 skinparam componentStyle rectangle
-
 title Components Diagram
 
 actor "Administrator" as Admin
@@ -12,25 +11,20 @@ actor "Port Authority Officer" as PortOfficer
 boundary "HTTP API" as Entry
 
 rectangle "Shipping Management System" as SMS {
-  package "WebApi" as WebApi {
-    component "Controllers\n(`WebApi/Controllers/`)" as Controllers
-    component "Startup/Program" as Boot
+  package "API (WebApi)" as Api {
+    component "Endpoints/Controllers" as Controllers
   }
 
   package "Application" as App {
-    component "Services\n(`Application/Services/`)" as Services
-    component "Mappers\n(`Application/Mappers/`)" as Mappers
-    component "DTOs\n(`Application/DTO/`)" as DTOs
+    component "Use Cases/Services" as Services
   }
 
   package "Domain" as Dom {
-    component "Model\n(`Domain/Model/`)" as DomainModel
-    component "Factories\n(`Domain/Factory/`)" as Factories
-    component "Repositories (Interfaces)\n(`Domain/IRepository/`)" as RepoInterfaces
+    component "Entities + Business Rules" as DomainModel
   }
 
-  package "DataModel" as Data {
-    component "ORM/Data Models" as DataModels
+  package "Persistence" as Persist {
+    component "Repositories + ORM (DataModel)" as DataAccess
   }
 
   database "SQLite DB" as DB
@@ -42,12 +36,8 @@ Operator --> Entry
 PortOfficer --> Entry
 
 Entry --> Controllers
-
 Controllers --> Services
-Controllers --> DTOs
-Services --> Mappers
-Services --> DomainModel
-Services --> RepoInterfaces
-Services --> DataModels
-DataModels --> DB
+Services <--> DomainModel
+Services --> DataAccess
+DataAccess --> DB
 @enduml

@@ -1,159 +1,53 @@
 @startuml
-title Components Diagram
-top to bottom direction
+left to right direction
 skinparam componentStyle rectangle
-skinparam packageStyle rectangle
-skinparam nodesep 40
-skinparam ranksep 60
-skinparam dpi 150
+
+title Components Diagram
+
+actor "Administrator" as Admin
+actor "Shipping Agent Representative" as Agent
+actor "Logistic Operator" as Operator
+actor "Port Authority Officer" as PortOfficer
 
 boundary "HTTP API" as Entry
 
-package "Shipping Management System" as SMS {
+rectangle "Shipping Management System" as SMS {
   package "WebApi" as WebApi {
-    component "ColaboratorController" as ColabCtrl
-    component "DockController" as DockCtrl
-    component "OrganizationController" as OrgCtrl
-    component "RepresentativeController" as RepCtrl
-    component "StorageAreaController" as StorCtrl
-    component "VesselController" as VesselCtrl
-    component "VesselTypeController" as VesselTypeCtrl
+    component "Controllers\n(`WebApi/Controllers/`)" as Controllers
+    component "Startup/Program" as Boot
   }
 
   package "Application" as App {
-    package "Services" {
-      component "ColaboratorService" as ColabSvc
-      component "DockService" as DockSvc
-      component "OrganizationService" as OrgSvc
-      component "RepresentativeService" as RepSvc
-      component "StorageAreaService" as StorSvc
-      component "VesselService" as VesselSvc
-      component "VesselTypeService" as VesselTypeSvc
-    }
-
-    package "Mappers" {
-      component "DockMapper" as DockMap
-      component "OrganizationMapper" as OrgMap
-      component "RepresentativeMapper" as RepMap
-      component "StorageAreaMapper" as StorMap
-      component "VesselMapper" as VesselMap
-      component "VesselTypeMapper" as VesselTypeMap
-    }
-
-    component "DTOs" as DTOs
+    component "Services\n(`Application/Services/`)" as Services
+    component "Mappers\n(`Application/Mappers/`)" as Mappers
+    component "DTOs\n(`Application/DTO/`)" as DTOs
   }
 
   package "Domain" as Dom {
-    package "IRepository" {
-      interface "IColaboratorRepository" as IColabRepo
-      interface "IDockRepository" as IDockRepo
-      interface "IOrganizationRepository" as IOrgRepo
-      interface "IRepresentativeRepository" as IRepRepo
-      interface "IStorageAreaRepository" as IStorRepo
-      interface "IGenericRepository" as IGenericRepo
-    }
-    package "Factory" {
-      interface "IColaboratorFactory" as IColabFac
-      interface "IDockFactory" as IDockFac
-      interface "IStorageAreaFactory" as IStorFac
-      interface "IVesselFactory" as IVesselFac
-      interface "IVesselTypeFactory" as IVesselTypeFac
-
-      component "ColaboratorFactory" as ColabFac
-      component "DockFactory" as DockFac
-      component "StorageAreaFactory" as StorFac
-      component "VesselFactory" as VesselFac
-      component "VesselTypeFactory" as VesselTypeFac
-    }
+    component "Model\n(`Domain/Model/`)" as DomainModel
+    component "Factories\n(`Domain/Factory/`)" as Factories
+    component "Repositories (Interfaces)\n(`Domain/IRepository/`)" as RepoInterfaces
   }
 
   package "DataModel" as Data {
-    component "AddressDataModel" as AddressDM
-    component "ColaboratorDataModel" as ColabDM
-    component "DockDataModel" as DockDM
-    component "OrganizationDataModel" as OrgDM
-    component "StorageAreaDataModel" as StorDM
-    component "VesselDataModel" as VesselDM
-    component "VesselTypeDataModel" as VesselTypeDM
-    component "RepresentativeDataModel" as RepDM
-    component "VesselVisitNotificationDataModel" as VisitDM
+    component "ORM/Data Models" as DataModels
   }
 
   database "SQLite DB" as DB
 }
 
-Entry --> ColabCtrl
-Entry --> DockCtrl
-Entry --> OrgCtrl
-Entry --> RepCtrl
-Entry --> StorCtrl
-Entry --> VesselCtrl
-Entry --> VesselTypeCtrl
+Admin --> Entry
+Agent --> Entry
+Operator --> Entry
+PortOfficer --> Entry
 
-ColabCtrl --> ColabSvc
-DockCtrl --> DockSvc
-OrgCtrl --> OrgSvc
-RepCtrl --> RepSvc
-StorCtrl --> StorSvc
-VesselCtrl --> VesselSvc
-VesselTypeCtrl --> VesselTypeSvc
+Entry --> Controllers
 
-ColabCtrl ..> DTOs
-DockCtrl ..> DTOs
-OrgCtrl ..> DTOs
-RepCtrl ..> DTOs
-StorCtrl ..> DTOs
-VesselCtrl ..> DTOs
-VesselTypeCtrl ..> DTOs
-ColabSvc ..> DTOs
-DockSvc ..> DTOs
-OrgSvc ..> DTOs
-RepSvc ..> DTOs
-StorSvc ..> DTOs
-VesselSvc ..> DTOs
-VesselTypeSvc ..> DTOs
-
-DockSvc --> DockMap
-OrgSvc --> OrgMap
-RepSvc --> RepMap
-StorSvc --> StorMap
-VesselSvc --> VesselMap
-VesselTypeSvc --> VesselTypeMap
-
-ColabSvc --> IColabRepo
-DockSvc --> IDockRepo
-OrgSvc --> IOrgRepo
-RepSvc --> IRepRepo
-StorSvc --> IStorRepo
-VesselSvc --> IGenericRepo
-VesselTypeSvc --> IGenericRepo
-
-ColabSvc ..> IColabFac
-DockSvc ..> IDockFac
-StorSvc ..> IStorFac
-VesselSvc ..> IVesselFac
-VesselTypeSvc ..> IVesselTypeFac
-
-ColabFac -up-|> IColabFac
-DockFac -up-|> IDockFac
-StorFac -up-|> IStorFac
-VesselFac -up-|> IVesselFac
-VesselTypeFac -up-|> IVesselTypeFac
-
-IColabRepo --> ColabDM
-IDockRepo --> DockDM
-IOrgRepo --> OrgDM
-IRepRepo --> RepDM
-IStorRepo --> StorDM
-IGenericRepo --> VesselDM
-IGenericRepo --> VesselTypeDM
-
-ColabDM --> DB
-DockDM --> DB
-OrgDM --> DB
-RepDM --> DB
-StorDM --> DB
-VesselDM --> DB
-VesselTypeDM --> DB
-VisitDM --> DB
+Controllers --> Services
+Controllers --> DTOs
+Services --> Mappers
+Services --> DomainModel
+Services --> RepoInterfaces
+Services --> DataModels
+DataModels --> DB
 @enduml
