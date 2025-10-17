@@ -1,0 +1,49 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+
+title Class Diagram (CD) - US2.2.4 - Register and Update Storage Areas
+
+package "Domain" {
+  component "StorageAreaFactory" as DomFact
+  component "StorageArea Aggregate" as DomAgg
+  component "Value Objects" as DomVOs
+
+  DomFact --> DomAgg
+  DomAgg .. DomVOs
+}
+
+package "Application" {
+  interface "IStorageAreaService" as AppIServ
+  component "StorageAreaService" as AppServ
+  interface "IStorageAreaRepository" as AppIRepo
+  component "StorageAreaMapper" as AppMap
+  component "DTO" as AppDto
+
+  AppIServ <|.. AppServ
+  AppServ --> AppIRepo
+  AppServ --> AppMap
+  AppMap .. AppDto
+}
+
+package "Web API" {
+  component "StorageAreaController" as WebCtrl
+}
+
+package "Infrastructure" {
+  component "StorageAreaRepository" as InfraRepo
+  component "AbsanteeContext (EF Core)" as InfraDbCtx
+  component "DataModel" as InfraDM
+
+  InfraRepo --> InfraDbCtx
+  InfraRepo .. InfraDM
+}
+
+database "Relational DB" as DB
+
+WebCtrl --> AppIServ
+AppServ --> DomFact
+AppIRepo <|.. InfraRepo
+InfraDbCtx --> DB
+@enduml

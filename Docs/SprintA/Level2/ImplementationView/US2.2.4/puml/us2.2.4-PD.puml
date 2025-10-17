@@ -1,0 +1,33 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+
+title Package Diagram (PD) - US2.2.4 - Register and Update Storage Areas
+
+package "Web API" as WebApi
+
+package "Application" as App {
+  package "Services"
+  package "DTO"
+}
+
+package "Domain" as Dom {
+  package "Models and Factories"
+}
+
+package "Infrastructure" as Infra {
+  package "Repositories"
+  package "DataModel"
+  package "ORM (EF Core)"
+}
+
+database "Relational DB" as DB
+
+WebApi --> App : call
+App --> Dom : use
+Infra --> App : implements
+Infra --> Dom : use
+Infra --> DB : persistency of data
+
+@enduml
