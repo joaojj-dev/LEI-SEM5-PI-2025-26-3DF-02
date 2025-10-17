@@ -25,7 +25,7 @@ activate PAO
         activate Mapper
         Mapper --> Service : new StorageArea
         deactivate Mapper
-        Service -> Factory : NewStorageArea(name, type, location, maxCapacity, currentOccupancy, servedDocks, distancesToDocks, complementaryInfo)
+        Service -> Factory : NewStorageArea(ID, Name, Type, Location, MaxCapacity, CurrentOccupancy, ServedDocks, DistancesToDocks, ComplementaryInfo)
         activate Factory
         Factory --> Service : storageArea
         deactivate Factory

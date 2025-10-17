@@ -4,77 +4,195 @@ skinparam shadowing false
 skinparam linetype polyline
 skinparam classAttributeIconSize 0
 
+package "Domain.Model.StorageArea" {
+  class StorageArea {
+    +SAid Id
+    +SAName Name
+    +StorageAreaType Type
+    +StorageAreaLocation Location
+    +StorageAreaMaxCapacity MaxCapacity
+    +StorageAreaCurrentOccupancy CurrentOccupancy
+    +StorageAreaServedDocks ServedDocks
+    +StorageAreaDistancesToDocks DistancesToDocks
+    +StorageAreaComplementaryInfo ComplementaryInfo
+    +Create(...) : StorageArea
+    +Update(...) : void
+  }
 
-class StorageArea {
-  +int Id
-  +string Name
-  +string Type
-  +string Location
-  +int MaxCapacity
-  +int CurrentOccupancy
-  +List<int> ServedDocks
-  +Dictionary<string, double> DistancesToDocks
-  +string ComplementaryInfo
+  class SAid {
+    +int Value
+    +SAid(int value)
+  }
+  class SAName {
+    +string Value
+    +SAName(string value)
+  }
+  class StorageAreaType {
+    +string Value
+    +StorageAreaType(string value)
+  }
+  class StorageAreaLocation {
+    +string Value
+    +StorageAreaLocation(string value)
+  }
+  class StorageAreaMaxCapacity {
+    +int Value
+    +StorageAreaMaxCapacity(int value)
+  }
+  class StorageAreaCurrentOccupancy {
+    +int Value
+    +StorageAreaCurrentOccupancy(int value)
+  }
+  class StorageAreaServedDocks {
+    +List<int> Value
+    +StorageAreaServedDocks(List<int> value)
+  }
+  class StorageAreaDistancesToDocks {
+    +Dictionary<String,double> Value
+    +StorageAreaDistancesToDocks(Dictionary<String,double> value)
+  }
+  class StorageAreaComplementaryInfo {
+    +string Value
+    +StorageAreaComplementaryInfo(string value)
+  }
+
+  StorageArea "1" o-- "1" SAid
+  StorageArea "1" o-- "1" SAName
+  StorageArea "1" o-- "1" StorageAreaType
+  StorageArea "1" o-- "1" StorageAreaLocation
+  StorageArea "1" o-- "1" StorageAreaMaxCapacity
+  StorageArea "1" o-- "1" StorageAreaCurrentOccupancy
+  StorageArea "1" o-- "1" StorageAreaServedDocks
+  StorageArea "1" o-- "1" StorageAreaDistancesToDocks
+  StorageArea "1" o-- "1" StorageAreaComplementaryInfo
 }
 
-class StorageAreaDto {
-  +int Id
-  +string Name
-  +string Type
-  +string Location
-  +int MaxCapacity
-  +int CurrentOccupancy
-  +List<int> ServedDocks
-  +Dictionary<string, double> DistancesToDocks
-  +string ComplementaryInfo
+' DTO (boundary) remains primitive-friendly
+package "Application.Dto" {
+  class StorageAreaDto {
+    +int Id
+    +string Name
+    +string Type
+    +string Location
+    +int MaxCapacity
+    +int CurrentOccupancy
+    +List<int> ServedDocks
+    +Dictionary<string,double> DistancesToDocks
+    +string ComplementaryInfo
+  }
 }
 
-interface IStorageAreaRepository {
-  +StorageArea GetById(int id)
-  +IEnumerable<StorageArea> GetAll()
-  +void Add(StorageArea area)
-  +void Update(StorageArea area)
-  +void Delete(StorageArea area)
+' DataModel (persistence) mapping
+package "DataModel.Model" {
+  class StorageAreaDataModel {
+    +int Id
+    +string Name
+    +string Type
+    +string Location
+    +int MaxCapacity
+    +int CurrentOccupancy
+    +string ServedDocksJson          ' or separate table; example: JSON storage
+    +string DistancesToDocksJson
+    +string ComplementaryInfo
+  }
 }
 
-class StorageAreaRepository {
-  -AbsanteeContext _context
-  +StorageAreaRepository(AbsanteeContext context)
-  +StorageArea GetById(int id)
-  +IEnumerable<StorageArea> GetAll()
-  +void Add(StorageArea area)
-  +void Update(StorageArea area)
-  +void Delete(StorageArea area)
+' Application layer classes/interfaces
+package "Application" {
+  interface IStorageAreaRepository {
+    +StorageArea GetById(SAid id)
+    +IEnumerable<StorageArea> GetAll()
+    +StorageArea Add(StorageArea area)
+    +StorageArea Update(StorageArea area)
+    +void Delete(SAid id)
+  }
+
+  class StorageAreaRepository {
+    -AbsanteeContext _context
+    +StorageAreaRepository(AbsanteeContext context)
+    +StorageArea GetById(SAid id)
+    +IEnumerable<StorageArea> GetAll()
+    +StorageArea Add(StorageArea area)
+    +StorageArea Update(StorageArea area)
+    +void Delete(SAid id)
+  }
+
+  interface IStorageAreaFactory {
+    +StorageArea NewStorageArea(SAid? id, SAName name, StorageAreaType type,
+        StorageAreaLocation location, StorageAreaMaxCapacity maxCapacity,
+        StorageAreaCurrentOccupancy currentOccupancy, StorageAreaServedDocks servedDocks,
+        StorageAreaDistancesToDocks distancesToDocks, StorageAreaComplementaryInfo complementaryInfo)
+  }
+
+  class StorageAreaFactory {
+    +StorageAreaFactory(...)
+    +StorageArea NewStorageArea(SAid? id, SAName name, StorageAreaType type,
+        StorageAreaLocation location, StorageAreaMaxCapacity maxCapacity,
+        StorageAreaCurrentOccupancy currentOccupancy, StorageAreaServedDocks servedDocks,
+        StorageAreaDistancesToDocks distancesToDocks, StorageAreaComplementaryInfo complementaryInfo)
+  }
+
+  interface IStorageAreaMapper {
+    +StorageArea ToDomain(StorageAreaDto dto)
+    +StorageAreaDto ToDto(StorageArea domain)
+    +StorageAreaDataModel ToDataModel(StorageArea domain)
+    +StorageArea ToDomainFromDataModel(StorageAreaDataModel dm)
+  }
+
+  class StorageAreaMapper {
+    +StorageArea ToDomain(StorageAreaDto dto)
+    +StorageAreaDto ToDto(StorageArea domain)
+    +StorageAreaDataModel ToDataModel(StorageArea domain)
+    +StorageArea ToDomainFromDataModel(StorageAreaDataModel dm)
+  }
+
+  interface IStorageAreaService {
+    +StorageAreaDto RegisterStorageArea(StorageAreaDto dto)
+    +StorageAreaDto UpdateStorageArea(SAid id, StorageAreaDto dto)
+    +StorageAreaDto GetById(SAid id)
+    +IEnumerable<StorageAreaDto> GetAll()
+    +void Delete(SAid id)
+  }
+
+  class StorageAreaService {
+    -IStorageAreaRepository _repo
+    -IStorageAreaFactory _factory
+    -IStorageAreaMapper _mapper
+    +StorageAreaService(IStorageAreaRepository repo, IStorageAreaFactory factory, IStorageAreaMapper mapper)
+    +StorageAreaDto RegisterStorageArea(StorageAreaDto dto)
+    +StorageAreaDto UpdateStorageArea(SAid id, StorageAreaDto dto)
+    +StorageAreaDto GetById(SAid id)
+    +IEnumerable<StorageAreaDto> GetAll()
+    +void Delete(SAid id)
+  }
+
+  class StorageAreaController {
+    -IStorageAreaService _service
+    +StorageAreaController(IStorageAreaService service)
+    +ActionResult RegisterStorageArea(StorageAreaDto dto)
+    +ActionResult UpdateStorageArea(int id, StorageAreaDto dto)  ' controller accepts int route param; service uses SAid
+    +ActionResult GetById(int id)
+    +ActionResult GetAll()
+    +ActionResult Delete(int id)
+  }
 }
 
-class StorageAreaMapper {
-  +StorageArea ToDomain(StorageAreaDataModel dataModel)
-  +StorageAreaDataModel ToDataModel(StorageArea area)
-  +StorageAreaDto ToDto(StorageArea area)
-  +StorageArea UpdateDomain(StorageArea area, StorageAreaDto dto)
-}
-
-class StorageAreaFactory {
-  +StorageArea NewStorageArea(string name, string type, int maxCapacity, int currentOccupancy, List<int> servedDocks, Dictionary<string, double> distancesToDocks, string complementaryInfo)
-}
-
-class StorageAreaService {
-  +StorageAreaDto RegisterStorageArea(StorageAreaDto dto)
-  +StorageAreaDto UpdateStorageArea(int id, StorageAreaDto dto)
-}
-
-class StorageAreaController {
-  +StorageAreaDto RegisterStorageArea(StorageAreaDto dto)
-  +StorageAreaDto UpdateStorageArea(int id, StorageAreaDto dto)
-}
-
+' Relationships / dependencies
 StorageAreaRepository ..|> IStorageAreaRepository
-StorageAreaService --> StorageAreaRepository
-StorageAreaService --> StorageAreaMapper
-StorageAreaService --> StorageAreaFactory
+StorageAreaFactory ..|> IStorageAreaFactory
+StorageAreaMapper ..|> IStorageAreaMapper
+StorageAreaService ..|> IStorageAreaService
+
+StorageAreaService --> IStorageAreaRepository
+StorageAreaService --> IStorageAreaFactory
+StorageAreaService --> IStorageAreaMapper
 StorageAreaController --> StorageAreaService
+
 StorageAreaMapper --> StorageArea
 StorageAreaMapper --> StorageAreaDto
-StorageAreaFactory --> StorageArea
+StorageAreaMapper --> StorageAreaDataModel
+
+StorageAreaRepository --> StorageAreaDataModel
+StorageAreaRepository --> StorageArea
 
 @enduml
