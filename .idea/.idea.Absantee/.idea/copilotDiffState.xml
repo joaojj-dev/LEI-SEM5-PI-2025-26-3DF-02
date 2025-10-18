@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CopilotDiffPersistence">
+    <option name="pendingDiffs">
+      <map>
+        <entry key="$PROJECT_DIR$/Domain/IRepository/IStorageAreaRepository.cs">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/Domain/IRepository/IStorageAreaRepository.cs" />
+              <option name="originalContent" value="using Domain.Model.StorageArea;&#10;&#10;namespace Domain.IRepository;&#10;&#10;public interface IStorageAreaRepository&#10;{&#10;    StorageArea? GetById(SAid id);&#10;    IEnumerable&lt;StorageArea&gt; GetAll();&#10;    void Add(StorageArea area);&#10;    void Update(StorageArea area);&#10;    void Delete(StorageArea area);&#10;}" />
+              <option name="updatedContent" value="using Domain.Model.StorageArea;&#10;&#10;namespace Domain.IRepository;&#10;&#10;public interface IStorageAreaRepository&#10;{&#10;    StorageArea? GetById(SAid id);&#10;    IEnumerable&lt;StorageArea&gt; GetAll();&#10;    void Add(StorageArea area);&#10;    void Update(StorageArea area);&#10;    void Delete(StorageArea area);&#10;}" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>

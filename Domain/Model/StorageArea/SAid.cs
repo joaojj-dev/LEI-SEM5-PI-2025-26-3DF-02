@@ -7,7 +7,7 @@ public class SAid
     public SAid(int value)
     {
         if (value <= 0)
-            throw new ArgumentException("ID must be positive.", nameof(value));
+            throw new ArgumentException("ID cannot be negative or zero.");
         Value = value;
     }
 

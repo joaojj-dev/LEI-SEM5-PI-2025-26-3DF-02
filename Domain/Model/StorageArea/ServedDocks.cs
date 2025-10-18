@@ -8,5 +8,8 @@ public class ServedDocks
         if (value == null || value.Count == 0)
             throw new ArgumentException("Invalid served docks.");
         Value = value;
+        
+        if(value.Any(d => d <= 0))
+            throw new ArgumentException("Invalid served docks.");
     }
 }

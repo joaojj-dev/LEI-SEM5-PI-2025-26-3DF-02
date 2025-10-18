@@ -1,20 +1,32 @@
 ﻿using Application.DTO;
 using Domain.IRepository;
 using Application.Mappers;
+using DataModel.Repository;
 using Domain.Model.StorageArea;
+using Domain.Model.Dock;
 
 namespace Application.Services.StorageArea
 {
     public class StorageAreaService : IStorageAreaService
     {
         private readonly IStorageAreaRepository _repository;
-        public StorageAreaService(IStorageAreaRepository repository)
+        private readonly IDockRepository _dockRepository;
+        public StorageAreaService(IStorageAreaRepository repository, IDockRepository dockRepository)
         {
             _repository = repository;
+            _dockRepository = dockRepository;
         }
 
         public StorageAreaDTO Register(StorageAreaDTO dto)
         {
+            if (dto.Id > 0)
+            {
+                var providedId = new SAid(dto.Id);
+                var existingWithId = _repository.GetById(providedId);
+                if (existingWithId != null)
+                    throw new ArgumentException($"There's already a storage area with the same ID {dto.Id}.");
+            }
+
             if (string.IsNullOrWhiteSpace(dto.Name) || dto.Name.Length > 50)
                 throw new ArgumentException("Name is required and cannot exceed 50 characters.");
 
@@ -47,6 +59,12 @@ namespace Application.Services.StorageArea
                 string key = $"Dock {dockId}";
                 if (!dto.DistancesToDocks.ContainsKey(key))
                     throw new ArgumentException($"Distance for dock '{key}' must be provided.");
+            }
+
+            foreach (var dockId in dto.ServedDocks)
+            {
+                var dock = _dockRepository.GetById(new DockId(dockId)).GetAwaiter().GetResult();
+                if (dock == null) throw new ArgumentException($"Dock with ID {dockId} doesn't exist.");
             }
 
             var domain = StorageAreaMapper.ToDomain(dto);
@@ -98,6 +116,12 @@ namespace Application.Services.StorageArea
                 string key = $"Dock {dockId}";
                 if (!dto.DistancesToDocks.ContainsKey(key))
                     throw new ArgumentException($"Distance for dock '{key}' must be provided.");
+            }
+            
+            foreach (var dockId in dto.ServedDocks)
+            {
+                var dock = _dockRepository.GetById(new DockId(dockId)).GetAwaiter().GetResult();
+                if (dock == null) throw new ArgumentException($"Dock with ID {dockId} doesn't exist.");
             }
 
             var updated = StorageAreaMapper.ToDomain(dto);
