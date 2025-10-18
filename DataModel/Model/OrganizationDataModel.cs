@@ -1,4 +1,4 @@
-﻿using RepresentativeDataModel = DataModel.Model.Representative.RepresentativeDataModel;
+﻿using DataModel.Model.Representative;
 
 namespace DataModel.Model
 {
@@ -9,6 +9,7 @@ namespace DataModel.Model
         public string AlternateName { get; set; }
         public string TaxNumber { get; set; }
         public string IdSao { get; set; }
-        public List<RepresentativeDataModel> Representatives { set; get;}
+        public List<RepresentativeDataModel> Representatives { set; get; }
+        public List<StaffDataModel> Staff { set; get; }
     }
 }

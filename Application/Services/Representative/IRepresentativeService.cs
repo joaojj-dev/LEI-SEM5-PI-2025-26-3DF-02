@@ -6,8 +6,8 @@ public interface IRepresentativeService
 {
     RepresentativeDTO? GetById(long id);
     IEnumerable<RepresentativeDTO> GetAll();
-    RepresentativeDTO Create(CreateRepresentativeDTO dto);
-    void Update(long id, UpdateRepresentativeDTO dto);
-    void Deactivate(long id);
-    void Activate(long id);
+    RepresentativeDTO? Create(CreateRepresentativeDTO dto, List<string> errorMessages);
+    bool Update(long id, UpdateRepresentativeDTO dto, List<string> errorMessages);
+    bool Deactivate(long id, List<string> errorMessages);
+    bool Activate(long id, List<string> errorMessages);
 }

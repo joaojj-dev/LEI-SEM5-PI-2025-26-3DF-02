@@ -27,7 +27,7 @@ public class AbsanteeContext : DbContext
 	public virtual DbSet<StorageAreaDataModel> StorageAreas { get; set; } = null!;
 	public virtual DbSet<RepresentativeDataModel> Representative { get; set; } = null!;
 	public virtual DbSet<OrganizationDataModel> Organizations { get; set; } = null!;
-
+	public virtual DbSet<StaffDataModel> Staff { get; set; } = null!;
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
@@ -93,6 +93,27 @@ public class AbsanteeContext : DbContext
 			
 			entity.HasIndex(e => e.TaxNumber).IsUnique();
 			entity.HasIndex(e => e.IdSao).IsUnique();
+		});
+		
+		// Configuração para StaffDataModel
+		modelBuilder.Entity<StaffDataModel>(entity =>
+		{
+			entity.HasKey(e => e.Id);
+			entity.Property(e => e.MecanographicNumber).HasMaxLength(50).IsRequired();
+			entity.Property(e => e.ShortName).HasMaxLength(100).IsRequired();
+			entity.Property(e => e.Email).HasMaxLength(200).IsRequired();
+			entity.Property(e => e.Phone).HasMaxLength(50).IsRequired();
+			entity.Property(e => e.Qualifications).HasMaxLength(1000);
+			entity.Property(e => e.Status).IsRequired();
+			entity.Property(e => e.OrganizationId).IsRequired();
+			
+			entity.HasIndex(e => e.MecanographicNumber).IsUnique();
+			entity.HasIndex(e => e.Email).IsUnique();
+			
+			entity.HasOne<OrganizationDataModel>()
+				.WithMany(o => o.Staff)
+				.HasForeignKey(s => s.OrganizationId)
+				.OnDelete(DeleteBehavior.Restrict);
 		});
 
 		// Configuração para VesselDataModel

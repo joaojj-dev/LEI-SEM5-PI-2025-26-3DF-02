@@ -29,38 +29,106 @@ public class RepresentativeService : IRepresentativeService
         return _repository.GetAll().Select(RepresentativeMapper.ToDTO);
     }
 
-    public RepresentativeDTO Create(CreateRepresentativeDTO dto)
+    public RepresentativeDTO? Create(CreateRepresentativeDTO dto, List<string> errorMessages)
     {
-        var organization = _organizationRepository.GetById(new OrganizationId(dto.OrganizationId));
-        if (organization == null)
+        try
         {
-            throw new ArgumentException($"Organization with ID {dto.OrganizationId} does not exist.");
+            var organization = _organizationRepository.GetById(new OrganizationId(dto.OrganizationId));
+            if (organization == null)
+            {
+                errorMessages.Add("Organization not found");
+                return null;
+            }
+
+            var rep = RepresentativeMapper.ToDomain(dto);
+            var repSaved = _repository.Add(rep);
+            return RepresentativeMapper.ToDTO(repSaved);
         }
-
-        var rep = RepresentativeMapper.ToDomain(dto);
-        var repSaved = _repository.Add(rep);
-        return RepresentativeMapper.ToDTO(repSaved);
-    }
-
-    public void Update(long id, UpdateRepresentativeDTO dto)
-    {
-        var organization = _organizationRepository.GetById(new OrganizationId(dto.OrganizationId));
-        if (organization == null)
+        catch (ArgumentException ex)
         {
-            throw new ArgumentException($"Organization with ID {dto.OrganizationId} does not exist.");
+            errorMessages.Add(ex.Message);
+            return null;
         }
-
-        var rep = RepresentativeMapper.ToDomain(dto, id);
-        _repository.Update(rep);
+        catch (Exception)
+        {
+            errorMessages.Add("An error occurred while creating the representative");
+            return null;
+        }
     }
 
-    public void Deactivate(long id)
+    public bool Update(long id, UpdateRepresentativeDTO dto, List<string> errorMessages)
     {
-        _repository.Deactivate(new RepresentativeId(id));
+        try
+        {
+            var existingRep = _repository.GetById(new RepresentativeId(id));
+            if (existingRep == null)
+            {
+                errorMessages.Add("Representative not found");
+                return false;
+            }
+
+            var organization = _organizationRepository.GetById(new OrganizationId(dto.OrganizationId));
+            if (organization == null)
+            {
+                errorMessages.Add("Organization not found");
+                return false;
+            }
+
+            var rep = RepresentativeMapper.ToDomain(dto, id);
+            _repository.Update(rep);
+            return true;
+        }
+        catch (ArgumentException ex)
+        {
+            errorMessages.Add(ex.Message);
+            return false;
+        }
+        catch (Exception)
+        {
+            errorMessages.Add("An error occurred while updating the representative");
+            return false;
+        }
     }
 
-    public void Activate(long id)
+    public bool Deactivate(long id, List<string> errorMessages)
     {
-        _repository.Activate(new RepresentativeId(id));
+        try
+        {
+            var rep = _repository.GetById(new RepresentativeId(id));
+            if (rep == null)
+            {
+                errorMessages.Add("Representative not found");
+                return false;
+            }
+
+            _repository.Deactivate(new RepresentativeId(id));
+            return true;
+        }
+        catch (Exception)
+        {
+            errorMessages.Add("An error occurred while deactivating the representative");
+            return false;
+        }
+    }
+
+    public bool Activate(long id, List<string> errorMessages)
+    {
+        try
+        {
+            var rep = _repository.GetById(new RepresentativeId(id));
+            if (rep == null)
+            {
+                errorMessages.Add("Representative not found");
+                return false;
+            }
+
+            _repository.Activate(new RepresentativeId(id));
+            return true;
+        }
+        catch (Exception)
+        {
+            errorMessages.Add("An error occurred while activating the representative");
+            return false;
+        }
     }
 }

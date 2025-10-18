@@ -7,18 +7,25 @@ namespace WebApi.Controllers;
 
 [ApiController]
 [Route("api/representative")]
-public class RepresentativeController(IRepresentativeService service) : ControllerBase
+public class RepresentativeController : ControllerBase
 {
+    private readonly IRepresentativeService _service;
+
+    public RepresentativeController(IRepresentativeService service)
+    {
+        _service = service;
+    }
+
     [HttpGet]
     public IActionResult GetAll()
     {
-        return Ok(service.GetAll());
+        return Ok(_service.GetAll());
     }
 
     [HttpGet("{id}")]
     public IActionResult GetById(long id)
     {
-        var rep = service.GetById(id);
+        var rep = _service.GetById(id);
         if (rep == null) return NotFound();
         return Ok(rep);
     }
@@ -26,73 +33,61 @@ public class RepresentativeController(IRepresentativeService service) : Controll
     [HttpPost]
     public IActionResult Create([FromBody] CreateRepresentativeDTO dto)
     {
-        // Simple email format validation
         if (string.IsNullOrWhiteSpace(dto.Email) || !Regex.IsMatch(dto.Email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
         {
-            return BadRequest("Invalid email format.");
+            return BadRequest("Invalid email format");
         }
-        try
+
+        var errorMessages = new List<string>();
+        var createdDto = _service.Create(dto, errorMessages);
+
+        if (errorMessages.Count > 0 || createdDto == null)
         {
-            var createdDto = service.Create(dto);
-            return CreatedAtAction(nameof(GetById), new { id = createdDto.Id }, createdDto);
+            return BadRequest(string.Join("; ", errorMessages));
         }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(ex.Message);
-        }
+
+        return CreatedAtAction(nameof(GetById), new { id = createdDto.Id }, createdDto);
     }
 
-    [HttpPut("update")]
+    [HttpPut("{id}")]
     public IActionResult Update(long id, [FromBody] UpdateRepresentativeDTO dto)
     {
-        try
+        var errorMessages = new List<string>();
+        var success = _service.Update(id, dto, errorMessages);
+
+        if (!success)
         {
-            service.Update(id, dto);
-            return NoContent();
+            return BadRequest(string.Join("; ", errorMessages));
         }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(ex.Message);
-        }
-        catch (InvalidOperationException)
-        {
-            return NotFound($"Representative with ID {id} not found.");
-        }
+
+        return NoContent();
     }
 
-    [HttpDelete("deactivate")]
+    [HttpPatch("{id}/deactivate")]
     public IActionResult Deactivate(long id)
     {
-        try
+        var errorMessages = new List<string>();
+        var success = _service.Deactivate(id, errorMessages);
+
+        if (!success)
         {
-            service.Deactivate(id);
-            return NoContent();
+            return BadRequest(string.Join("; ", errorMessages));
         }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(ex.Message);
-        }
-        catch (InvalidOperationException)
-        {
-            return NotFound($"Representative with ID {id} not found.");
-        }
+
+        return NoContent();
     }
 
-    [HttpPatch("activate")]
+    [HttpPatch("{id}/activate")]
     public IActionResult Activate(long id)
     {
-        try
+        var errorMessages = new List<string>();
+        var success = _service.Activate(id, errorMessages);
+
+        if (!success)
         {
-            service.Activate(id);
-            return NoContent();
+            return BadRequest(string.Join("; ", errorMessages));
         }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(ex.Message);
-        }
-        catch (InvalidOperationException)
-        {
-            return NotFound($"Representative with ID {id} not found.");
-        }
+
+        return NoContent();
     }
 }

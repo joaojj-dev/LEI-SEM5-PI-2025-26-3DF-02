@@ -14,7 +14,8 @@ namespace Application.Mappers
                 org.AlternateName.Value,
                 org.TaxNumber.Num,
                 org.IdSao.Id,
-                org.Representatives.Select(RepresentativeMapper.ToDTO).ToList()
+                org.Representatives.Select(RepresentativeMapper.ToDTO).ToList(),
+                org.Staff?.Select(StaffMapper.ToDTO).ToList() ?? new List<Application.DTO.Staff.StaffDTO>()
             );
         }
 
@@ -27,7 +28,8 @@ namespace Application.Mappers
                 AlternateName = new AlternateName(dto.AlternateName),
                 TaxNumber = new TaxNumber(dto.TaxNumber),
                 IdSao = new IdSAO(dto.IdSao),
-                Representatives = new List<Domain.Model.Representative.Representative>()
+                Representatives = new List<Domain.Model.Representative.Representative>(),
+                Staff = new List<Domain.Model.Staff.Staff>()
             };
 
             if (dto.Representatives != null && dto.Representatives.Any())
@@ -51,7 +53,8 @@ namespace Application.Mappers
                 AlternateName = new AlternateName(dto.AlternateName),
                 TaxNumber = new TaxNumber(dto.TaxNumber),
                 IdSao = new IdSAO(dto.IdSao),
-                Representatives = new List<Domain.Model.Representative.Representative>()
+                Representatives = new List<Domain.Model.Representative.Representative>(),
+                Staff = new List<Domain.Model.Staff.Staff>()
             };
 
             if (dto.Representatives != null && dto.Representatives.Any())

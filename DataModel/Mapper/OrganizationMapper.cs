@@ -17,7 +17,8 @@ namespace DataModel.Mapper
                 AlternateName = new AlternateName(org.AlternateName),
                 TaxNumber = new TaxNumber(org.TaxNumber),
                 IdSao = new IdSAO(org.IdSao),
-                Representatives = org.Representatives?.Select(RepresentativeMapper.ToDomain).ToList() ?? new List<Representative>()
+                Representatives = org.Representatives?.Select(RepresentativeMapper.ToDomain).ToList() ?? new List<Representative>(),
+                Staff = org.Staff?.Select(StaffMapper.ToDomain).ToList() ?? new List<Domain.Model.Staff.Staff>()
             };
         }
         
@@ -30,7 +31,8 @@ namespace DataModel.Mapper
                 AlternateName = org.AlternateName.Value,
                 TaxNumber = org.TaxNumber.Num,
                 IdSao = org.IdSao.Id,
-                Representatives = org.Representatives?.Select(RepresentativeMapper.ToDataModel).ToList() ?? new List<RepresentativeDataModel>()
+                Representatives = org.Representatives?.Select(RepresentativeMapper.ToDataModel).ToList() ?? new List<RepresentativeDataModel>(),
+                Staff = org.Staff?.Select(StaffMapper.ToDataModel).ToList() ?? new List<StaffDataModel>()
             };
         }
     }

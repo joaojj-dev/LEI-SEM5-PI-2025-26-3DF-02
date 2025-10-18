@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Application.Services;
 using Application.Services.Organization;
 using Application.Services.Representative;
+using Application.Services.Staff;
 using Application.Services.StorageArea;
 using Application.Services.VesselType;
 using DataModel.Repository;
@@ -64,6 +65,13 @@ builder.Services.AddScoped<IRepresentativeService, RepresentativeService>();
 builder.Services.AddScoped<IRepresentativeRepository, RepresentativeRepository>();
 builder.Services.AddScoped<IOrganizationRepository, OrganizationRepository>();
 builder.Services.AddScoped<IOrganizationService, OrganizationService>();
+
+// ===============================
+// 🔹 Staff Services
+// ===============================
+builder.Services.AddScoped<IStaffService, StaffService>();
+builder.Services.AddScoped<IStaffRepository, StaffRepository>();
+builder.Services.AddTransient<IStaffFactory, StaffFactory>();
 
 var app = builder.Build();
 

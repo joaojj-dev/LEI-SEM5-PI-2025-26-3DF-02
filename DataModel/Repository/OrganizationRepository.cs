@@ -19,6 +19,7 @@ namespace DataModel.Repository
         {
             var data = _context.Organizations
                 .Include(o => o.Representatives)
+                .Include(o => o.Staff)
                 .FirstOrDefault(r => r.Id == id.Value);
             return data == null ? null : OrganizationMapper.ToDomain(data);
         }
@@ -27,6 +28,7 @@ namespace DataModel.Repository
         {
             return _context.Organizations
                 .Include(o => o.Representatives)
+                .Include(o => o.Staff)
                 .Select(OrganizationMapper.ToDomain)
                 .ToList();
         }
@@ -39,6 +41,7 @@ namespace DataModel.Repository
             
             var saved = _context.Organizations
                 .Include(o => o.Representatives)
+                .Include(o => o.Staff)
                 .FirstOrDefault(o => o.Id == data.Id);
             return saved == null ? null : OrganizationMapper.ToDomain(saved);
         }

@@ -1,0 +1,79 @@
+﻿using DataModel.Mapper;
+using Domain.IRepository;
+using Domain.Model.Staff;
+using Microsoft.EntityFrameworkCore;
+
+namespace DataModel.Repository
+{
+    public class StaffRepository : GenericRepository<Staff>, IStaffRepository
+    {
+        private new readonly AbsanteeContext _context;
+
+        public StaffRepository(AbsanteeContext context) : base(context)
+        {
+            _context = context;
+        }
+
+        public Staff? GetById(StaffId id)
+        {
+            var data = _context.Staff.AsNoTracking().FirstOrDefault(s => s.Id == id.Value);
+            return data == null ? null : StaffMapper.ToDomain(data);
+        }
+
+        public Staff? GetByMecanographicNumber(string mecanographicNumber)
+        {
+            var data = _context.Staff.AsNoTracking().FirstOrDefault(s => s.MecanographicNumber == mecanographicNumber);
+            return data == null ? null : StaffMapper.ToDomain(data);
+        }
+
+        public new IEnumerable<Staff> GetAll()
+        {
+            return _context.Staff.AsNoTracking().Select(StaffMapper.ToDomain).ToList();
+        }
+
+        public IEnumerable<Staff> SearchByFilters(string? id, string? name, StaffStatus? status, string? qualification)
+        {
+            var query = _context.Staff.AsNoTracking().AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(id))
+                query = query.Where(s => s.MecanographicNumber.Contains(id));
+
+            if (!string.IsNullOrWhiteSpace(name))
+                query = query.Where(s => s.ShortName.Contains(name));
+
+            if (status.HasValue)
+                query = query.Where(s => s.Status == (int)status.Value);
+
+            if (!string.IsNullOrWhiteSpace(qualification))
+                query = query.Where(s => s.Qualifications.Contains(qualification));
+
+            return query.Select(StaffMapper.ToDomain).ToList();
+        }
+
+        public new Staff Add(Staff staff)
+        {
+            var data = StaffMapper.ToDataModel(staff);
+            _context.Staff.Add(data);
+            _context.SaveChanges();
+            return StaffMapper.ToDomain(data);
+        }
+
+        public void Update(Staff staff)
+        {
+            var existingData = _context.Staff.Find(staff.Id.Value);
+            
+            if (existingData == null)
+            {
+                throw new InvalidOperationException("Staff member not found in database");
+            }
+
+            existingData.ShortName = staff.ShortName.Value;
+            existingData.Email = staff.Email.Value;
+            existingData.Phone = staff.Phone.Value;
+            existingData.Qualifications = string.Join(",", staff.Qualifications.Select(q => q.QualificationName));
+            existingData.Status = (int)staff.Status;
+
+            _context.SaveChanges();
+        }
+    }
+}

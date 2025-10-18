@@ -1,4 +1,5 @@
 ﻿using Application.DTO.Representative;
+using Application.DTO.Staff;
 
 namespace Application.DTO.Organization
 {
@@ -8,7 +9,8 @@ namespace Application.DTO.Organization
         string AlternateName,
         string TaxNumber,
         string IdSao,
-        List<RepresentativeDTO> Representatives
+        List<RepresentativeDTO> Representatives,
+        List<StaffDTO> Staff
     );
 
     public record CreateOrganizationDTO(

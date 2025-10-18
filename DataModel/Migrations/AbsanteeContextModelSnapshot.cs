@@ -189,6 +189,56 @@ namespace DataModel.Migrations
                     b.ToTable("Representative");
                 });
 
+            modelBuilder.Entity("DataModel.Model.StaffDataModel", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MecanographicNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("OrganizationId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Qualifications")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ShortName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("MecanographicNumber")
+                        .IsUnique();
+
+                    b.HasIndex("OrganizationId");
+
+                    b.ToTable("Staff");
+                });
+
             modelBuilder.Entity("DataModel.Model.StorageAreaDataModel", b =>
                 {
                     b.Property<int>("Id")
@@ -332,6 +382,15 @@ namespace DataModel.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("DataModel.Model.StaffDataModel", b =>
+                {
+                    b.HasOne("DataModel.Model.OrganizationDataModel", null)
+                        .WithMany("Staff")
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("VesselDataModel", b =>
                 {
                     b.HasOne("DataModel.Model.VesselTypeDataModel", "VesselType")
@@ -346,6 +405,8 @@ namespace DataModel.Migrations
             modelBuilder.Entity("DataModel.Model.OrganizationDataModel", b =>
                 {
                     b.Navigation("Representatives");
+
+                    b.Navigation("Staff");
                 });
 #pragma warning restore 612, 618
         }
