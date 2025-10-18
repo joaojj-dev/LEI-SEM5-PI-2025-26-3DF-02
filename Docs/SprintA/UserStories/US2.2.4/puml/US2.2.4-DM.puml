@@ -21,5 +21,26 @@ package "Storage Area Aggregate" {
     StorageArea "1" --> "1" SAName : contains >
     StorageArea "1" --> "1" ServedDocks : served >
     StorageArea "1" --> "1" Type : has >
+}
 
+package "Dock Aggregate" {
+
+    entity Dock <<entity, root>>
+    class Id <<value>>
+    class Name <<value>>
+    class Location <<value>>
+    class Length <<value>>
+    class Depth <<value>>
+    class MaxDraft <<value>>
+
+    Dock "1" -down-> "1" Id : has >
+    Dock "1" -down-> "1" Name : has >
+    Dock "1" -down-> "1" Location : has >
+    Dock "1" -down-> "1" Length : has >
+    Dock "1" -down-> "1" Depth : has >
+    Dock "1" -down-> "1" MaxDraft : has >
+    Dock "1" -down-> "1" Transport : has >
+}
+
+Dock "1" --down- "*" StorageArea : has >
 @enduml
