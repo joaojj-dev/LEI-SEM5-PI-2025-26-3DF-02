@@ -1,5 +1,8 @@
-﻿namespace Application.Mappers
+﻿// csharp
+namespace Application.Mappers
 {
+    using System.Collections.Generic;
+    using System.Linq;
     using Application.DTO.Vessel;
     using Domain.Model.Vessel;
     using Domain.Model.VesselType;
@@ -9,11 +12,11 @@
         public static VesselDto ToDto(Vessel vessel)
         {
             return new VesselDto(
-                vessel.Id, 
-                vessel.ImoNumber,
-                vessel.Name,
+                vessel.Id,
+                vessel.ImoNumber?.ToString() ?? string.Empty,
+                vessel.Name?.ToString() ?? string.Empty,
                 vessel.VesselType?.Name ?? string.Empty,
-                vessel.Operator
+                vessel.Operator?.ToString() ?? string.Empty
             );
         }
 
@@ -31,7 +34,6 @@
                 dto.Operator
             );
 
-           
             return vessel;
         }
     }

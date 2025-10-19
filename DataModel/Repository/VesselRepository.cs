@@ -33,10 +33,11 @@ namespace DataModel.Repository
 
             if (existing == null) return null;
 
-            existing.ImoNumber = vessel.ImoNumber;
-            existing.Name = vessel.Name;
+            // Converter Value Objects para strings antes de persistir
+            existing.ImoNumber = vessel.ImoNumber.ToString();
+            existing.Name = vessel.Name.ToString();
             existing.VesselTypeId = vessel.VesselType.Id!.Value;
-            existing.Operator = vessel.Operator;
+            existing.Operator = vessel.Operator.ToString();
 
             await _context.SaveChangesAsync();
             return VesselMapper.ToDomain(existing);

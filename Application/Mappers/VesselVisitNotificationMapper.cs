@@ -11,7 +11,7 @@ public static class VesselVisitNotificationMapper
         {
             Id = notification.Id.Value,
             VesselId = notification.Vessel.Id,
-            VesselName = notification.Vessel.Name,
+            VesselName = notification.Vessel.Name?.ToString() ?? string.Empty,
             RepresentativeId = notification.Representative.Id,
             PreferredDockId = notification.PreferredDock.Id.Value,
             EstimatedArrival = notification.EstimatedArrival.Value,

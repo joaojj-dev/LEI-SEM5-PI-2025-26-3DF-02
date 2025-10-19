@@ -1,6 +1,6 @@
-﻿using DataModel.Model;
+﻿// csharp
+using DataModel.Model;
 using Domain.Model.Vessel;
-using DataModel.Mapper;
 
 namespace DataModel.Mapper
 {
@@ -13,24 +13,21 @@ namespace DataModel.Mapper
                 dataModel.Name,
                 VesselTypeMapper.ToDomain(dataModel.VesselType!),
                 dataModel.Operator
-                
             );
 
-            vessel.SetId(dataModel.Id); 
+            vessel.SetId(dataModel.Id);
             return vessel;
         }
-
 
         public static VesselDataModel ToDataModel(Vessel domain)
         {
             return new VesselDataModel
             {
-                ImoNumber = domain.ImoNumber,
-                Name = domain.Name,
+                ImoNumber = domain.ImoNumber.ToString(),
+                Name = domain.Name.ToString(),
                 VesselTypeId = domain.VesselType.Id!.Value,
-                Operator = domain.Operator
+                Operator = domain.Operator.ToString()
             };
         }
-
     }
 }
