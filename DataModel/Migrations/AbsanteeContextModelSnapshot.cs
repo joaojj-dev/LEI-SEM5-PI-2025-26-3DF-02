@@ -327,6 +327,48 @@ namespace DataModel.Migrations
                     b.ToTable("VesselTypes");
                 });
 
+            modelBuilder.Entity("DataModel.Model.VesselVisitNotificationDataModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CargoManifestJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CrewListJson")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("EstimatedArrival")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("EstimatedDeparture")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("PreferredDockId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("RepresentativeId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VesselId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("VesselVisitNotifications");
+                });
+
             modelBuilder.Entity("VesselDataModel", b =>
                 {
                     b.Property<int>("Id")

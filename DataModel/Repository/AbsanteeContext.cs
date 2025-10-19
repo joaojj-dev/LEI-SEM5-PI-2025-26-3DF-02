@@ -28,6 +28,8 @@ public class AbsanteeContext : DbContext
 	public virtual DbSet<RepresentativeDataModel> Representative { get; set; } = null!;
 	public virtual DbSet<OrganizationDataModel> Organizations { get; set; } = null!;
 	public virtual DbSet<StaffDataModel> Staff { get; set; } = null!;
+	public virtual DbSet<VesselVisitNotificationDataModel> VesselVisitNotifications { get; set; } = null;
+	
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{

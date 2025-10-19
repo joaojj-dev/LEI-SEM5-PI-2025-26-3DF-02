@@ -1,3 +1,5 @@
+using Application.IService;
+using Application.Service;
 using Microsoft.EntityFrameworkCore;
 using Application.Services;
 using Application.Services.Organization;
@@ -72,6 +74,11 @@ builder.Services.AddScoped<IOrganizationService, OrganizationService>();
 builder.Services.AddScoped<IStaffService, StaffService>();
 builder.Services.AddScoped<IStaffRepository, StaffRepository>();
 builder.Services.AddTransient<IStaffFactory, StaffFactory>();
+
+builder.Services.AddScoped<IVesselVisitNotificationRepository, VesselVisitNotificationRepository>();
+builder.Services.AddScoped<IVesselVisitNotificationService, VesselVisitNotificationService>();
+builder.Services.AddTransient<IVesselVisitNotificationFactory, VesselVisitNotificationFactory>();
+
 
 var app = builder.Build();
 
