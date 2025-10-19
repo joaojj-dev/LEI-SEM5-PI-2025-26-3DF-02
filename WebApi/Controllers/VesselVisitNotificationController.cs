@@ -1,0 +1,109 @@
+﻿using Application.DTOs.VesselVisitNotification;
+using Application.IService;
+using Domain.Model.VesselVisitNotification;
+using Microsoft.AspNetCore.Mvc;
+
+namespace WebApi.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class VesselVisitNotificationController : ControllerBase
+{
+    private readonly IVesselVisitNotificationService _service;
+
+    public VesselVisitNotificationController(IVesselVisitNotificationService service)
+    {
+        _service = service;
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Create([FromBody] CreateVesselVisitNotificationDTO dto)
+    {
+        try
+        {
+            var result = await _service.CreateNotification(dto);
+            return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    [HttpPut("{id}")]
+    public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Update(int id, [FromBody] UpdateVesselVisitNotificationDTO dto)
+    {
+        var result = await _service.UpdateNotification(id, dto);
+        return result == null ? NotFound() : Ok(result);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<ActionResult> Delete(int id)
+    {
+        var success = await _service.DeleteNotification(id);
+        return success ? NoContent() : NotFound();
+    }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<VesselVisitNotificationResponseDTO>> GetById(int id)
+    {
+        var result = await _service.GetById(id);
+        return result == null ? NotFound() : Ok(result);
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<VesselVisitNotificationResponseDTO>>> GetAll()
+    {
+        var result = await _service.GetAll();
+        return Ok(result);
+    }
+
+    [HttpGet("status/{status}")]
+    public async Task<ActionResult<IEnumerable<VesselVisitNotificationResponseDTO>>> GetByStatus(NotificationStatus status)
+    {
+        var result = await _service.GetByStatus(status);
+        return Ok(result);
+    }
+
+    [HttpGet("vessel/{vesselId}")]
+    public async Task<ActionResult<IEnumerable<VesselVisitNotificationResponseDTO>>> GetByVesselId(int vesselId)
+    {
+        var result = await _service.GetByVesselId(vesselId);
+        return Ok(result);
+    }
+
+    [HttpGet("representative/{representativeId}")]
+    public async Task<ActionResult<IEnumerable<VesselVisitNotificationResponseDTO>>> GetByRepresentativeId(long representativeId)
+    {
+        var result = await _service.GetByRepresentativeId(representativeId);
+        return Ok(result);
+    }
+
+    [HttpPatch("{id}/approve")]
+    public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Approve(int id)
+    {
+        var result = await _service.ApproveNotification(id);
+        return result == null ? NotFound() : Ok(result);
+    }
+
+    [HttpPatch("{id}/reject")]
+    public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Reject(int id)
+    {
+        var result = await _service.RejectNotification(id);
+        return result == null ? NotFound() : Ok(result);
+    }
+
+    [HttpPatch("{id}/status")]
+    public async Task<ActionResult<VesselVisitNotificationResponseDTO>> UpdateStatus(int id, [FromBody] UpdateStatusDTO dto)
+    {
+        try
+        {
+            var result = await _service.UpdateStatus(id, dto.Status);
+            return result == null ? NotFound() : Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+}

@@ -1,4 +1,4 @@
-# US2.2.9 - Change/complete a Vessel Visit Notification
+US2.2.9 - Change/complete a Vessel Visit Notification
 =======================================
 
 # 1. Requirements
@@ -34,33 +34,15 @@ When an order is withdrawn, can it later be restored, or does it disappear perma
 > **Answer:** Most of the time, Shipping Agent Representative work on the Vessel Visit Notifications created by themselves.
 However, it may be possible to work on Vessel Visit Notifications submitted by other representatives working for the same shipping agent organization.<br>
 
+> **Question:** "As a Shipping Agent Representative, I want to change / complete a Vessel Visit Notification while it is still in progress, so that I can correct errors or
+withdraw requests if necessary.", is there any field not possible to change/correct while in progress?<br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=1015)<br>
+> **Answer:** I've already answered this before.<br>
+
 # 2. Analysis
 
 ## 2.1 Excerpt from Domain Model
 
 ![Domain Model](svg/US2.2.9-DM.svg)
 
-## 2.2 System Sequence Diagram (SSD)
-
-![System Sequence Diagram](svg/US2.2.9-SSD.svg)
-
-
-# 3. Design
-
-## 3.1 Sequence Diagram
-
-<!-- ![Sequence Diagram](svg/US2.2.9-SD.svg) -->
-
-## 3.2 Tests
-
-### Acceptance Criteria Tests
-
-<!-- ![Date Must Be in The Future Test](DateMustBeInTheFutureTest.png)-->
-
-<br>
-
-<!-- ![Time Must Be Valid Test](TimeMustBeValidTest.png)-->
-
-### Show Proposal Registered Successfully
-
-<!--![ShowProposal Registered Successfully](ShowProposalRegisteredSuccessfully.png)-->
+# 3. Observations

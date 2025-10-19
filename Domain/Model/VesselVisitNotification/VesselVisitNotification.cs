@@ -64,7 +64,7 @@ public class VesselVisitNotification
         CrewList = crewList;
         CreatedAt = DateTime.UtcNow;
         UpdatedAt = DateTime.UtcNow;
-        Status = NotificationStatus.Pending;
+        Status = NotificationStatus.InProgress;
     }
 
     // Empty constructor for EF Core
@@ -125,4 +125,72 @@ public class VesselVisitNotification
         Status = NotificationStatus.Rejected;
         UpdatedAt = DateTime.UtcNow;
     }
+    
+    // Submitted state for approval
+    public void Submit()
+    {
+        if (Status != NotificationStatus.InProgress)
+            throw new InvalidOperationException($"Can only submit notifications with InProgress status");
+        
+        Status = NotificationStatus.Pending;
+        UpdatedAt = DateTime.UtcNow;
+    }
+    
+    // Withdraw VNN Request
+    public void Withdraw()
+    {
+        if (Status != NotificationStatus.InProgress)
+            throw new InvalidOperationException($"Can only withdraw notifications with InProgress status");
+        
+        Status = NotificationStatus.Withdrawn;
+        UpdatedAt = DateTime.UtcNow;
+    }
+    
+    // US 2.2.9 - Retomar notificação retirada
+    public void Resume()
+    {
+        if (Status != NotificationStatus.Withdrawn)
+            throw new InvalidOperationException($"Can only resume withdrawn notifications");
+        
+        Status = NotificationStatus.InProgress;
+        UpdatedAt = DateTime.UtcNow;
+    }
+    
+    // Check if VVN can be edited
+    public bool CanBeEdited()
+    {
+        return Status == NotificationStatus.InProgress;
+    }
+    
+    // Update Dock Preference
+    public void UpdatePreferredDock(Dock.Dock newDock)
+    {
+        if (!CanBeEdited())
+            throw new InvalidOperationException("Cannot edit notification that is not in progress");
+        
+        PreferredDock = newDock;
+        UpdatedAt = DateTime.UtcNow;
+    }
+    
+    // Update Vessel in VVN
+    public void UpdateVessel(Vessel.Vessel newVessel)
+    {
+        if (!CanBeEdited())
+            throw new InvalidOperationException("Cannot edit notification that is not in progress");
+        
+        Vessel = newVessel;
+        UpdatedAt = DateTime.UtcNow;
+    }
+    
+public void ChangeStatus(NotificationStatus newStatus)
+    {
+        if (Status == NotificationStatus.Approved && newStatus != NotificationStatus.Withdrawn)
+            throw new InvalidOperationException("Approved notifications can only be withdrawn");
+        
+        if (Status == NotificationStatus.Rejected && newStatus != NotificationStatus.Withdrawn)
+            throw new InvalidOperationException("Rejected notifications can only be withdrawn");
+        
+        Status = newStatus;
+    }
+    
 }
