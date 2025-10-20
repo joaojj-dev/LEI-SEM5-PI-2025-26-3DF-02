@@ -1,6 +1,5 @@
-﻿using Application.DTO.Representative;
-using Application.DTO.Staff;
-
+﻿using RepresentativeEntity = Domain.Model.Representative.Representative;
+using StaffEntity = Domain.Model.Staff.Staff;
 namespace Application.DTO.Organization
 {
     public record OrganizationDTO(
@@ -9,23 +8,27 @@ namespace Application.DTO.Organization
         string AlternateName,
         string TaxNumber,
         string IdSao,
-        List<RepresentativeDTO> Representatives,
-        List<StaffDTO> Staff
-    );
+        List<RepresentativeEntity> Representatives,
+        List<StaffEntity> Staff
+        );
 
     public record CreateOrganizationDTO(
+        long Id,
         string LegalName,
         string AlternateName,
         string TaxNumber,
         string IdSao,
-        List<RepresentativeDTO> Representatives
+        List<RepresentativeEntity> Representatives,
+        List<StaffEntity> Staff
     );
 
     public record UpdateOrganizationDTO(
+        long Id,
         string LegalName,
         string AlternateName,
         string TaxNumber,
         string IdSao,
-        List<RepresentativeDTO> Representatives
+        List<RepresentativeEntity> Representatives,
+        List<StaffEntity> Staff
     );
 }

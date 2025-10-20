@@ -1,72 +1,56 @@
 ﻿using Application.DTO.Organization;
-using DomainOrganization = Domain.Model.Organization.Organization;
 using Domain.Model.Organization;
+using Domain.Model.Representative;
 
 namespace Application.Mappers
 {
     public static class OrganizationMapper
     {
-        public static OrganizationDTO ToDto(DomainOrganization org)
+        public static OrganizationDTO ToDto(Organization org)
         {
             return new OrganizationDTO(
-                org.Id.Value,
+                org.Id,
                 org.LegalName.Value,
                 org.AlternateName.Value,
                 org.TaxNumber.Num,
                 org.IdSao.Id,
-                org.Representatives.Select(RepresentativeMapper.ToDTO).ToList(),
-                org.Staff?.Select(StaffMapper.ToDTO).ToList() ?? new List<Application.DTO.Staff.StaffDTO>()
+                org.Representatives,
+                org.Staff
             );
         }
 
-        public static DomainOrganization ToDomain(CreateOrganizationDTO dto)
+        public static Organization ToDomain(OrganizationDTO dto)
         {
-            var org = new DomainOrganization
+            return new Organization
             {
-                Id = new OrganizationId(),
                 LegalName = new LegalName(dto.LegalName),
                 AlternateName = new AlternateName(dto.AlternateName),
                 TaxNumber = new TaxNumber(dto.TaxNumber),
-                IdSao = new IdSAO(dto.IdSao),
-                Representatives = new List<Domain.Model.Representative.Representative>(),
-                Staff = new List<Domain.Model.Staff.Staff>()
+                IdSao = new IdSAO(dto.IdSao)
             };
-
-            if (dto.Representatives != null && dto.Representatives.Any())
+        }
+        
+        public static Organization ToDomain(CreateOrganizationDTO dto)
+        {
+            return new Organization
             {
-                org.Representatives = dto.Representatives.Select(r => RepresentativeMapper.ToDomain(
-                    new Application.DTO.Representative.CreateRepresentativeDTO(
-                        r.Name, r.CitizenId, r.Nationality, r.Email, r.Phone, r.OrganizationId, r.IsActive
-                    )
-                )).ToList();
-            }
-
-            return org;
+                LegalName = new LegalName(dto.LegalName),
+                AlternateName = new AlternateName(dto.AlternateName),
+                TaxNumber = new TaxNumber(dto.TaxNumber),
+                IdSao = new IdSAO(dto.IdSao)
+            };
         }
 
-        public static DomainOrganization ToDomain(UpdateOrganizationDTO dto, long id)
+        public static Organization ToDomain(UpdateOrganizationDTO dto, long id)
         {
-            var org = new DomainOrganization
+            return new Organization
             {
                 Id = new OrganizationId(id),
                 LegalName = new LegalName(dto.LegalName),
                 AlternateName = new AlternateName(dto.AlternateName),
                 TaxNumber = new TaxNumber(dto.TaxNumber),
-                IdSao = new IdSAO(dto.IdSao),
-                Representatives = new List<Domain.Model.Representative.Representative>(),
-                Staff = new List<Domain.Model.Staff.Staff>()
+                IdSao = new IdSAO(dto.IdSao)
             };
-
-            if (dto.Representatives != null && dto.Representatives.Any())
-            {
-                org.Representatives = dto.Representatives.Select(r => RepresentativeMapper.ToDomain(
-                    new Application.DTO.Representative.UpdateRepresentativeDTO(
-                        r.Name, r.CitizenId, r.Nationality, r.Email, r.Phone, r.OrganizationId, r.IsActive
-                    ), r.Id
-                )).ToList();
-            }
-
-            return org;
         }
     }
 }

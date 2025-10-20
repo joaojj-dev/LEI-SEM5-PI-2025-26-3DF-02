@@ -1,4 +1,6 @@
-﻿namespace Domain.Tests;
+﻿using Domain.Model;
+
+namespace Domain.Tests;
 
 using Domain.Model.Representative;
 using Domain.Model.Organization;

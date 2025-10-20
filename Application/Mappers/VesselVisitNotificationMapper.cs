@@ -1,4 +1,6 @@
 ﻿using Application.DTOs.VesselVisitNotification;
+using Domain.Model;
+using Domain.Model.Representative;
 using Domain.Model.VesselVisitNotification;
 
 namespace Application.Mappers;
@@ -78,8 +80,8 @@ public static class VesselVisitNotificationMapper
     {
         var members = dtos.Select(dto => new CrewMember(
             dto.Name,
-            new Domain.Model.Representative.CitizenId(dto.CitizenId),
-            new Domain.Model.Representative.Nationality(dto.Nationality)
+            new CitizenId(dto.CitizenId),
+            new Nationality(dto.Nationality)
         )).ToList();
 
         return new CrewList(members);

@@ -1,52 +1,41 @@
-﻿using DomainOrganization = Domain.Model.Organization.Organization;
-using Domain.Model.Organization;
+﻿using Domain.Model;
 using Domain.IRepository;
 using DataModel.Mapper;
-using Microsoft.EntityFrameworkCore;
+using Domain.Model.Organization;
 
 namespace DataModel.Repository
 {
-    public class OrganizationRepository : GenericRepository<DomainOrganization>, IOrganizationRepository
+    public class OrganizationRepository : GenericRepository<Organization>, IOrganizationRepository
     {
-        private new readonly AbsanteeContext _context;
-        
+        private readonly AbsanteeContext _context;
         public OrganizationRepository(AbsanteeContext context) : base(context)
         {
             _context = context;
         }
-        
-        public DomainOrganization GetById(OrganizationId id)
+        public Organization GetById(long id)
         {
-            var data = _context.Organizations
-                .Include(o => o.Representatives)
-                .Include(o => o.Staff)
-                .FirstOrDefault(r => r.Id == id.Value);
+            var data = _context.Organizations.FirstOrDefault(r => r.Id.Value == id);
             return data == null ? null : OrganizationMapper.ToDomain(data);
         }
-        
-        public new IEnumerable<DomainOrganization> GetAll()
+
+        public Organization GetById(OrganizationId id)
         {
-            return _context.Organizations
-                .Include(o => o.Representatives)
-                .Include(o => o.Staff)
-                .Select(OrganizationMapper.ToDomain)
-                .ToList();
+            var data = _context.Organizations.FirstOrDefault(r => r.Id.Value == id.Value);
+            return data == null ? null : OrganizationMapper.ToDomain(data);
         }
-        
-        public new DomainOrganization Add(DomainOrganization org)
+
+        public new IEnumerable<Organization> GetAll()
+        {
+            return _context.Organizations.Select(OrganizationMapper.ToDomain).ToList();
+        }
+        public new Organization Add(Organization org)
         {
             var data = OrganizationMapper.ToDataModel(org);
             _context.Organizations.Add(data);
             _context.SaveChanges();
-            
-            var saved = _context.Organizations
-                .Include(o => o.Representatives)
-                .Include(o => o.Staff)
-                .FirstOrDefault(o => o.Id == data.Id);
-            return saved == null ? null : OrganizationMapper.ToDomain(saved);
+            return OrganizationMapper.ToDomain(data);
         }
-        
-        public new void Update(DomainOrganization org)
+        public void Update(Organization org)
         {
             var data = OrganizationMapper.ToDataModel(org);
             _context.Organizations.Update(data);

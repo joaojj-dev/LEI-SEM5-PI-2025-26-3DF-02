@@ -2,6 +2,7 @@
 using Domain.Model.VesselVisitNotification;
 using Domain.IRepository;
 using DataModel.Model;
+using Domain.Model;
 using RepresentativeEntity = Domain.Model.Representative.Representative;
 using Domain.Model.Representative;
 

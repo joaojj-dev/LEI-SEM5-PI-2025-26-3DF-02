@@ -2,6 +2,7 @@
 using Domain.Model.Representative;
 using Domain.Model.Organization;
 using DataModel.Model.Representative;
+using Domain.Model;
 
 namespace DataModel.Mapper
 {

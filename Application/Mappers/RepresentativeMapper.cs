@@ -1,4 +1,5 @@
 ﻿using Application.DTO.Representative;
+using Domain.Model;
 using DomainRepresentative = Domain.Model.Representative.Representative;
 using Domain.Model.Representative;
 using Domain.Model.Organization;
