@@ -1,0 +1,86 @@
+@startuml
+allowmixing
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+
+title Class Diagram (CD) - US2.2.6 - Register and manage representatives
+
+package "Web API" as WebApi {
+  class RepresentativeController <<controller>>
+}
+
+package "Application" as App {
+  package "Services" as Services {
+    interface IRepresentativeService
+    class RepresentativeService
+
+    IRepresentativeService <|.. RepresentativeService
+  }
+  package "DTO" as DTO {
+    class RepresentativeDto
+    class CreateRepresentativeDto
+    class UpdateRepresentativeDto
+
+    class OrganizationDto
+    class CreateOrganizationDto
+    class UpdateOrganizationDto
+  }
+}
+
+package "Domain" as Dom {
+  package "Models and Factories" as MF {
+    class Representative
+    class RepresentativeFactory
+
+    class Organization
+    class OrganizationFactory
+
+    RepresentativeFactory ..> Representative : creates
+    OrganizationFactory ..> Organization : creates
+
+    Representative --> Organization : belongs to
+  }
+}
+
+package "Infrastructure" as Infra {
+  package "Repositories" as Repos {
+    interface IRepresentativeRepository
+    class RepresentativeRepository
+
+    interface IOrganizationRepository
+    class OrganizationRepository
+
+    IRepresentativeRepository <|.. RepresentativeRepository
+    IOrganizationRepository <|.. OrganizationRepository
+  }
+  package "DataModel" as DataModel {
+    class RepresentativeDataModel
+    class OrganizationDataModel
+  }
+  package "ORM (EF Core)" as ORM {
+    class RepresentativeEntityTypeConfiguration
+    class OrganizationEntityTypeConfiguration
+  }
+}
+
+database "Relational DB" as DB
+
+WebApi --> App : call
+App --> Dom : use
+Infra --> App : implements
+Infra --> Dom : use
+Infra --> DB : persistency of data
+
+RepresentativeController --> IRepresentativeService : calls
+RepresentativeService --> IRepresentativeRepository : uses
+RepresentativeService --> Representative : manipulates
+RepresentativeService --> RepresentativeDto : maps to/from
+RepresentativeRepository --> RepresentativeDataModel : persists/mapping
+RepresentativeEntityTypeConfiguration --> RepresentativeDataModel : configures
+OrganizationEntityTypeConfiguration --> OrganizationDataModel : configures
+RepresentativeDataModel --> OrganizationDataModel : references
+RepresentativeDataModel --> DB : persisted in
+OrganizationDataModel --> DB : persisted in
+
+@enduml

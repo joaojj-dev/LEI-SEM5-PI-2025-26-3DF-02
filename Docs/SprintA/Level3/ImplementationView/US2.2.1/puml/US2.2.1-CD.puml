@@ -1,0 +1,67 @@
+@startuml
+allowmixing
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+
+title Class Diagram (CD) - US2.2.1 - Create and update vessel types
+
+package "Web API" as WebApi {
+  class VesselTypeController <<controller>>
+}
+
+package "Application" as App {
+  package "Services" as Services {
+    interface IVesselTypeService
+    class VesselTypeService
+
+    IVesselTypeService <|.. VesselTypeService
+  }
+  package "DTO" as DTO {
+    class VesselTypeDto
+    class CreateVesselTypeDto
+    class UpdateVesselTypeDto
+  }
+}
+
+package "Domain" as Dom {
+  package "Models and Factories" as MF {
+    class VesselType
+    class VesselTypeFactory
+
+    VesselTypeFactory ..> VesselType : creates
+  }
+}
+
+package "Infrastructure" as Infra {
+  package "Repositories" as Repos {
+    interface IVesselTypeRepository
+    class VesselTypeRepository
+
+    IVesselTypeRepository <|.. VesselTypeRepository
+  }
+  package "DataModel" as DataModel {
+    class VesselTypeDataModel
+  }
+  package "ORM (EF Core)" as ORM {
+    class VesselTypeEntityTypeConfiguration
+  }
+}
+
+database "Relational DB" as DB
+
+WebApi --> App : call
+App --> Dom : use
+Infra --> App : implements
+Infra --> Dom : use
+Infra --> DB : persistency of data
+
+VesselTypeController --> IVesselTypeService : calls
+VesselTypeService --> IVesselTypeRepository : uses
+VesselTypeService --> VesselType : manipulates
+VesselTypeService --> VesselTypeDto : maps to/from
+VesselTypeRepository --> VesselTypeDataModel : persists/mapping
+VesselTypeEntityTypeConfiguration --> VesselTypeDataModel : configures
+VesselTypeDataModel --> DB : persisted in
+
+@enduml
