@@ -9,6 +9,5 @@ namespace Domain.IRepository
         Representative Add(Representative representative);
         void Update(Representative representative);
         void Deactivate(RepresentativeId id);
-        void Activate(RepresentativeId id);
     }
 }

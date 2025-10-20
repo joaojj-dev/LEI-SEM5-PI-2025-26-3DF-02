@@ -1,5 +1,4 @@
 ﻿using DataModel.Model;
-using Domain.Model;
 using Domain.Model.Organization;
 
 namespace DataModel.Mapper
@@ -10,26 +9,27 @@ namespace DataModel.Mapper
         {
             return new Organization
             {
-                Id = org.Id,
+                Id = new OrganizationId(org.Id),
                 LegalName = org.LegalName,
                 AlternateName = org.AlternateName,
                 TaxNumber = org.TaxNumber,
                 IdSao = org.IdSao,
-                Representatives = org.Representatives,
-                Staff = org.Staff
+                Representatives = org.Representatives?.Select(RepresentativeMapper.ToDomain).ToList() ?? new List<Domain.Model.Representative.Representative>(),
+                Staff = org.Staff?.Select(StaffMapper.ToDomain).ToList() ?? new List<Domain.Model.Staff.Staff>()
             };
         }
+        
         public static OrganizationDataModel ToDataModel(Organization org)
         {
             return new OrganizationDataModel
             {
-                Id = org.Id,
+                Id = org.Id.Value,
                 LegalName = org.LegalName,
                 AlternateName = org.AlternateName,
                 TaxNumber = org.TaxNumber,
                 IdSao = org.IdSao,
-                Representatives = org.Representatives,
-                Staff = org.Staff
+                Representatives = org.Representatives?.Select(RepresentativeMapper.ToDataModel).ToList() ?? new List<DataModel.Model.Representative.RepresentativeDataModel>(),
+                Staff = org.Staff?.Select(StaffMapper.ToDataModel).ToList() ?? new List<DataModel.Model.StaffDataModel>()
             };
         }
     }

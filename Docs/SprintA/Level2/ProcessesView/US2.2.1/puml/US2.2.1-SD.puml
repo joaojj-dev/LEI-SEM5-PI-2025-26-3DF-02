@@ -2,7 +2,7 @@
 skinparam monochrome true
 skinparam packageStyle rectangle
 skinparam shadowing false
-title System Sequence Diagram (SSD) - US2.2.1 - Create and update vessel types
+title Sequence Diagram (SD) - US2.2.1 - Create and update vessel types
 
 autonumber
 

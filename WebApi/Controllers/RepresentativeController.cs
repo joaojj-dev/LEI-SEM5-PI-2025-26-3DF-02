@@ -76,18 +76,4 @@ public class RepresentativeController : ControllerBase
 
         return NoContent();
     }
-
-    [HttpPatch("{id}/activate")]
-    public IActionResult Activate(long id)
-    {
-        var errorMessages = new List<string>();
-        var success = _service.Activate(id, errorMessages);
-
-        if (!success)
-        {
-            return BadRequest(string.Join("; ", errorMessages));
-        }
-
-        return NoContent();
-    }
 }

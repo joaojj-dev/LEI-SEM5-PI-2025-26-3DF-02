@@ -43,15 +43,5 @@ namespace DataModel.Repository
                 _context.SaveChanges();
             }
         }
-
-        public void Activate(RepresentativeId id)
-        {
-            var rep = _context.Representative.FirstOrDefault(r => r.Id == id.Value);
-            if (rep != null)
-            {
-                rep.IsActive = true;
-                _context.SaveChanges();
-            }
-        }
     }
 }

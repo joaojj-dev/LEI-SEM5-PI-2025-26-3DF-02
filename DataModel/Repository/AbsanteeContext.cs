@@ -64,7 +64,50 @@ public class AbsanteeContext : DbContext
 			entity.Property(e => e.UpdatedTime).IsRequired();
 		});
 		
-		// Configuração para RepresentativeDataModel
+		// Configuração para OrganizationDataModel - MUST BE BEFORE Representative and Staff
+		modelBuilder.Entity<OrganizationDataModel>(entity =>
+		{
+			entity.HasKey(e => e.Id);
+
+
+			// Value converters for string-based value objects
+			entity.Property(e => e.LegalName)
+				.HasMaxLength(200)
+				.IsRequired()
+				.HasConversion(
+					v => v.Value,
+					v => new Domain.Model.Organization.LegalName(v)
+				);
+				
+			entity.Property(e => e.AlternateName)
+				.HasMaxLength(200)
+				.IsRequired()
+				.HasConversion(
+					v => v.Value,
+					v => new Domain.Model.Organization.AlternateName(v)
+				);
+				
+			entity.Property(e => e.TaxNumber)
+				.HasMaxLength(50)
+				.IsRequired()
+				.HasConversion(
+					v => v.Num,
+					v => new Domain.Model.Organization.TaxNumber(v)
+				);
+				
+			entity.Property(e => e.IdSao)
+				.HasMaxLength(50)
+				.IsRequired()
+				.HasConversion(
+					v => v.Id,
+					v => new Domain.Model.Organization.IdSAO(v)
+				);
+
+			entity.HasIndex(e => e.TaxNumber).IsUnique();
+			entity.HasIndex(e => e.IdSao).IsUnique();
+		});
+		
+		// Configuração para RepresentativeDataModel - AFTER Organization
 		modelBuilder.Entity<RepresentativeDataModel>(entity =>
 		{
 			entity.HasKey(e => e.Id);
@@ -73,7 +116,7 @@ public class AbsanteeContext : DbContext
 			entity.Property(e => e.Phone).HasMaxLength(20).IsRequired();
 			entity.Property(e => e.CitizenId).HasMaxLength(50).IsRequired();
 			entity.Property(e => e.OrganizationId).IsRequired();
-    
+
 			entity.HasIndex(e => e.Email).IsUnique();
 			entity.HasIndex(e => e.Name).IsUnique();
 			entity.HasIndex(e => e.CitizenId).IsUnique();
@@ -84,20 +127,7 @@ public class AbsanteeContext : DbContext
 				.OnDelete(DeleteBehavior.Restrict);
 		});
 		
-		// Configuração para OrganizationDataModel
-		modelBuilder.Entity<OrganizationDataModel>(entity =>
-		{
-			entity.HasKey(e => e.Id);
-			entity.Property(e => e.LegalName).HasMaxLength(200).IsRequired();
-			entity.Property(e => e.AlternateName).HasMaxLength(200).IsRequired();
-			entity.Property(e => e.TaxNumber).HasMaxLength(50).IsRequired();
-			entity.Property(e => e.IdSao).HasMaxLength(50).IsRequired();
-			
-			entity.HasIndex(e => e.TaxNumber).IsUnique();
-			entity.HasIndex(e => e.IdSao).IsUnique();
-		});
-		
-		// Configuração para StaffDataModel
+		// Configuração para StaffDataModel - AFTER Organization
 		modelBuilder.Entity<StaffDataModel>(entity =>
 		{
 			entity.HasKey(e => e.Id);

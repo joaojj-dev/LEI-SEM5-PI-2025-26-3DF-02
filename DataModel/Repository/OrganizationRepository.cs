@@ -2,6 +2,7 @@
 using Domain.IRepository;
 using DataModel.Mapper;
 using Domain.Model.Organization;
+using Microsoft.EntityFrameworkCore;
 
 namespace DataModel.Repository
 {
@@ -14,19 +15,29 @@ namespace DataModel.Repository
         }
         public Organization GetById(long id)
         {
-            var data = _context.Organizations.FirstOrDefault(r => r.Id.Value == id);
+            var data = _context.Organizations
+                .Include(o => o.Representatives)
+                .Include(o => o.Staff)
+                .FirstOrDefault(r => r.Id == id);
             return data == null ? null : OrganizationMapper.ToDomain(data);
         }
 
         public Organization GetById(OrganizationId id)
         {
-            var data = _context.Organizations.FirstOrDefault(r => r.Id.Value == id.Value);
+            var data = _context.Organizations
+                .Include(o => o.Representatives)
+                .Include(o => o.Staff)
+                .FirstOrDefault(r => r.Id == id.Value);
             return data == null ? null : OrganizationMapper.ToDomain(data);
         }
 
         public new IEnumerable<Organization> GetAll()
         {
-            return _context.Organizations.Select(OrganizationMapper.ToDomain).ToList();
+            return _context.Organizations
+                .Include(o => o.Representatives)
+                .Include(o => o.Staff)
+                .Select(OrganizationMapper.ToDomain)
+                .ToList();
         }
         public new Organization Add(Organization org)
         {

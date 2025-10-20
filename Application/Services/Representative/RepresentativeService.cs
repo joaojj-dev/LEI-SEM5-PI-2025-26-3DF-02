@@ -110,25 +110,4 @@ public class RepresentativeService : IRepresentativeService
             return false;
         }
     }
-
-    public bool Activate(long id, List<string> errorMessages)
-    {
-        try
-        {
-            var rep = _repository.GetById(new RepresentativeId(id));
-            if (rep == null)
-            {
-                errorMessages.Add("Representative not found");
-                return false;
-            }
-
-            _repository.Activate(new RepresentativeId(id));
-            return true;
-        }
-        catch (Exception)
-        {
-            errorMessages.Add("An error occurred while activating the representative");
-            return false;
-        }
-    }
 }

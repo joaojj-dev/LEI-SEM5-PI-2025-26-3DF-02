@@ -9,13 +9,13 @@ namespace Application.Mappers
         public static OrganizationDTO ToDto(Organization org)
         {
             return new OrganizationDTO(
-                org.Id,
+                org.Id.Value,
                 org.LegalName.Value,
                 org.AlternateName.Value,
                 org.TaxNumber.Num,
                 org.IdSao.Id,
-                org.Representatives,
-                org.Staff
+                org.Representatives.Select(RepresentativeMapper.ToDTO).ToList(),
+                org.Staff.Select(StaffMapper.ToDTO).ToList()
             );
         }
 
