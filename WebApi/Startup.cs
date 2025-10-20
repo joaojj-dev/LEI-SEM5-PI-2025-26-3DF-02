@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-
 using DataModel.Repository;
+using Domain.IRepository;
+using Domain.Factory;
+using Application.Services.Qualification;
 
 namespace Domain
 {
@@ -24,6 +26,11 @@ namespace Domain
 				{
 					options.UseSqlServer(Configuration["ConnectionString"]);
 				});
+
+			// Register Qualification dependencies
+			services.AddScoped<Domain.IRepository.IQualificationRepository, DataModel.Repository.QualificationRepository>();
+			services.AddScoped<Domain.Factory.IQualificationFactory, Domain.Factory.QualificationFactory>();
+			services.AddScoped<Application.Services.Qualification.IQualificationService, Application.Services.Qualification.QualificationService>();
 		}
 
 		public virtual void Configure(IApplicationBuilder app, IWebHostEnvironment env)

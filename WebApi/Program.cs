@@ -79,6 +79,10 @@ builder.Services.AddScoped<IVesselVisitNotificationRepository, VesselVisitNotifi
 builder.Services.AddScoped<IVesselVisitNotificationService, VesselVisitNotificationService>();
 builder.Services.AddTransient<IVesselVisitNotificationFactory, VesselVisitNotificationFactory>();
 
+// Register Qualification dependencies
+builder.Services.AddScoped<Domain.IRepository.IQualificationRepository, DataModel.Repository.QualificationRepository>();
+builder.Services.AddTransient<Domain.Factory.IQualificationFactory, Domain.Factory.QualificationFactory>();
+builder.Services.AddScoped<Application.Services.Qualification.IQualificationService, Application.Services.Qualification.QualificationService>();
 
 var app = builder.Build();
 

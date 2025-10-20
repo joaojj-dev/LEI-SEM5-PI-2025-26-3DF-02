@@ -29,6 +29,7 @@ public class AbsanteeContext : DbContext
 	public virtual DbSet<OrganizationDataModel> Organizations { get; set; } = null!;
 	public virtual DbSet<StaffDataModel> Staff { get; set; } = null!;
 	public virtual DbSet<VesselVisitNotificationDataModel> VesselVisitNotifications { get; set; } = null;
+	public virtual DbSet<QualificationDataModel> Qualifications { get; set; } = null!;
 	
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -63,6 +64,19 @@ public class AbsanteeContext : DbContext
 			entity.Property(e => e.CreatedTime).IsRequired();
 			entity.Property(e => e.UpdatedTime).IsRequired();
 		});
+		// Configuração para QualificationDataModel
+		modelBuilder.Entity<QualificationDataModel>(entity =>
+		{
+			entity.HasKey(e => e.Id);
+			entity.Property(e => e.Code).HasMaxLength(50).IsRequired();
+			entity.Property(e => e.Name).HasMaxLength(200).IsRequired();
+			entity.Property(e => e.Description).HasMaxLength(500);
+			entity.Property(e => e.CreatedTime).IsRequired();
+			entity.Property(e => e.UpdatedTime).IsRequired();
+			
+			entity.HasIndex(e => e.Code).IsUnique();
+		});
+		
 		
 		// Configuração para OrganizationDataModel - MUST BE BEFORE Representative and Staff
 		modelBuilder.Entity<OrganizationDataModel>(entity =>
