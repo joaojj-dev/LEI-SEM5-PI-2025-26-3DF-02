@@ -14,6 +14,8 @@ participant "RepresentativeService" as Service
 participant "RepresentativeFactory" as Factory
 participant "RepresentativeMapper" as Mapper
 participant "RepresentativeRepository" as Repository
+participant "Representative" as Representative
+database "SQLite Database" as DB
 
 activate PAO
 
@@ -43,11 +45,26 @@ alt if user choose register
 
     Service -> Factory : NewRepresentative(name, email, phone, nationality, citizenId)
     activate Factory
+
+    Factory -> Representative : new(name, email, phone, nationality, citizenId)
+    activate Representative
+
+    Representative -> Representative : validate attributes
+
+    Representative --> Factory : representative
+    deactivate Representative
+
     Factory --> Service : representative
     deactivate Factory
 
     Service -> Repository : Add(representative)
     activate Repository
+
+    Repository -> DB : INSERT INTO Representative (...)
+    activate DB
+    DB --> Repository : notification of the registration
+    deactivate DB
+
     Repository --> Service : representative added
     deactivate Repository
 
@@ -58,15 +75,13 @@ alt if user choose register
 
     Service --> Controller : representativeDto
     deactivate Service
-
-    Controller --> PAO : displays operation success (CreatedAtAction)
     deactivate Controller
 
 else if user choose manage
     Controller --> PAO : requests citizenId of the representative to manage
     deactivate Controller
 
-    PAO -> Controller : provides the requested data (citizenId)
+    PAO -> Controller : provides the requested data
     activate Controller
 
     Controller --> PAO : requests to choose an option (update or deactivate)
@@ -87,6 +102,12 @@ else if user choose manage
 
         Service -> Repository : GetByCitizenId(citizenId)
         activate Repository
+
+        Repository -> DB : SELECT * FROM Representative WHERE citizenId = ...
+        activate DB
+        DB --> Repository : representative
+        deactivate DB
+
         Repository --> Service : representative
         deactivate Repository
 
@@ -95,13 +116,22 @@ else if user choose manage
         Mapper --> Service : updatedRepresentativeData
         deactivate Mapper
 
-        Service -> "representative" : Update(name, email, phone, nationality, citizenId)
-        activate "representative"
-        "representative" --> Service : attributes updated
-        deactivate "representative"
+        Service -> Representative : Update(name, email, phone, nationality, citizenId)
+        activate Representative
+
+        Representative -> Representative : validate new attributes
+
+        Representative --> Service : representative attributes updated
+        deactivate Representative
 
         Service -> Repository : Update(representative)
         activate Repository
+
+        Repository -> DB : UPDATE Representative SET ... WHERE citizenId = ...
+        activate DB
+        DB --> Repository : notification of the update
+        deactivate DB
+
         Repository --> Service : representative updated
         deactivate Repository
 
@@ -128,16 +158,31 @@ else if user choose manage
 
         Service -> Repository : GetByCitizenId(citizenId)
         activate Repository
+
+        Repository -> DB : SELECT * FROM Representative WHERE citizenId = ...
+        activate DB
+        DB --> Repository : representative
+        deactivate DB
+
         Repository --> Service : representative
         deactivate Repository
 
-        Service -> "representative" : Deactivate()
-        activate "representative"
-        "representative" --> Service : representative deactivated
-        deactivate "representative"
+        Service -> Representative : Deactivate()
+        activate Representative
+
+        Representative -> Representative : set isActive = false
+
+        Representative --> Service : representative deactivated
+        deactivate Representative
 
         Service -> Repository : Update(representative)
         activate Repository
+
+        Repository -> DB : UPDATE Representative SET isActive = FALSE WHERE citizenId = ...
+        activate DB
+        DB --> Repository : notification of the update
+        deactivate DB
+
         Repository --> Service : representative updated
         deactivate Repository
 

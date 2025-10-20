@@ -34,16 +34,14 @@ alt if user choose create
     PAO -> WAC : provides the requested data
     
         activate WAC
-        
         WAC -> App : regist Vessel Type
         
         activate App
-        
-        App -> App : validate data
         App -> Domain : create VesselType domain entity
         
         activate Domain
-        
+        Domain -> Domain : validate data
+      
         Domain --> App : VesselType
         deactivate Domain
 
@@ -77,12 +75,14 @@ else if user choose update
     
     activate WAC
     
+    WAC -> WAC : validate data
+    
     WAC -> App : check if the id is valid
     activate App
     
     App -> Domain : get Vessel Type by id
     activate Domain
-    
+        
     Domain -> Data : select Vessel Type by id
     activate Data
     
@@ -108,13 +108,13 @@ else if user choose update
     
     activate WAC
             
-        WAC -> WAC : validate data
-
         WAC -> App : update Vessel Type
         activate App
         
         App -> Domain : get Vessel Type by id
         activate Domain
+        
+        Domain -> Domain : validate data
         
         Domain -> Data : update VesselType
         activate Data

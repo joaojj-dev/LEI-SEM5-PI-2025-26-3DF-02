@@ -1,10 +1,11 @@
-﻿@startuml
+﻿puml
+@startuml
 
 skinparam monochrome true
 skinparam packageStyle rectangle
 skinparam shadowing false
 
-title Sequence Diagram (SD) - US2.2.1 - Create and update vessel types
+title Sequence Diagram (SD) - US2.2.1 - Create and update vessel types (corrigido)
 
 autonumber
 
@@ -45,7 +46,16 @@ alt if user choose create
 
     Service -> Factory : NewVesselType(name, description, capacity, maxRows, maxBays, maxTiers, ...)
     activate Factory
-    Factory --> Service : VesselType
+
+    Factory -> VesselType : new(name, description, capacity, maxRows, maxBays, maxTiers, ...)
+    activate VesselType
+    
+    VesselType -> VesselType : validate attributes
+    
+    VesselType --> Factory : vesselType 
+    deactivate VesselType
+
+    Factory --> Service : vesselType
     deactivate Factory
 
     Service -> Repository : Add(vesselType)
@@ -66,15 +76,12 @@ alt if user choose create
 
     Service --> Controller : vesselTypeDto
     deactivate Service
-
-    Controller --> PAO : displays operation success (CreatedAtAction)
     deactivate Controller
 
 else if user choose update
     Controller --> PAO : requests id of the vessel type to update
-    deactivate Controller
-
-    PAO -> Controller : provides the requested data (id)
+    
+    PAO -> Controller : provides the requested data
     activate Controller
 
     Controller --> PAO : requests new vessel type attributes (name, description, capacity, maxRows, maxBays, maxTiers, ...)
@@ -89,9 +96,9 @@ else if user choose update
     Service -> Repository : GetById(id)
     activate Repository
 
-    Repository -> DB : SELECT * FROM VesselType WHERE id=...
+    Repository -> DB : SELECT * FROM VesselType WHERE id = ...
     activate DB
-    DB --> Repository : VesselType
+    DB --> Repository : vesselType
     deactivate DB
 
     Repository --> Service : vesselType
@@ -99,19 +106,24 @@ else if user choose update
 
     Service -> Mapper : ToDomain(updateVesselTypeDto)
     activate Mapper
+    
     Mapper --> Service : updatedVesselTypeData
     deactivate Mapper
 
     Service -> VesselType : Update(name, description, capacity, maxRows, maxBays, maxTiers, ...)
     activate VesselType
+    
+    VesselType -> VesselType : validate new attributes
+    
     VesselType --> Service : vessel type attributes updated
     deactivate VesselType
 
     Service -> Repository : Update(vesselType)
     activate Repository
 
-    Repository -> DB : UPDATE VesselType SET ... WHERE id=...
+    Repository -> DB : UPDATE VesselType SET ... WHERE id = ...
     activate DB
+    
     DB --> Repository : notification of the update
     deactivate DB
 
@@ -120,6 +132,7 @@ else if user choose update
 
     Service -> Mapper : ToDto(vesselType)
     activate Mapper
+    
     Mapper --> Service : vesselTypeDto
     deactivate Mapper
 

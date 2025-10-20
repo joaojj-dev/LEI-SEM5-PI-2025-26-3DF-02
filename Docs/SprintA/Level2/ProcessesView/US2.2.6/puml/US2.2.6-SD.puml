@@ -1,0 +1,112 @@
+﻿@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - US2.2.6 - Register and manage representatives
+
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant "Backend" as BA
+database "SQLite Database" as DB
+
+activate PAO
+
+PAO -> BA : asks to register/manage representative
+
+activate BA
+
+BA --> PAO : requests to choose an option (register or manage representative)
+deactivate BA
+
+PAO -> BA : choose the option
+
+alt if user choose register
+
+    activate BA
+
+    BA --> PAO : requests representative attributes (name, email, phone, nationality, citizendId)
+    deactivate BA
+
+    PAO -> BA : provides the requested data
+
+    activate BA
+    
+    BA -> BA : validate data
+    
+    BA -> DB : insert new representative record
+       
+        activate DB
+       
+        DB --> BA : notification of the registration
+       
+        deactivate DB
+        
+    deactivate BA
+
+else if user choose manage
+
+    BA --> PAO : requests citizendId of the representative to manage
+    deactivate BA
+    
+    PAO -> BA : provides the requested data
+    
+    activate BA
+    BA -> BA : validate data
+    
+    BA --> PAO : requests to choose an option (update or deactivate representative)
+    deactivate BA
+    
+    PAO -> BA : choose the option
+    
+    alt if user choose update
+    
+        activate BA
+    
+        BA --> PAO : requests new representative attributes (name, email, phone, nationality, citizendId)
+        deactivate BA
+    
+        PAO -> BA : provides the requested data
+    
+    
+    activate BA
+    BA -> BA : validate data
+            
+    BA -> DB : update existing representative record
+       
+        activate DB
+       
+        DB --> BA : notification of the update
+       
+        deactivate DB
+    
+    deactivate BA
+    
+    else if user choose deactivate
+    
+        BA --> PAO : requests confirmation to deactivate the representative
+        
+        PAO -> BA : provides confirmation
+        activate BA
+    
+    BA -> DB : deactivate selected representative record
+           
+        activate DB
+       
+        DB --> BA : notification of the deactivate
+       
+        deactivate DB
+    
+    end
+
+end
+
+    activate BA
+
+    BA --> PAO : displays operation success
+    deactivate BA
+
+    deactivate BA
+
+deactivate PAO
+@enduml

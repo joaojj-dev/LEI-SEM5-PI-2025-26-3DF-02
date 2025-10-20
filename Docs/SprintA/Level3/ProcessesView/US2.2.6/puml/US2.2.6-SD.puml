@@ -1,0 +1,191 @@
+﻿@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - US2.2.6 - Register and manage representatives
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant "WebApiClient" as WAC
+participant "Application " as App
+participant "Domain" as Domain
+participant "DataModel" as Data
+database "SQLite Database" as DB
+
+activate PAO
+
+PAO -> WAC : asks to register/manage representative
+
+activate WAC
+
+WAC --> PAO : requests to choose an option (register or manage representative)
+deactivate WAC
+
+PAO -> WAC : choose the option
+
+alt if user choose register
+
+    activate WAC
+
+    WAC --> PAO : requests representative attributes (name, email, phone, nationality, citizendId)
+    deactivate WAC
+
+    PAO -> WAC : provides the requested data
+
+    activate WAC
+
+    WAC -> App : regist Representative
+    activate App
+
+    App -> Domain : create Representative domain entity
+    activate Domain
+    
+    Domain -> Domain : validate data
+
+    Domain --> App : Representative
+    deactivate Domain
+
+    App -> Domain : persist Representative
+    activate Domain
+
+    Domain -> Data : insert Representative
+    activate Data
+
+    Data -> DB : INSERT INTO Representative(...)
+    activate DB
+    DB --> Data : notification of the registration
+    deactivate DB
+
+    Data --> Domain : notification of the registration
+    deactivate Data
+
+    Domain --> App : notification of the registration
+    deactivate Domain
+
+    App --> WAC : notification of the registration
+    deactivate App
+
+    deactivate WAC
+
+else if user choose manage
+
+    WAC --> PAO : requests citizendId of the representative to manage
+    deactivate WAC
+
+    PAO -> WAC : provides the requested data
+
+    activate WAC
+    
+    WAC -> WAC : validate data
+    
+    WAC -> App : check if the citizendId is valid
+        activate App
+        
+        App -> Domain : get Representative by citizendId
+        activate Domain
+        
+        Domain -> Data : select Representative by citizendId
+        activate Data
+        
+        Data -> DB : SELECT * FROM Representative WHERE citizendId = ...
+        activate DB
+        
+        DB --> Data : Representative
+        deactivate DB
+        
+        Data --> Domain : Representative
+        deactivate Data
+        
+        Domain --> App : Representative
+        deactivate Domain
+        
+        App --> WAC : Representative
+        deactivate App
+    
+
+    WAC --> PAO : requests to choose an option (update or deactivate representative)
+    deactivate WAC
+
+    PAO -> WAC : choose the option
+
+    alt if user choose update
+
+        activate WAC
+
+        WAC --> PAO : requests new representative attributes (name, email, phone, nationality, citizendId)
+        deactivate WAC
+
+        PAO -> WAC : provides the requested data
+
+        activate WAC
+
+        WAC -> App : update Representative
+        activate App
+
+        App -> Domain : update Representative
+        activate Domain
+        
+        Domain -> Domain : validate data
+
+        Domain -> Data : update Representative
+        activate Data
+
+        Data -> DB : UPDATE Representative SET ... WHERE citizendId = ...
+        activate DB
+        DB --> Data : notification of the update
+        deactivate DB
+
+        Data --> Domain : notification of the update
+        deactivate Data
+
+        Domain --> App : notification of the update
+        deactivate Domain
+
+        App --> WAC : notification of the update
+        deactivate App
+
+        deactivate WAC
+
+    else if user choose deactivate
+
+        WAC --> PAO : requests confirmation to deactivate the representative
+
+        PAO -> WAC : provides confirmation
+        activate WAC
+
+        WAC -> App : deactivate Representative
+        activate App
+
+        App -> Domain : deactivate Representative
+        activate Domain
+
+        Domain -> Data : deactivate Representative
+        activate Data
+
+        Data -> DB : UPDATE Representative SET isActive = FALSE WHERE citizendId = ...
+        activate DB
+        DB --> Data : notification of the deactivate
+        deactivate DB
+
+        Data --> Domain : notification of the deactivate
+        deactivate Data
+
+        Domain --> App : notification of the deactivate
+        deactivate Domain
+
+        App --> WAC : notification of the deactivate
+        deactivate App
+
+    end
+
+end
+
+    activate WAC
+
+    WAC --> PAO : displays operation success
+    deactivate WAC
+
+    deactivate WAC
+
+deactivate PAO
+@enduml
