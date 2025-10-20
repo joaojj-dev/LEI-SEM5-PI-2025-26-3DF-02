@@ -1,15 +1,16 @@
 @startuml
-title System Sequence Diagram (SSD) - US2.2.4 - Register and Update Storage Areas
+title Sequence Diagram (SD) - US2.2.4 - Register and Update Storage Areas
 skinparam monochrome true
 skinparam packageStyle rectangle
 skinparam shadowing false
 autonumber
 
 actor "Port Authority Officer" as PAO
-participant "WebApi" as WebApi
+participant "WebApi Client" as WebApi
 participant "Application " as App
 participant "Domain" as Domain
 participant "DataModel" as Data
+database "SQLite Database" as DB
 
 activate PAO
 alt User wants to register a new Storage Area
@@ -30,6 +31,10 @@ alt User wants to register a new Storage Area
     activate Domain
     Domain -> Data : insert storageArea
     activate Data
+    Data -> DB : insert storageArea
+    activate DB
+    DB --> Data : success
+    deactivate DB
     Data --> Domain : success
     deactivate Data
     Domain --> App : storage area added
@@ -55,6 +60,10 @@ else User wants to update a Storage Area
     activate Domain
     Domain -> Data : get storageArea by id
     activate Data
+    Data -> DB : get storageArea by id
+    activate DB
+    DB --> Data : storageArea
+    deactivate DB
     Data --> Domain : storageArea
     deactivate Data
     Domain --> App : storageArea
@@ -64,6 +73,10 @@ else User wants to update a Storage Area
     activate Domain
     Domain -> Data : update storageArea
     activate Data
+    Data -> DB : update storageArea
+    activate DB
+    DB --> Data : success
+    deactivate DB
     Data --> Domain : success
     deactivate Data
     Domain --> App : storage area updated

@@ -1,12 +1,12 @@
 @startuml
-title System Sequence Diagram (SSD) - US2.2.4 - Register and Update Storage Areas
+title Sequence Diagram (SD) - US2.2.4 - Register and Update Storage Areas
 skinparam monochrome true
 skinparam packageStyle rectangle
 skinparam shadowing false
 autonumber
 
 actor "Port Authority Officer" as PAO
-participant "Web Application" as WA
+participant "Backend" as WA
 database "SQLite Database" as DB
 
 activate PAO

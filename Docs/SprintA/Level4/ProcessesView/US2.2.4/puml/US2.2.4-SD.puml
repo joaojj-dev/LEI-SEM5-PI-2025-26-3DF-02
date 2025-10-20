@@ -14,6 +14,7 @@ participant "StorageAreaService" as Service
 participant "StorageAreaFactory" as Factory
 participant "StorageAreaMapper" as Mapper
 participant "StorageAreaRepository" as Repository
+database "SQLite Database" as DB
 
 activate PAO
     alt User wants to register a new Storage Area
@@ -29,10 +30,16 @@ activate PAO
         activate Factory
         Factory --> Service : storageArea
         deactivate Factory
+
         Service -> Repository : Add(storageArea)
         activate Repository
+        Repository -> DB : new StorageArea record
+        activate DB
+        DB --> Repository : success
+        deactivate DB
         Repository --> Service : storage area added
         deactivate Repository
+
         Service -> Mapper : ToDto(storageArea)
         activate Mapper
         Mapper --> Service : dto
@@ -47,18 +54,30 @@ activate PAO
         activate Controller
         Controller -> Service : Update(id, dto)
         activate Service
+
         Service -> Repository : GetById(id)
         activate Repository
+        Repository -> DB : SelectById(id)
+        activate DB
+        DB --> Repository : storageArea record
+        deactivate DB
         Repository --> Service : storageArea
         deactivate Repository
+
         Service -> Mapper : ToDomain(dto)
         activate Mapper
         Mapper --> Service : StorageArea
         deactivate Mapper
+
         Service -> Repository : Update(updated)
         activate Repository
+        Repository -> DB : StorageArea record updated
+        activate DB
+        DB --> Repository : success
+        deactivate DB
         Repository --> Service : storage area updated
         deactivate Repository
+
         Service -> Mapper : ToDto(updatedStorageArea)
         activate Mapper
         Mapper --> Service : dto
