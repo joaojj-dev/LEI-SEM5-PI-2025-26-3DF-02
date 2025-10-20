@@ -92,6 +92,15 @@ public class CitizenId
 
     public CitizenId(string value)
     {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            throw new ArgumentException("CitizenId cannot be empty.");
+        }
+        if (value.Length > 50)
+        {
+            throw new ArgumentException("CitizenId is too long."); 
+        }
+
         CountryValidator validator = new CountryValidator();
         Boolean valid = false;
         foreach (var country in _countries)
@@ -105,18 +114,10 @@ public class CitizenId
         }
         if (!valid)
         {
-            throw new Exception("Invalid Citizen Id.");
+            throw new ArgumentException("Invalid Citizen Id.");
         }   
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            throw new ArgumentException("CitizenId cannot be empty.");
-        }
-        if (value.Length > 50)
-        {
-            throw new ArgumentException("CitizenId is too long."); 
-        }
 
-    Value = value;
+        Value = value;
     }
     
     public override bool Equals(object? obj) => obj is CitizenId other && Value == other.Value;
