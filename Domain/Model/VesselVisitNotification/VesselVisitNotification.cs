@@ -1,4 +1,4 @@
-﻿using RepresentativeEntity = Domain.Model.Representative.Representative;
+﻿﻿using RepresentativeEntity = Domain.Model.Representative.Representative;
 
 namespace Domain.Model.VesselVisitNotification;
 
@@ -65,6 +65,33 @@ public class VesselVisitNotification
         CreatedAt = DateTime.UtcNow;
         UpdatedAt = DateTime.UtcNow;
         Status = NotificationStatus.InProgress;
+    }
+
+    // Constructor for reconstituting from database (preserves status and timestamps)
+    public VesselVisitNotification(
+        VesselVisitNotificationId id,
+        Vessel.Vessel vessel,
+        RepresentativeEntity representative,
+        Dock.Dock preferredDock,
+        EstimatedArrival estimatedArrival,
+        EstimatedDeparture estimatedDeparture,
+        CargoManifest cargoManifest,
+        CrewList? crewList,
+        NotificationStatus status,
+        DateTime createdAt,
+        DateTime updatedAt)
+    {
+        Id = id;
+        Vessel = vessel;
+        Representative = representative;
+        PreferredDock = preferredDock;
+        EstimatedArrival = estimatedArrival;
+        EstimatedDeparture = estimatedDeparture;
+        CargoManifest = cargoManifest;
+        CrewList = crewList;
+        Status = status;
+        CreatedAt = createdAt;
+        UpdatedAt = updatedAt;
     }
 
     // Empty constructor for EF Core

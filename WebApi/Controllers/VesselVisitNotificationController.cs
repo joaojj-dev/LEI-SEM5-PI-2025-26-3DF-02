@@ -93,12 +93,40 @@ public class VesselVisitNotificationController : ControllerBase
         return result == null ? NotFound() : Ok(result);
     }
 
-    [HttpPatch("{id}/status")]
-    public async Task<ActionResult<VesselVisitNotificationResponseDTO>> UpdateStatus(int id, [FromBody] UpdateStatusDTO dto)
+    [HttpPatch("{id}/submit")]
+    public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Submit(int id)
     {
         try
         {
-            var result = await _service.UpdateStatus(id, dto.Status);
+            var result = await _service.SubmitNotification(id);
+            return result == null ? NotFound() : Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    [HttpPatch("{id}/withdraw")]
+    public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Withdraw(int id)
+    {
+        try
+        {
+            var result = await _service.WithdrawNotification(id);
+            return result == null ? NotFound() : Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    [HttpPatch("{id}/resume")]
+    public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Resume(int id)
+    {
+        try
+        {
+            var result = await _service.ResumeNotification(id);
             return result == null ? NotFound() : Ok(result);
         }
         catch (InvalidOperationException ex)

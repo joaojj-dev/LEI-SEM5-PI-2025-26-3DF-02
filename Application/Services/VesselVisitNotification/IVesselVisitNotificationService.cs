@@ -1,4 +1,4 @@
-﻿using Application.DTOs.VesselVisitNotification;
+﻿﻿using Application.DTOs.VesselVisitNotification;
 using Domain.Model.VesselVisitNotification;
 
 namespace Application.IService;
@@ -15,6 +15,9 @@ public interface IVesselVisitNotificationService
     Task<IEnumerable<VesselVisitNotificationResponseDTO>> GetByRepresentativeId(long representativeId);
     Task<VesselVisitNotificationResponseDTO?> ApproveNotification(int id);
     Task<VesselVisitNotificationResponseDTO?> RejectNotification(int id);
-Task<VesselVisitNotificationResponseDTO?> UpdateStatus(int id, NotificationStatus status);
+    Task<VesselVisitNotificationResponseDTO?> SubmitNotification(int id);
+    Task<VesselVisitNotificationResponseDTO?> WithdrawNotification(int id);
+    Task<VesselVisitNotificationResponseDTO?> ResumeNotification(int id);
+    Task<VesselVisitNotificationResponseDTO?> UpdateStatus(int id, NotificationStatus status);
     
 }

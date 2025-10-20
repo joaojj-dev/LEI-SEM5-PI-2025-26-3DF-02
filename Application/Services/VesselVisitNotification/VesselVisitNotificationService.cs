@@ -1,4 +1,4 @@
-﻿using Application.DTOs.VesselVisitNotification;
+﻿﻿using Application.DTOs.VesselVisitNotification;
 using Application.IService;
 using Application.Mappers;
 using Domain.Factory;
@@ -157,6 +157,39 @@ public class VesselVisitNotificationService : IVesselVisitNotificationService
             return null;
 
         notification.Reject();
+        await _repository.Update(notification);
+        return VesselVisitNotificationMapper.ToDto(notification);
+    }
+
+    public async Task<VesselVisitNotificationResponseDTO?> SubmitNotification(int id)
+    {
+        var notification = await _repository.GetById(new VesselVisitNotificationId(id));
+        if (notification == null)
+            return null;
+
+        notification.Submit();
+        await _repository.Update(notification);
+        return VesselVisitNotificationMapper.ToDto(notification);
+    }
+
+    public async Task<VesselVisitNotificationResponseDTO?> WithdrawNotification(int id)
+    {
+        var notification = await _repository.GetById(new VesselVisitNotificationId(id));
+        if (notification == null)
+            return null;
+
+        notification.Withdraw();
+        await _repository.Update(notification);
+        return VesselVisitNotificationMapper.ToDto(notification);
+    }
+
+    public async Task<VesselVisitNotificationResponseDTO?> ResumeNotification(int id)
+    {
+        var notification = await _repository.GetById(new VesselVisitNotificationId(id));
+        if (notification == null)
+            return null;
+
+        notification.Resume();
         await _repository.Update(notification);
         return VesselVisitNotificationMapper.ToDto(notification);
     }

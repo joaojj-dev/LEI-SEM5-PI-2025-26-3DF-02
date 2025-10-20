@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+﻿﻿using System.Text.Json;
 using Domain.Model.VesselVisitNotification;
 using Domain.IRepository;
 using DataModel.Model;
@@ -56,7 +56,7 @@ public static class VesselVisitNotificationMapper
             }
         }
 
-        // Create domain entity using constructor
+        // Create domain entity using constructor (with status and timestamps from DB)
         return new VesselVisitNotification(
             new VesselVisitNotificationId(dataModel.Id),
             vessel,
@@ -65,7 +65,10 @@ public static class VesselVisitNotificationMapper
             new EstimatedArrival(dataModel.EstimatedArrival),
             new EstimatedDeparture(dataModel.EstimatedDeparture),
             cargoManifest,
-            crewList
+            crewList,
+            (NotificationStatus)dataModel.Status,
+            dataModel.CreatedAt,
+            dataModel.UpdatedAt
         );
     }
 
