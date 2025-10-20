@@ -8,6 +8,9 @@ autonumber
 
 actor "Port Authority Officer" as PAO
 participant "WebApiClient" as WAC
+participant "Application " as App
+participant "Domain" as Domain
+participant "DataModel" as Data
 database "SQLite Database" as DB
 
 activate PAO
@@ -32,27 +35,71 @@ alt if user choose create
     
         activate WAC
         
-        WAC -> WAC : validate data
+        WAC -> App : regist Vessel Type
         
-        WAC -> DB : insert new vessel type record
-           
-            activate DB
-           
-            DB --> WAC : notification of the registration
-           
-            deactivate DB
-            
+        activate App
+        
+        App -> App : validate data
+        App -> Domain : create VesselType domain entity
+        
+        activate Domain
+        
+        Domain --> App : VesselType
+        deactivate Domain
+
+        App -> Domain : persist new VesselType
+        
+        activate Domain
+        Domain -> Data : insert VesselType
+        
+        activate Data
+        Data -> DB : INSERT INTO VesselType(...)
+        
+        activate DB
+        DB --> Data : notification of the registration
+        deactivate DB
+        
+        Data --> Domain : notification of the registration
+        deactivate Data
+        
+        Domain --> App : notification of the registration
+        deactivate Domain
+
+        App --> WAC : notification of the registration
+        deactivate App
         deactivate WAC
 
 else if user choose update
 
-    WAC --> PAO : requests name/description of the vessel type to update
+    WAC --> PAO : requests the id of the vessel type to update
 
     PAO -> WAC : provides the requested data
     
     activate WAC
-            
-    WAC -> WAC : validate data
+    
+    WAC -> App : check if the id is valid
+    activate App
+    
+    App -> Domain : get Vessel Type by id
+    activate Domain
+    
+    Domain -> Data : select Vessel Type by id
+    activate Data
+    
+    Data -> DB : SELECT * FROM VesselType WHERE id=...
+    activate DB
+    
+    DB --> Data : VesselType
+    deactivate DB
+    
+    Data --> Domain : VesselType
+    deactivate Data
+    
+    Domain --> App : VesselType
+    deactivate Domain
+    
+    App --> WAC : VesselType
+    deactivate App
             
     WAC --> PAO : requests new vessel type attributes (name, description, capacity, maxRows, maxBays, maxTiers, ...)
     deactivate WAC
@@ -62,18 +109,32 @@ else if user choose update
     activate WAC
             
         WAC -> WAC : validate data
-        
-        WAC -> DB : update existing vessel type record
-           
-            activate DB
-           
-            DB --> WAC : notification of the update
-           
-            deactivate DB
-            
-end
 
-    activate WAC
+        WAC -> App : update Vessel Type
+        activate App
+        
+        App -> Domain : get Vessel Type by id
+        activate Domain
+        
+        Domain -> Data : update VesselType
+        activate Data
+        
+        Data -> DB : UPDATE VesselType SET ... WHERE id=...
+        activate DB
+        
+        DB --> Data : notification of the update
+        deactivate DB
+        
+        Data --> Domain : notification of the update
+        deactivate Data
+        
+        Domain --> App : notification of the update
+        deactivate Domain
+        
+        App --> WAC : notification of the update
+        deactivate App
+        
+end
 
     WAC --> PAO : displays operation success
     deactivate WAC

@@ -46,13 +46,11 @@ alt if user choose create
 
 else if user choose update
 
-    BA --> PAO : requests name/description of the vessel type to update
+    BA --> PAO : requests the id of the vessel type to update
 
     PAO -> BA : provides the requested data
     
     activate BA
-            
-    BA -> BA : validate data
             
     BA --> PAO : requests new vessel type attributes (name, description, capacity, maxRows, maxBays, maxTiers, ...)
     deactivate BA
