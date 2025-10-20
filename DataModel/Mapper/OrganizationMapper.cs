@@ -15,7 +15,8 @@ namespace DataModel.Mapper
                 AlternateName = org.AlternateName,
                 TaxNumber = org.TaxNumber,
                 IdSao = org.IdSao,
-                Representatives = org.Representatives
+                Representatives = org.Representatives,
+                Staff = org.Staff
             };
         }
         public static OrganizationDataModel ToDataModel(Organization org)
@@ -27,7 +28,8 @@ namespace DataModel.Mapper
                 AlternateName = org.AlternateName,
                 TaxNumber = org.TaxNumber,
                 IdSao = org.IdSao,
-                Representatives = org.Representatives
+                Representatives = org.Representatives,
+                Staff = org.Staff
             };
         }
     }

@@ -11,5 +11,6 @@ namespace DataModel.Model
         public TaxNumber TaxNumber { get; set; }
         public IdSAO IdSao { get; set; }
         public List<Domain.Model.Representative.Representative> Representatives { set; get;}
+        public List<Domain.Model.Staff.Staff> Staff { set; get; }
     }
 }
