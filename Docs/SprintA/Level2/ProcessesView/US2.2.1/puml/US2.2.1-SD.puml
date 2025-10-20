@@ -7,78 +7,78 @@ title Sequence Diagram (SD) - US2.2.1 - Create and update vessel types
 autonumber
 
 actor "Port Authority Officer" as PAO
-participant "Web Application" as WA
+participant "Backend" as BA
 database "SQLite Database" as DB
 
 activate PAO
 
-PAO -> WA : asks to create/update vessel type
+PAO -> BA : asks to create/update vessel type
 
-activate WA
+activate BA
 
-WA --> PAO : requests to choose an option (create or update a vessel type)
-deactivate WA
+BA --> PAO : requests to choose an option (create or update a vessel type)
+deactivate BA
 
-PAO -> WA : choose the option
+PAO -> BA : choose the option
 
 alt if user choose create
 
-    activate WA
+    activate BA
 
-    WA --> PAO : requests vessel type attributes (name, description, capacity, maxRows, maxBays, maxTiers, ...)
-    deactivate WA
+    BA --> PAO : requests vessel type attributes (name, description, capacity, maxRows, maxBays, maxTiers, ...)
+    deactivate BA
 
-    PAO -> WA : provides the requested data
+    PAO -> BA : provides the requested data
     
-        activate WA
+        activate BA
         
-        WA -> WA : validate data
+        BA -> BA : validate data
         
-        WA -> DB : insert new vessel type record
+        BA -> DB : insert new vessel type record
            
             activate DB
            
-            DB --> WA : notification of the registration
+            DB --> BA : notification of the registration
            
             deactivate DB
             
-        deactivate WA
+        deactivate BA
 
 else if user choose update
 
-    WA --> PAO : requests name/description of the vessel type to update
+    BA --> PAO : requests name/description of the vessel type to update
 
-    PAO -> WA : provides the requested data
+    PAO -> BA : provides the requested data
     
-    activate WA
+    activate BA
             
-    WA -> WA : validate data
+    BA -> BA : validate data
             
-    WA --> PAO : requests new vessel type attributes (name, description, capacity, maxRows, maxBays, maxTiers, ...)
-    deactivate WA
+    BA --> PAO : requests new vessel type attributes (name, description, capacity, maxRows, maxBays, maxTiers, ...)
+    deactivate BA
 
-    PAO -> WA : provides the requested data
+    PAO -> BA : provides the requested data
     
-    activate WA
+    activate BA
             
-        WA -> WA : validate data
+        BA -> BA : validate data
         
-        WA -> DB : update existing vessel type record
+        BA -> DB : update existing vessel type record
            
             activate DB
            
-            DB --> WA : notification of the update
+            DB --> BA : notification of the update
            
             deactivate DB
             
 end
 
-    activate WA
+    activate BA
 
-    WA --> PAO : displays operation success
-    deactivate WA
+    BA --> PAO : displays operation success
+    deactivate BA
 
-    deactivate WA
+    deactivate BA
 
 deactivate PAO
 @enduml

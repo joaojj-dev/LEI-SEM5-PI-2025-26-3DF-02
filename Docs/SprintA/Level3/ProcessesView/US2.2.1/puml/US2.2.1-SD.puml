@@ -1,0 +1,84 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - US2.2.1 - Create and update vessel types
+
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant "WebApiClient" as WAC
+database "SQLite Database" as DB
+
+activate PAO
+
+PAO -> WAC : asks to create/update vessel type
+
+activate WAC
+
+WAC --> PAO : requests to choose an option (create or update a vessel type)
+deactivate WAC
+
+PAO -> WAC : choose the option
+
+alt if user choose create
+
+    activate WAC
+
+    WAC --> PAO : requests vessel type attributes (name, description, capacity, maxRows, maxWACys, maxTiers, ...)
+    deactivate WAC
+
+    PAO -> WAC : provides the requested data
+    
+        activate WAC
+        
+        WAC -> WAC : validate data
+        
+        WAC -> DB : insert new vessel type record
+           
+            activate DB
+           
+            DB --> WAC : notification of the registration
+           
+            deactivate DB
+            
+        deactivate WAC
+
+else if user choose update
+
+    WAC --> PAO : requests name/description of the vessel type to update
+
+    PAO -> WAC : provides the requested data
+    
+    activate WAC
+            
+    WAC -> WAC : validate data
+            
+    WAC --> PAO : requests new vessel type attributes (name, description, capacity, maxRows, maxBays, maxTiers, ...)
+    deactivate WAC
+
+    PAO -> WAC : provides the requested data
+    
+    activate WAC
+            
+        WAC -> WAC : validate data
+        
+        WAC -> DB : update existing vessel type record
+           
+            activate DB
+           
+            DB --> WAC : notification of the update
+           
+            deactivate DB
+            
+end
+
+    activate WAC
+
+    WAC --> PAO : displays operation success
+    deactivate WAC
+
+    deactivate WAC
+
+deactivate PAO
+@enduml
