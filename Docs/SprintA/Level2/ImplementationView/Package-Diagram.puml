@@ -3,7 +3,7 @@ skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam linetype polyline
 
-title Package Diagram (PD) - US2.2.1 - Create and update vessel types
+title Package Diagram (PD)
 
 package "Web API" as WebApi
 

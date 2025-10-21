@@ -1,0 +1,56 @@
+@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - US2.2.11 - Register and manage operating staff members
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":System" as System
+
+activate LOG
+
+    alt User wants to register a new staff member
+        LOG --> System : asks to register a new staff member
+        activate System
+        System --> LOG : request staff member data
+        deactivate System
+        LOG -> System : provide the data
+        activate System
+        System -> System : validate data
+        System --> LOG : displays operation success
+        deactivate System
+
+    else User wants to update a staff member
+        LOG --> System : asks to update a staff member
+        activate System
+        System --> LOG : request staff mecanographic number
+        deactivate System
+        LOG -> System : provide the mecanographic number
+        activate System
+        System -> System : validate mecanographic number
+        System --> LOG : request data
+        deactivate System
+        LOG -> System : provide updated data
+        activate System
+        System -> System : validate data
+        System --> LOG : displays operation success
+        deactivate System
+
+    else User wants to deactivate a staff member
+        LOG --> System : asks to deactivate a staff member
+        activate System
+        System --> LOG : request staff mecanographic number
+        deactivate System
+        LOG -> System : provide the mecanographic number
+        activate System
+        System -> System : validate mecanographic number
+        System -> System : changes staff status to 'unavailable'
+        System --> LOG : displays operation success
+        deactivate System
+    end
+
+@enduml

@@ -1,0 +1,336 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+
+title Class Diagram (CD) - US2.2.11 - Register and manage operating staff members
+
+package "Domain.Model.Staff" {
+  class Staff {
+    +StaffId Id
+    +MecanographicNumber MecanographicNumber
+    +ShortName ShortName
+    +Email Email
+    +Phone Phone
+    +List<QualificationId> QualificationIds
+    +OperationalWindow OperationalWindow
+    +StaffStatus Status
+    +OrganizationId OrganizationId
+    +Organization Organization
+    +UpdateDetails(ShortName, Email, Phone, List<QualificationId>, OperationalWindow) : void
+    +AddQualification(QualificationId) : void
+    +RemoveQualification(QualificationId) : void
+    +Deactivate() : void
+    +Reactivate() : void
+  }
+
+  class StaffId {
+    +long Value
+    +StaffId(long value)
+  }
+
+  class MecanographicNumber {
+    +string Number
+    +MecanographicNumber(string number)
+  }
+
+  class ShortName {
+    +string Value
+    +ShortName(string value)
+  }
+
+  class OperationalWindow {
+    +DailySchedule Monday
+    +DailySchedule Tuesday
+    +DailySchedule Wednesday
+    +DailySchedule Thursday
+    +DailySchedule Friday
+    +DailySchedule Saturday
+    +DailySchedule Sunday
+    +GetScheduleForDay(DayOfWeek day) : DailySchedule
+  }
+
+  class DailySchedule {
+    +List<TimeSlot> TimeSlots
+    +IsAvailable() : bool
+  }
+
+  class TimeSlot {
+    +TimeOnly StartTime
+    +TimeOnly EndTime
+  }
+
+  enum StaffStatus {
+    Available
+    Unavailable
+  }
+
+  class StaffQualification {
+    +QualificationId QualificationId
+  }
+
+  ' Aggregations / compositions
+  Staff "1" o-- "1" StaffId
+  Staff "1" o-- "1" MecanographicNumber
+  Staff "1" o-- "1" ShortName
+  Staff "1" o-- "1" Email
+  Staff "1" o-- "1" Phone
+  Staff "1" o-- "1" OperationalWindow
+  Staff "1" o-- "1" OrganizationId
+  Staff "1" --> "*" QualificationId : QualificationIds
+  OperationalWindow "1" o-- "1" DailySchedule : Monday
+  OperationalWindow "1" o-- "1" DailySchedule : Tuesday
+  OperationalWindow "1" o-- "1" DailySchedule : Wednesday
+  OperationalWindow "1" o-- "1" DailySchedule : Thursday
+  OperationalWindow "1" o-- "1" DailySchedule : Friday
+  OperationalWindow "1" o-- "1" DailySchedule : Saturday
+  OperationalWindow "1" o-- "1" DailySchedule : Sunday
+  DailySchedule "1" o-- "*" TimeSlot
+}
+
+package "Domain.Model.Representative" {
+  class Email {
+    +string Value
+  }
+  class Phone {
+    +string Value
+  }
+}
+
+package "Domain.Model.Organization" {
+  class OrganizationId {
+    +long Value
+  }
+  class Organization
+}
+
+package "Domain.Model.Qualification" {
+  class QualificationId {
+    +int Value
+  }
+  class Qualification {
+    +QualificationId Id
+    +QualificationName Name
+  }
+  class QualificationName {
+    +string Name
+  }
+}
+
+package "Application.DTO.Staff" {
+  class CreateStaffDTO {
+    +string MecanographicNumber
+    +string ShortName
+    +string Email
+    +string Phone
+    +List<int> QualificationIds
+    +OperationalWindowDTO OperationalWindow
+    +long OrganizationId
+  }
+
+  class UpdateStaffDTO {
+    +string ShortName
+    +string Email
+    +string Phone
+    +List<int> QualificationIds
+    +OperationalWindowDTO OperationalWindow
+  }
+
+  class StaffDTO {
+    +long Id
+    +string MecanographicNumber
+    +string ShortName
+    +string Email
+    +string Phone
+    +List<string> QualificationNames
+    +ScheduleDTO Schedule
+    +string Status
+    +long OrganizationId
+  }
+
+  class OperationalWindowDTO {
+    +DailyScheduleDTO Monday
+    +DailyScheduleDTO Tuesday
+    +DailyScheduleDTO Wednesday
+    +DailyScheduleDTO Thursday
+    +DailyScheduleDTO Friday
+    +DailyScheduleDTO Saturday
+    +DailyScheduleDTO Sunday
+  }
+
+  class DailyScheduleDTO {
+    +List<TimeSlotDTO> TimeSlots
+  }
+
+  class TimeSlotDTO {
+    +string StartTime
+    +string EndTime
+  }
+
+  class ScheduleDTO {
+    +object Monday
+    +object Tuesday
+    +object Wednesday
+    +object Thursday
+    +object Friday
+    +object Saturday
+    +object Sunday
+  }
+}
+
+package "Application.Mappers" {
+  class StaffMapper {
+    {static}+StaffDTO ToDTO(Staff staff, IEnumerable<Qualification> qualifications)
+    {static}+Staff ToDomain(CreateStaffDTO dto)
+  }
+
+  class OperationalWindowMapper {
+    {static}+OperationalWindow ToDomain(OperationalWindowDTO dto)
+    {static}+ScheduleDTO ToScheduleDTO(OperationalWindow ow)
+  }
+
+  StaffMapper --> "Domain.Model.Staff.Staff"
+  StaffMapper --> "Application.DTO.Staff.StaffDTO"
+  StaffMapper --> "Domain.Model.Qualification.Qualification"
+  StaffMapper --> OperationalWindowMapper
+}
+
+package "Domain.IRepository" {
+  interface IStaffRepository {
+    +Staff? GetById(StaffId id)
+    +Staff? GetByMecanographicNumber(string mecanographicNumber)
+    +IEnumerable<Staff> GetAll()
+    +IEnumerable<Staff> SearchByFilters(string? id, string? name, StaffStatus? status, string? qualification)
+    +Staff Add(Staff staff)
+    +void Update(Staff staff)
+  }
+
+  interface IOrganizationRepository {
+    +Organization? GetById(OrganizationId id)
+  }
+
+  interface IQualificationRepository {
+    +Task<IEnumerable<Qualification>> GetAll()
+  }
+}
+
+package "Application.Services.Staff" {
+  interface IStaffService {
+    +Task<StaffDTO?> GetById(long id)
+    +Task<StaffDTO?> GetByMecanographicNumber(string mecanographicNumber)
+    +Task<IEnumerable<StaffDTO>> GetAll()
+    +Task<IEnumerable<StaffDTO>> SearchByFilters(string? id, string? name, string? status, string? qualification)
+    +Task<StaffDTO?> Create(CreateStaffDTO dto, List<string> errorMessages)
+    +Task<bool> Update(string mecanographicNumber, UpdateStaffDTO dto, List<string> errorMessages)
+    +Task<bool> Deactivate(string mecanographicNumber, List<string> errorMessages)
+    +Task<bool> Reactivate(string mecanographicNumber, List<string> errorMessages)
+  }
+
+  class StaffService {
+    -IStaffRepository _repository
+    -IOrganizationRepository _organizationRepository
+    -IQualificationRepository _qualificationRepository
+    +StaffService(IStaffRepository repository, IOrganizationRepository organizationRepository, IQualificationRepository qualificationRepository)
+    +Task<StaffDTO?> GetById(long id)
+    +Task<StaffDTO?> GetByMecanographicNumber(string mecanographicNumber)
+    +Task<IEnumerable<StaffDTO>> GetAll()
+    +Task<IEnumerable<StaffDTO>> SearchByFilters(string? id, string? name, string? status, string? qualification)
+    +Task<StaffDTO?> Create(CreateStaffDTO dto, List<string> errorMessages)
+    +Task<bool> Update(string mecanographicNumber, UpdateStaffDTO dto, List<string> errorMessages)
+    +Task<bool> Deactivate(string mecanographicNumber, List<string> errorMessages)
+    +Task<bool> Reactivate(string mecanographicNumber, List<string> errorMessages)
+  }
+
+  StaffService ..|> IStaffService
+  StaffService --> IStaffRepository
+  StaffService --> IOrganizationRepository
+  StaffService --> IQualificationRepository
+  StaffService --> "Application.Mappers.StaffMapper"
+}
+
+package "Domain.Factory" {
+  interface IStaffFactory {
+    +Staff CreateStaff(long id, string mecanographicNumber, string shortName, string email, string phone, List<int> qualificationIds, long organizationId)
+  }
+
+  class StaffFactory {
+    +Staff CreateStaff(long id, string mecanographicNumber, string shortName, string email, string phone, List<int> qualificationIds, long organizationId)
+  }
+
+  StaffFactory ..|> IStaffFactory
+  StaffFactory --> "Domain.Model.Staff.Staff"
+}
+
+package "DataModel.Model" {
+  class StaffDataModel {
+    +long Id
+    +string MecanographicNumber
+    +string ShortName
+    +string Email
+    +string Phone
+    +string Qualifications
+    +string OperationalWindow
+    +int Status
+    +long OrganizationId
+  }
+}
+
+package "DataModel.Mapper" {
+  class StaffMapper {
+    {static}+StaffDataModel ToDataModel(Staff staff)
+    {static}+Staff ToDomain(StaffDataModel dataModel)
+  }
+
+  class OperationalWindowSerializer {
+    {static}+string Serialize(OperationalWindow ow)
+    {static}+OperationalWindow Deserialize(string json)
+  }
+
+  StaffMapper --> "DataModel.Model.StaffDataModel"
+  StaffMapper --> "Domain.Model.Staff.Staff"
+  StaffMapper --> OperationalWindowSerializer
+}
+
+package "DataModel.Repository" {
+  class AbsenteeContext
+  class GenericRepository<T>
+
+  class StaffRepository {
+    -AbsenteeContext _context
+    +StaffRepository(AbsenteeContext context)
+    +Staff? GetById(StaffId id)
+    +Staff? GetByMecanographicNumber(string mecanographicNumber)
+    +IEnumerable<Staff> GetAll()
+    +IEnumerable<Staff> SearchByFilters(string? id, string? name, StaffStatus? status, string? qualification)
+    +Staff Add(Staff staff)
+    +void Update(Staff staff)
+  }
+
+  StaffRepository ..|> IStaffRepository
+  StaffRepository --> "DataModel.Model.StaffDataModel"
+  StaffRepository --> "DataModel.Mapper.StaffMapper"
+  StaffRepository --> AbsenteeContext
+}
+
+package "WebApi.Controllers" {
+  class StaffController {
+    -IStaffService _service
+    +StaffController(IStaffService service)
+    +Task<IActionResult> GetAll()
+    +Task<IActionResult> GetById(long id)
+    +Task<IActionResult> GetByMecanographicNumber(string mecanographicNumber)
+    +Task<IActionResult> Search(string? id, string? name, string? status, string? qualification)
+    +Task<IActionResult> Create(CreateStaffDTO dto)
+    +Task<IActionResult> Update(string mecanographicNumber, UpdateStaffDTO dto)
+    +Task<IActionResult> Deactivate(string mecanographicNumber)
+    +Task<IActionResult> Reactivate(string mecanographicNumber)
+  }
+
+  StaffController --> "Application.Services.Staff.IStaffService"
+  StaffController --> "Application.DTO.Staff.CreateStaffDTO"
+  StaffController --> "Application.DTO.Staff.UpdateStaffDTO"
+  StaffController --> "Application.DTO.Staff.StaffDTO"
+}
+
+@enduml

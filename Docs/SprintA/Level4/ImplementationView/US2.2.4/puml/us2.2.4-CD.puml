@@ -93,7 +93,7 @@ package "DataModel.Model" {
     +string Location
     +int MaxCapacity
     +int CurrentOccupancy
-    +string ServedDocksJson          ' or separate table; example: JSON storage
+    +string ServedDocksJson
     +string DistancesToDocksJson
     +string ComplementaryInfo
   }
@@ -190,11 +190,11 @@ StorageAreaService --> IStorageAreaFactory
 StorageAreaService --> IStorageAreaMapper
 StorageAreaController --> StorageAreaService
 
-StorageAreaMapper --> StorageArea
 StorageAreaMapper --> StorageAreaDto
 StorageAreaMapper --> StorageAreaDataModel
 
 StorageAreaRepository --> StorageAreaDataModel
-StorageAreaRepository --> StorageArea
+"Application.StorageAreaMapper" --> "Domain.Model.StorageArea"
+"Application.StorageAreaRepository" --> "Domain.Model.StorageArea"
 
 @enduml
