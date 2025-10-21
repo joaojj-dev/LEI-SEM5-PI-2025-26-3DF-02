@@ -1,0 +1,105 @@
+@startuml
+allowmixing
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+
+title Class Diagram (CD) - US2.2.11 - Register and manage operating staff members
+
+package "Web API" as WebApi {
+  class StaffController <<controller>>
+}
+
+package "Application" as App {
+  package "Services" as Services {
+    interface IStaffService
+    class StaffService
+
+    IStaffService <|.. StaffService
+  }
+  package "DTO" as DTO {
+    class StaffDTO
+    class CreateStaffDTO
+    class UpdateStaffDTO
+
+    class OrganizationDTO
+    class QualificationDTO
+  }
+}
+
+package "Domain" as Dom {
+  package "Models and Factories" as MF {
+    class Staff
+    class StaffFactory
+
+    class Organization
+    class OrganizationFactory
+
+    class Qualification
+
+    StaffFactory ..> Staff : creates
+    OrganizationFactory ..> Organization : creates
+
+    Staff --> Organization : belongs to
+    Staff --> Qualification : has
+  }
+}
+
+package "Infrastructure" as Infra {
+  package "Repositories" as Repos {
+    interface IStaffRepository
+    class StaffRepository
+
+    interface IOrganizationRepository
+    class OrganizationRepository
+
+    interface IQualificationRepository
+    class QualificationRepository
+
+    IStaffRepository <|.. StaffRepository
+    IOrganizationRepository <|.. OrganizationRepository
+    IQualificationRepository <|.. QualificationRepository
+  }
+  package "DataModel" as DataModel {
+    class StaffDataModel
+    class OrganizationDataModel
+    class QualificationDataModel
+  }
+  package "ORM (EF Core)" as ORM {
+    class StaffEntityTypeConfiguration
+    class OrganizationEntityTypeConfiguration
+    class QualificationEntityTypeConfiguration
+  }
+}
+
+database "Relational DB" as DB
+
+WebApi --> App : call
+App --> Dom : use
+Infra --> App : implements
+Infra --> Dom : use
+Infra --> DB : persistency of data
+
+StaffController --> IStaffService : calls
+StaffService --> IStaffRepository : uses
+StaffService --> IOrganizationRepository : uses
+StaffService --> IQualificationRepository : uses
+StaffService --> Staff : manipulates
+StaffService .. DTO : maps to/from
+
+StaffRepository --> StaffDataModel : persists/mapping
+OrganizationRepository --> OrganizationDataModel : persists/mapping
+QualificationRepository --> QualificationDataModel : persists/mapping
+
+StaffEntityTypeConfiguration --> StaffDataModel : configures
+OrganizationEntityTypeConfiguration --> OrganizationDataModel : configures
+QualificationEntityTypeConfiguration --> QualificationDataModel : configures
+
+StaffDataModel --> OrganizationDataModel : references
+StaffDataModel --> QualificationDataModel : references
+
+StaffDataModel --> DB : persisted in
+OrganizationDataModel --> DB : persisted in
+QualificationDataModel --> DB : persisted in
+
+@enduml
