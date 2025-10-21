@@ -6,11 +6,15 @@ public class EstimatedArrival
     // Stores the arrival date and time in UTC
     public DateTime Value { get; private set; }
 
+    // Protected parameterless constructor for ORM/EF Core
+    protected EstimatedArrival() { }
+
     // Constructor validates and initializes the estimated arrival time
-    public EstimatedArrival(DateTime value)
+    // allowPastDates: set to true when loading historical data from database
+    public EstimatedArrival(DateTime value, bool allowPastDates = false)
     {
-        // Arrival time must be in the future
-        if (value <= DateTime.UtcNow)
+        // Arrival time must be in the future (unless loading historical data)
+        if (!allowPastDates && value <= DateTime.UtcNow)
             throw new ArgumentException("Estimated arrival must be in the future", nameof(value));
 
         // Convert to UTC if not already

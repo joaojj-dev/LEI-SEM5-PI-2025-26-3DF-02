@@ -1,4 +1,4 @@
-﻿﻿using System.Text.Json;
+﻿using System.Text.Json;
 using Domain.Model.VesselVisitNotification;
 using Domain.IRepository;
 using DataModel.Model;
@@ -62,8 +62,8 @@ public static class VesselVisitNotificationMapper
             vessel,
             representative,
             preferredDock,
-            new EstimatedArrival(dataModel.EstimatedArrival),
-            new EstimatedDeparture(dataModel.EstimatedDeparture),
+            new EstimatedArrival(dataModel.EstimatedArrival, allowPastDates: true),
+            new EstimatedDeparture(dataModel.EstimatedDeparture, allowPastDates: true),
             cargoManifest,
             crewList,
             (NotificationStatus)dataModel.Status,

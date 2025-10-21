@@ -6,11 +6,15 @@ public class EstimatedDeparture
     // Stores the departure date and time in UTC
     public DateTime Value { get; private set; }
 
+    // Protected parameterless constructor for ORM/EF Core
+    protected EstimatedDeparture() { }
+
     // Constructor validates and initializes the estimated departure time
-    public EstimatedDeparture(DateTime value)
+    // allowPastDates: set to true when loading historical data from database
+    public EstimatedDeparture(DateTime value, bool allowPastDates = false)
     {
-        // Departure time must be in the future
-        if (value <= DateTime.UtcNow)
+        // Departure time must be in the future (unless loading historical data)
+        if (!allowPastDates && value <= DateTime.UtcNow)
             throw new ArgumentException("Estimated departure must be in the future", nameof(value));
 
         // Convert to UTC if not already
