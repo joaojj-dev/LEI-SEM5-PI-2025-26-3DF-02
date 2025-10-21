@@ -7,6 +7,7 @@ using Application.Services.Representative;
 using Application.Services.Staff;
 using Application.Services.StorageArea;
 using Application.Services.VesselType;
+using Application.Services.PhysicalResource;
 using DataModel.Repository;
 using DataModel.Mapper;
 using Domain.Factory;
@@ -83,6 +84,14 @@ builder.Services.AddTransient<IVesselVisitNotificationFactory, VesselVisitNotifi
 builder.Services.AddScoped<Domain.IRepository.IQualificationRepository, DataModel.Repository.QualificationRepository>();
 builder.Services.AddTransient<Domain.Factory.IQualificationFactory, Domain.Factory.QualificationFactory>();
 builder.Services.AddScoped<Application.Services.Qualification.IQualificationService, Application.Services.Qualification.QualificationService>();
+
+// ===============================
+// 🔹 PhysicalResource Services
+// ===============================
+builder.Services.AddScoped<IPhysicalResourceRepository, PhysicalResourceRepository>();
+builder.Services.AddTransient<Domain.Factory.IPhysicalResourceFactory, Domain.Factory.PhysicalResourceFactory>();
+builder.Services.AddTransient<Application.Mappers.PhysicalResourceMapper>();
+builder.Services.AddScoped<IPhysicalResourceService, PhysicalResourceService>();
 
 var app = builder.Build();
 

@@ -137,6 +137,55 @@ namespace DataModel.Migrations
                     b.ToTable("Organizations");
                 });
 
+            modelBuilder.Entity("DataModel.Model.PhysicalResourceDataModel", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AssignedArea")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OperationalCapacityUnit")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("OperationalCapacityValue")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("QualificationRequirementsJson")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("SetupTimeMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PhysicalResources");
+                });
+
             modelBuilder.Entity("DataModel.Model.QualificationDataModel", b =>
                 {
                     b.Property<int>("Id")
