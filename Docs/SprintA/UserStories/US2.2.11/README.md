@@ -1,10 +1,10 @@
-# US2.2.11 - Register and update storage areas
+# US2.2.11 - Register and manage operating staff members
 =======================================
 
 # 1. Requirements
 
-US2.2.11 - As a Logistics Operator, I want to register and manage operating staff members (create, update, deactivate), so that the system can accurately 
-reflect staff availability and ensure that only qualified personnel are assigned to resources during scheduling.
+US2.2.11 - As a Logistics Operator, I want to register and manage operating staff members (create, update, deactivate), so that the system can
+accurately reflect staff availability and ensure that only qualified personnel are assigned to resources during scheduling.
 
 ### Acceptance Criteria
 
@@ -23,34 +23,28 @@ current status (e.g., available, unavailable). <br>
 > **Answer:** The mecanographic number cannot be modified. Everything else might be modified. When registering a staff member, (s)he must be, by default, available.
 Mandatory information comprehends, the mecanographic number, short name, contacts and status.<br>
 
+> **Question:** Boa tarde,"The system must therefore ensure that each resource (e.g., a crane or a truck) is matched with the required (number of) qualified staff 
+> members whose availability overlaps with the resource’s operational window." É possível existir um membro da equipa que opera mais 
+> de um recurso? Por exemplo, temos um camião com uma janela operacional entre 8:00-15:00, e está pareado com um membro que tem a janela operacional entre 8:00-20:00. Esse membro pode também operar outro recurso no resto da sua janela, caso tenha qualificações?<br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=813)<br>
+> **Answer:** [PT] ATENÇÃO: nas US 2.2.11 e US 2.2.12 não estamos a atribuir/emparelhar staff com recursos físicos.
+Estamos apenas a registar informação sobre cada elemento do staff logístico e quais são os recursos físicos existentes. 
+> Mais tarde, no âmbito de outras US, teremos que explorar esta informação para concluir, por exemplo, que é necessário que uma grua seja operada por uma dada pessoa das 8h00 às 11h30 e por outra das 12h00 às 14h00. O staff pode operar qualquer recurso desde que possua as qualificações necessárias para o efeito. 
+> Ao não compreender esta diferença, a probabilidade de fazerem asneira é grande! Muito cuidado. [EN]NOTICE: In US 2.2.11 and US 2.2.12, we are not assigning/pairing employees with physical resources.
+We are simply recording information about each logistics staff member and the physical resources available. Later, within other US, we will need to explore this information to conclude, for example, that a crane must be 
+> operated by a given person from 8:00 AM to 11:30 AM and by another from 12:00 PM to 2:00 PM. Staff can operate any resource as long as they have the necessary qualifications. If you don't understand this difference, you're likely to make a mistake! Be very careful.<br>
+
+> **Question:** Bom dia, professor Como é que nós representamos a operational window? Ou seja, Temos uma disponibilidade do
+> trabalhador e os turnos são calculados daí, ou temos os turnos já definidos que os trabalhadores fazem, e a operational window é logo 
+> calculada a partir daí? Obrigado <br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=1183)<br>
+> **Answer:** [PT] Bem, há diferentes formas (técnicas) de representação. Adotem a que for mais interessante... Exemplos da informação a capturar pode ajudar à decisão.
+Exemplo 1: - 2º feira: das 7h00 às 10h00; das 10h30 às 13h30; das 15h00 às 18h00; - 3º feira: das 7h00 às 10h00; das 10h30 às 13h30; das 15h00 às 18h00;- 4º feira: das 09h30 às 12h30; das 14h00 às 17h00; - 5º feira: das 14h00 às 17h00; das 17h30 às 20h30;- 6º feira: das 14h00 às 17h00; das 17h30 às 20h30; - Sábado: das 09h30 às 12h30; - Domingo: n/d; - Exemplo 2: - 2º feira: das 13h00 às 17h00; das 18h00 às 21h00; - 3º feira: das 13h00 às 17h00; das 18h00 às 21h00; - 4º feira: n/d; - 5º feira: das 13h00 às 17h00; das 18h00 às 21h00; - 6º feira: das 13h00 às 17h00; das 18h00 às 21h00; - Sábado: das 13h00 às 17h00; das 18h00 às 21h00;- Domingo: n/d;<br>
 
 # 2. Analysis
 
 ## 2.1 Excerpt from Domain Model
 
-<!-- ![Domain Model](svg/US2.2.9-DM.svg) -->
+![Domain Model](svg/US2.2.11-DM.svg)
 
-## 2.2 System Sequence Diagram (SSD)
-
-<!-- ![System Sequence Diagram](svg/US2.2.9-SSD.svg) -->
-
-
-# 3. Design
-
-## 3.1 Sequence Diagram
-
-<!-- ![Sequence Diagram](svg/US2.2.9-SD.svg) -->
-
-## 3.2 Tests (unitários)
-
-### Acceptance Criteria Tests
-
-<!-- ![Date Must Be in The Future Test](DateMustBeInTheFutureTest.png)-->
-
-<br>
-
-<!-- ![Time Must Be Valid Test](TimeMustBeValidTest.png)-->
-
-### Show Proposal Registered Successfully
-
-<!--![ShowProposal Registered Successfully](ShowProposalRegisteredSuccessfully.png)-->
+# 3. Observations

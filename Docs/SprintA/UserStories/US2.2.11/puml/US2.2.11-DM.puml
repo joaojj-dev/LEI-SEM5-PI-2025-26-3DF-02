@@ -1,0 +1,54 @@
+@startuml
+
+package "Organization Aggregate" {
+    entity Organization <<entity, root>>
+    class IdSAO <<value>>
+    class LegalName <<value>>
+    class AlternateName <<value>>
+    class TaxNumber <<value>>
+
+    entity Representative <<entity>>
+        class Name <<value>>
+        class Email <<value>>
+        class Phone <<value>>
+        class Nationality <<value>>
+        class CitizenID <<value>>
+        class State <<value>>
+
+    entity Staff <<entity>>
+        class MecanographicNumber <<value>>
+        class ShortName <<value>>
+        class Email <<value>>
+        class Phone <<value>>
+        class Qualification <<value>>
+        enum StaffStatus <<value>> {
+            available
+            unavailable
+            temporarily reassigned
+        }
+
+    Organization "1" -down-> "1" IdSAO : has >
+    Organization "1" -down-> "1" LegalName : has >
+    Organization "1" -down-> "1" AlternateName : has >
+    Organization "1" -down-> "1" TaxNumber : has >
+
+    Organization "1" --down- "1..*" Representative : has >
+    Organization "1" --down- "1..*" Staff : has >
+
+    Representative "1" -down-> "1" Name : has >
+    Representative "1" -down-> "1" Email : has >
+    Representative "1" -down-> "1" Phone : has >
+    Representative "1" -down-> "1" Nationality : has >
+    Representative "1" -down-> "1" CitizenID : has >
+    Representative "1" -down-> "1" State : has >
+
+    Staff "1" -down-> "1" MecanographicNumber : has >
+    Staff "1" -down-> "1" ShortName : has >
+    Staff "1" -down-> "1" Email : has >
+    Staff "1" -down-> "1" Phone : has >
+    Staff "1" -down-> "1" StaffStatus : has >
+
+    Staff "*" --down- "*" Qualification : has >
+}
+
+@enduml
