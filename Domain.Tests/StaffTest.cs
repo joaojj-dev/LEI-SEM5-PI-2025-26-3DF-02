@@ -1,11 +1,11 @@
-﻿/*
-using Domain.Model.Representative;
+﻿using Domain.Model.Representative;
 
 namespace Domain.Tests;
 
 using Domain.Model;
 using Domain.Model.Staff;
 using Domain.Model.Organization;
+using Domain.Model.Qualification;
 
 public class StaffTest
 {
@@ -23,11 +23,21 @@ public class StaffTest
         StaffStatus status)
     {
         // Arrange
-        var qualifications = new List<Qualification> 
+        var qualificationIds = new List<QualificationId> 
         { 
-            new Qualification("Crane Operator"),
-            new Qualification("Safety Training")
+            new QualificationId(1),
+            new QualificationId(2)
         };
+        
+        var operationalWindow = new OperationalWindow(
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot>()),
+            new DailySchedule(new List<TimeSlot>())
+        );
 
         // Act
         var staff = new Staff(
@@ -36,7 +46,8 @@ public class StaffTest
             new ShortName(shortName),
             new Email(email),
             new Phone(phone),
-            qualifications,
+            qualificationIds,
+            operationalWindow,
             new OrganizationId(organizationId),
             status
         );
@@ -50,7 +61,7 @@ public class StaffTest
         Assert.Equal(phone, staff.Phone.Value);
         Assert.Equal(organizationId, staff.OrganizationId.Value);
         Assert.Equal(status, staff.Status);
-        Assert.Equal(2, staff.Qualifications.Count);
+        Assert.Equal(2, staff.QualificationIds.Count);
     }
 
     [Theory]
@@ -92,29 +103,28 @@ public class StaffTest
         );
     }
 
-    [Theory]
-    [InlineData("")]
-    [InlineData("       \r\n \t ")]
-    [InlineData(null)]
-    public void WhenPassingInvalidQualification_ThenThrowsException(string qualification)
-    {
-        // Assert
-        Assert.Throws<ArgumentException>(() =>
-            // Act
-            new Qualification(qualification)
-        );
-    }
-
     [Fact]
     public void WhenCreatingStaffWithDefaultStatus_ShouldBeAvailable()
     {
+        // Arrange
+        var operationalWindow = new OperationalWindow(
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("09:00", "18:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("09:00", "18:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("09:00", "18:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("09:00", "18:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("09:00", "18:00") }),
+            new DailySchedule(new List<TimeSlot>()),
+            new DailySchedule(new List<TimeSlot>())
+        );
+
         // Act
         var staff = new Staff(
             new MecanographicNumber("EMP001"),
             new ShortName("João Silva"),
             new Email("joao@example.com"),
             new Phone("+351912345678"),
-            new List<Qualification> { new Qualification("Operator") },
+            new List<QualificationId> { new QualificationId(1) },
+            operationalWindow,
             new OrganizationId(1)
             // Status não especificado, deve ser Available por padrão
         );
@@ -127,10 +137,20 @@ public class StaffTest
     public void WhenCreatingStaff_ShouldGetAllAttributes()
     {
         // Arrange
-        var qualifications = new List<Qualification> 
+        var qualificationIds = new List<QualificationId> 
         { 
-            new Qualification("Crane Operator") 
+            new QualificationId(1) 
         };
+
+        var operationalWindow = new OperationalWindow(
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot>()),
+            new DailySchedule(new List<TimeSlot>())
+        );
 
         var staff = new Staff(
             new StaffId(1),
@@ -138,7 +158,8 @@ public class StaffTest
             new ShortName("João Silva"),
             new Email("joao.silva@example.com"),
             new Phone("+351912345678"),
-            qualifications,
+            qualificationIds,
+            operationalWindow,
             new OrganizationId(1),
             StaffStatus.Available
         );
@@ -151,12 +172,23 @@ public class StaffTest
         Assert.Equal("+351912345678", staff.Phone.Value);
         Assert.Equal(1, staff.OrganizationId.Value);
         Assert.Equal(StaffStatus.Available, staff.Status);
-        Assert.Single(qualifications);
+        Assert.Single(staff.QualificationIds);
     }
 
     [Fact]
     public void WhenCreatingUnavailableStaff_StatusShouldBeUnavailable()
     {
+        // Arrange
+        var operationalWindow = new OperationalWindow(
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot>()),
+            new DailySchedule(new List<TimeSlot>())
+        );
+
         // Act
         var staff = new Staff(
             new StaffId(1),
@@ -164,7 +196,8 @@ public class StaffTest
             new ShortName("João Silva"),
             new Email("joao@example.com"),
             new Phone("+351912345678"),
-            new List<Qualification>(),
+            new List<QualificationId>(),
+            operationalWindow,
             new OrganizationId(1),
             StaffStatus.Unavailable
         );
@@ -177,12 +210,23 @@ public class StaffTest
     public void WhenDeactivatingStaff_StatusShouldBeUnavailable()
     {
         // Arrange
+        var operationalWindow = new OperationalWindow(
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot>()),
+            new DailySchedule(new List<TimeSlot>())
+        );
+
         var staff = new Staff(
             new MecanographicNumber("EMP001"),
             new ShortName("João Silva"),
             new Email("joao@example.com"),
             new Phone("+351912345678"),
-            new List<Qualification>(),
+            new List<QualificationId>(),
+            operationalWindow,
             new OrganizationId(1),
             StaffStatus.Available
         );
@@ -198,12 +242,23 @@ public class StaffTest
     public void WhenReactivatingStaff_StatusShouldBeAvailable()
     {
         // Arrange
+        var operationalWindow = new OperationalWindow(
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot>()),
+            new DailySchedule(new List<TimeSlot>())
+        );
+
         var staff = new Staff(
             new MecanographicNumber("EMP001"),
             new ShortName("João Silva"),
             new Email("joao@example.com"),
             new Phone("+351912345678"),
-            new List<Qualification>(),
+            new List<QualificationId>(),
+            operationalWindow,
             new OrganizationId(1),
             StaffStatus.Unavailable
         );
@@ -219,52 +274,84 @@ public class StaffTest
     public void WhenUpdatingStaffDetails_ShouldUpdateCorrectly()
     {
         // Arrange
+        var operationalWindow = new OperationalWindow(
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot>()),
+            new DailySchedule(new List<TimeSlot>())
+        );
+
         var staff = new Staff(
             new MecanographicNumber("EMP001"),
             new ShortName("João Silva"),
             new Email("joao@example.com"),
             new Phone("+351912345678"),
-            new List<Qualification> { new Qualification("Old Qualification") },
+            new List<QualificationId> { new QualificationId(1) },
+            operationalWindow,
             new OrganizationId(1)
         );
 
         var newShortName = new ShortName("João Pedro Silva");
         var newEmail = new Email("joao.pedro@example.com");
         var newPhone = new Phone("+351987654321");
-        var newQualifications = new List<Qualification> 
+        var newQualificationIds = new List<QualificationId> 
         { 
-            new Qualification("New Qualification 1"),
-            new Qualification("New Qualification 2")
+            new QualificationId(2),
+            new QualificationId(3)
         };
+        var newOperationalWindow = new OperationalWindow(
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("09:00", "18:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("09:00", "18:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("09:00", "18:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("09:00", "18:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("09:00", "18:00") }),
+            new DailySchedule(new List<TimeSlot>()),
+            new DailySchedule(new List<TimeSlot>())
+        );
 
         // Act
-        staff.UpdateDetails(newShortName, newEmail, newPhone, newQualifications);
+        staff.UpdateDetails(newShortName, newEmail, newPhone, newQualificationIds, newOperationalWindow);
 
         // Assert
         Assert.Equal("João Pedro Silva", staff.ShortName.Value);
         Assert.Equal("joao.pedro@example.com", staff.Email.Value);
         Assert.Equal("+351987654321", staff.Phone.Value);
-        Assert.Equal(2, staff.Qualifications.Count);
-        Assert.Contains(staff.Qualifications, q => q.QualificationName == "New Qualification 1");
-        Assert.Contains(staff.Qualifications, q => q.QualificationName == "New Qualification 2");
+        Assert.Equal(2, staff.QualificationIds.Count);
+        Assert.Contains(staff.QualificationIds, q => q.Value == 2);
+        Assert.Contains(staff.QualificationIds, q => q.Value == 3);
     }
 
     [Fact]
     public void WhenCreatingStaffWithEmptyQualifications_ShouldAccept()
     {
+        // Arrange
+        var operationalWindow = new OperationalWindow(
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot>()),
+            new DailySchedule(new List<TimeSlot>())
+        );
+
         // Act
         var staff = new Staff(
             new MecanographicNumber("EMP001"),
             new ShortName("João Silva"),
             new Email("joao@example.com"),
             new Phone("+351912345678"),
-            new List<Qualification>(),
+            new List<QualificationId>(),
+            operationalWindow,
             new OrganizationId(1)
         );
 
         // Assert
         Assert.NotNull(staff);
-        Assert.Empty(staff.Qualifications);
+        Assert.Empty(staff.QualificationIds);
     }
 
     [Fact]
@@ -293,18 +380,6 @@ public class StaffTest
         Assert.Equal(name1.GetHashCode(), name2.GetHashCode());
     }
 
-    [Fact]
-    public void WhenComparingQualifications_ShouldBeEqual()
-    {
-        // Arrange
-        var qual1 = new Qualification("Crane Operator");
-        var qual2 = new Qualification("Crane Operator");
-
-        // Act & Assert
-        Assert.Equal(qual1, qual2);
-        Assert.True(qual1.Equals(qual2));
-        Assert.Equal(qual1.GetHashCode(), qual2.GetHashCode());
-    }
 
     [Fact]
     public void WhenConvertingMecanographicNumberToString_ShouldReturnValue()
@@ -333,28 +408,25 @@ public class StaffTest
     }
 
     [Fact]
-    public void WhenConvertingQualificationToString_ShouldReturnValue()
-    {
-        // Arrange
-        var qualification = new Qualification("Crane Operator");
-
-        // Act
-        var result = qualification.ToString();
-
-        // Assert
-        Assert.Equal("Crane Operator", result);
-    }
-
-    [Fact]
     public void WhenCreatingStaffWithMultipleQualifications_ShouldStoreAll()
     {
         // Arrange
-        var qualifications = new List<Qualification>
+        var operationalWindow = new OperationalWindow(
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot>()),
+            new DailySchedule(new List<TimeSlot>())
+        );
+
+        var qualificationIds = new List<QualificationId>
         {
-            new Qualification("Crane Operator"),
-            new Qualification("Forklift Driver"),
-            new Qualification("Safety Officer"),
-            new Qualification("First Aid")
+            new QualificationId(1),
+            new QualificationId(2),
+            new QualificationId(3),
+            new QualificationId(4)
         };
 
         // Act
@@ -363,21 +435,33 @@ public class StaffTest
             new ShortName("João Silva"),
             new Email("joao@example.com"),
             new Phone("+351912345678"),
-            qualifications,
+            qualificationIds,
+            operationalWindow,
             new OrganizationId(1)
         );
 
         // Assert
-        Assert.Equal(4, staff.Qualifications.Count);
-        Assert.Contains(staff.Qualifications, q => q.QualificationName == "Crane Operator");
-        Assert.Contains(staff.Qualifications, q => q.QualificationName == "Forklift Driver");
-        Assert.Contains(staff.Qualifications, q => q.QualificationName == "Safety Officer");
-        Assert.Contains(staff.Qualifications, q => q.QualificationName == "First Aid");
+        Assert.Equal(4, staff.QualificationIds.Count);
+        Assert.Contains(staff.QualificationIds, q => q.Value == 1);
+        Assert.Contains(staff.QualificationIds, q => q.Value == 2);
+        Assert.Contains(staff.QualificationIds, q => q.Value == 3);
+        Assert.Contains(staff.QualificationIds, q => q.Value == 4);
     }
 
     [Fact]
     public void WhenCreatingStaffWithNullQualifications_ShouldInitializeEmptyList()
     {
+        // Arrange
+        var operationalWindow = new OperationalWindow(
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
+            new DailySchedule(new List<TimeSlot>()),
+            new DailySchedule(new List<TimeSlot>())
+        );
+
         // Act
         var staff = new Staff(
             new MecanographicNumber("EMP001"),
@@ -385,11 +469,12 @@ public class StaffTest
             new Email("joao@example.com"),
             new Phone("+351912345678"),
             null,
+            operationalWindow,
             new OrganizationId(1)
         );
 
         // Assert
-        Assert.NotNull(staff.Qualifications);
-        Assert.Empty(staff.Qualifications);
+        Assert.NotNull(staff.QualificationIds);
+        Assert.Empty(staff.QualificationIds);
     }
-}*/
+}
