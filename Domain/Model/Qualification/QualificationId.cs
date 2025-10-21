@@ -1,4 +1,4 @@
-﻿﻿namespace Domain.Model.Qualification;
+﻿namespace Domain.Model.Qualification;
 
 // Value object representing the unique identifier of a qualification
 public class QualificationId

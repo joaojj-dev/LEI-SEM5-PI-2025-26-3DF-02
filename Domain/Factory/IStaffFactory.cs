@@ -10,6 +10,6 @@ public interface IStaffFactory
         string shortName,
         string email,
         string phone,
-        List<string> qualifications,
+        List<int> qualificationIds,
         long organizationId);
 }

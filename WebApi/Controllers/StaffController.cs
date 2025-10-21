@@ -17,40 +17,41 @@ public class StaffController : ControllerBase
     }
 
     [HttpGet]
-    public IActionResult GetAll()
+    public async Task<IActionResult> GetAll()
     {
-        return Ok(_service.GetAll());
+        var staffList = await _service.GetAll();
+        return Ok(staffList);
     }
 
     [HttpGet("{id}")]
-    public IActionResult GetById(long id)
+    public async Task<IActionResult> GetById(long id)
     {
-        var staff = _service.GetById(id);
+        var staff = await _service.GetById(id);
         if (staff == null) return NotFound();
         return Ok(staff);
     }
 
     [HttpGet("mecanographic/{mecanographicNumber}")]
-    public IActionResult GetByMecanographicNumber(string mecanographicNumber)
+    public async Task<IActionResult> GetByMecanographicNumber(string mecanographicNumber)
     {
-        var staff = _service.GetByMecanographicNumber(mecanographicNumber);
+        var staff = await _service.GetByMecanographicNumber(mecanographicNumber);
         if (staff == null) return NotFound();
         return Ok(staff);
     }
 
     [HttpGet("search")]
-    public IActionResult Search(
+    public async Task<IActionResult> Search(
         [FromQuery] string? id,
         [FromQuery] string? name,
         [FromQuery] string? status,
         [FromQuery] string? qualification)
     {
-        var results = _service.SearchByFilters(id, name, status, qualification);
+        var results = await _service.SearchByFilters(id, name, status, qualification);
         return Ok(results);
     }
 
     [HttpPost]
-    public IActionResult Create([FromBody] CreateStaffDTO dto)
+    public async Task<IActionResult> Create([FromBody] CreateStaffDTO dto)
     {
         // Simple email format validation
         if (string.IsNullOrWhiteSpace(dto.Email) || !Regex.IsMatch(dto.Email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
@@ -59,7 +60,7 @@ public class StaffController : ControllerBase
         }
 
         var errorMessages = new List<string>();
-        var createdDto = _service.Create(dto, errorMessages);
+        var createdDto = await _service.Create(dto, errorMessages);
 
         if (errorMessages.Count > 0 || createdDto == null)
         {
@@ -70,10 +71,10 @@ public class StaffController : ControllerBase
     }
 
     [HttpPut("{mecanographicNumber}/update")]
-    public IActionResult Update(string mecanographicNumber, [FromBody] UpdateStaffDTO dto)
+    public async Task<IActionResult> Update(string mecanographicNumber, [FromBody] UpdateStaffDTO dto)
     {
         var errorMessages = new List<string>();
-        var success = _service.Update(mecanographicNumber, dto, errorMessages);
+        var success = await _service.Update(mecanographicNumber, dto, errorMessages);
 
         if (!success)
         {
@@ -84,10 +85,10 @@ public class StaffController : ControllerBase
     }
 
     [HttpPatch("{mecanographicNumber}/deactivate")]
-    public IActionResult Deactivate(string mecanographicNumber)
+    public async Task<IActionResult> Deactivate(string mecanographicNumber)
     {
         var errorMessages = new List<string>();
-        var success = _service.Deactivate(mecanographicNumber, errorMessages);
+        var success = await _service.Deactivate(mecanographicNumber, errorMessages);
 
         if (!success)
         {
@@ -98,10 +99,10 @@ public class StaffController : ControllerBase
     }
 
     [HttpPatch("{mecanographicNumber}/reactivate")]
-    public IActionResult Reactivate(string mecanographicNumber)
+    public async Task<IActionResult> Reactivate(string mecanographicNumber)
     {
         var errorMessages = new List<string>();
-        var success = _service.Reactivate(mecanographicNumber, errorMessages);
+        var success = await _service.Reactivate(mecanographicNumber, errorMessages);
 
         if (!success)
         {

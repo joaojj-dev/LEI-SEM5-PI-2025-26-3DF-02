@@ -1,12 +1,13 @@
 ﻿using Application.DTO.Organization;
 using Domain.Model.Organization;
 using Domain.Model.Representative;
+using Domain.Model.Qualification;
 
 namespace Application.Mappers
 {
     public static class OrganizationMapper
     {
-        public static OrganizationDTO ToDto(Organization org)
+        public static OrganizationDTO ToDto(Organization org, IEnumerable<Qualification> qualifications)
         {
             return new OrganizationDTO(
                 org.Id.Value,
@@ -15,7 +16,7 @@ namespace Application.Mappers
                 org.TaxNumber.Num,
                 org.IdSao.Id,
                 org.Representatives.Select(RepresentativeMapper.ToDTO).ToList(),
-                org.Staff.Select(StaffMapper.ToDTO).ToList()
+                org.Staff.Select(s => StaffMapper.ToDTO(s, qualifications)).ToList()
             );
         }
 

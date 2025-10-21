@@ -7,46 +7,58 @@ using Domain.Model;
 using Domain.Model.Organization;
 using Domain.Model.Staff;
 using Domain.Model.Representative;
+using Domain.Model.Qualification;
 
 public class StaffService : IStaffService
 {
     private readonly IStaffRepository _repository;
     private readonly IOrganizationRepository _organizationRepository;
+    private readonly IQualificationRepository _qualificationRepository;
 
-    public StaffService(IStaffRepository repository, IOrganizationRepository organizationRepository)
+    public StaffService(IStaffRepository repository, IOrganizationRepository organizationRepository, IQualificationRepository qualificationRepository)
     {
         _repository = repository;
         _organizationRepository = organizationRepository;
+        _qualificationRepository = qualificationRepository;
     }
 
-    public StaffDTO? GetById(long id)
+    public async Task<StaffDTO?> GetById(long id)
     {
         var staff = _repository.GetById(new StaffId(id));
-        return staff == null ? null : StaffMapper.ToDTO(staff);
+        if (staff == null) return null;
+        
+        var qualifications = await _qualificationRepository.GetAll();
+        return StaffMapper.ToDTO(staff, qualifications);
     }
 
-    public StaffDTO? GetByMecanographicNumber(string mecanographicNumber)
+    public async Task<StaffDTO?> GetByMecanographicNumber(string mecanographicNumber)
     {
         var staff = _repository.GetByMecanographicNumber(mecanographicNumber);
-        return staff == null ? null : StaffMapper.ToDTO(staff);
+        if (staff == null) return null;
+        
+        var qualifications = await _qualificationRepository.GetAll();
+        return StaffMapper.ToDTO(staff, qualifications);
     }
 
-    public IEnumerable<StaffDTO> GetAll()
+    public async Task<IEnumerable<StaffDTO>> GetAll()
     {
-        return _repository.GetAll().Select(StaffMapper.ToDTO);
+        var staffList = _repository.GetAll();
+        var qualifications = await _qualificationRepository.GetAll();
+        return staffList.Select(s => StaffMapper.ToDTO(s, qualifications));
     }
 
-    public IEnumerable<StaffDTO> SearchByFilters(string? id, string? name, string? status, string? qualification)
+    public async Task<IEnumerable<StaffDTO>> SearchByFilters(string? id, string? name, string? status, string? qualification)
     {
         StaffStatus? statusEnum = null;
         if (!string.IsNullOrWhiteSpace(status) && Enum.TryParse<StaffStatus>(status, true, out var parsedStatus))
             statusEnum = parsedStatus;
 
         var staffList = _repository.SearchByFilters(id, name, statusEnum, qualification);
-        return staffList.Select(StaffMapper.ToDTO);
+        var qualifications = await _qualificationRepository.GetAll();
+        return staffList.Select(s => StaffMapper.ToDTO(s, qualifications));
     }
 
-    public StaffDTO? Create(CreateStaffDTO dto, List<string> errorMessages)
+    public async Task<StaffDTO?> Create(CreateStaffDTO dto, List<string> errorMessages)
     {
         try
         {
@@ -59,7 +71,8 @@ public class StaffService : IStaffService
 
             var staff = StaffMapper.ToDomain(dto);
             var staffSaved = _repository.Add(staff);
-            return StaffMapper.ToDTO(staffSaved);
+            var qualifications = await _qualificationRepository.GetAll();
+            return StaffMapper.ToDTO(staffSaved, qualifications);
         }
         catch (ArgumentException ex)
         {
@@ -73,7 +86,7 @@ public class StaffService : IStaffService
         }
     }
 
-    public bool Update(string mecanographicNumber, UpdateStaffDTO dto, List<string> errorMessages)
+    public async Task<bool> Update(string mecanographicNumber, UpdateStaffDTO dto, List<string> errorMessages)
     {
         try
         {
@@ -84,11 +97,14 @@ public class StaffService : IStaffService
                 return false;
             }
 
+            var operationalWindow = OperationalWindowMapper.ToDomain(dto.OperationalWindow);
+
             staff.UpdateDetails(
                 new ShortName(dto.ShortName),
                 new Email(dto.Email),
                 new Phone(dto.Phone),
-                dto.Qualifications.Select(q => new Qualification(q)).ToList()
+                dto.QualificationIds?.Select(id => new QualificationId(id)).ToList(),
+                operationalWindow
             );
 
             _repository.Update(staff);
@@ -101,12 +117,12 @@ public class StaffService : IStaffService
         }
         catch (Exception ex)
         {
-            errorMessages.Add($"An error occurred while updating the staff member: {ex.Message}");
+            errorMessages.Add("An error occurred while updating the staff member: {ex.Message}");
             return false;
         }
     }
 
-    public bool Deactivate(string mecanographicNumber, List<string> errorMessages)
+    public async Task<bool> Deactivate(string mecanographicNumber, List<string> errorMessages)
     {
         try
         {
@@ -128,12 +144,12 @@ public class StaffService : IStaffService
         }
         catch (Exception ex)
         {
-            errorMessages.Add($"An error occurred while deactivating the staff member: {ex.Message}");
+            errorMessages.Add("An error occurred while deactivating the staff member: {ex.Message}");
             return false;
         }
     }
 
-    public bool Reactivate(string mecanographicNumber, List<string> errorMessages)
+    public async Task<bool> Reactivate(string mecanographicNumber, List<string> errorMessages)
     {
         try
         {

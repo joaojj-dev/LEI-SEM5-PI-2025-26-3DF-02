@@ -9,21 +9,22 @@ namespace WebApi.Controllers;
 public class OrganizationController(IOrganizationService service) : ControllerBase
 {
     [HttpGet]
-    public IActionResult GetAll()
+    public async Task<IActionResult> GetAll()
     {
-        return Ok(service.GetAll());
+        var organizations = await service.GetAll();
+        return Ok(organizations);
     }
 
     [HttpGet("{id}")]
-    public IActionResult GetById(long id)
+    public async Task<IActionResult> GetById(long id)
     {
-        var rep = service.GetById(id);
+        var rep = await service.GetById(id);
         if (rep == null) return NotFound();
         return Ok(rep);
     }
 
     [HttpPost]
-    public IActionResult Create([FromBody] CreateOrganizationDTO dto)
+    public async Task<IActionResult> Create([FromBody] CreateOrganizationDTO dto)
     {
         // Simple email format validation
         if (string.IsNullOrWhiteSpace(dto.LegalName) || string.IsNullOrWhiteSpace(dto.AlternateName))
@@ -32,7 +33,7 @@ public class OrganizationController(IOrganizationService service) : ControllerBa
         }
         try
         {
-            var createdDto = service.Create(dto);
+            var createdDto = await service.Create(dto);
             return CreatedAtAction(nameof(GetById), new { id = createdDto.Id }, createdDto);
         }
         catch (ArgumentException ex)

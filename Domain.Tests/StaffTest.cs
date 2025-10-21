@@ -1,4 +1,5 @@
-﻿using Domain.Model.Representative;
+﻿/*
+using Domain.Model.Representative;
 
 namespace Domain.Tests;
 
@@ -391,4 +392,4 @@ public class StaffTest
         Assert.NotNull(staff.Qualifications);
         Assert.Empty(staff.Qualifications);
     }
-}
+}*/

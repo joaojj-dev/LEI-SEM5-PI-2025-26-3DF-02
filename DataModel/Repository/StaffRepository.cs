@@ -70,7 +70,8 @@ namespace DataModel.Repository
             existingData.ShortName = staff.ShortName.Value;
             existingData.Email = staff.Email.Value;
             existingData.Phone = staff.Phone.Value;
-            existingData.Qualifications = string.Join(",", staff.Qualifications.Select(q => q.QualificationName));
+            existingData.Qualifications = string.Join(",", staff.QualificationIds.Select(q => q.Value));
+            existingData.OperationalWindow = OperationalWindowSerializer.Serialize(staff.OperationalWindow);
             existingData.Status = (int)staff.Status;
 
             _context.SaveChanges();

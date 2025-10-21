@@ -7,9 +7,8 @@ public class StaffDTO
     public string ShortName { get; set; }
     public string Email { get; set; }
     public string Phone { get; set; }
-    public List<string> Qualifications { get; set; }
+    public List<string> QualificationNames { get; set; }
+    public ScheduleDTO Schedule { get; set; }
     public string Status { get; set; }
     public long OrganizationId { get; set; }
 }
-
-

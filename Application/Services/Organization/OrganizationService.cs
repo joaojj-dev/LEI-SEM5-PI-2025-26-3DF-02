@@ -9,28 +9,36 @@ using Domain.IRepository;
 public class OrganizationService : IOrganizationService
 {
     private readonly IOrganizationRepository _repository;
+    private readonly IQualificationRepository _qualificationRepository;
 
-    public OrganizationService(IOrganizationRepository repository)
+    public OrganizationService(IOrganizationRepository repository, IQualificationRepository qualificationRepository)
     {
         _repository = repository;
+        _qualificationRepository = qualificationRepository;
     }
 
-    public OrganizationDTO? GetById(long id)
+    public async Task<OrganizationDTO?> GetById(long id)
     {
         var org = _repository.GetById(new OrganizationId(id));
-        return org == null ? null : OrganizationMapper.ToDto(org);
+        if (org == null) return null;
+        
+        var qualifications = await _qualificationRepository.GetAll();
+        return OrganizationMapper.ToDto(org, qualifications);
     }
 
-    public IEnumerable<OrganizationDTO> GetAll()
+    public async Task<IEnumerable<OrganizationDTO>> GetAll()
     {
-        return _repository.GetAll().Select(OrganizationMapper.ToDto);
+        var organizations = _repository.GetAll();
+        var qualifications = await _qualificationRepository.GetAll();
+        return organizations.Select(o => OrganizationMapper.ToDto(o, qualifications));
     }
 
-    public OrganizationDTO Create(CreateOrganizationDTO dto)
+    public async Task<OrganizationDTO> Create(CreateOrganizationDTO dto)
     {
         var rep = OrganizationMapper.ToDomain(dto);
         var repSaved = _repository.Add(rep);
-        return OrganizationMapper.ToDto(repSaved);
+        var qualifications = await _qualificationRepository.GetAll();
+        return OrganizationMapper.ToDto(repSaved, qualifications);
     }
 
     public void Update(long id, UpdateOrganizationDTO dto)

@@ -1,7 +1,7 @@
 ﻿namespace Domain.Model.Staff;
 
-using Domain.Model;
 using Domain.Model.Organization;
+using Domain.Model.Qualification;
 using Domain.Model.Representative;
 
 public class Staff
@@ -11,7 +11,8 @@ public class Staff
     public ShortName ShortName { get; set; }
     public Email Email { get; set; }
     public Phone Phone { get; set; }
-    public List<Qualification> Qualifications { get; set; }
+    public List<QualificationId> QualificationIds { get; set; }
+    public OperationalWindow OperationalWindow { get; set; }
     public StaffStatus Status { get; set; }
 
     public OrganizationId OrganizationId { get; set; }
@@ -24,7 +25,8 @@ public class Staff
         ShortName shortName,
         Email email,
         Phone phone,
-        List<Qualification> qualifications,
+        List<QualificationId> qualificationIds,
+        OperationalWindow operationalWindow,
         OrganizationId organizationId,
         StaffStatus? status = null)
     {
@@ -32,7 +34,8 @@ public class Staff
         ShortName = shortName ?? throw new ArgumentNullException(nameof(shortName));
         Email = email ?? throw new ArgumentNullException(nameof(email));
         Phone = phone ?? throw new ArgumentNullException(nameof(phone));
-        Qualifications = qualifications ?? new List<Qualification>();
+        QualificationIds = qualificationIds ?? new List<QualificationId>();
+        OperationalWindow = operationalWindow ?? throw new ArgumentNullException(nameof(operationalWindow));
         OrganizationId = organizationId ?? throw new ArgumentNullException(nameof(organizationId));
         Status = status ?? StaffStatus.Available;
     }
@@ -43,7 +46,8 @@ public class Staff
         ShortName shortName,
         Email email,
         Phone phone,
-        List<Qualification> qualifications,
+        List<QualificationId> qualificationIds,
+        OperationalWindow operationalWindow,
         OrganizationId organizationId,
         StaffStatus? status = null)
     {
@@ -52,17 +56,38 @@ public class Staff
         ShortName = shortName ?? throw new ArgumentNullException(nameof(shortName));
         Email = email ?? throw new ArgumentNullException(nameof(email));
         Phone = phone ?? throw new ArgumentNullException(nameof(phone));
-        Qualifications = qualifications ?? new List<Qualification>();
+        QualificationIds = qualificationIds ?? new List<QualificationId>();
+        OperationalWindow = operationalWindow ?? throw new ArgumentNullException(nameof(operationalWindow));
         OrganizationId = organizationId ?? throw new ArgumentNullException(nameof(organizationId));
         Status = status ?? StaffStatus.Available;
     }
 
-    public void UpdateDetails(ShortName shortName, Email email, Phone phone, List<Qualification> qualifications)
+    public void UpdateDetails(ShortName shortName, Email email, Phone phone, List<QualificationId> qualificationIds, OperationalWindow operationalWindow)
     {
         ShortName = shortName ?? ShortName;
         Email = email ?? Email;
         Phone = phone ?? Phone;
-        Qualifications = qualifications ?? Qualifications;
+        QualificationIds = qualificationIds ?? QualificationIds;
+        OperationalWindow = operationalWindow ?? OperationalWindow;
+    }
+
+    public void AddQualification(QualificationId qualificationId)
+    {
+        if (qualificationId == null)
+            throw new ArgumentNullException(nameof(qualificationId));
+        
+        if (!QualificationIds.Contains(qualificationId))
+        {
+            QualificationIds.Add(qualificationId);
+        }
+    }
+
+    public void RemoveQualification(QualificationId qualificationId)
+    {
+        if (qualificationId == null)
+            throw new ArgumentNullException(nameof(qualificationId));
+        
+        QualificationIds.Remove(qualificationId);
     }
 
     public void Deactivate()

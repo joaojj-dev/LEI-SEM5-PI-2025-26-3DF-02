@@ -4,12 +4,12 @@ using Application.DTO.Staff;
 
 public interface IStaffService
 {
-    StaffDTO? GetById(long id);
-    StaffDTO? GetByMecanographicNumber(string mecanographicNumber);
-    IEnumerable<StaffDTO> GetAll();
-    IEnumerable<StaffDTO> SearchByFilters(string? id, string? name, string? status, string? qualification);
-    StaffDTO? Create(CreateStaffDTO dto, List<string> errorMessages);
-    bool Update(string mecanographicNumber, UpdateStaffDTO dto, List<string> errorMessages);
-    bool Deactivate(string mecanographicNumber, List<string> errorMessages);
-    bool Reactivate(string mecanographicNumber, List<string> errorMessages);
+    Task<StaffDTO?> GetById(long id);
+    Task<StaffDTO?> GetByMecanographicNumber(string mecanographicNumber);
+    Task<IEnumerable<StaffDTO>> GetAll();
+    Task<IEnumerable<StaffDTO>> SearchByFilters(string? id, string? name, string? status, string? qualification);
+    Task<StaffDTO?> Create(CreateStaffDTO dto, List<string> errorMessages);
+    Task<bool> Update(string mecanographicNumber, UpdateStaffDTO dto, List<string> errorMessages);
+    Task<bool> Deactivate(string mecanographicNumber, List<string> errorMessages);
+    Task<bool> Reactivate(string mecanographicNumber, List<string> errorMessages);
 }
