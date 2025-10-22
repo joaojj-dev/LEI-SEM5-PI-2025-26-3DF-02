@@ -21,6 +21,17 @@ public class VesselVisitNotificationId
 
         Value = value;
     }
+    
+    public void SetGeneratedId(int generatedId)
+    {
+        if (Value != 0)
+            throw new InvalidOperationException("ID has already been set.");
+
+        if (generatedId <= 0)
+            throw new ArgumentException("Generated ID must be positive.", nameof(generatedId));
+
+        Value = generatedId;
+    }
 
     // Returns the ID as string
     public override string ToString() => Value.ToString();

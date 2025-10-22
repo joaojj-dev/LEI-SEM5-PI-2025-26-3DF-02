@@ -48,7 +48,7 @@ activate SAR
 
         Service -> Repository : Update(VVN)
         activate Repository
-        Repository -> DB : UPDATE VesselVisitNotification SET Status = ('Withdarw or Pending') WHERE Id = vvnId
+        Repository -> DB : UPDATE VesselVisitNotification SET Status = (...) WHERE Id = vvnId
         activate DB
         DB --> Repository : success
         deactivate DB
@@ -59,8 +59,8 @@ activate SAR
 
         Controller --> SAR : displays operation success
 
-    else VVN has current status 'Submitted' or 'Approved'
-        Service --> Controller : error (cannot change VVN who is submitted or already approved)
+    else cannot change status of VVN
+        Service --> Controller : error (cannot change VVN who is submitted)
         deactivate Service
         Controller --> SAR : displays error
         deactivate Controller

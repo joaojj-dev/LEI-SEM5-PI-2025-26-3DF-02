@@ -61,8 +61,14 @@ public class VesselVisitNotificationService : IVesselVisitNotificationService
         );
 
         await _repository.Add(notification);
-        return VesselVisitNotificationMapper.ToDto(notification);
+        
+        var savedNotification = await _repository.GetById(notification.Id);
+        if (savedNotification == null)
+            throw new InvalidOperationException("Failed to retrieve saved notification");
+
+        return VesselVisitNotificationMapper.ToDto(savedNotification);
     }
+
 
     public async Task<VesselVisitNotificationResponseDTO?> UpdateNotification(int id, UpdateVesselVisitNotificationDTO dto)
     {
@@ -193,16 +199,4 @@ public class VesselVisitNotificationService : IVesselVisitNotificationService
         await _repository.Update(notification);
         return VesselVisitNotificationMapper.ToDto(notification);
     }
-    
-public async Task<VesselVisitNotificationResponseDTO?> UpdateStatus(int id, NotificationStatus status)
-    {
-        var notification = await _repository.GetById(new VesselVisitNotificationId(id));
-        if (notification == null)
-            return null;
-    
-        notification.ChangeStatus(status);
-        await _repository.Update(notification);
-        return VesselVisitNotificationMapper.ToDto(notification);
-    }
-    
 }

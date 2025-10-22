@@ -31,6 +31,7 @@ public class VesselVisitNotificationRepository : IVesselVisitNotificationReposit
         var dataModel = VesselVisitNotificationMapper.ToDataModel(notification);
         await _context.VesselVisitNotifications.AddAsync(dataModel);
         await _context.SaveChangesAsync();
+        notification.Id.SetGeneratedId(dataModel.Id);
     }
 
     public async Task Update(VesselVisitNotification notification)

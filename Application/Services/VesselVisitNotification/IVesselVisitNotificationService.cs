@@ -18,6 +18,4 @@ public interface IVesselVisitNotificationService
     Task<VesselVisitNotificationResponseDTO?> SubmitNotification(int id);
     Task<VesselVisitNotificationResponseDTO?> WithdrawNotification(int id);
     Task<VesselVisitNotificationResponseDTO?> ResumeNotification(int id);
-    Task<VesselVisitNotificationResponseDTO?> UpdateStatus(int id, NotificationStatus status);
-    
 }

@@ -208,16 +208,4 @@ public class VesselVisitNotification
         Vessel = newVessel;
         UpdatedAt = DateTime.UtcNow;
     }
-    
-public void ChangeStatus(NotificationStatus newStatus)
-    {
-        if (Status == NotificationStatus.Approved && newStatus != NotificationStatus.Withdrawn)
-            throw new InvalidOperationException("Approved notifications can only be withdrawn");
-        
-        if (Status == NotificationStatus.Rejected && newStatus != NotificationStatus.Withdrawn)
-            throw new InvalidOperationException("Rejected notifications can only be withdrawn");
-        
-        Status = newStatus;
-    }
-    
 }
