@@ -13,7 +13,7 @@ participant ":System" as System
 
 activate SAR
 
-    SAR -> System : asks to change/complete a vessel visit notification
+    SAR -> System : asks to change a vessel visit notification
     activate System
 
     System --> SAR : requests to select one vessel visit notification
@@ -25,7 +25,7 @@ activate SAR
     System --> SAR : requests new VVN status
     deactivate System
 
-    SAR -> System : provides the new status (submitted)
+    SAR -> System : provides the new status
     activate System
 
     System --> SAR : displays operation success
