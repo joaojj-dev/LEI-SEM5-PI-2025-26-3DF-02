@@ -1,0 +1,82 @@
+@startuml US2.2.8-CD
+allowmixing
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+
+title Class Diagram (CD) - US2.2.8 - Simplified (Level 3)
+
+package "Web API" as WebApi {
+  class VesselVisitNotificationController <<controller>> {
+    + Create(dto: CreateVesselVisitNotificationDTO)
+    + Update(id: int, dto: UpdateVesselVisitNotificationDTO)
+    + GetById(id: int)
+    + GetAll()
+    + Submit(id: int)
+    + Approve(id: int)
+    + Reject(id: int)
+  }
+}
+
+package "Application" as App {
+  package "Services" as Services {
+    interface IVesselVisitNotificationService
+    class VesselVisitNotificationService
+
+    IVesselVisitNotificationService <|.. VesselVisitNotificationService
+  }
+  package "DTO" as DTO {
+    class CreateVesselVisitNotificationDTO
+    class UpdateVesselVisitNotificationDTO
+    class VesselVisitNotificationResponseDTO
+  }
+}
+
+package "Domain" as Dom {
+  class VesselVisitNotification <<aggregate root>> {
+    + Id: int
+    + VesselId: int
+    + RepresentativeId: long
+    + PreferredDockId: int
+    + EstimatedArrival: DateTime
+    + EstimatedDeparture: DateTime
+    + Status: NotificationStatus
+    + CreatedAt: DateTime
+    + UpdatedAt: DateTime
+    + UpdateEstimatedArrival(...)
+    + UpdateEstimatedDeparture(...)
+    + UpdateCargoManifest(...)
+    + Submit()
+    + Approve()
+    + Reject()
+  }
+}
+
+package "Infrastructure" as Infra {
+  package "Repositories" as Repos {
+    interface IVesselVisitNotificationRepository
+    class VesselVisitNotificationRepository
+    IVesselVisitNotificationRepository <|.. VesselVisitNotificationRepository
+  }
+  package "DataModel" as DataModel {
+    class VesselVisitNotificationDataModel
+  }
+}
+
+database "Relational DB" as DB
+
+' High-level relationships
+WebApi --> App : calls
+App --> Dom : uses
+Infra --> App : implements
+Infra --> Dom : maps
+Infra --> DB : persists
+
+' Detailed relationships
+VesselVisitNotificationController --> IVesselVisitNotificationService : calls
+VesselVisitNotificationService --> IVesselVisitNotificationRepository : uses
+VesselVisitNotificationService --> VesselVisitNotification : manipulates
+VesselVisitNotificationRepository --> VesselVisitNotificationDataModel : persists/mapping
+VesselVisitNotificationDataModel --> DB : persisted in
+
+@enduml

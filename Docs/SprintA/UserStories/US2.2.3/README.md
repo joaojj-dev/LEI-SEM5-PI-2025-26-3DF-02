@@ -50,7 +50,7 @@ The domain model shows:
 
 ## 2.2 Class Diagram
 
-![Class Diagram](svg/US2.2.3-CD.svg)
+![Class Diagram](../../Level3/ImplementationView/US2.2.3/svg/US2.2.3-CD.svg)
 
 The Class Diagram shows the complete class structure for dock management:
 - **Domain Layer**: Dock aggregate with all value objects following DDD principles
@@ -62,7 +62,7 @@ The Class Diagram shows the complete class structure for dock management:
 
 ## 2.3 System Sequence Diagram (SSD)
 
-![System Sequence Diagram](svg/US2.2.3-SSD.svg)
+![System Sequence Diagram](../../Level1/ProcessesView/US2.2.3/svg/US2.2.3-SSD.svg)
 
 The SSD shows the main interactions between the Port Authority Officer and the System:
 - Register new dock with all required information
@@ -75,7 +75,7 @@ The SSD shows the main interactions between the Port Authority Officer and the S
 
 ## 3.1 Sequence Diagram
 
-![Sequence Diagram](svg/US2.2.3-SD.svg)
+![Sequence Diagram](../../Level3/ProcessesView/US2.2.3/svg/US2.2.3-SD.svg)
 
 The detailed sequence diagram shows the internal flow through the system layers:
 - **Controller Layer**: DockController handles HTTP requests and responses

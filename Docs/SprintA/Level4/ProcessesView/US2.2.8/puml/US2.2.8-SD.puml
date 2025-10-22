@@ -1,0 +1,159 @@
+@startuml US2.2.8-SD
+'https://plantuml.com/sequence-diagram
+
+autonumber
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title US2.2.8 - Sequence/System Diagram - Create & Submit Vessel Visit Notification
+
+actor "Shipping Agent Representative" as SAR
+participant ":VesselVisitNotificationController" as Controller
+participant ":VesselVisitNotificationService" as Service
+participant ":IVesselRepository" as VesselRepo
+participant ":IRepresentativeRepository" as RepRepo
+participant ":IDockRepository" as DockRepo
+participant ":IVesselVisitNotificationFactory" as Factory
+participant ":VesselVisitNotification" as Notification
+participant ":IVesselVisitNotificationRepository" as Repo
+participant ":VesselVisitNotificationMapper" as Mapper
+participant ":AbsanteeContext" as DB
+
+== Create Vessel Visit Notification ==
+SAR -> Controller : POST /api/vesselvisitnotification\n(CreateVesselVisitNotificationDTO)
+activate Controller
+Controller -> Service : CreateNotification(dto)
+activate Service
+
+' Resolve references
+Service -> VesselRepo : GetVesselById(dto.VesselId)
+activate VesselRepo
+VesselRepo -> DB : Find Vessel by id
+activate DB
+DB --> VesselRepo : Vessel data
+deactivate DB
+VesselRepo --> Service : Vessel
+deactivate VesselRepo
+
+Service -> RepRepo : GetById(new RepresentativeId(dto.RepresentativeId))
+activate RepRepo
+RepRepo -> DB : Find Representative by id
+activate DB
+DB --> RepRepo : Representative data
+deactivate DB
+RepRepo --> Service : Representative
+deactivate RepRepo
+
+Service -> DockRepo : GetById(new DockId(dto.PreferredDockId))
+activate DockRepo
+DockRepo -> DB : Find Dock by id
+activate DB
+DB --> DockRepo : Dock data
+deactivate DB
+DockRepo --> Service : Dock
+deactivate DockRepo
+
+' Map DTO pieces to domain value objects
+Service -> Factory : CreateNotification(vessel, representative, dock, estimatedArrival, estimatedDeparture, cargoManifest, crewList)
+activate Factory
+Factory -> Factory : create VesselVisitNotificationId()
+Factory -> Factory : create EstimatedArrival(...)
+Factory -> Factory : create EstimatedDeparture(...)
+Factory -> Factory : create CargoManifest(...)
+Factory -> Factory : create CrewList(...)
+Factory --> Service : VesselVisitNotification
+deactivate Factory
+
+' Persist notification
+Service -> Repo : Add(notification)
+activate Repo
+Repo -> Mapper : ToDataModel(notification)
+activate Mapper
+Mapper --> Repo : VesselVisitNotificationDataModel
+deactivate Mapper
+Repo -> DB : Docks.Add(dataModel) / SaveChangesAsync()
+activate DB
+DB --> Repo : Generated ID / confirmation
+deactivate DB
+Repo --> Service : void
+deactivate Repo
+
+' Read back saved entity for response
+Service -> Repo : GetById(notification.Id)
+activate Repo
+Repo -> DB : SELECT * FROM VesselVisitNotifications WHERE id = ...
+activate DB
+DB --> Repo : VesselVisitNotificationDataModel
+deactivate DB
+Repo -> Mapper : ToDomainAsync(dataModel, vesselRepo, repRepo, dockRepo)
+activate Mapper
+Mapper --> Repo : VesselVisitNotification (domain)
+deactivate Mapper
+Repo --> Service : VesselVisitNotification
+deactivate Repo
+
+Service -> Mapper : ToDto(VesselVisitNotification)
+activate Mapper
+Mapper --> Service : VesselVisitNotificationResponseDTO
+deactivate Mapper
+Service --> Controller : VesselVisitNotificationResponseDTO
+deactivate Service
+Controller --> SAR : 201 Created (location header)
+deactivate Controller
+
+== Submit Vessel Visit Notification ==
+SAR -> Controller : PATCH /api/vesselvisitnotification/{id}/submit
+activate Controller
+Controller -> Service : SubmitNotification(id)
+activate Service
+
+Service -> Repo : GetById(new VesselVisitNotificationId(id))
+activate Repo
+Repo -> DB : SELECT * FROM VesselVisitNotifications WHERE id = ...
+activate DB
+DB --> Repo : VesselVisitNotificationDataModel
+deactivate DB
+Repo -> Mapper : ToDomainAsync(dataModel, vesselRepo, repRepo, dockRepo)
+activate Mapper
+Mapper --> Repo : VesselVisitNotification
+deactivate Mapper
+Repo --> Service : VesselVisitNotification
+deactivate Repo
+
+alt notification found
+    Service -> Notification : Submit()
+    activate Notification
+    Notification --> Service : status changed to Pending
+    deactivate Notification
+
+    Service -> Repo : Update(notification)
+    activate Repo
+    Repo -> Mapper : UpdateDataModel(existingDataModel, notification)
+    activate Mapper
+    Mapper --> Repo : void
+    deactivate Mapper
+    Repo -> DB : SaveChangesAsync()
+    activate DB
+    DB --> Repo : void
+    deactivate DB
+    Repo --> Service : void
+    deactivate Repo
+
+    Service -> Mapper : ToDto(notification)
+    activate Mapper
+    Mapper --> Service : VesselVisitNotificationResponseDTO
+    deactivate Mapper
+    Service --> Controller : VesselVisitNotificationResponseDTO
+    deactivate Service
+    Controller --> SAR : 200 OK (updated notification)
+
+else notification not found
+    Service --> Controller : null / throw
+    Controller --> SAR : 404 Not Found
+end
+
+deactivate Controller
+
+@enduml

@@ -1,0 +1,108 @@
+@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US2.2.8 - Create and Submit Vessel Visit Notification
+
+autonumber
+
+actor "Shipping Agent Representative" as SAR
+participant "WebApiClient" as WAC
+participant "Application" as App
+participant "Domain" as Domain
+participant "DataModel" as Data
+database "SQLite Database" as DB
+
+activate SAR
+
+SAR -> WAC : asks to create a vessel visit notification
+activate WAC
+WAC --> SAR : requests notification attributes (create DTO)
+SAR -> WAC : provides CreateVesselVisitNotificationDTO
+
+WAC -> App : CreateNotification(dto)
+activate App
+    App -> App : validate dto
+
+    ' Resolve references (vessel, representative, dock)
+    loop for each reference id
+        App -> Domain : GetReferenceById(id)
+        activate Domain
+            Domain -> Data : select reference by id
+            activate Data
+                Data -> DB : SELECT ...
+                activate DB
+                DB --> Data : row
+                deactivate DB
+            Data --> Domain : reference
+            deactivate Data
+        Domain --> App : reference
+        deactivate Domain
+    end
+
+    ' Create domain entity
+    App -> Domain : CreateVesselVisitNotification(...)
+    activate Domain
+        Domain -> Domain : validate domain invariants
+    Domain --> App : VesselVisitNotification
+    deactivate Domain
+
+    ' Persist
+    App -> Data : persist notification
+    activate Data
+        Data -> DB : INSERT INTO VesselVisitNotifications(...)
+        activate DB
+        DB --> Data : generated id
+        deactivate DB
+    Data --> App : persisted
+    deactivate Data
+
+    App -> App : map to response DTO
+    App --> WAC : VesselVisitNotificationResponseDTO (201 Created)
+deactivate App
+
+WAC --> SAR : 201 Created (location)
+deactivate WAC
+
+== Submit notification ==
+SAR -> WAC : PATCH /submit {id}
+activate WAC
+WAC -> App : SubmitNotification(id)
+activate App
+
+    App -> Data : get notification by id
+    activate Data
+        Data -> DB : SELECT * FROM VesselVisitNotifications WHERE id = ...
+        activate DB
+        DB --> Data : row
+        deactivate DB
+    Data --> App : dataModel
+    deactivate Data
+
+    App -> Domain : ToDomain(dataModel)
+    activate Domain
+        Domain -> Domain : Submit()
+    Domain --> App : updatedDomain
+    deactivate Domain
+
+    App -> Data : update notification
+    activate Data
+        Data -> DB : UPDATE VesselVisitNotifications SET ... WHERE id = ...
+        activate DB
+        DB --> Data : confirmation
+        deactivate DB
+    Data --> App : updated
+    deactivate Data
+
+    App -> App : map to response DTO
+    App --> WAC : VesselVisitNotificationResponseDTO (200 OK)
+deactivate App
+
+WAC --> SAR : 200 OK (updated notification)
+deactivate WAC
+
+deactivate SAR
+
+@enduml

@@ -1,0 +1,46 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US2.2.8 - Create & Submit Vessel Visit Notification
+
+autonumber
+
+actor "Shipping Agent Representative" as SAR
+participant "Backend" as BA
+database "SQLite Database" as DB
+
+activate SAR
+
+SAR -> BA : requests to create vessel visit notification (CreateVesselVisitNotificationDTO)
+activate BA
+BA --> SAR : request missing info (if any)
+SAR -> BA : provides data
+
+BA -> BA : validate data
+BA -> DB : INSERT INTO VesselVisitNotifications(...)
+activate DB
+DB --> BA : notification of the registration
+deactivate DB
+
+alt submit notification
+    SAR -> BA : requests to submit notification (id)
+    BA -> DB : SELECT * FROM VesselVisitNotifications WHERE id = ...
+    activate DB
+    DB --> BA : notification data
+    deactivate DB
+
+    BA -> BA : validate state and permissions
+    BA -> DB : UPDATE VesselVisitNotifications SET status = 'Pending' WHERE id = ...
+    activate DB
+    DB --> BA : confirmation
+    deactivate DB
+end
+
+BA --> SAR : displays operation success (201 Created / 200 OK)
+deactivate BA
+
+deactivate SAR
+
+@enduml

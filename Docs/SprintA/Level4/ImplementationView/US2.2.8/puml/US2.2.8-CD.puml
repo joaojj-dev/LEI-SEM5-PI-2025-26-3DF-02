@@ -1,0 +1,240 @@
+@startuml US2.2.8-CD
+'https://plantuml.com/class-diagram
+
+title US2.2.8 - Class Diagram
+
+package "WebApi.Controllers" {
+    class VesselVisitNotificationController {
+        - _service: IVesselVisitNotificationService
+        + VesselVisitNotificationController(service: IVesselVisitNotificationService)
+        + Create(dto: CreateVesselVisitNotificationDTO): Task<ActionResult<VesselVisitNotificationResponseDTO>>
+        + Update(id: int, dto: UpdateVesselVisitNotificationDTO): Task<ActionResult<VesselVisitNotificationResponseDTO>>
+        + Delete(id: int): Task<ActionResult>
+        + GetById(id: int): Task<ActionResult<VesselVisitNotificationResponseDTO>>
+        + GetAll(): Task<ActionResult<IEnumerable<VesselVisitNotificationResponseDTO>>>
+        + GetByStatus(status: NotificationStatus): Task<ActionResult<IEnumerable<VesselVisitNotificationResponseDTO>>>
+        + GetByVesselId(vesselId: int): Task<ActionResult<IEnumerable<VesselVisitNotificationResponseDTO>>>
+        + GetByRepresentativeId(representativeId: long): Task<ActionResult<IEnumerable<VesselVisitNotificationResponseDTO>>>
+        + Approve(id: int): Task<ActionResult<VesselVisitNotificationResponseDTO>>
+        + Reject(id: int): Task<ActionResult<VesselVisitNotificationResponseDTO>>
+        + Submit(id: int): Task<ActionResult<VesselVisitNotificationResponseDTO>>
+        + Withdraw(id: int): Task<ActionResult<VesselVisitNotificationResponseDTO>>
+        + Resume(id: int): Task<ActionResult<VesselVisitNotificationResponseDTO>>
+    }
+}
+
+package "Application.Services" {
+    interface IVesselVisitNotificationService {
+        + CreateNotification(dto: CreateVesselVisitNotificationDTO): Task<VesselVisitNotificationResponseDTO>
+        + UpdateNotification(id: int, dto: UpdateVesselVisitNotificationDTO): Task<VesselVisitNotificationResponseDTO?>
+        + DeleteNotification(id: int): Task<bool>
+        + GetById(id: int): Task<VesselVisitNotificationResponseDTO?>
+        + GetAll(): Task<IEnumerable<VesselVisitNotificationResponseDTO>>
+        + GetByStatus(status: NotificationStatus): Task<IEnumerable<VesselVisitNotificationResponseDTO>>
+        + GetByVesselId(vesselId: int): Task<IEnumerable<VesselVisitNotificationResponseDTO>>
+        + GetByRepresentativeId(representativeId: long): Task<IEnumerable<VesselVisitNotificationResponseDTO>>
+        + ApproveNotification(id: int): Task<VesselVisitNotificationResponseDTO?>
+        + RejectNotification(id: int): Task<VesselVisitNotificationResponseDTO?>
+        + SubmitNotification(id: int): Task<VesselVisitNotificationResponseDTO?>
+        + WithdrawNotification(id: int): Task<VesselVisitNotificationResponseDTO?>
+        + ResumeNotification(id: int): Task<VesselVisitNotificationResponseDTO?>
+    }
+
+    class VesselVisitNotificationService {
+        - _repository: IVesselVisitNotificationRepository
+        - _vesselRepository: IVesselRepository
+        - _representativeRepository: IRepresentativeRepository
+        - _dockRepository: IDockRepository
+        - _factory: IVesselVisitNotificationFactory
+        + VesselVisitNotificationService(repository: IVesselVisitNotificationRepository, vesselRepository: IVesselRepository, representativeRepository: IRepresentativeRepository, dockRepository: IDockRepository, factory: IVesselVisitNotificationFactory)
+        + CreateNotification(dto: CreateVesselVisitNotificationDTO): Task<VesselVisitNotificationResponseDTO>
+        + UpdateNotification(id: int, dto: UpdateVesselVisitNotificationDTO): Task<VesselVisitNotificationResponseDTO?>
+        + DeleteNotification(id: int): Task<bool>
+        + GetById(id: int): Task<VesselVisitNotificationResponseDTO?>
+        + GetAll(): Task<IEnumerable<VesselVisitNotificationResponseDTO>>
+        + GetByStatus(status: NotificationStatus): Task<IEnumerable<VesselVisitNotificationResponseDTO>>
+        + GetByVesselId(vesselId: int): Task<IEnumerable<VesselVisitNotificationResponseDTO>>
+        + GetByRepresentativeId(representativeId: long): Task<IEnumerable<VesselVisitNotificationResponseDTO>>
+        + ApproveNotification(id: int): Task<VesselVisitNotificationResponseDTO?>
+        + RejectNotification(id: int): Task<VesselVisitNotificationResponseDTO?>
+        + SubmitNotification(id: int): Task<VesselVisitNotificationResponseDTO?>
+        + WithdrawNotification(id: int): Task<VesselVisitNotificationResponseDTO?>
+        + ResumeNotification(id: int): Task<VesselVisitNotificationResponseDTO?>
+    }
+}
+
+package "Application.DTOs.VesselVisitNotification" {
+    class CreateVesselVisitNotificationDTO {
+        + VesselId: int
+        + RepresentativeId: long
+        + PreferredDockId: int
+        + EstimatedArrival: DateTime
+        + EstimatedDeparture: DateTime
+        + CargoManifest: object
+        + CrewList: object
+    }
+
+    class UpdateVesselVisitNotificationDTO {
+        + EstimatedArrival: DateTime?
+        + EstimatedDeparture: DateTime?
+        + PreferredDockId: int?
+        + CargoManifest: object
+        + CrewList: object
+    }
+
+    class VesselVisitNotificationResponseDTO {
+        + Id: int
+        + VesselId: int
+        + RepresentativeId: long
+        + PreferredDockId: int
+        + EstimatedArrival: DateTime
+        + EstimatedDeparture: DateTime
+        + Status: NotificationStatus
+        + CreatedAt: DateTime
+        + UpdatedAt: DateTime
+    }
+}
+
+package "Domain.Model.VesselVisitNotification" {
+    class VesselVisitNotification <<aggregate root>> {
+        + Id: VesselVisitNotificationId {private set}
+        + Vessel: Vessel
+        + Representative: Representative
+        + PreferredDock: Dock
+        + EstimatedArrival: EstimatedArrival
+        + EstimatedDeparture: EstimatedDeparture
+        + CargoManifest: CargoManifest
+        + CrewList: CrewList?
+        + CreatedAt: DateTime
+        + UpdatedAt: DateTime
+        + Status: NotificationStatus
+        --
+        + VesselVisitNotification(...)
+        + UpdateEstimatedArrival(newArrival: EstimatedArrival)
+        + UpdateEstimatedDeparture(newDeparture: EstimatedDeparture)
+        + UpdateCargoManifest(newManifest: CargoManifest)
+        + UpdateCrewList(newCrew: CrewList?)
+        + Approve()
+        + Reject()
+        + Submit()
+        + Withdraw()
+        + Resume()
+    }
+
+    class VesselVisitNotificationId <<value object>> {
+        + Value: int {private set}
+    }
+
+    class EstimatedArrival <<value object>> {
+        + Value: DateTime {private set}
+    }
+
+    class EstimatedDeparture <<value object>> {
+        + Value: DateTime {private set}
+    }
+
+    class CargoManifest <<value object>> {
+        + Containers: IReadOnlyList<object> {private set}
+    }
+
+    class CrewList <<value object>> {
+        + CrewMembers: IReadOnlyList<object> {private set}
+    }
+
+    enum NotificationStatus {
+        InProgress
+        Pending
+        Approved
+        Rejected
+        Withdrawn
+    }
+}
+
+package "Domain.Factory" {
+    interface IVesselVisitNotificationFactory {
+        + CreateNotification(vessel: Vessel, representative: Representative, preferredDock: Dock, estimatedArrival: EstimatedArrival, estimatedDeparture: EstimatedDeparture, cargoManifest: CargoManifest, crewList: CrewList?): VesselVisitNotification
+    }
+
+    class VesselVisitNotificationFactory {
+        + CreateNotification(...): VesselVisitNotification
+    }
+}
+
+package "Domain.IRepository" {
+    interface IVesselVisitNotificationRepository {
+        + Add(notification: VesselVisitNotification): Task
+        + Update(notification: VesselVisitNotification): Task
+        + Delete(notification: VesselVisitNotification): Task
+        + GetById(id: VesselVisitNotificationId): Task<VesselVisitNotification?>
+        + GetAll(): Task<IEnumerable<VesselVisitNotification>>
+        + GetByStatus(status: NotificationStatus): Task<IEnumerable<VesselVisitNotification>>
+        + GetByVesselId(vesselId: int): Task<IEnumerable<VesselVisitNotification>>
+        + GetByRepresentativeId(representativeId: long): Task<IEnumerable<VesselVisitNotification>>
+    }
+
+    interface IVesselRepository
+    interface IRepresentativeRepository
+    interface IDockRepository
+}
+
+package "DataModel.Repository" {
+    class VesselVisitNotificationRepository {
+        - _context: AbsanteeContext
+        + VesselVisitNotificationRepository(context: AbsanteeContext, ...)
+        + Add(notification: VesselVisitNotification): Task
+        + Update(notification: VesselVisitNotification): Task
+        + Delete(notification: VesselVisitNotification): Task
+        + GetById(id: VesselVisitNotificationId): Task<VesselVisitNotification?>
+        + GetAll(): Task<IEnumerable<VesselVisitNotification>>
+        + GetByStatus(status: NotificationStatus): Task<IEnumerable<VesselVisitNotification>>
+        + GetByVesselId(vesselId: int): Task<IEnumerable<VesselVisitNotification>>
+        + GetByRepresentativeId(representativeId: long): Task<IEnumerable<VesselVisitNotification>>
+    }
+}
+
+package "DataModel.Mapper" {
+    class VesselVisitNotificationMapper {
+        + {static} ToDataModel(notification: VesselVisitNotification): VesselVisitNotificationDataModel
+        + {static} ToDomainAsync(dataModel: VesselVisitNotificationDataModel, vehicleRepo: IVesselRepository, representativeRepo: IRepresentativeRepository, dockRepo: IDockRepository): Task<VesselVisitNotification>
+    }
+}
+
+package "DataModel.Model" {
+    class VesselVisitNotificationDataModel {
+        + Id: int
+        + VesselId: int
+        + RepresentativeId: long
+        + PreferredDockId: int
+        + EstimatedArrival: DateTime
+        + EstimatedDeparture: DateTime
+        + CargoManifestJson: string
+        + CrewListJson: string
+        + Status: NotificationStatus
+        + CreatedAt: DateTime
+        + UpdatedAt: DateTime
+    }
+}
+
+package "DataModel.Migrations" {
+    class AddVesselVisitNotifications_Migration
+}
+
+' Relationships
+VesselVisitNotificationController --> IVesselVisitNotificationService : uses
+VesselVisitNotificationService ..|> IVesselVisitNotificationService : implements
+VesselVisitNotificationService --> IVesselVisitNotificationRepository : uses
+VesselVisitNotificationService --> IVesselRepository : uses
+VesselVisitNotificationService --> IRepresentativeRepository : uses
+VesselVisitNotificationService --> IDockRepository : uses
+VesselVisitNotificationService --> IVesselVisitNotificationFactory : uses
+
+VesselVisitNotificationRepository ..|> IVesselVisitNotificationRepository : implements
+VesselVisitNotificationRepository --> VesselVisitNotificationMapper : uses
+VesselVisitNotificationRepository --> VesselVisitNotificationDataModel : persists
+VesselVisitNotificationMapper ..> VesselVisitNotification : creates/reads
+
+IVesselRepository --> Vessel : manages
+IRepresentativeRepository --> Representative : manages
+IDockRepository --> Dock : manages
+
+@enduml

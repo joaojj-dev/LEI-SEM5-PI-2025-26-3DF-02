@@ -1,0 +1,72 @@
+@startuml US2.2.8-SSD
+'https://plantuml.com/sequence-diagram
+
+autonumber
+
+title US2.2.8 - System Sequence Diagram
+
+actor "Shipping Agent\nRepresentative" as SAR
+participant ":System" as System
+
+== Create Vessel Visit Notification ==
+SAR -> System : createVesselVisitNotification(dto)
+activate System
+System --> SAR : vesselVisitNotificationCreated(id, createdAt, confirmationMessage)
+deactivate System
+
+== Update Vessel Visit Notification ==
+SAR -> System : updateVesselVisitNotification(id, updateDto)
+activate System
+System --> SAR : vesselVisitNotificationUpdated(id, updatedAt, confirmationMessage)
+deactivate System
+
+== Submit Vessel Visit Notification ==
+SAR -> System : submitVesselVisitNotification(id)
+activate System
+System --> SAR : vesselVisitNotificationSubmitted(id, status=Pending)
+deactivate System
+
+== Approve / Reject Notification ==
+SAR -> System : approveVesselVisitNotification(id)
+activate System
+System --> SAR : vesselVisitNotificationApproved(id, status=Approved)
+deactivate System
+
+SAR -> System : rejectVesselVisitNotification(id)
+activate System
+System --> SAR : vesselVisitNotificationRejected(id, status=Rejected)
+deactivate System
+
+== Withdraw / Resume Notification ==
+SAR -> System : withdrawVesselVisitNotification(id)
+activate System
+System --> SAR : vesselVisitNotificationWithdrawn(id, status=Withdrawn)
+deactivate System
+
+SAR -> System : resumeVesselVisitNotification(id)
+activate System
+System --> SAR : vesselVisitNotificationResumed(id, status=InProgress)
+deactivate System
+
+== Query / Management ==
+SAR -> System : getVesselVisitNotificationById(id)
+activate System
+System --> SAR : vesselVisitNotificationDetails(dto)
+deactivate System
+
+SAR -> System : getAllVesselVisitNotifications()
+activate System
+System --> SAR : list<VesselVisitNotificationResponseDTO>
+deactivate System
+
+SAR -> System : getVesselVisitNotificationsByStatus(status)
+activate System
+System --> SAR : list<VesselVisitNotificationResponseDTO>
+deactivate System
+
+SAR -> System : deleteVesselVisitNotification(id)
+activate System
+System --> SAR : vesselVisitNotificationDeleted(confirmationMessage)
+deactivate System
+
+@enduml
