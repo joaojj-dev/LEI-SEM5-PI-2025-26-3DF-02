@@ -37,8 +37,7 @@ public class VesselVisitNotificationRepository : IVesselVisitNotificationReposit
     public async Task Update(VesselVisitNotification notification)
     {
         var dataModel = VesselVisitNotificationMapper.ToDataModel(notification);
-    
-        // Detach qualquer instância anterior
+        
         var existingEntry = _context.ChangeTracker.Entries<VesselVisitNotificationDataModel>()
             .FirstOrDefault(e => e.Entity.Id == dataModel.Id);
     
