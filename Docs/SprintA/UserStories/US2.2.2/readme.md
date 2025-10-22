@@ -14,6 +14,12 @@ US 2.2.2 - As a Port Authority Officer, I want to register and update vessel rec
 > **Answer:** Most often, it is the operator/owner.
 Other information such as name and type is rare and most of the type due user input mistakes.<br>
 
+> **Question:** Good afternoon,
+When u refer to "Vessel records must be searchable by IMO number, name, or operator.", i understand that the IMO number and the name are unique, but is the operator/owner unique aswell ? Or can one operator/owner have multiple vessels ?
+Thank you for your time and consideration,
+(https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=1220)<br>
+> **Answer:** No! The same entity/organization may operate or own several vessels.
+Moreover, search by, for instance, name (e.g. "Saint") may return/show several vessels, i.e. all the vessels having the word "saint" in its name.<br>
 
 ### 1.2 Acceptance Criteria:
 •Each vessel record must include key attributes such as IMO number, vessel name, vessel type
@@ -31,36 +37,26 @@ a check digit), otherwise reject it.
 
 ## 2.2 System Sequence Diagram (SSD)
 
-![System Sequence Diagram](svg/US315-SSD.svg)
+![System Sequence Diagram](svg/US2.2.2-SSD.svg)
 
 # 3. Design
 
 ## 3.1 Sequence Diagram
 
-![Sequence Diagram](svg/US315-SD.svg)
+![Sequence Diagram](svg/US2.2.2-SD.svg)
 
-## 3.2 Tests
+## 3.2 Class Diagram
+
+![Sequence Diagram](svg/US2.2.2.svg)
+
+## 3.3 Tests
 
 ```java
-    @Test
-    public void testAddVideoLink() {
-        LocalDate date = LocalDate.now().plusDays(1);
-        LocalTime time = LocalTime.of(14, 30);
-        ShowRequest showRequest = showRequestTemplate();
-        int totalDrones = 5;
-        String collaboratorName = "Test Collaborator";
-        ShowProposal proposal = new ShowProposal(date, time, ShowProposalStatus.PENDING, showRequest, totalDrones, collaboratorName);
-    
-        String videoLink = "https://example.com/video";
-    
-        proposal.addVideoLink(videoLink);
-    
-        assertEquals(videoLink, proposal.videoLink());
-    }
+
 ```
 
 ### Acceptance Criteria Tests
 
-![Add Video To Proposal Test](AddVideoToProposalTest.png)
+![Test](Test.png)
 
 

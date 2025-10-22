@@ -1,0 +1,112 @@
+@startuml
+allowmixing
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+
+title Class Diagram (CD) - US2.2.2 - Register, Update and Search Vessels
+
+package "Web API" as WebApi {
+  class VesselController <<controller>> {
+    +GetAll()
+    +GetById(id)
+    +Create(CreateVesselDto)
+    +Update(id, UpdateVesselDto)
+  }
+}
+
+package "Application" as App {
+  package "Services" as Services {
+    interface IVesselService
+    class VesselService
+
+    IVesselService <|.. VesselService
+  }
+  package "DTO" as DTO {
+    class VesselDto
+    class CreateVesselDto
+    class UpdateVesselDto
+  }
+  package "Mappers" as AMappers {
+    class VesselMapper <<mapper>>
+  }
+}
+
+package "Domain" as Dom {
+  package "Models and Factories" as MF {
+    class Vessel {
+      -Id : int
+      -ImoNumber : ImoNumber
+      -Name : VesselName
+      -VesselType : VesselType
+      -Operator : OperatorName
+      +UpdateName(name)
+      +UpdateOperator(operator)
+      +UpdateVesselType(vesselType)
+    }
+    class ImoNumber <<value object>> {
+      -Value : string
+      +Create(imo) : ImoNumber
+    }
+    class VesselName <<value object>>
+    class OperatorName <<value object>>
+    class VesselType
+    class VesselFactory
+
+    VesselFactory ..> Vessel : creates
+    Vessel "1" o-- "1" ImoNumber
+    Vessel "1" o-- "1" VesselName
+    Vessel "1" o-- "1" OperatorName
+    Vessel "1" --> "1" VesselType
+  }
+  package "Validators" {
+    class ImoValidator <<utility>> {
+      +IsValid(imo) : bool
+    }
+  }
+}
+
+package "Infrastructure" as Infra {
+  package "Repositories" as Repos {
+    interface IVesselRepository
+    class VesselRepository
+
+    IVesselRepository <|.. VesselRepository
+  }
+  package "DataModel" as DataModel {
+    class VesselDataModel {
+      +Id : int
+      +ImoNumber : string
+      +Name : string
+      +VesselTypeId : int
+      +Operator : string
+    }
+    class VesselTypeDataModel
+  }
+  package "Mappers" as DMappers {
+    class VesselDataModelMapper <<mapper>>
+  }
+  class AbsanteeContext <<DbContext>>
+}
+
+database "Relational DB" as DB
+
+' Relações principais
+WebApi --> App : calls
+VesselController --> IVesselService : uses
+VesselService --> IVesselRepository : uses
+VesselService --> IVesselTypeRepository : uses
+VesselService --> VesselFactory : uses
+VesselService --> AMappers.VesselMapper : maps
+VesselRepository --> VesselDataModel : persists
+VesselRepository --> AbsanteeContext : uses
+AbsanteeContext --> DB : persists
+VesselDataModel --> DB : stored in
+VesselDataModelMapper ..> VesselDataModel
+VesselDataModelMapper ..> Vessel
+
+note right of ImoNumber
+  IMO imutável: não é alterado durante updates.
+end note
+
+@enduml

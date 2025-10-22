@@ -1,0 +1,57 @@
+﻿@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - US2.2.2 - Create and update vessel
+
+autonumber
+
+actor "Port Authority Officer" as User
+participant ":System" as System
+
+activate User
+
+User -> System : asks to create/update vessel
+
+activate System
+
+System --> User : requests to choose an option (create or update a vessel)
+deactivate System
+
+User -> System : choose the option
+
+alt if user choose create
+
+    activate System
+
+    System --> User : requests vessel attributes (name, vessel type, operator, ImoNumber)
+    deactivate System
+
+    User -> System : provides the requested data
+
+else if user choose update
+
+
+    System --> User : requests the id of the vessel to update
+
+    User -> System : provides the requested data
+
+    activate System
+
+    System --> User : requests new vessel attributes (name, vessel type, operator)
+    deactivate System
+
+    User -> System : provides the requested data
+    activate System
+
+end
+
+    activate System
+
+    System --> User : displays operation success
+    deactivate System
+
+    deactivate System
+
+deactivate User
+@enduml
