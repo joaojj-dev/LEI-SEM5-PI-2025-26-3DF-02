@@ -1,0 +1,146 @@
+@startuml
+title Sequence Diagram (SD) - US2.2.11 - Register and manage operating staff members
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+autonumber
+
+actor "Logistics Operator" as LOG
+participant "WebApi Client" as WebApi
+participant "Application" as App
+participant "Domain" as Domain
+participant "DataModel" as Data
+database "SQLite Database" as DB
+
+activate LOG
+alt User wants to register a new staff member
+    LOG -> WebApi : asks to register a new staff member
+    activate WebApi
+    WebApi -> LOG : request staff data
+    deactivate WebApi
+    LOG -> WebApi : provide the data
+    activate WebApi
+    WebApi -> App : Create
+    activate App
+    App -> App : validate all data
+    App -> Domain : create domain entity
+    activate Domain
+    Domain --> App : new Staff
+    deactivate Domain
+    App -> Domain : persist Staff
+    activate Domain
+    Domain -> Data : insert Staff
+    activate Data
+    Data -> DB : insert Staff
+    activate DB
+    DB --> Data : success
+    deactivate DB
+    Data --> Domain : success
+    deactivate Data
+    Domain --> App : staff added
+    deactivate Domain
+    App --> WebApi : staff member added
+    deactivate App
+    WebApi --> LOG : displays operation success
+    deactivate WebApi
+
+else User wants to update a staff member
+    LOG -> WebApi : asks to update a staff member
+    activate WebApi
+    WebApi -> LOG : request mecanographic number
+    deactivate WebApi
+    LOG -> WebApi : provide the mecanographic number
+    activate WebApi
+    WebApi -> App : validate mecanographic number
+    activate App
+    App -> App : checks if mecanographic number is valid
+    App --> WebApi : mecanographic number is valid
+    deactivate App
+    WebApi -> LOG : request updated data
+    deactivate WebApi
+    LOG -> WebApi : provide updated data
+    activate WebApi
+    WebApi -> App : Update
+    activate App
+    App -> App : validate new data
+    deactivate Domain
+    App -> Domain : apply updates to Staff
+    activate Domain
+    Domain -> Data : update Staff
+    activate Data
+    Data -> DB : UPDATE Staff
+    activate DB
+    DB --> Data : success
+    deactivate DB
+    Data --> Domain : success
+    deactivate Data
+    Domain --> App : staff updated
+    deactivate Domain
+    App --> WebApi : staff member updated
+    deactivate App
+    WebApi --> LOG : displays operation success
+    deactivate WebApi
+
+else User wants to deactivate a staff member
+    LOG -> WebApi : asks to deactivate a staff member
+    activate WebApi
+    WebApi -> LOG : request mecanographic number
+    deactivate WebApi
+    LOG -> WebApi : provide the mecanographic number
+    activate WebApi
+    WebApi -> App : validate mecanographic number
+    activate App
+    App -> App : checks if mecanographic number is valid
+    App --> WebApi : mecanographic number is valid
+    deactivate App
+    WebApi -> App : Deactivate
+    activate App
+    App -> Domain : change status to Unavailable
+    activate Domain
+    Domain -> Data : update Staff status
+    activate Data
+    Data -> DB : UPDATE Staff (Status = Unavailable)
+    activate DB
+    DB --> Data : success
+    deactivate DB
+    Data --> Domain : success
+    deactivate Data
+    Domain --> App : staff deactivated
+    deactivate Domain
+    App --> WebApi : staff member deactivated
+    deactivate App
+    WebApi --> LOG : displays operation success
+    deactivate WebApi
+
+else User wants to reactivate a staff member
+    LOG -> WebApi : asks to reactivate a staff member
+    activate WebApi
+    WebApi -> LOG : request mecanographic number
+    deactivate WebApi
+    LOG -> WebApi : provide the mecanographic number
+    activate WebApi
+    WebApi -> App : validate mecanographic number
+    activate App
+    App -> App : checks if mecanographic number is valid
+    App --> WebApi : mecanographic number is valid
+    deactivate App
+    WebApi -> App : Ractivate
+    activate App
+    App -> Domain : change status to Available
+    activate Domain
+    Domain -> Data : update Staff status
+    activate Data
+    Data -> DB : UPDATE Staff (Status = Available)
+    activate DB
+    DB --> Data : success
+    deactivate DB
+    Data --> Domain : success
+    deactivate Data
+    Domain --> App : staff reactivated
+    deactivate Domain
+    App --> WebApi : staff member reactivated
+    deactivate App
+    WebApi --> LOG : displays operation success
+    deactivate WebApi
+end
+@enduml

@@ -40,15 +40,15 @@ activate LOG
         System --> LOG : displays operation success
         deactivate System
 
-    else User wants to deactivate a staff member
-        LOG --> System : asks to deactivate a staff member
+    else User wants to reactivate/deactivate a staff member
+        LOG --> System : asks to reactivate/deactivate a staff member
         activate System
         System --> LOG : request staff mecanographic number
         deactivate System
         LOG -> System : provide the mecanographic number
         activate System
         System -> System : validate mecanographic number
-        System -> System : changes staff status to 'unavailable'
+        System -> System : changes staff status
         System --> LOG : displays operation success
         deactivate System
     end

@@ -1,0 +1,213 @@
+@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US2.2.11 - Register and manage operating staff members
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant "StaffController" as Controller
+participant "StaffService" as Service
+participant "StaffMapper" as Mapper
+participant "OperationalWindowMapper" as OWMapper
+participant "StaffRepository" as StaffRepo
+participant "OrganizationRepository" as OrgRepo
+participant "QualificationRepository" as QualRepo
+participant "StaffFactory" as Factory
+participant "Staff" as ST
+database "SQLite Database" as DB
+
+activate LOG
+    alt User wants to register a new staff member
+        LOG -> Controller : asks to register a new staff member
+        activate Controller
+        Controller --> LOG : request staff member data
+        deactivate Controller
+        LOG -> Controller : provide the data
+        activate Controller
+        Controller -> Service : Create(dto, errorMessages)
+        activate Service
+        Service -> OrgRepo : GetById(OrganizationId)
+        activate OrgRepo
+        OrgRepo -> DB : SELECT Organization WHERE Id = OrganizationId
+        activate DB
+        DB --> OrgRepo : Organization
+        deactivate DB
+        OrgRepo --> Service : organization found
+        deactivate OrgRepo
+
+        Service -> Mapper : ToDomain(dto)
+        activate Mapper
+        Mapper --> Service : new Staff
+        deactivate Mapper
+
+        Service -> Factory : NewStaff(mecanographicNumber, shortName, email, phone, qualificationIds, operationalWindow, organizationId,status)
+        activate Factory
+
+        Factory -> ST : NewStaff(mecanographicNumber, shortName, email, phone, qualificationIds, operationalWindow, organizationId,status)
+        activate ST
+
+        ST -> ST : validate attributes
+
+        ST --> Factory : staff
+        deactivate ST
+        Factory --> Service : staff
+        deactivate Factory
+
+        Service -> StaffRepo : Add(Staff)
+        activate StaffRepo
+        StaffRepo -> DB : INSERT INTO Staff(...)
+        activate DB
+        DB --> StaffRepo : success
+        deactivate DB
+        StaffRepo --> Service : staff added
+        deactivate StaffRepo
+
+        Service -> QualRepo : GetAll()
+        activate QualRepo
+        QualRepo -> DB : SELECT Qualifications
+        activate DB
+        DB --> QualRepo : qualifications
+        deactivate DB
+        QualRepo --> Service : qualifications
+        deactivate QualRepo
+
+        Service -> Mapper : ToDTO(staff, qualifications)
+        activate Mapper
+        Mapper --> Service : StaffDTO
+        deactivate Mapper
+
+        Service --> Controller : StaffDTO
+        deactivate Service
+        Controller --> LOG : displays operation success
+        deactivate Controller
+
+    else User wants to update a staff member
+        LOG -> Controller : asks to update a staff member
+        activate Controller
+        Controller --> LOG : request staff mecanographic number
+        deactivate Controller
+        LOG -> Controller : provide the mecanographic number
+        activate Controller
+        Controller -> Service : Update(mecanographicNumber, dto)
+        activate Service
+
+        Service -> StaffRepo : GetByMecanographicNumber(mecanographicNumber)
+        activate StaffRepo
+        StaffRepo -> DB : SELECT Staff WHERE mecanographicNumber=mecanographicNumber
+        activate DB
+        DB --> StaffRepo : Staff record
+        deactivate DB
+        StaffRepo --> Service : Staff
+        deactivate StaffRepo
+
+        Service -> OWMapper : ToDomain(dto.OperationalWindow)
+        activate OWMapper
+        OWMapper --> Service : OperationalWindow
+        deactivate OWMapper
+
+        Service -> ST : UpdateDetails(ShortName, Email, Phone, QualificationIds, OperationalWindow)
+        activate ST
+        ST -> ST : validate new attributes
+        ST --> Service : updated Staff
+        deactivate ST
+
+        Service -> StaffRepo : Update(Staff)
+        activate StaffRepo
+        StaffRepo -> DB : UPDATE Staff SET ... WHERE mecanographicNumber = mecanographicNumber
+        activate DB
+        DB --> StaffRepo : success
+        deactivate DB
+        StaffRepo --> Service : updated
+        deactivate StaffRepo
+        Service -> Mapper : ToDto(staff)
+        activate Mapper
+        Mapper --> Service : dto
+        deactivate Mapper
+        Service --> Controller : dto
+        deactivate Service
+        Controller --> LOG : displays operation success
+        deactivate Controller
+
+    else User wants to deactivate a staff member
+        LOG -> Controller : asks to deactivate a staff member
+        activate Controller
+        Controller --> LOG : request staff mecanographic number
+        deactivate Controller
+        LOG -> Controller : provide the mecanographic number
+        activate Controller
+        Controller -> Service : Deactivate(mecanographicNumber)
+        activate Service
+
+        Service -> StaffRepo : GetByMecanographicNumber(mecanographicNumber)
+        activate StaffRepo
+        StaffRepo -> DB : SELECT Staff WHERE mecanographicNumber=mecanographicNumber
+        activate DB
+        DB --> StaffRepo : Staff record
+        deactivate DB
+        StaffRepo --> Service : Staff
+        deactivate StaffRepo
+
+        Service -> ST : Deactivate()
+        activate ST
+        ST -> ST : deactivate staff member
+        ST --> Service : staff member deactivated
+        deactivate ST
+
+        Service -> StaffRepo : Update(Staff)
+        activate StaffRepo
+        StaffRepo -> DB : UPDATE Staff SET (Status = Unavailable) WHERE mecanographicNumber = ...
+        activate DB
+        DB --> StaffRepo : success
+        deactivate DB
+        StaffRepo --> Service : success
+        deactivate StaffRepo
+
+        Service --> Controller : success
+        deactivate Service
+        Controller --> LOG : displays operation success
+        deactivate Controller
+
+    else User wants to reactivate a staff member
+        LOG -> Controller : asks to reactivate a staff member
+        activate Controller
+        Controller --> LOG : request staff mecanographic number
+        deactivate Controller
+        LOG -> Controller : provide the mecanographic number
+        activate Controller
+        Controller -> Service : Reactivate(mecanographicNumber)
+        activate Service
+
+        Service -> StaffRepo : GetByMecanographicNumber(mecanographicNumber)
+        activate StaffRepo
+        StaffRepo -> DB : SELECT Staff WHERE mecanographicNumber=mecanographicNumber
+        activate DB
+        DB --> StaffRepo : Staff record
+        deactivate DB
+        StaffRepo --> Service : Staff
+        deactivate StaffRepo
+
+        Service -> ST : Reactivate()
+        activate ST
+        ST -> ST : reactivate staff member
+        ST --> Service : staff member reactivated
+        deactivate ST
+
+        Service -> StaffRepo : Update(Staff)
+        activate StaffRepo
+        StaffRepo -> DB : UPDATE Staff SET (Status = Available) WHERE mecanographicNumber = ...
+        activate DB
+        DB --> StaffRepo : success
+        deactivate DB
+        StaffRepo --> Service : success
+        deactivate StaffRepo
+
+        Service --> Controller : success
+        deactivate Service
+        Controller --> LOG : displays operation success
+        deactivate Controller
+    end
+@enduml

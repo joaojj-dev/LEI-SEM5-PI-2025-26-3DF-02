@@ -1,0 +1,78 @@
+@startuml
+title Sequence Diagram (SD) - US2.2.11 - Register and manage operating staff members
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+autonumber
+
+actor "Logistics Operator" as LOG
+participant "Backend" as WA
+database "SQLite Database" as DB
+
+activate LOG
+alt User wants to register a new staff member
+    LOG -> WA : asks to register a new staff member
+    activate WA
+    WA -> LOG : request staff data
+    deactivate WA
+    LOG -> WA : provide the data
+    activate WA
+    WA -> WA : validate data
+    WA -> DB : insert new staff record
+    activate DB
+    DB --> WA : notification of the registration
+    deactivate DB
+    WA --> LOG : displays operation success
+    deactivate WA
+
+else User wants to update a staff member
+    LOG -> WA : asks to update a staff member
+    activate WA
+    WA -> LOG : request mecanographic number
+    deactivate WA
+    LOG -> WA : provide the mecanographic number
+    activate WA
+    WA -> WA : validate mecanographic number
+    WA -> LOG : request updated data
+    deactivate WA
+    LOG -> WA : provide updated data
+    activate WA
+    WA -> WA : validate data
+    WA -> DB : update the staff record
+    activate DB
+    DB --> WA : notification of the update
+    deactivate DB
+    WA --> LOG : displays operation success
+    deactivate WA
+
+else User wants to deactivate a staff member
+    LOG -> WA : asks to deactivate a staff member
+    activate WA
+    WA -> LOG : request mecanographic number
+    deactivate WA
+    LOG -> WA : provide the mecanographic number
+    activate WA
+    WA -> WA : validate mecanographic number
+    WA -> DB : update staff status to 'Unavailable'
+    activate DB
+    DB --> WA : notification of the deactivation
+    deactivate DB
+    WA --> LOG : displays operation success
+    deactivate WA
+
+else User wants to reactivate a staff member
+    LOG -> WA : asks to reactivate a staff member
+    activate WA
+    WA -> LOG : request mecanographic number
+    deactivate WA
+    LOG -> WA : provide the mecanographic number
+    activate WA
+    WA -> WA : validate mecanographic number
+    WA -> DB : update staff status to 'Available'
+    activate DB
+    DB --> WA : notification of the reactivation
+    deactivate DB
+    WA --> LOG : displays operation success
+    deactivate WA
+end
+@enduml
