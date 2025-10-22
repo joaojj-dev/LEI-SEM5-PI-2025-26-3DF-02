@@ -1,0 +1,113 @@
+@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US2.2.3 - Create and update docks
+
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant "WebApiClient" as WAC
+participant "Application" as App
+participant "Domain" as Domain
+participant "DataModel" as Data
+database "SQLite Database" as DB
+
+activate PAO
+
+PAO -> WAC : asks to create/update dock
+activate WAC
+
+WAC --> PAO : requests to choose an option (create or update a dock)
+PAO -> WAC : choose the option
+
+alt if user choose create
+    WAC --> PAO : requests dock attributes (name, location, length, depth, maxDraft, allowedVesselTypeIds, ...)
+
+    PAO -> WAC : provides the requested data (createDockDto)
+
+    WAC -> App : RegisterDock(createDockDto)
+    activate App
+
+        ' Resolve vessel types used by the dock
+        loop for each vesselTypeId in allowedVesselTypeIds
+            App -> Domain : GetVesselTypeById(vesselTypeId)
+            activate Domain
+                Domain -> Data : select VesselType by id
+                activate Data
+                    Data -> DB : SELECT * FROM VesselType WHERE id = ...
+                    activate DB
+                    DB --> Data : VesselTypeData
+                    deactivate DB
+                Data --> Domain : VesselType
+                deactivate Data
+            Domain --> App : VesselType
+            deactivate Domain
+        end
+
+        App -> Domain : create Dock domain entity
+        activate Domain
+            Domain -> Domain : validate data
+        Domain --> App : Dock
+        deactivate Domain
+
+        App -> Data : persist new Dock
+        activate Data
+            Data -> DB : INSERT INTO Dock(...)
+            activate DB
+            DB --> Data : notification of the registration
+            deactivate DB
+        Data --> App : notification of the registration
+        deactivate Data
+
+    deactivate App
+
+else if user choose update
+    WAC --> PAO : requests the id of the dock to update
+
+    PAO -> WAC : provides the requested id
+
+    WAC -> App : RequestDockById(id)
+    activate App
+        App -> Data : select Dock by id
+        activate Data
+            Data -> DB : SELECT * FROM Dock WHERE id = ...
+            activate DB
+            DB --> Data : DockDataModel
+            deactivate DB
+        Data --> App : DockDataModel
+        deactivate Data
+    deactivate App
+
+    WAC --> PAO : shows current dock data and requests new attributes
+
+    PAO -> WAC : provides the requested data (updateDockDto)
+
+    WAC -> App : UpdateDock(id, updateDockDto)
+    activate App
+        App -> App : validate and map
+        App -> Domain : get Dock and apply update
+        activate Domain
+            Domain -> Domain : validate new attributes
+        Domain --> App : updated Dock
+        deactivate Domain
+
+        App -> Data : update Dock
+        activate Data
+            Data -> DB : UPDATE Dock SET ... WHERE id = ...
+            activate DB
+            DB --> Data : notification of the update
+            deactivate DB
+        Data --> App : notification of the update
+        deactivate Data
+    deactivate App
+end
+
+WAC --> PAO : displays operation success
+deactivate WAC
+
+deactivate PAO
+
+@enduml

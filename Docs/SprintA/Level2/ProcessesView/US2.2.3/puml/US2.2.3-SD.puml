@@ -1,0 +1,53 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US2.2.3 - Create and update docks
+
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant "Backend" as BA
+database "SQLite Database" as DB
+
+activate PAO
+
+PAO -> BA : asks to create/update dock
+
+activate BA
+BA --> PAO : requests to choose an option (create or update a dock)
+PAO -> BA : choose the option
+
+alt if user choose create
+
+    BA --> PAO : requests dock attributes (name, location, length, depth, maxDraft, allowedVesselTypeIds, ...)
+
+    PAO -> BA : provides the requested data
+        BA -> BA : validate data
+        BA -> DB : insert new dock record
+            activate DB
+            DB --> BA : notification of the registration
+            deactivate DB
+
+else if user choose update
+
+    BA --> PAO : requests the id of the dock to update
+
+    PAO -> BA : provides the requested data
+    BA --> PAO : requests new dock attributes (name, location, length, depth, maxDraft, allowedVesselTypeIds, ...)
+
+    PAO -> BA : provides the requested data
+        BA -> BA : validate data
+        BA -> DB : update existing dock record
+            activate DB
+            DB --> BA : notification of the update
+            deactivate DB
+
+end
+
+BA --> PAO : displays operation success
+deactivate BA
+
+deactivate PAO
+@enduml

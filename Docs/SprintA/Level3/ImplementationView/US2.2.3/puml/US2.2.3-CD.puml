@@ -1,0 +1,71 @@
+@startuml US2.2.3-CD
+allowmixing
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+
+title Class Diagram (CD) - US2.2.3 - Simplified (Level 3)
+
+package "Web API" as WebApi {
+  class DockController <<controller>> {
+    + CreateDock(createDto: CreateDockDto)
+    + UpdateDock(id: int, updateDto: UpdateDockDto)
+    + GetAllDocks()
+    + GetDockById(id: int)
+  }
+}
+
+package "Application" as App {
+  package "Services" as Services {
+    interface IDockService
+    class DockService
+    IDockService <|.. DockService
+  }
+  package "DTO" as DTO {
+    class CreateDockDto
+    class UpdateDockDto
+    class DockDto
+  }
+}
+
+package "Domain" as Dom {
+  class Dock <<aggregate root>> {
+    + Id: int
+    + Name: string
+    + Location: string
+    + Length: double
+    + Depth: double
+    + MaxDraft: double
+    + AllowedVesselTypes: List<int>
+    + Update(...)
+  }
+}
+
+package "Infrastructure" as Infra {
+  package "Repositories" as Repos {
+    interface IDockRepository
+    class DockRepository
+    IDockRepository <|.. DockRepository
+  }
+  package "DataModel" as DataModel {
+    class DockDataModel
+  }
+}
+
+database "Relational DB" as DB
+
+' High-level relationships
+WebApi --> App : calls
+App --> Dom : uses
+Infra --> App : implements
+Infra --> Dom : maps
+Infra --> DB : persists
+
+' Detailed relationships
+DockController --> IDockService : calls
+DockService --> IDockRepository : uses
+DockService --> Dock : manipulates
+DockRepository --> DockDataModel : persists/mapping
+DockDataModel --> DB : persisted in
+
+@enduml
