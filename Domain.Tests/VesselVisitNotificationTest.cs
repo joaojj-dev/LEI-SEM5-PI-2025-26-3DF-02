@@ -145,4 +145,234 @@ public class VesselVisitNotificationTest
             null
         ));
     }
+    
+    //US2.2.9
+    
+    [Fact]
+    public void WhenSubmitting_FromInProgress_ShouldChangeToPending()
+    {
+        // Arrange
+        var vesselType = CreateSampleVesselType();
+        var vessel = new Vessel("1234567", "Evergreen", vesselType, "Maersk");
+        var rep = CreateSampleRepresentative();
+        var dock = CreateSampleDock();
+        var arrival = new EstimatedArrival(DateTime.UtcNow.AddDays(2));
+        var departure = new EstimatedDeparture(DateTime.UtcNow.AddDays(3));
+
+        var container = new Container(
+            new ContainerId(MakeFullContainerId("CSQU305438")),
+            ContainerType.Dry,
+            new ContainerWeight(1000),
+            new ContainerPosition(1, 1, 1)
+        );
+
+        var manifest = new CargoManifest(new List<Container>(), new List<Container> { container });
+
+        var vvn = new VesselVisitNotification(
+            new VesselVisitNotificationId(),
+            vessel, rep, dock, arrival, departure, manifest, null
+        );
+
+        // Act
+        vvn.Submit();
+
+        // Assert
+        Assert.Equal(NotificationStatus.Pending, vvn.Status);
+    }
+
+    [Fact]
+    public void WhenSubmitting_FromNonInProgressStatus_ShouldThrowException()
+    {
+        // Arrange
+        var vesselType = CreateSampleVesselType();
+        var vessel = new Vessel("1234567", "Evergreen", vesselType, "Maersk");
+        var rep = CreateSampleRepresentative();
+        var dock = CreateSampleDock();
+        var arrival = new EstimatedArrival(DateTime.UtcNow.AddDays(2));
+        var departure = new EstimatedDeparture(DateTime.UtcNow.AddDays(3));
+
+        var container = new Container(
+            new ContainerId(MakeFullContainerId("CSQU305438")),
+            ContainerType.Dry,
+            new ContainerWeight(1000),
+            new ContainerPosition(1, 1, 1)
+        );
+
+        var manifest = new CargoManifest(new List<Container>(), new List<Container> { container });
+
+        var vvn = new VesselVisitNotification(
+            new VesselVisitNotificationId(),
+            vessel, rep, dock, arrival, departure, manifest, null
+        );
+
+        vvn.Submit();
+
+        // Act & Assert
+        var exception = Assert.Throws<InvalidOperationException>(() => vvn.Submit());
+        Assert.Contains("Can only submit notifications with InProgress status", exception.Message);
+    }
+
+    [Fact]
+    public void WhenWithdrawing_FromInProgress_ShouldChangeToWithdrawn()
+    {
+        // Arrange
+        var vesselType = CreateSampleVesselType();
+        var vessel = new Vessel("1234567", "Evergreen", vesselType, "Maersk");
+        var rep = CreateSampleRepresentative();
+        var dock = CreateSampleDock();
+        var arrival = new EstimatedArrival(DateTime.UtcNow.AddDays(2));
+        var departure = new EstimatedDeparture(DateTime.UtcNow.AddDays(3));
+
+        var container = new Container(
+            new ContainerId(MakeFullContainerId("CSQU305438")),
+            ContainerType.Dry,
+            new ContainerWeight(1000),
+            new ContainerPosition(1, 1, 1)
+        );
+
+        var manifest = new CargoManifest(new List<Container>(), new List<Container> { container });
+
+        var vvn = new VesselVisitNotification(
+            new VesselVisitNotificationId(),
+            vessel, rep, dock, arrival, departure, manifest, null
+        );
+
+        // Act
+        vvn.Withdraw();
+
+        // Assert
+        Assert.Equal(NotificationStatus.Withdrawn, vvn.Status);
+    }
+
+    [Fact]
+    public void WhenWithdrawing_FromNonInProgressStatus_ShouldThrowException()
+    {
+        // Arrange
+        var vesselType = CreateSampleVesselType();
+        var vessel = new Vessel("1234567", "Evergreen", vesselType, "Maersk");
+        var rep = CreateSampleRepresentative();
+        var dock = CreateSampleDock();
+        var arrival = new EstimatedArrival(DateTime.UtcNow.AddDays(2));
+        var departure = new EstimatedDeparture(DateTime.UtcNow.AddDays(3));
+
+        var container = new Container(
+            new ContainerId(MakeFullContainerId("CSQU305438")),
+            ContainerType.Dry,
+            new ContainerWeight(1000),
+            new ContainerPosition(1, 1, 1)
+        );
+
+        var manifest = new CargoManifest(new List<Container>(), new List<Container> { container });
+
+        var vvn = new VesselVisitNotification(
+            new VesselVisitNotificationId(),
+            vessel, rep, dock, arrival, departure, manifest, null
+        );
+
+        vvn.Submit();
+
+        // Act & Assert
+        var exception = Assert.Throws<InvalidOperationException>(() => vvn.Withdraw());
+        Assert.Contains("Can only withdraw notifications with InProgress status", exception.Message);
+    }
+
+    [Fact]
+    public void WhenResuming_FromWithdrawn_ShouldChangeToInProgress()
+    {
+        // Arrange
+        var vesselType = CreateSampleVesselType();
+        var vessel = new Vessel("1234567", "Evergreen", vesselType, "Maersk");
+        var rep = CreateSampleRepresentative();
+        var dock = CreateSampleDock();
+        var arrival = new EstimatedArrival(DateTime.UtcNow.AddDays(2));
+        var departure = new EstimatedDeparture(DateTime.UtcNow.AddDays(3));
+
+        var container = new Container(
+            new ContainerId(MakeFullContainerId("CSQU305438")),
+            ContainerType.Dry,
+            new ContainerWeight(1000),
+            new ContainerPosition(1, 1, 1)
+        );
+
+        var manifest = new CargoManifest(new List<Container>(), new List<Container> { container });
+
+        var vvn = new VesselVisitNotification(
+            new VesselVisitNotificationId(),
+            vessel, rep, dock, arrival, departure, manifest, null
+        );
+
+        vvn.Withdraw();
+
+        // Act
+        vvn.Resume();
+
+        // Assert
+        Assert.Equal(NotificationStatus.InProgress, vvn.Status);
+    }
+
+    [Fact]
+    public void WhenResuming_FromNonWithdrawnStatus_ShouldThrowException()
+    {
+        // Arrange
+        var vesselType = CreateSampleVesselType();
+        var vessel = new Vessel("1234567", "Evergreen", vesselType, "Maersk");
+        var rep = CreateSampleRepresentative();
+        var dock = CreateSampleDock();
+        var arrival = new EstimatedArrival(DateTime.UtcNow.AddDays(2));
+        var departure = new EstimatedDeparture(DateTime.UtcNow.AddDays(3));
+
+        var container = new Container(
+            new ContainerId(MakeFullContainerId("CSQU305438")),
+            ContainerType.Dry,
+            new ContainerWeight(1000),
+            new ContainerPosition(1, 1, 1)
+        );
+
+        var manifest = new CargoManifest(new List<Container>(), new List<Container> { container });
+
+        var vvn = new VesselVisitNotification(
+            new VesselVisitNotificationId(),
+            vessel, rep, dock, arrival, departure, manifest, null
+        );
+
+        // Act & Assert (status inicial é InProgress)
+        var exception = Assert.Throws<InvalidOperationException>(() => vvn.Resume());
+        Assert.Contains("Can only resume withdrawn notifications", exception.Message);
+    }
+
+    [Fact]
+    public void WhenSubmitting_ShouldUpdateTimestamp()
+    {
+        // Arrange
+        var vesselType = CreateSampleVesselType();
+        var vessel = new Vessel("1234567", "Evergreen", vesselType, "Maersk");
+        var rep = CreateSampleRepresentative();
+        var dock = CreateSampleDock();
+        var arrival = new EstimatedArrival(DateTime.UtcNow.AddDays(2));
+        var departure = new EstimatedDeparture(DateTime.UtcNow.AddDays(3));
+
+        var container = new Container(
+            new ContainerId(MakeFullContainerId("CSQU305438")),
+            ContainerType.Dry,
+            new ContainerWeight(1000),
+            new ContainerPosition(1, 1, 1)
+        );
+
+        var manifest = new CargoManifest(new List<Container>(), new List<Container> { container });
+
+        var vvn = new VesselVisitNotification(
+            new VesselVisitNotificationId(),
+            vessel, rep, dock, arrival, departure, manifest, null
+        );
+
+        var originalUpdatedAt = vvn.UpdatedAt;
+        System.Threading.Thread.Sleep(10);
+
+        // Act
+        vvn.Submit();
+
+        // Assert
+        Assert.True(vvn.UpdatedAt > originalUpdatedAt);
+    }
+
 }
