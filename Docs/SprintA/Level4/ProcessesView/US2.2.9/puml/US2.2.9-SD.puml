@@ -1,0 +1,68 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US2.2.9 - Change/complete a Vessel Visit Notification (VVN)
+
+autonumber
+
+actor "Shipping Agent Representative" as SAR
+participant "VesselVisitNotificationController" as Controller
+participant "VesselVisitNotificationService" as Service
+participant "VesselVisitNotificationRepository" as Repository
+participant "VesselVisitNotification" as VVN
+database "SQLite Database" as DB
+
+activate SAR
+    SAR -> Controller : asks to change a vessel visit notification
+    activate Controller
+    Controller --> SAR : requests to choose one vessel visit notification
+    deactivate Controller
+
+    SAR -> Controller : choose one vessel visit notification
+    activate Controller
+    Controller --> SAR : requests new VVN status
+    deactivate Controller
+
+    SAR -> Controller : provides the new status (UpdateStatusDTO)
+    activate Controller
+    Controller -> Service : UpdateStatus(vvnId, status)
+    activate Service
+
+    Service -> Repository : GetById(vvnId)
+    activate Repository
+    Repository -> DB : SELECT * FROM VesselVisitNotification WHERE Id = vvnId
+    activate DB
+    DB --> Repository : VVN record
+    deactivate DB
+    Repository --> Service : VVN
+    deactivate Repository
+
+    alt VVN has a valid status
+        Service -> VVN : ChangeStatus(status)
+        activate VVN
+        VVN -> VVN : validate allowed transition
+        VVN --> Service : status changed
+        deactivate VVN
+
+        Service -> Repository : Update(VVN)
+        activate Repository
+        Repository -> DB : UPDATE VesselVisitNotification SET Status = ('Withdarw or Pending') WHERE Id = vvnId
+        activate DB
+        DB --> Repository : success
+        deactivate DB
+        Repository --> Service : updated status
+        deactivate Repository
+
+        Service --> Controller : VvnDTO
+
+        Controller --> SAR : displays operation success
+
+    else VVN has current status 'Submitted' or 'Approved'
+        Service --> Controller : error (cannot change VVN who is submitted or already approved)
+        deactivate Service
+        Controller --> SAR : displays error
+        deactivate Controller
+    end
+@enduml

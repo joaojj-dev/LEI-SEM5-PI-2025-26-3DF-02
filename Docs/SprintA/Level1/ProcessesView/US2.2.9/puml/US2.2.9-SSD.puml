@@ -16,10 +16,10 @@ activate SAR
     SAR -> System : asks to change a vessel visit notification
     activate System
 
-    System --> SAR : requests to select one vessel visit notification
+    System --> SAR : requests to choose one vessel visit notification
     deactivate System
 
-    SAR -> System : select one vessel visit notification
+    SAR -> System : choose one vessel visit notification
     activate System
 
     System --> SAR : requests new VVN status

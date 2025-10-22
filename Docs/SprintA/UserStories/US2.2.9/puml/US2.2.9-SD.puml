@@ -3,81 +3,66 @@ skinparam monochrome true
 skinparam packageStyle rectangle
 skinparam shadowing false
 
-title Sequence Diagram (SD) - US230 - Create Show Proposal
+title Sequence Diagram (SD) - US2.2.9 - Change/complete a Vessel Visit Notification (VVN)
 
 autonumber
 
-actor "CRM_Collaborator" as CRM
-participant "«presentation»\nRegisterShowProposalUI" as UI
-participant "«application»\nRegisterShowProposalController" as CTRL
-participant "«domain»\nShowProposal" as Proposal
-participant "«persistence»\nPersistenceContext" as PC
-participant "«factory»\nRepositoryFactory" as Factory
-database "«repository»\nShowProposalRepository" as ProposalRepository
-database "«repository»\nShowRequestRepository" as RequestRepository
+actor "Shipping Agent Representative" as SAR
+participant "VesselVisitNotificationController" as Controller
+participant "VesselVisitNotificationService" as Service
+participant "VesselVisitNotificationRepository" as Repository
+participant "VesselVisitNotification" as VVN
+database "SQLite Database" as DB
 
-activate CRM
+activate SAR
+    SAR -> Controller : asks to change a vessel visit notification
+    activate Controller
+    Controller --> SAR : requests to choose one vessel visit notification
+    deactivate Controller
 
-    CRM -> UI : ask to register a show proposal
-    activate UI
+    SAR -> Controller : choose one vessel visit notification
+    activate Controller
+    Controller --> SAR : requests new VVN status
+    deactivate Controller
 
-    UI -> CTRL : listAllShowRequests()
-    activate CTRL
+    SAR -> Controller : provides the new status (UpdateStatusDTO)
+    activate Controller
+    Controller -> Service : UpdateStatus(vvnId, status)
+    activate Service
 
-    CTRL -> RequestRepository : findAll()
-    activate RequestRepository
+    Service -> Repository : GetById(vvnId)
+    activate Repository
+    Repository -> DB : SELECT * FROM VesselVisitNotification WHERE Id = vvnId
+    activate DB
+    DB --> Repository : VVN record
+    deactivate DB
+    Repository --> Service : VVN
+    deactivate Repository
 
-    RequestRepository --> CTRL : showRequestList
-    deactivate RequestRepository
+    alt VVN has a valid status
+        Service -> VVN : ChangeStatus(status)
+        activate VVN
+        VVN -> VVN : validate allowed transition
+        VVN --> Service : status changed
+        deactivate VVN
 
-    CTRL --> UI : showRequestList
-    deactivate CTRL
+        Service -> Repository : Update(VVN)
+        activate Repository
+        Repository -> DB : UPDATE VesselVisitNotification SET Status = ('Withdarw or Pending') WHERE Id = vvnId
+        activate DB
+        DB --> Repository : success
+        deactivate DB
+        Repository --> Service : updated status
+        deactivate Repository
 
-    UI --> CRM : requests to select one show request
-    deactivate UI
+        Service --> Controller : VvnDTO
 
-    CRM -> UI : select one show request
-    activate UI
+        Controller --> SAR : displays operation success
 
-    UI -> UI : askShowProposalData(date, time,\n status, numberOfDrones)
-    UI --> CRM : request show proposal data
-    deactivate UI
-
-    CRM -> UI : fills the show proposal data
-    activate UI
-
-    UI -> CTRL : registerShowProposal(date, time, status,\n selectedShowRequest, numberOfDrones)
-    activate CTRL
-
-    CTRL -> Proposal : new(date, time, status,\n selectedShowRequest, numberOfDrones)
-    activate Proposal
-
-    Proposal --> CTRL : showProposal
-    deactivate Proposal
-
-    CTRL -> PC : repositories()
-    activate PC
-
-    PC -> Factory : create()
-    activate Factory
-
-    Factory -> ProposalRepository : create()
-    Factory --> PC : showProposalRepository
-    deactivate Factory
-
-    PC --> CTRL : showProposalRepository
-    deactivate PC
-
-    CTRL -> ProposalRepository : save(showProposal)
-    activate ProposalRepository
-
-    ProposalRepository --> CTRL : savedProposal
-    deactivate ProposalRepository
-
-    CTRL --> UI : savedProposal
-    deactivate CTRL
-
-    UI --> CRM : displays the registered Show Proposal
-    deactivate UI
-
+    else VVN has current status 'Submitted' or 'Approved'
+        Service --> Controller : error (cannot change VVN who is submitted or already approved)
+        deactivate Service
+        Controller --> SAR : displays error
+        deactivate Controller
+    end
 @enduml

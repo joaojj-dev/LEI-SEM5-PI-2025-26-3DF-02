@@ -1,0 +1,70 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US2.2.9 - Change/complete a Vessel Visit Notification (VVN)
+
+autonumber
+
+actor "Shipping Agent Representative" as SAR
+participant "WebApi Client" as WebApi
+participant "Application" as App
+participant "Domain" as Domain
+participant "DataModel" as Data
+database "SQLite Database" as DB
+
+activate SAR
+    SAR -> WebApi : asks to change a vessel visit notification
+    activate WebApi
+    WebApi --> SAR : requests to choose one vessel visit notification
+    deactivate WebApi
+
+    SAR -> WebApi : choose one vessel visit notification
+    activate WebApi
+    WebApi --> SAR : requests new VVN status
+    deactivate WebApi
+
+    SAR -> WebApi : provides the new status
+    activate WebApi
+    WebApi -> App : Update
+    activate App
+
+    App -> Domain : get VVN by id
+    activate Domain
+    Domain -> Data : get VVN by id
+    activate Data
+    Data -> DB : SELECT * FROM VesselVisitNotification (...)
+    activate DB
+    DB --> Data : VVN record
+    deactivate DB
+    Data --> Domain : VVN
+    deactivate Data
+
+    alt VVN has a valid status
+        Domain -> Domain : validate data
+        Domain --> App : status changed
+        deactivate Domain
+        App -> Domain : update databse
+        activate Domain
+        Domain -> Data : update database
+        activate Data
+        Data -> DB : UPDATE VesselVisitNotification SET Status (...)
+        activate DB
+        DB --> Data : success
+        deactivate DB
+        Data --> Domain : updated status
+        deactivate Data
+        Domain --> App : updated status
+        deactivate Domain
+
+        App --> WebApi : success
+        deactivate App
+
+        WebApi --> SAR : displays operation success
+
+    else VVN status can't be changed
+        WebApi --> SAR : displays error
+        deactivate WebApi
+    end
+@enduml
