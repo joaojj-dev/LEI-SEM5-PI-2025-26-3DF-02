@@ -1,0 +1,37 @@
+@startuml
+title Sequence Diagram (SD) - US2.2.9 - Change/complete a Vessel Visit Notification (VVN)
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+autonumber
+
+actor "Shipping Agent Representative" as SAR
+participant "Backend" as WA
+database "SQLite Database" as DB
+
+activate SAR
+SAR -> WA : asks to change a vessel visit notification
+activate WA
+WA -> SAR : requests to choose one vessel visit notification
+deactivate WA
+
+SAR -> WA : choose one vessel visit notification
+activate WA
+WA -> SAR : requests new VVN status
+deactivate WA
+
+SAR -> WA : provide the new status
+activate WA
+WA -> WA : validate status
+
+alt valid status and change allowed
+    WA -> DB : update VVN status
+    activate DB
+    DB --> WA : notification of the update
+    deactivate DB
+    WA --> SAR : displays operation success
+else VVN status can't be changed
+    WA --> SAR : displays error
+    deactivate WA
+end
+@enduml
