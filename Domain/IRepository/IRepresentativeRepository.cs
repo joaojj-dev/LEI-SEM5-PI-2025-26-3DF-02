@@ -9,5 +9,9 @@ namespace Domain.IRepository
         Representative Add(Representative representative);
         void Update(Representative representative);
         void Deactivate(RepresentativeId id);
+        bool ExistsByEmail(string email);
+        bool ExistsByEmailExcludingId(long id, string email);
+        bool ExistsByCitizenId(string citizenId);
+        bool ExistsByCitizenIdExcludingId(long id, string citizenId);
     }
 }

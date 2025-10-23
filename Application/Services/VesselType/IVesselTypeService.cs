@@ -10,5 +10,4 @@ public interface IVesselTypeService
     Task<IEnumerable<VesselTypeDto>> SearchVesselTypes(string? nameOrDescription);
     Task<VesselTypeDto?> CreateVesselType(CreateVesselTypeDto createVesselTypeDto, List<string> errorMessages);
     Task<bool> UpdateVesselType(int id, UpdateVesselTypeDto updateVesselTypeDto, List<string> errorMessages);
-    Task<bool> VesselTypeExists(string name, string description);
 }

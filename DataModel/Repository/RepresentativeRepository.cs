@@ -30,9 +30,19 @@ namespace DataModel.Repository
         }
         public new void Update(DomainRepresentative representative)
         {
-            var data = RepresentativeMapper.ToDataModel(representative);
-            _context.Representative.Update(data);
-            _context.SaveChanges();
+            var existingData = _context.Representative.FirstOrDefault(r => r.Id == representative.Id.Value);
+            if (existingData != null)
+            {
+                existingData.Name = representative.Name.Value;
+                existingData.CitizenId = representative.CitizenId.Value;
+                existingData.Nationality = representative.Nationality.Value;
+                existingData.Email = representative.Email.Value;
+                existingData.Phone = representative.Phone.Value;
+                existingData.OrganizationId = representative.OrganizationId.Value;
+                existingData.IsActive = representative.State.Value;
+                
+                _context.SaveChanges();
+            }
         }
         public void Deactivate(RepresentativeId id)
         {
@@ -42,6 +52,26 @@ namespace DataModel.Repository
                 rep.IsActive = false;
                 _context.SaveChanges();
             }
+        }
+
+        public bool ExistsByEmail(string email)
+        {
+            return _context.Representative.Any(r => r.Email == email);
+        }
+
+        public bool ExistsByEmailExcludingId(long id, string email)
+        {
+            return _context.Representative.Any(r => r.Id != id && r.Email == email);
+        }
+
+        public bool ExistsByCitizenId(string citizenId)
+        {
+            return _context.Representative.Any(r => r.CitizenId == citizenId);
+        }
+
+        public bool ExistsByCitizenIdExcludingId(long id, string citizenId)
+        {
+            return _context.Representative.Any(r => r.Id != id && r.CitizenId == citizenId);
         }
     }
 }

@@ -54,16 +54,16 @@ namespace DataModel.Repository
             await _context.SaveChangesAsync();
         }
 
-        public async Task<bool> VesselTypeExists(string name, string description)
+        public async Task<bool> ExistsByName(string name)
         {
             return await _context.VesselTypes
-                .AnyAsync(vt => vt.Name == name && vt.Description == description);
+                .AnyAsync(vt => vt.Name == name);
         }
 
-        public async Task<bool> VesselTypeExists(int id, string name, string description)
+        public async Task<bool> ExistsByNameExcludingId(int id, string name)
         {
             return await _context.VesselTypes
-                .AnyAsync(vt => vt.Id != id && vt.Name == name && vt.Description == description);
+                .AnyAsync(vt => vt.Id != id && vt.Name == name);
         }
 
         // Métodos adicionais que podem ser úteis

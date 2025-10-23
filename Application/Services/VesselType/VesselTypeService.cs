@@ -46,17 +46,16 @@ public class VesselTypeService : IVesselTypeService
 
     public async Task<VesselTypeDto?> CreateVesselType(CreateVesselTypeDto createVesselTypeDto, List<string> errorMessages)
     {
+        // Check if vessel type already exists with same name
+        bool exists = await _vesselTypeRepository.ExistsByName(createVesselTypeDto.Name);
+        if (exists)
+        {
+            errorMessages.Add("Vessel type with same name already exists");
+            return null;
+        }
         
         try
         {
-            // Check if vessel type already exists with same name and description
-            bool exists = await _vesselTypeRepository.VesselTypeExists(createVesselTypeDto.Name, createVesselTypeDto.Description);
-            if (exists)
-            {
-                errorMessages.Add("Vessel type with same name and description already exists");
-                return null;
-            }
-            
             VesselType vesselType = _vesselTypeFactory.NewVesselType(
                 createVesselTypeDto.Name,
                 createVesselTypeDto.Description,
@@ -89,6 +88,14 @@ public class VesselTypeService : IVesselTypeService
     public async Task<bool> UpdateVesselType(int id, UpdateVesselTypeDto updateVesselTypeDto, List<string> errorMessages)
     {
         VesselType? vesselType = await _vesselTypeRepository.GetVesselTypeById(id);
+        // Check if another vessel type exists with same name
+        bool exists = await _vesselTypeRepository.ExistsByNameExcludingId(id, updateVesselTypeDto.Name);
+        if (exists)
+        {
+            errorMessages.Add("Another vessel type with same name already exists");
+            return false;
+        }
+
 
         if (vesselType == null)
         {
@@ -96,17 +103,7 @@ public class VesselTypeService : IVesselTypeService
             return false;
         }
 
-        // Check if another vessel type exists with same name and description
-        bool exists = await _vesselTypeRepository.VesselTypeExists(id, updateVesselTypeDto.Name, updateVesselTypeDto.Description);
-        if (exists)
-        {
-            errorMessages.Add("Another vessel type with same name and description already exists");
-            return false;
-        }
-
-        try
-        {
-            // Update vessel type properties
+        try {
             vesselType.Update(
                 VesselTypeName.Create(updateVesselTypeDto.Name),
                 VesselTypeDescription.Create(updateVesselTypeDto.Description),
@@ -133,10 +130,5 @@ public class VesselTypeService : IVesselTypeService
             errorMessages.Add("An error occurred while updating the vessel type");
             return false;
         }
-    }
-
-    public async Task<bool> VesselTypeExists(string name, string description)
-    {
-        return await _vesselTypeRepository.VesselTypeExists(name, description);
     }
 }

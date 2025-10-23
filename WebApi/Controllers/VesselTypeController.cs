@@ -77,16 +77,4 @@ public class VesselTypeController(IVesselTypeService vesselTypeService) : Contro
 
         return NoContent();
     }
-
-    [HttpGet("exists")]
-    public async Task<ActionResult<bool>> VesselTypeExists([FromQuery] string name, [FromQuery] string description)
-    {
-        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(description))
-        {
-            return BadRequest("Name and description are required");
-        }
-
-        var exists = await vesselTypeService.VesselTypeExists(name, description);
-        return Ok(exists);
-    }
 }

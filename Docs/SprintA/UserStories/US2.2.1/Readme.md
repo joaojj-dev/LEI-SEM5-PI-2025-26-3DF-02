@@ -45,8 +45,6 @@ US 2.2.1 - As a Port Authority Officer, I want to create and update vessel types
 > (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=1198) <br>
 > **Answer:** Definitely, yes! <br> 
 
-// Dúvida: Dada a pergunta acima, para fazer update ao vessel type devo perguntar o id ou o nome? tendo em conta que o nome seria o id do vessel type.
-
 ### 1.2 Acceptance Criteria:
 
 * **AC1:** Vessel types must include attributes such as name, description, capacity, and operational constraints (e.g.: maximum number of rows, bays, and tiers).
