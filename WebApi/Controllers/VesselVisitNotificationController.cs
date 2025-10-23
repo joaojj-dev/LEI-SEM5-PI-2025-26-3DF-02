@@ -1,5 +1,8 @@
-﻿using Application.DTOs.VesselVisitNotification;
+﻿using Application.DTO.Organization;
+using Application.DTOs.VesselVisitNotification;
 using Application.IService;
+using Application.Services.Organization;
+using Domain.Model.Organization;
 using Domain.Model.VesselVisitNotification;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,10 +13,12 @@ namespace WebApi.Controllers;
 public class VesselVisitNotificationController : ControllerBase
 {
     private readonly IVesselVisitNotificationService _service;
+    private readonly IOrganizationService _organizationService;
 
-    public VesselVisitNotificationController(IVesselVisitNotificationService service)
+    public VesselVisitNotificationController(IVesselVisitNotificationService service, IOrganizationService organizationService)
     {
         _service = service;
+        _organizationService = organizationService;
     }
 
     [HttpPost]
@@ -77,6 +82,23 @@ public class VesselVisitNotificationController : ControllerBase
     {
         var result = await _service.GetByRepresentativeId(representativeId);
         return Ok(result);
+    }
+    
+    [HttpGet("Organization/{OrganizationId}")]
+    public async Task<ActionResult<IEnumerable<VesselVisitNotificationResponseDTO>>> GetByOrganizationId(long OrganizationId)
+    {
+        OrganizationDTO? org = await _organizationService.GetById(OrganizationId);
+        if (org == null)
+            return NotFound();
+        List<String> orgVesselNotifications = new List<String>();
+        foreach (var representative in org.Representatives)
+        {
+            foreach (var notification in await _service.GetByRepresentativeId(representative.Id))
+            {
+                orgVesselNotifications.Add(notification.Status);
+            }
+        }
+        return Ok(orgVesselNotifications);
     }
 
     [HttpPatch("{id}/approve")]
