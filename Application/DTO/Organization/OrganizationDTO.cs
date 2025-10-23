@@ -17,7 +17,8 @@ namespace Application.DTO.Organization
         string LegalName,
         string AlternateName,
         string TaxNumber,
-        string IdSao
+        string IdSao,
+        List<CreateRepresentativeDTO> Representatives
     );
 
     public record UpdateOrganizationDTO(

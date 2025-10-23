@@ -16,7 +16,7 @@ public class OrganizationId
     // Constructor that receives a specific ID
     public OrganizationId(long id)
     {
-        if (id <= 0)
+        if (id < 0)
             throw new ArgumentException("OrganizationId must be a positive integer.", nameof(id));
         Value = id;
     }

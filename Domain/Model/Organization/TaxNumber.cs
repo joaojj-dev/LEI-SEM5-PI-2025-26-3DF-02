@@ -15,4 +15,17 @@ public class TaxNumber
         Num = num;
     }
     
+    public override bool Equals(object? obj)
+    {
+        if (obj is TaxNumber other)
+        {
+            return Num == other.Num;
+        }
+        return false;
+    }
+
+    public override int GetHashCode()
+    {
+        return Num.GetHashCode();
+    }
 }

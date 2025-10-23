@@ -1,6 +1,7 @@
 ﻿using Application.Services.Organization;
 using Microsoft.AspNetCore.Mvc;
 using Application.DTO.Organization;
+using Microsoft.IdentityModel.Tokens;
 
 namespace WebApi.Controllers;
 
@@ -26,10 +27,14 @@ public class OrganizationController(IOrganizationService service) : ControllerBa
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateOrganizationDTO dto)
     {
-        // Simple email format validation
         if (string.IsNullOrWhiteSpace(dto.LegalName) || string.IsNullOrWhiteSpace(dto.AlternateName))
         {
-            return BadRequest("Invalid email format.");
+            return BadRequest("LegalName and AlternateName are required.");
+        }
+        
+        if (dto.Representatives.IsNullOrEmpty())
+        {
+            return BadRequest("An organization must have at least one representative.");
         }
         try
         {
@@ -39,6 +44,12 @@ public class OrganizationController(IOrganizationService service) : ControllerBa
         catch (ArgumentException ex)
         {
             return BadRequest(ex.Message);
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException ex) 
+            when (ex.InnerException is Microsoft.Data.Sqlite.SqliteException sqliteEx 
+                  && sqliteEx.SqliteErrorCode == 19)
+        {
+            return Conflict("Organization Contains duplicate Information");
         }
     }
 

@@ -1,6 +1,7 @@
 ﻿using Domain.Model;
 using Domain.IRepository;
 using DataModel.Mapper;
+using DataModel.Model;
 using Domain.Model.Organization;
 using Microsoft.EntityFrameworkCore;
 
@@ -42,9 +43,9 @@ namespace DataModel.Repository
         public new Organization Add(Organization org)
         {
             var data = OrganizationMapper.ToDataModel(org);
-            _context.Organizations.Add(data);
+            var res = _context.Organizations.Add(data);
             _context.SaveChanges();
-            return OrganizationMapper.ToDomain(data);
+            return OrganizationMapper.ToDomain(res.Entity);
         }
         public void Update(Organization org)
         {

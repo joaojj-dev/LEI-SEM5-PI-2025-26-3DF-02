@@ -9,7 +9,7 @@ namespace DataModel.Mapper
         {
             return new Organization
             {
-                Id = new OrganizationId(org.Id),
+                Id = org.Id > 0 ? new OrganizationId(org.Id) : new OrganizationId(),
                 LegalName = org.LegalName,
                 AlternateName = org.AlternateName,
                 TaxNumber = org.TaxNumber,

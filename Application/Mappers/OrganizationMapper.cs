@@ -35,10 +35,13 @@ namespace Application.Mappers
         {
             return new Organization
             {
+                Id = new OrganizationId(),
                 LegalName = new LegalName(dto.LegalName),
                 AlternateName = new AlternateName(dto.AlternateName),
                 TaxNumber = new TaxNumber(dto.TaxNumber),
-                IdSao = new IdSAO(dto.IdSao)
+                IdSao = new IdSAO(dto.IdSao),
+                Representatives = dto.Representatives?.Select(RepresentativeMapper.ToDomain).ToList() ?? new List<Domain.Model.Representative.Representative>(),
+                Staff = new List<Domain.Model.Staff.Staff>()
             };
         }
 

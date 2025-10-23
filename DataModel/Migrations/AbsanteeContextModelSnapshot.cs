@@ -108,28 +108,25 @@ namespace DataModel.Migrations
 
                     b.Property<string>("AlternateName")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("TEXT");
+                        .HasColumnType("TEXT")
+                        .HasColumnName("AlternateName");
 
                     b.Property<string>("IdSao")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("TEXT");
+                        .HasColumnType("TEXT")
+                        .HasColumnName("IdSao");
 
                     b.Property<string>("LegalName")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("TEXT");
+                        .HasColumnType("TEXT")
+                        .HasColumnName("LegalName");
 
                     b.Property<string>("TaxNumber")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("TEXT");
+                        .HasColumnType("TEXT")
+                        .HasColumnName("TaxNumber");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("IdSao")
-                        .IsUnique();
 
                     b.HasIndex("TaxNumber")
                         .IsUnique();

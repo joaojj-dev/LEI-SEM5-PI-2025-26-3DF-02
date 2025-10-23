@@ -1,4 +1,5 @@
 using DataModel.Model.Representative;
+using Domain.Model.Organization;
 
 namespace DataModel.Repository;
 
@@ -83,43 +84,51 @@ public class AbsanteeContext : DbContext
 		modelBuilder.Entity<OrganizationDataModel>(entity =>
 		{
 			entity.HasKey(e => e.Id);
-
-
-			// Value converters for string-based value objects
-			entity.Property(e => e.LegalName)
-				.HasMaxLength(200)
-				.IsRequired()
-				.HasConversion(
-					v => v.Value,
-					v => new Domain.Model.Organization.LegalName(v)
-				);
-				
-			entity.Property(e => e.AlternateName)
-				.HasMaxLength(200)
-				.IsRequired()
-				.HasConversion(
-					v => v.Value,
-					v => new Domain.Model.Organization.AlternateName(v)
-				);
-				
+        
+			// Convert TaxNumber value object to string for database
 			entity.Property(e => e.TaxNumber)
-				.HasMaxLength(50)
-				.IsRequired()
 				.HasConversion(
 					v => v.Num,
-					v => new Domain.Model.Organization.TaxNumber(v)
-				);
-				
+					v => new TaxNumber(v))
+				.HasColumnName("TaxNumber")
+				.IsRequired();
+        
+			// Add unique constraint on the actual string value
+			entity.HasIndex(e => e.TaxNumber)
+				.IsUnique();
+        
+			// Convert LegalName value object
+			entity.Property(e => e.LegalName)
+				.HasConversion(
+					v => v.Value,
+					v => new LegalName(v))
+				.HasColumnName("LegalName")
+				.IsRequired();
+        
+			// Convert AlternateName value object
+			entity.Property(e => e.AlternateName)
+				.HasConversion(
+					v => v.Value,
+					v => new AlternateName(v))
+				.HasColumnName("AlternateName")
+				.IsRequired();
+        
+			// Convert IdSAO value object
 			entity.Property(e => e.IdSao)
-				.HasMaxLength(50)
-				.IsRequired()
 				.HasConversion(
 					v => v.Id,
-					v => new Domain.Model.Organization.IdSAO(v)
-				);
-
-			entity.HasIndex(e => e.TaxNumber).IsUnique();
-			entity.HasIndex(e => e.IdSao).IsUnique();
+					v => new IdSAO(v))
+				.HasColumnName("IdSao")
+				.IsRequired();
+        
+			// Configure relationships
+			entity.HasMany(e => e.Representatives)
+				.WithOne()
+				.HasForeignKey(r => r.OrganizationId);
+        
+			entity.HasMany(e => e.Staff)
+				.WithOne()
+				.HasForeignKey(s => s.OrganizationId);
 		});
 		
 		// Configuração para RepresentativeDataModel - AFTER Organization
