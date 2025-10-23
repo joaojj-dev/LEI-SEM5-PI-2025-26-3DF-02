@@ -83,14 +83,14 @@ public class PhysicalResourceController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult Create([FromBody] CreatePhysicalResourceDto dto)
+    public async Task<IActionResult> Create([FromBody] CreatePhysicalResourceDto dto)
     {
         try
         {
             if (dto == null)
                 return BadRequest("Request body cannot be null.");
 
-            var createdResource = _service.RegisterPhysicalResource(dto);
+            var createdResource = await _service.RegisterPhysicalResource(dto);
             return CreatedAtAction(nameof(GetByCode), new { code = createdResource.Code }, createdResource);
         }
         catch (ArgumentException ex)
@@ -108,15 +108,15 @@ public class PhysicalResourceController : ControllerBase
     }
 
     [HttpPut("{code}")]
-    public IActionResult Update(string code, [FromBody] UpdatePhysicalResourceDto dto)
+    public async Task<IActionResult> Update(string code, [FromBody] UpdatePhysicalResourceDto dto)
     {
         try
         {
             if (dto == null)
                 return BadRequest("Request body cannot be null.");
 
-            var updatedResource = _service.UpdatePhysicalResource(code, dto);
-            return Ok(updatedResource);
+            await _service.UpdatePhysicalResource(code, dto);
+            return NoContent();
         }
         catch (ArgumentException ex)
         {
@@ -137,8 +137,8 @@ public class PhysicalResourceController : ControllerBase
     {
         try
         {
-            var resource = _service.DeactivatePhysicalResource(code);
-            return Ok(resource);
+            _service.DeactivatePhysicalResource(code);
+            return NoContent();
         }
         catch (InvalidOperationException ex)
         {
@@ -155,8 +155,8 @@ public class PhysicalResourceController : ControllerBase
     {
         try
         {
-            var resource = _service.ReactivatePhysicalResource(code);
-            return Ok(resource);
+            _service.ReactivatePhysicalResource(code);
+            return NoContent();
         }
         catch (InvalidOperationException ex)
         {
@@ -173,8 +173,8 @@ public class PhysicalResourceController : ControllerBase
     {
         try
         {
-            var resource = _service.SetUnderMaintenance(code);
-            return Ok(resource);
+            _service.SetUnderMaintenance(code);
+            return NoContent();
         }
         catch (InvalidOperationException ex)
         {
@@ -186,4 +186,3 @@ public class PhysicalResourceController : ControllerBase
         }
     }
 }
-

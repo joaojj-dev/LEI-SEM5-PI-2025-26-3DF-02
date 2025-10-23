@@ -36,7 +36,16 @@ namespace DataModel.Repository
             var query = _context.Staff.AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(id))
-                query = query.Where(s => s.MecanographicNumber.Contains(id));
+            {
+                if (long.TryParse(id, out var numericId))
+                {
+                    query = query.Where(s => s.Id == numericId || s.MecanographicNumber.Contains(id));
+                }
+                else
+                {
+                    query = query.Where(s => s.MecanographicNumber.Contains(id));
+                }
+            }
 
             if (!string.IsNullOrWhiteSpace(name))
                 query = query.Where(s => s.ShortName.Contains(name));
@@ -45,7 +54,36 @@ namespace DataModel.Repository
                 query = query.Where(s => s.Status == (int)status.Value);
 
             if (!string.IsNullOrWhiteSpace(qualification))
-                query = query.Where(s => s.Qualifications.Contains(qualification));
+            {
+                if (long.TryParse(qualification, out var qualificationId))
+                {
+                    query = query.Where(s => 
+                        s.Qualifications == qualificationId.ToString() ||
+                        s.Qualifications.StartsWith(qualificationId + ",") ||
+                        s.Qualifications.EndsWith("," + qualificationId) ||
+                        s.Qualifications.Contains("," + qualificationId + ","));
+                }
+                else
+                {
+                    var matchingQualificationIds = _context.Qualifications
+                        .Where(q => q.Name.Contains(qualification))
+                        .Select(q => q.Id)
+                        .ToList();
+
+                    if (matchingQualificationIds.Any())
+                    {
+                        query = query.Where(s => matchingQualificationIds.Any(qId =>
+                            s.Qualifications == qId.ToString() ||
+                            s.Qualifications.StartsWith(qId + ",") ||
+                            s.Qualifications.EndsWith("," + qId) ||
+                            s.Qualifications.Contains("," + qId + ",")));
+                    }
+                    else
+                    {
+                        query = query.Where(s => false);
+                    }
+                }
+            }
 
             return query.Select(StaffMapper.ToDomain).ToList();
         }

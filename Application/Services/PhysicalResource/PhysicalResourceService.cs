@@ -1,5 +1,6 @@
 ﻿namespace Application.Services.PhysicalResource;
 
+using System.Linq;
 using Application.DTO.PhysicalResource;
 using Application.Mappers;
 using Domain.Factory;
@@ -12,18 +13,21 @@ public class PhysicalResourceService : IPhysicalResourceService
     private readonly IPhysicalResourceRepository _repository;
     private readonly IPhysicalResourceFactory _factory;
     private readonly PhysicalResourceMapper _mapper;
+    private readonly IQualificationRepository _qualificationRepository;
 
     public PhysicalResourceService(
         IPhysicalResourceRepository repository,
         IPhysicalResourceFactory factory,
-        PhysicalResourceMapper mapper)
+        PhysicalResourceMapper mapper,
+        IQualificationRepository qualificationRepository)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         _factory = factory ?? throw new ArgumentNullException(nameof(factory));
         _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
+        _qualificationRepository = qualificationRepository ?? throw new ArgumentNullException(nameof(qualificationRepository));
     }
 
-    public PhysicalResourceDto RegisterPhysicalResource(CreatePhysicalResourceDto dto)
+    public async Task<PhysicalResourceDto> RegisterPhysicalResource(CreatePhysicalResourceDto dto)
     {
         if (dto == null)
             throw new ArgumentNullException(nameof(dto));
@@ -33,7 +37,18 @@ public class PhysicalResourceService : IPhysicalResourceService
         if (existingResource != null)
             throw new InvalidOperationException($"A resource with code '{dto.Code}' already exists.");
 
-        // Create value objects
+        if (dto.QualificationRequirements != null && dto.QualificationRequirements.Any())
+        {
+            var allQualifications = await _qualificationRepository.GetAll();
+            var allQualificationIds = allQualifications.Select(q => q.Id.Value).ToList();
+            var invalidQualifications = dto.QualificationRequirements.Where(qId => !allQualificationIds.Contains(qId)).ToList();
+            
+            if (invalidQualifications.Any())
+            {
+                throw new ArgumentException($"The following qualification IDs do not exist: {string.Join(", ", invalidQualifications)}");
+            }
+        }
+
         var code = new ResourceCode(dto.Code);
         var description = new ResourceDescription(dto.Description);
         var kind = Enum.Parse<ResourceKind>(dto.Kind);
@@ -61,7 +76,7 @@ public class PhysicalResourceService : IPhysicalResourceService
         return _mapper.ToDto(addedResource);
     }
 
-    public PhysicalResourceDto UpdatePhysicalResource(string code, UpdatePhysicalResourceDto dto)
+    public async Task<PhysicalResourceDto> UpdatePhysicalResource(string code, UpdatePhysicalResourceDto dto)
     {
         if (string.IsNullOrWhiteSpace(code))
             throw new ArgumentException("Code cannot be null or empty.", nameof(code));
@@ -73,7 +88,18 @@ public class PhysicalResourceService : IPhysicalResourceService
         if (resource == null)
             throw new InvalidOperationException($"Resource with code '{code}' not found.");
 
-        // Update resource details
+        if (dto.QualificationRequirements != null && dto.QualificationRequirements.Any())
+        {
+            var allQualifications = await _qualificationRepository.GetAll();
+            var allQualificationIds = allQualifications.Select(q => q.Id.Value).ToList();
+            var invalidQualifications = dto.QualificationRequirements.Where(qId => !allQualificationIds.Contains(qId)).ToList();
+            
+            if (invalidQualifications.Any())
+            {
+                throw new ArgumentException($"The following qualification IDs do not exist: {string.Join(", ", invalidQualifications)}");
+            }
+        }
+
         var description = new ResourceDescription(dto.Description);
         var operationalCapacity = new OperationalCapacity(dto.OperationalCapacityValue, dto.OperationalCapacityUnit);
         var assignedArea = string.IsNullOrWhiteSpace(dto.AssignedArea) ? null : new AssignedArea(dto.AssignedArea);

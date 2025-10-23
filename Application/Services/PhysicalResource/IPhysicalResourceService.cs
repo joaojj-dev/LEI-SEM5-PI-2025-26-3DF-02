@@ -1,11 +1,11 @@
-﻿namespace Application.Services.PhysicalResource;
+﻿﻿namespace Application.Services.PhysicalResource;
 
 using Application.DTO.PhysicalResource;
 
 public interface IPhysicalResourceService
 {
-    PhysicalResourceDto RegisterPhysicalResource(CreatePhysicalResourceDto dto);
-    PhysicalResourceDto UpdatePhysicalResource(string code, UpdatePhysicalResourceDto dto);
+    Task<PhysicalResourceDto> RegisterPhysicalResource(CreatePhysicalResourceDto dto);
+    Task<PhysicalResourceDto> UpdatePhysicalResource(string code, UpdatePhysicalResourceDto dto);
     PhysicalResourceDto DeactivatePhysicalResource(string code);
     PhysicalResourceDto ReactivatePhysicalResource(string code);
     PhysicalResourceDto SetUnderMaintenance(string code);
