@@ -1,0 +1,125 @@
+@startuml
+allowmixing
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+
+title Class Diagram (CD) - US2.2.7 - Review and decide Vessel Visit Notifications
+
+package "Web API" as WebApi {
+  class VesselVisitNotificationController <<controller>> {
+    +Approve(int id, ApproveRequestDto req)
+    +Reject(int id, RejectRequestDto req)
+  }
+}
+
+package "Application" as App {
+  package "Services" as Services {
+    interface IVesselVisitNotificationService {
+      +ApproveNotification(int id, long officerId, int? temporaryDockId)
+      +RejectNotification(int id, long officerId, string reason)
+    }
+    class VesselVisitNotificationService {
+      +ApproveNotification(int id, long officerId, int? temporaryDockId)
+      +RejectNotification(int id, long officerId, string reason)
+    }
+
+    IVesselVisitNotificationService <|.. VesselVisitNotificationService
+  }
+
+  package "DTO" as DTO {
+    class ApproveRequestDto {
+      +long OfficerId
+      +int? TemporaryDockId
+    }
+    class RejectRequestDto {
+      +long OfficerId
+      +string Reason
+    }
+    class VesselVisitNotificationResponseDTO
+  }
+
+  package "Mappers" as Mappers {
+    class VesselVisitNotificationMapper
+  }
+}
+
+package "Domain" as Dom {
+  package "Models and Factories" as MF {
+    class VesselVisitNotification {
+      +VesselVisitNotificationId Id
+      +NotificationStatus Status
+      +Dock PreferredDock
+      +IReadOnlyList<DecisionLog> DecisionLogs
+      +Approve(long officerId, Dock? temporaryDock)
+      +Reject(long officerId, string reason)
+      +ReactivateAfterRejection()
+    }
+
+    class DecisionLog {
+      +long OfficerId
+      +DateTime Timestamp
+      +NotificationStatus Outcome
+      +string? Reason
+    }
+
+    class Dock {
+      +DockId Id
+      +string Name
+    }
+
+    class VesselVisitNotificationFactory
+    VesselVisitNotificationFactory ..> VesselVisitNotification : creates
+  }
+}
+
+package "Infrastructure" as Infra {
+  package "Repositories" as Repos {
+    interface IVesselVisitNotificationRepository
+    interface IDockRepository
+    class VesselVisitNotificationRepository
+
+    IVesselVisitNotificationRepository <|.. VesselVisitNotificationRepository
+  }
+  package "DataModel" as DataModel {
+    class VesselVisitNotificationDataModel {
+      +int Id
+      +int VesselId
+      +long RepresentativeId
+      +int PreferredDockId
+      +DateTime EstimatedArrival
+      +DateTime EstimatedDeparture
+      +string CargoManifestJson
+      +string? CrewListJson
+      +int Status
+      +string? DecisionLogsJson
+      +DateTime CreatedAt
+      +DateTime UpdatedAt
+    }
+  }
+  package "ORM (EF Core)" as ORM {
+    class VesselVisitNotificationEntityTypeConfiguration
+  }
+}
+
+database "Relational DB" as DB
+
+WebApi --> App : calls
+App --> Dom : uses
+Infra --> App : implements
+Infra --> Dom : uses
+Infra --> DB : persistency of data
+
+VesselVisitNotificationController --> IVesselVisitNotificationService : calls
+VesselVisitNotificationService --> IVesselVisitNotificationRepository : uses
+VesselVisitNotificationService --> IDockRepository : uses
+VesselVisitNotificationService --> VesselVisitNotification : manipulates
+VesselVisitNotificationService --> VesselVisitNotificationMapper : maps to/from
+VesselVisitNotificationRepository --> VesselVisitNotificationDataModel : persists/mapping
+VesselVisitNotificationEntityTypeConfiguration --> VesselVisitNotificationDataModel : configures
+VesselVisitNotificationDataModel --> DB : persisted in
+
+VesselVisitNotification --> DecisionLog : contains
+VesselVisitNotification --> Dock : references
+
+@enduml
