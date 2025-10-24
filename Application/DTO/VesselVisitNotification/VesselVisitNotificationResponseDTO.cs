@@ -14,4 +14,5 @@ public class VesselVisitNotificationResponseDTO
         public DateTime UpdatedAt { get; set; }
         public CargoManifestDto? CargoManifest { get; set; }
         public List<CrewMemberDto>? CrewList { get; set; }
+        public List<DecisionLogDto>? DecisionLogs { get; set; }
 }

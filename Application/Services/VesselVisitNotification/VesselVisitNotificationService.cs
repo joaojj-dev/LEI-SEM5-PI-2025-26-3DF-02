@@ -75,7 +75,9 @@ public class VesselVisitNotificationService : IVesselVisitNotificationService
         var notification = await _repository.GetById(new VesselVisitNotificationId(id));
         if (notification == null)
             return null;
-
+        
+        if (notification.Status == NotificationStatus.Rejected)
+            notification.ReactivateAfterRejection();
         if (dto.EstimatedArrival.HasValue)
             notification.UpdateEstimatedArrival(new EstimatedArrival(dto.EstimatedArrival.Value));
 
@@ -145,24 +147,24 @@ public class VesselVisitNotificationService : IVesselVisitNotificationService
         return notifications.Select(VesselVisitNotificationMapper.ToDto);
     }
 
-    public async Task<VesselVisitNotificationResponseDTO?> ApproveNotification(int id)
+    public async Task<VesselVisitNotificationResponseDTO?> ApproveNotification(int id, long officerId)
     {
         var notification = await _repository.GetById(new VesselVisitNotificationId(id));
         if (notification == null)
             return null;
 
-        notification.Approve();
+        notification.Approve(officerId);
         await _repository.Update(notification);
         return VesselVisitNotificationMapper.ToDto(notification);
     }
 
-    public async Task<VesselVisitNotificationResponseDTO?> RejectNotification(int id)
+    public async Task<VesselVisitNotificationResponseDTO?> RejectNotification(int id, long officerId, string reason)
     {
         var notification = await _repository.GetById(new VesselVisitNotificationId(id));
         if (notification == null)
             return null;
 
-        notification.Reject();
+        notification.Reject(officerId, reason);
         await _repository.Update(notification);
         return VesselVisitNotificationMapper.ToDto(notification);
     }

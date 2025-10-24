@@ -102,19 +102,32 @@ public class VesselVisitNotificationController : ControllerBase
     }
 
     [HttpPatch("{id}/approve")]
-    public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Approve(int id)
+    public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Approve(int id, [FromBody] ApproveRequestDto req)
     {
-        var result = await _service.ApproveNotification(id);
-        return result == null ? NotFound() : Ok(result);
+        try
+        {
+            var result = await _service.ApproveNotification(id, req.OfficerId);
+            return result == null ? NotFound() : Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
 
     [HttpPatch("{id}/reject")]
-    public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Reject(int id)
+    public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Reject(int id, [FromBody] RejectRequestDto req)
     {
-        var result = await _service.RejectNotification(id);
-        return result == null ? NotFound() : Ok(result);
+        try
+        {
+            var result = await _service.RejectNotification(id, req.OfficerId, req.Reason);
+            return result == null ? NotFound() : Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
-
     [HttpPatch("{id}/submit")]
     public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Submit(int id)
     {
@@ -156,4 +169,7 @@ public class VesselVisitNotificationController : ControllerBase
             return BadRequest(ex.Message);
         }
     }
+    public class ApproveRequestDto { public long OfficerId { get; set; } }
+
+    public class RejectRequestDto { public long OfficerId { get; set; } public string Reason { get; set; } = string.Empty; }
 }

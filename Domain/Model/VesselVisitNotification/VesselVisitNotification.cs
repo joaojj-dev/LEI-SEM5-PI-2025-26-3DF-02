@@ -1,211 +1,189 @@
-﻿﻿using RepresentativeEntity = Domain.Model.Representative.Representative;
+﻿// csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using VesselEntity = Domain.Model.Vessel.Vessel;
+using RepresentativeEntity = Domain.Model.Representative.Representative;
+using DockEntity = Domain.Model.Dock.Dock;
 
-namespace Domain.Model.VesselVisitNotification;
-
-// Aggregate root for vessel visit notification
-// Represents a notification submitted by a shipping agent for a vessel's visit to the port
-public class VesselVisitNotification
+namespace Domain.Model.VesselVisitNotification
 {
-    // Unique identifier for the notification
-    public VesselVisitNotificationId Id { get; private set; }
-    
-    // Reference to the vessel making the visit
-    public Vessel.Vessel Vessel { get; private set; }
-    
-    // Reference to the shipping agent representative submitting the notification
-    public RepresentativeEntity Representative { get; private set; }
-    
-    // Preferred dock for berthing (reference to Dock aggregate)
-    public Dock.Dock PreferredDock { get; private set; }
-    
-    // Estimated time of arrival at the port
-    public EstimatedArrival EstimatedArrival { get; private set; }
-    
-    // Estimated time of departure from the port
-    public EstimatedDeparture EstimatedDeparture { get; private set; }
-    
-    // Cargo manifest with containers to load/unload
-    public CargoManifest CargoManifest { get; private set; }
-    
-    // Optional crew list (required for security protocols when necessary)
-    public CrewList? CrewList { get; private set; }
-    
-    // Timestamp when notification was created
-    public DateTime CreatedAt { get; private set; }
-    
-    // Timestamp when notification was last updated
-    public DateTime UpdatedAt { get; private set; }
-    
-    // Status of the notification (Pending, Approved, Rejected)
-    public NotificationStatus Status { get; private set; }
-
-    // Constructor for creating a new vessel visit notification
-    public VesselVisitNotification(
-        VesselVisitNotificationId id,
-        Vessel.Vessel vessel,
-        RepresentativeEntity representative,
-        Dock.Dock preferredDock,
-        EstimatedArrival estimatedArrival,
-        EstimatedDeparture estimatedDeparture,
-        CargoManifest cargoManifest,
-        CrewList? crewList = null)
+    public class VesselVisitNotification
     {
-        // Validate estimated departure is after arrival
-        if (estimatedDeparture.Value <= estimatedArrival.Value)
-            throw new ArgumentException("Estimated departure must be after estimated arrival");
+        public VesselVisitNotificationId Id { get; private set; }
+        public VesselEntity Vessel { get; private set; }
+        public RepresentativeEntity Representative { get; private set; }
+        public DockEntity PreferredDock { get; private set; }
+        public EstimatedArrival EstimatedArrival { get; private set; }
+        public EstimatedDeparture EstimatedDeparture { get; private set; }
+        public CargoManifest CargoManifest { get; private set; }
+        public CrewList? CrewList { get; private set; }
+        public DateTime CreatedAt { get; private set; }
+        public DateTime UpdatedAt { get; private set; }
+        public NotificationStatus Status { get; private set; }
+        public IReadOnlyList<DecisionLog> DecisionLogs => _decisionLogs.AsReadOnly();
+        private List<DecisionLog> _decisionLogs = new();
 
-        Id = id;
-        Vessel = vessel;
-        Representative = representative;
-        PreferredDock = preferredDock;
-        EstimatedArrival = estimatedArrival;
-        EstimatedDeparture = estimatedDeparture;
-        CargoManifest = cargoManifest;
-        CrewList = crewList;
-        CreatedAt = DateTime.UtcNow;
-        UpdatedAt = DateTime.UtcNow;
-        Status = NotificationStatus.InProgress;
-    }
+        public VesselVisitNotification(
+            VesselVisitNotificationId id,
+            VesselEntity vessel,
+            RepresentativeEntity representative,
+            DockEntity preferredDock,
+            EstimatedArrival estimatedArrival,
+            EstimatedDeparture estimatedDeparture,
+            CargoManifest cargoManifest,
+            CrewList? crewList,
+            NotificationStatus status,
+            DateTime createdAt,
+            DateTime updatedAt,
+            IEnumerable<DecisionLog>? decisionLogs = null)
+        {
+            if (estimatedDeparture == null) throw new ArgumentNullException(nameof(estimatedDeparture));
+            if (estimatedArrival == null) throw new ArgumentNullException(nameof(estimatedArrival));
+            if (estimatedDeparture.Value <= estimatedArrival.Value)
+                throw new ArgumentException("Estimated departure must be after estimated arrival", nameof(estimatedDeparture));
 
-    // Constructor for reconstituting from database (preserves status and timestamps)
-    public VesselVisitNotification(
-        VesselVisitNotificationId id,
-        Vessel.Vessel vessel,
-        RepresentativeEntity representative,
-        Dock.Dock preferredDock,
-        EstimatedArrival estimatedArrival,
-        EstimatedDeparture estimatedDeparture,
-        CargoManifest cargoManifest,
-        CrewList? crewList,
-        NotificationStatus status,
-        DateTime createdAt,
-        DateTime updatedAt)
-    {
-        Id = id;
-        Vessel = vessel;
-        Representative = representative;
-        PreferredDock = preferredDock;
-        EstimatedArrival = estimatedArrival;
-        EstimatedDeparture = estimatedDeparture;
-        CargoManifest = cargoManifest;
-        CrewList = crewList;
-        Status = status;
-        CreatedAt = createdAt;
-        UpdatedAt = updatedAt;
-    }
+            Id = id;
+            Vessel = vessel;
+            Representative = representative;
+            PreferredDock = preferredDock;
+            EstimatedArrival = estimatedArrival;
+            EstimatedDeparture = estimatedDeparture;
+            CargoManifest = cargoManifest;
+            CrewList = crewList;
+            Status = status;
+            CreatedAt = createdAt;
+            UpdatedAt = updatedAt;
 
-    // Empty constructor for EF Core
-    private VesselVisitNotification() { }
+            _decisionLogs = decisionLogs != null ? decisionLogs.ToList() : new List<DecisionLog>();
+        }
 
-    // Updates the estimated arrival time
-    public void UpdateEstimatedArrival(EstimatedArrival newArrival)
-    {
-        // Ensure departure is still after arrival
-        if (EstimatedDeparture.Value <= newArrival.Value)
-            throw new ArgumentException("New arrival time must be before departure time");
+        // Reconstitution constructor (preserve status/timestamps) - kept for clarity
+        public VesselVisitNotification(
+            VesselVisitNotificationId id,
+            VesselEntity vessel,
+            RepresentativeEntity representative,
+            DockEntity preferredDock,
+            EstimatedArrival estimatedArrival,
+            EstimatedDeparture estimatedDeparture,
+            CargoManifest cargoManifest,
+            CrewList? crewList,
+            NotificationStatus status,
+            DateTime createdAt,
+            DateTime updatedAt)
+            : this(id, vessel, representative, preferredDock, estimatedArrival, estimatedDeparture, cargoManifest, crewList, status, createdAt, updatedAt, null)
+        {
+        }
 
-        EstimatedArrival = newArrival;
-        UpdatedAt = DateTime.UtcNow;
-    }
+        private VesselVisitNotification() { }
 
-    // Updates the estimated departure time
-    public void UpdateEstimatedDeparture(EstimatedDeparture newDeparture)
-    {
-        // Ensure departure is after arrival
-        if (newDeparture.Value <= EstimatedArrival.Value)
-            throw new ArgumentException("New departure time must be after arrival time");
+        public void UpdateEstimatedArrival(EstimatedArrival newArrival)
+        {
+            if (EstimatedDeparture.Value <= newArrival.Value)
+                throw new ArgumentException("New arrival time must be before departure time");
 
-        EstimatedDeparture = newDeparture;
-        UpdatedAt = DateTime.UtcNow;
-    }
+            EstimatedArrival = newArrival;
+            UpdatedAt = DateTime.UtcNow;
+        }
 
-    // Updates the cargo manifest
-    public void UpdateCargoManifest(CargoManifest newManifest)
-    {
-        CargoManifest = newManifest;
-        UpdatedAt = DateTime.UtcNow;
-    }
+        public void UpdateEstimatedDeparture(EstimatedDeparture newDeparture)
+        {
+            if (newDeparture.Value <= EstimatedArrival.Value)
+                throw new ArgumentException("New departure time must be after arrival time");
 
-    // Updates the crew list
-    public void UpdateCrewList(CrewList? newCrewList)
-    {
-        CrewList = newCrewList;
-        UpdatedAt = DateTime.UtcNow;
-    }
+            EstimatedDeparture = newDeparture;
+            UpdatedAt = DateTime.UtcNow;
+        }
 
-    // Approves the notification
-    public void Approve()
-    {
-        if (Status != NotificationStatus.Pending)
-            throw new InvalidOperationException($"Cannot approve notification with status {Status}");
+        public void UpdateCargoManifest(CargoManifest newManifest)
+        {
+            CargoManifest = newManifest;
+            UpdatedAt = DateTime.UtcNow;
+        }
 
-        Status = NotificationStatus.Approved;
-        UpdatedAt = DateTime.UtcNow;
-    }
+        public void UpdateCrewList(CrewList? newCrewList)
+        {
+            CrewList = newCrewList;
+            UpdatedAt = DateTime.UtcNow;
+        }
 
-    // Rejects the notification
-    public void Reject()
-    {
-        if (Status != NotificationStatus.Pending)
-            throw new InvalidOperationException($"Cannot reject notification with status {Status}");
+        public void Approve(long officerId)
+        {
+            if (Status != NotificationStatus.Pending)
+                throw new InvalidOperationException($"Cannot approve notification with status {Status}");
 
-        Status = NotificationStatus.Rejected;
-        UpdatedAt = DateTime.UtcNow;
-    }
-    
-    // Submitted state for approval
-    public void Submit()
-    {
-        if (Status != NotificationStatus.InProgress)
-            throw new InvalidOperationException($"Can only submit notifications with InProgress status");
-        
-        Status = NotificationStatus.Pending;
-        UpdatedAt = DateTime.UtcNow;
-    }
-    
-    // Withdraw VNN Request
-    public void Withdraw()
-    {
-        if (Status != NotificationStatus.InProgress)
-            throw new InvalidOperationException($"Can only withdraw notifications with InProgress status");
-        
-        Status = NotificationStatus.Withdrawn;
-        UpdatedAt = DateTime.UtcNow;
-    }
-    
-    // US 2.2.9 - Retomar notificação retirada
-    public void Resume()
-    {
-        if (Status != NotificationStatus.Withdrawn)
-            throw new InvalidOperationException($"Can only resume withdrawn notifications");
-        
-        Status = NotificationStatus.InProgress;
-        UpdatedAt = DateTime.UtcNow;
-    }
-    
-    // Check if VVN can be edited
-    public bool CanBeEdited()
-    {
-        return Status == NotificationStatus.InProgress;
-    }
-    
-    // Update Dock Preference
-    public void UpdatePreferredDock(Dock.Dock newDock)
-    {
-        if (!CanBeEdited())
-            throw new InvalidOperationException("Cannot edit notification that is not in progress");
-        
-        PreferredDock = newDock;
-        UpdatedAt = DateTime.UtcNow;
-    }
-    
-    // Update Vessel in VVN
-    public void UpdateVessel(Vessel.Vessel newVessel)
-    {
-        if (!CanBeEdited())
-            throw new InvalidOperationException("Cannot edit notification that is not in progress");
-        
-        Vessel = newVessel;
-        UpdatedAt = DateTime.UtcNow;
+            Status = NotificationStatus.Approved;
+            _decisionLogs.Add(new DecisionLog(officerId, NotificationStatus.Approved));
+            UpdatedAt = DateTime.UtcNow;
+        }
+
+        public void Reject(long officerId, string reason)
+        {
+            if (Status != NotificationStatus.Pending)
+                throw new InvalidOperationException($"Cannot reject notification with status {Status}");
+
+            Status = NotificationStatus.Rejected;
+            _decisionLogs.Add(new DecisionLog(officerId, NotificationStatus.Rejected, reason));
+            UpdatedAt = DateTime.UtcNow;
+        }
+
+        public void Submit()
+        {
+            if (Status != NotificationStatus.InProgress)
+                throw new InvalidOperationException($"Can only submit notifications with InProgress status");
+
+            Status = NotificationStatus.Pending;
+            UpdatedAt = DateTime.UtcNow;
+        }
+
+        public void Withdraw()
+        {
+            if (Status != NotificationStatus.InProgress)
+                throw new InvalidOperationException($"Can only withdraw notifications with InProgress status");
+
+            Status = NotificationStatus.Withdrawn;
+            UpdatedAt = DateTime.UtcNow;
+        }
+
+        public void Resume()
+        {
+            if (Status != NotificationStatus.Withdrawn)
+                throw new InvalidOperationException($"Can only resume withdrawn notifications");
+
+            Status = NotificationStatus.InProgress;
+            UpdatedAt = DateTime.UtcNow;
+        }
+
+        public bool CanBeEdited()
+        {
+            return Status == NotificationStatus.InProgress || Status == NotificationStatus.Rejected;
+        }
+
+        public void UpdatePreferredDock(DockEntity newDock)
+        {
+            if (!CanBeEdited())
+                throw new InvalidOperationException("Cannot edit notification that is not in progress or rejected");
+
+            PreferredDock = newDock;
+            UpdatedAt = DateTime.UtcNow;
+        }
+
+        public void UpdateVessel(VesselEntity newVessel)
+        {
+            if (!CanBeEdited())
+                throw new InvalidOperationException("Cannot edit notification that is not in progress");
+
+            Vessel = newVessel;
+            UpdatedAt = DateTime.UtcNow;
+        }
+
+        public void ReactivateAfterRejection()
+        {
+            if (Status != NotificationStatus.Rejected)
+                return;
+
+            Status = NotificationStatus.InProgress;
+            UpdatedAt = DateTime.UtcNow;
+        }
     }
 }

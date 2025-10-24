@@ -1,4 +1,6 @@
-﻿using Domain.Model.VesselVisitNotification;
+﻿// csharp
+using System;
+using Domain.Model.VesselVisitNotification;
 using Domain.Model.Representative;
 using Domain.Model.Dock;
 using Domain.Model.Vessel;
@@ -17,7 +19,8 @@ public class VesselVisitNotificationFactory : IVesselVisitNotificationFactory
         CrewList? crewList)
     {
         var id = new VesselVisitNotificationId(); // Auto-generated
-        
+        var now = DateTime.UtcNow;
+
         return new VesselVisitNotification(
             id,
             vessel,
@@ -26,7 +29,10 @@ public class VesselVisitNotificationFactory : IVesselVisitNotificationFactory
             estimatedArrival,
             estimatedDeparture,
             cargoManifest,
-            crewList
+            crewList,
+            NotificationStatus.InProgress,
+            now,
+            now
         );
     }
 }

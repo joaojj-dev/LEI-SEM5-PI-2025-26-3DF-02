@@ -205,5 +205,19 @@ public class AbsanteeContext : DbContext
 		// modelBuilder.Entity<Colaborator>()
         // 	.HasKey(c => c.Email);
 
+        modelBuilder.Entity<VesselVisitNotificationDataModel>(entity =>
+        {
+	        entity.ToTable("VesselVisitNotifications");
+	        entity.HasKey(e => e.Id);
+
+	        // cria uma coluna TEXT chamada DecisionLogsJson (shadow property)
+	        entity.Property<string>("DecisionLogsJson")
+		        .HasColumnName("DecisionLogsJson")
+		        .HasColumnType("TEXT")
+		        .IsRequired(false);
+
+	        // aqui pode mapear outras propriedades da entidade se necessário
+        });
 	}
+	
 }

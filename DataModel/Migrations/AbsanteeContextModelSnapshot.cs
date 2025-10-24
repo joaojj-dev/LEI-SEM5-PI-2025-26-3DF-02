@@ -427,6 +427,10 @@ namespace DataModel.Migrations
                     b.Property<string>("CrewListJson")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("DecisionLogsJson")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("DecisionLogsJson");
+
                     b.Property<DateTime>("EstimatedArrival")
                         .HasColumnType("TEXT");
 
@@ -450,7 +454,7 @@ namespace DataModel.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("VesselVisitNotifications");
+                    b.ToTable("VesselVisitNotifications", (string)null);
                 });
 
             modelBuilder.Entity("VesselDataModel", b =>

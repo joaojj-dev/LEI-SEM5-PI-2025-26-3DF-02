@@ -22,7 +22,18 @@ public static class VesselVisitNotificationMapper
             CreatedAt = notification.CreatedAt,
             UpdatedAt = notification.UpdatedAt,
             CargoManifest = ToCargoManifestDto(notification.CargoManifest),
-            CrewList = notification.CrewList?.Members.Select(ToCrewMemberDto).ToList()
+            CrewList = notification.CrewList?.Members.Select(ToCrewMemberDto).ToList(),
+            DecisionLogs = notification.DecisionLogs?.Select(ToDecisionLogDto).ToList()
+        };
+    }
+    private static DecisionLogDto ToDecisionLogDto(DecisionLog log)
+    {
+        return new DecisionLogDto
+        {
+            OfficerId = log.OfficerId,
+            Timestamp = log.Timestamp,
+            Outcome = log.Outcome.ToString(),
+            Reason = log.Reason
         };
     }
 

@@ -19,6 +19,7 @@ public class VesselVisitNotificationDataModel
     [Required]
     public long RepresentativeId { get; set; }
     
+    public string? DecisionLogsJson { get; set; }
     // Foreign key to Dock (preferred dock)
     [Required]
     public int PreferredDockId { get; set; }
