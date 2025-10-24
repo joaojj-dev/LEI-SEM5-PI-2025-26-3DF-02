@@ -1,5 +1,9 @@
-﻿namespace Domain.Tests;
+﻿// csharp
+// File: `Domain.Tests/VesselVisitNotificationTest.cs`
+namespace Domain.Tests;
 
+using System;
+using System.Collections.Generic;
 using Domain.Model.VesselVisitNotification;
 using Domain.Model.Vessel;
 using Domain.Model.VesselType;
@@ -7,6 +11,7 @@ using Domain.Model.Representative;
 using Domain.Model.Dock;
 using Domain.Model.Organization;
 using Domain.Model;
+using Xunit;
 
 public class VesselVisitNotificationTest
 {
@@ -90,6 +95,7 @@ public class VesselVisitNotificationTest
         var manifest = new CargoManifest(new List<Container>(), new List<Container> { container });
 
         // Act
+        var now = DateTime.UtcNow;
         var vvn = new VesselVisitNotification(
             new VesselVisitNotificationId(),
             vessel,
@@ -98,7 +104,10 @@ public class VesselVisitNotificationTest
             arrival,
             departure,
             manifest,
-            null
+            null,
+            NotificationStatus.InProgress,
+            now,
+            now
         );
 
         // Assert initial
@@ -106,11 +115,11 @@ public class VesselVisitNotificationTest
         Assert.Equal(NotificationStatus.InProgress, vvn.Status);
         Assert.True(vvn.CanBeEdited());
 
-        // Submit and approve
+        // Submit and approve (use officerId 1)
         vvn.Submit();
         Assert.Equal(NotificationStatus.Pending, vvn.Status);
 
-        vvn.Approve();
+        vvn.Approve(1);
         Assert.Equal(NotificationStatus.Approved, vvn.Status);
     }
 
@@ -134,20 +143,25 @@ public class VesselVisitNotificationTest
 
         var manifest = new CargoManifest(new List<Container>(), new List<Container> { container });
 
-        Assert.Throws<ArgumentException>(() => new VesselVisitNotification(
-            new VesselVisitNotificationId(),
-            vessel,
-            rep,
-            dock,
-            arrival,
-            departure,
-            manifest,
-            null
-        ));
+        Assert.Throws<ArgumentException>(() => {
+            var _ = new VesselVisitNotification(
+                new VesselVisitNotificationId(),
+                vessel,
+                rep,
+                dock,
+                arrival,
+                departure,
+                manifest,
+                null,
+                NotificationStatus.InProgress,
+                DateTime.UtcNow,
+                DateTime.UtcNow
+            );
+        });
     }
-    
+
     //US2.2.9
-    
+
     [Fact]
     public void WhenSubmitting_FromInProgress_ShouldChangeToPending()
     {
@@ -170,7 +184,8 @@ public class VesselVisitNotificationTest
 
         var vvn = new VesselVisitNotification(
             new VesselVisitNotificationId(),
-            vessel, rep, dock, arrival, departure, manifest, null
+            vessel, rep, dock, arrival, departure, manifest, null,
+            NotificationStatus.InProgress, DateTime.UtcNow, DateTime.UtcNow
         );
 
         // Act
@@ -202,7 +217,8 @@ public class VesselVisitNotificationTest
 
         var vvn = new VesselVisitNotification(
             new VesselVisitNotificationId(),
-            vessel, rep, dock, arrival, departure, manifest, null
+            vessel, rep, dock, arrival, departure, manifest, null,
+            NotificationStatus.InProgress, DateTime.UtcNow, DateTime.UtcNow
         );
 
         vvn.Submit();
@@ -234,7 +250,8 @@ public class VesselVisitNotificationTest
 
         var vvn = new VesselVisitNotification(
             new VesselVisitNotificationId(),
-            vessel, rep, dock, arrival, departure, manifest, null
+            vessel, rep, dock, arrival, departure, manifest, null,
+            NotificationStatus.InProgress, DateTime.UtcNow, DateTime.UtcNow
         );
 
         // Act
@@ -266,7 +283,8 @@ public class VesselVisitNotificationTest
 
         var vvn = new VesselVisitNotification(
             new VesselVisitNotificationId(),
-            vessel, rep, dock, arrival, departure, manifest, null
+            vessel, rep, dock, arrival, departure, manifest, null,
+            NotificationStatus.InProgress, DateTime.UtcNow, DateTime.UtcNow
         );
 
         vvn.Submit();
@@ -298,7 +316,8 @@ public class VesselVisitNotificationTest
 
         var vvn = new VesselVisitNotification(
             new VesselVisitNotificationId(),
-            vessel, rep, dock, arrival, departure, manifest, null
+            vessel, rep, dock, arrival, departure, manifest, null,
+            NotificationStatus.InProgress, DateTime.UtcNow, DateTime.UtcNow
         );
 
         vvn.Withdraw();
@@ -332,7 +351,8 @@ public class VesselVisitNotificationTest
 
         var vvn = new VesselVisitNotification(
             new VesselVisitNotificationId(),
-            vessel, rep, dock, arrival, departure, manifest, null
+            vessel, rep, dock, arrival, departure, manifest, null,
+            NotificationStatus.InProgress, DateTime.UtcNow, DateTime.UtcNow
         );
 
         // Act & Assert (status inicial é InProgress)
@@ -362,7 +382,8 @@ public class VesselVisitNotificationTest
 
         var vvn = new VesselVisitNotification(
             new VesselVisitNotificationId(),
-            vessel, rep, dock, arrival, departure, manifest, null
+            vessel, rep, dock, arrival, departure, manifest, null,
+            NotificationStatus.InProgress, DateTime.UtcNow, DateTime.UtcNow
         );
 
         var originalUpdatedAt = vvn.UpdatedAt;
