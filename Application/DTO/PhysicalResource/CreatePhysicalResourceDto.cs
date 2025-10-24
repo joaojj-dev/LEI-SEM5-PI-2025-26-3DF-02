@@ -1,4 +1,4 @@
-﻿﻿namespace Application.DTO.PhysicalResource;
+﻿namespace Application.DTO.PhysicalResource;
 
 public class CreatePhysicalResourceDto
 {
