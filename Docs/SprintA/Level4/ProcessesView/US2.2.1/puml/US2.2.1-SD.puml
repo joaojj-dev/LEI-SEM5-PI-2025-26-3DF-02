@@ -5,7 +5,7 @@ skinparam monochrome true
 skinparam packageStyle rectangle
 skinparam shadowing false
 
-title Sequence Diagram (SD) - US2.2.1 - Create and update vessel types (corrigido)
+title Sequence Diagram (SD) - US2.2.1 - Create and update vessel types
 
 autonumber
 

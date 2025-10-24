@@ -4,7 +4,7 @@ skinparam shadowing false
 skinparam linetype polyline
 skinparam classAttributeIconSize 0
 
-title Class Diagram (CD) - US2.2.6 - Manage Representatives
+title Class Diagram (CD) - US2.2.6 - Register and manage representatives
 
 package "Domain.Model.Organization" {
   class Organization {

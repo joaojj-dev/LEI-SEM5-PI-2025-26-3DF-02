@@ -40,10 +40,18 @@ US 2.2.1 - As a Port Authority Officer, I want to create and update vessel types
 > **Question:** When you state "Vessel types must include attributes such as name, description, capacity, and operational constraints (e.g.: maximum number of rows, bays, and tiers).", is the description something general and always the same for each vessel type ? Or is it unique to each record ? <br>
 > (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=1221) <br>
 > **Answer:** I'm not sure I understood the question. The "description" is the description of the vessel type being registered. A different vessel type has, naturally, a different description. But, this doesn't mean that descriptions of vessel types are unique. What is the doubt, here? <br>
- 
+
+> **Question:** I meant unique to each type. I.e. the description for a panamax vessel is always the same to all panamax vessels or can the vessels, being the same type, have different descriptions ? <br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=1221) <br>
+> **Answer:** You are mixing distinct things... Each Vessel Type has a name, description capacity, etc... (check US 2.2.1). Each Vessel has a IMO number, vessel name, operator/owner and is classified by a (vessel) type (check US 2.2.2). Several vessels may be classified by the same type. <br>
+
 > **Question:** As stated in a previous question to the client, your response to the question "Can there be more than one vessel type with the same name?" was "No! Names are unique". Does this mean we can use the name as a business identifier for the Vessel Type or is there another concept to identify it? <br>
 > (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=1198) <br>
 > **Answer:** Definitely, yes! <br> 
+
+> **Question:** Good afternoon, The 4 examples of vessel types (feeder, panamax, ...) that the system specification gives us are the only ones that our app is working with ? Or should we assume that, further ahead, more types can be introduced/created by the user through the app ? <br>
+> <https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=1337) <br>
+> **Answer:** The question is a bit pointless. Obviously, those vessel types are just examples... Notice that there is a US (US 2.2.1) that allows users to create any type of vessel they want, so they are not limited to these four examples. <br>
 
 ### 1.2 Acceptance Criteria:
 
@@ -73,14 +81,5 @@ US 2.2.1 - As a Port Authority Officer, I want to create and update vessel types
 
 ![Sequence Diagram](svg/US2.2.1-CD.svg)
 
-## 3.3 Tests
-
-```java
-
-```
-
-### Acceptance Criteria Tests
-
-![Test](Test.png)
 
 

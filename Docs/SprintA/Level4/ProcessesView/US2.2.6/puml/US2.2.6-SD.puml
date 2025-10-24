@@ -4,7 +4,7 @@ skinparam monochrome true
 skinparam packageStyle rectangle
 skinparam shadowing false
 
-title Sequence Diagram (SD) - US2.2.6 - Register and manage representative
+title Sequence Diagram (SD) - US2.2.6 - Register and manage representatives
 
 autonumber
 

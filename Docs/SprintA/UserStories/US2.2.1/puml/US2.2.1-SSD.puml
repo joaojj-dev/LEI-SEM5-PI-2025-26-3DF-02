@@ -32,7 +32,7 @@ alt if user choose create
 else if user choose update
 
 
-    System --> User : requests name/description of the vessel type to update
+    System --> User : requests the id of the vessel type to update
 
     User -> System : provides the requested data
 
