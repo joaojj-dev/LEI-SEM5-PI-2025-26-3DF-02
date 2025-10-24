@@ -1,0 +1,81 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - US2.2.7 - Review and decide Notifications (no dock selection)
+
+autonumber
+
+actor "Port Authority Officer" as PAO
+actor "Shipping Agent Representative" as REP
+participant "Backend" as BA
+database "SQLite Database" as DB
+
+activate PAO
+
+PAO -> BA : Request list of pending notifications
+activate BA
+
+BA -> DB : SELECT * FROM VesselVisitNotifications WHERE Status = Pending
+activate DB
+
+DB --> BA : Return pending records (DTOs)
+deactivate DB
+
+BA --> PAO : Present list of pending notifications
+deactivate BA
+
+PAO -> BA : Select notification {id} and choose "Approve" or "Reject"
+activate BA
+
+alt Approve
+    BA --> PAO : Request officerId (only)
+    deactivate BA
+
+    PAO -> BA : Send officerId
+    activate BA
+
+    BA -> DB : UPDATE VesselVisitNotifications SET Status = Approved, DecisionLogsJson = append(log{officerId,Approved,timestamp}) WHERE Id = {id}
+    activate DB
+
+    DB --> BA : Confirmation of decision log and status save
+    deactivate DB
+
+    BA --> PAO : Confirm approval recorded
+else Reject
+    BA --> PAO : Request reason for rejection
+    deactivate BA
+
+    PAO -> BA : Provide reason (reason) and officerId
+    activate BA
+
+    BA -> DB : UPDATE VesselVisitNotifications SET Status = Rejected, DecisionLogsJson = append(log{officerId,Rejected,reason,timestamp}) WHERE Id = {id}
+    activate DB
+
+    DB --> BA : Confirmation of decision log and status save
+    deactivate DB
+
+    BA --> PAO : Confirm rejection and show recorded reason
+end
+
+deactivate PAO
+
+alt Representative updates after rejection
+    activate REP
+
+    REP -> BA : Open rejected notification {id} and submit changes (e.g., manifest, times, preferred dock)
+    activate BA
+
+    BA -> DB : UPDATE VesselVisitNotifications SET <fields> = <values>, Status = InProgress, UpdatedAt = timestamp WHERE Id = {id}
+    activate DB
+
+    DB --> BA : Confirmation of saved changes
+    deactivate DB
+
+    BA --> REP : Confirm update and possible resubmission
+    deactivate BA
+
+    deactivate REP
+end
+
+@enduml
