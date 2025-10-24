@@ -1,0 +1,35 @@
+﻿@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - US2.2.7 - Review and Decide Vessel Visit Notifications
+
+autonumber
+
+actor "Port Authority Officer" as User
+participant ":System" as System
+
+User -> System : request list of pending Vessel Visit Notifications
+System --> User : return list of pending notifications
+
+User -> System : select a notification to review (notificationId)
+System --> User : display notification details (vessel, ETA/ETD, cargo, crew, preferred dock, status)
+
+User -> System : choose decision (approve | reject)
+
+alt Approve
+System -> System : validate data
+System -> System : update Status = Approved
+System -> System : add DecisionLog(officerId, Approved, timestamp)
+System -> System : update UpdatedAt
+
+else Reject
+System --> User : request rejection reason
+User -> System : provide reason and officerId
+System -> System : update Status = Rejected
+System -> System : add DecisionLog(officerId, Rejected, reason, timestamp)
+System -> System : update UpdatedAt
+end
+
+System --> User : confirm operation and return updated notification
+@enduml
