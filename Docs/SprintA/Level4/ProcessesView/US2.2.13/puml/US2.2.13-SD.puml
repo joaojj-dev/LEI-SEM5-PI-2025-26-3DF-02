@@ -1,0 +1,201 @@
+﻿@startuml US2.2.13-SD
+'https://plantuml.com/sequence-diagram
+
+autonumber
+
+title US2.2.13 - Sequence/System Diagram (Level 4)
+
+actor "Logistics Operator" as Operator
+participant ":QualificationController" as Controller
+participant ":QualificationService" as Service
+participant ":IQualificationRepository" as QualRepo
+participant ":IQualificationFactory" as Factory
+participant ":QualificationMapper" as Mapper
+participant ":AbsanteeContext" as DB
+
+== Register New Qualification ==
+
+Operator -> Controller : POST /api/qualification\n(CreateQualificationDto { code, name, description })
+activate Controller
+
+Controller -> Service : RegisterQualificationAsync(code, name, description)
+activate Service
+
+' Ensure business key uniqueness
+Service -> QualRepo : Search(code: code)
+activate QualRepo
+QualRepo -> DB : Qualifications.Where(q => q.Code == code).FirstOrDefaultAsync()
+activate DB
+DB --> QualRepo : existingDataModel/null
+deactivate DB
+QualRepo --> Service : existingDataModel
+deactivate QualRepo
+
+alt code exists
+    Service --> Controller : throw ArgumentException("Code already exists")
+    Controller --> Operator : 400 Bad Request (code exists)
+else code unique
+    Service -> Factory : NewQualification(new QualificationCode(code), new QualificationName(name), new QualificationDescription(description))
+    activate Factory
+    Factory --> Service : Qualification (domain)
+    deactivate Factory
+
+    Service -> QualRepo : Add(qualification)
+    activate QualRepo
+
+    QualRepo -> Mapper : ToDataModelForCreate(qualification)
+    activate Mapper
+    Mapper --> QualRepo : QualificationDataModel
+    deactivate Mapper
+
+    QualRepo -> DB : Qualifications.Add(dataModel)
+    activate DB
+    QualRepo -> DB : SaveChangesAsync()
+    DB --> QualRepo : Generated ID
+    deactivate DB
+
+    QualRepo --> Service : void
+    deactivate QualRepo
+
+    Service --> Controller : Qualification (domain)
+    deactivate Service
+
+    Controller -> Controller : Create Response Object
+    Controller --> Operator : 201 Created (qualificationId, confirmation)
+end
+
+deactivate Controller
+
+== Update Existing Qualification ==
+
+Operator -> Controller : PUT /api/qualification/{id}\n(UpdateQualificationDto { code, name, description })
+activate Controller
+
+Controller -> Service : UpdateQualificationAsync(id, code, name, description)
+activate Service
+
+Service -> QualRepo : GetById(new QualificationId(id))
+activate QualRepo
+QualRepo -> DB : Qualifications.FirstOrDefaultAsync(q => q.Id == id)
+activate DB
+DB --> QualRepo : existingDataModel/null
+deactivate DB
+QualRepo -> Mapper : ToDomainAsync(existingDataModel)
+activate Mapper
+Mapper --> QualRepo : Qualification (domain)
+deactivate Mapper
+QualRepo --> Service : Qualification
+deactivate QualRepo
+
+alt qualification not found
+    Service --> Controller : throw ArgumentException("Qualification not found")
+    Controller --> Operator : 404 Not Found
+else qualification found
+    note right of Service : Use domain update methods
+    Service -> Service : qualification.UpdateCode(new QualificationCode(code))
+    Service -> Service : qualification.UpdateName(new QualificationName(name))
+    Service -> Service : qualification.UpdateDescription(new QualificationDescription(description))
+
+    Service -> QualRepo : Update(qualification)
+    activate QualRepo
+
+    QualRepo -> DB : Qualifications.FirstOrDefaultAsync(q => q.Id == qualification.Id.Value)
+    activate DB
+    DB --> QualRepo : existingDataModel
+    deactivate DB
+
+    QualRepo -> Mapper : UpdateDataModel(existingDataModel, qualification)
+    activate Mapper
+    Mapper --> QualRepo : void
+    deactivate Mapper
+
+    QualRepo -> DB : SaveChangesAsync()
+    activate DB
+    DB --> QualRepo : void
+    deactivate DB
+
+    QualRepo --> Service : void
+    deactivate QualRepo
+
+    Service --> Controller : Qualification (domain)
+    Controller --> Operator : 200 OK (updatedQualification)
+end
+
+deactivate Service
+deactivate Controller
+
+== Search Qualifications ==
+
+Operator -> Controller : GET /api/qualification/search?code=X&name=Y
+activate Controller
+
+Controller -> Service : SearchQualificationsAsync(code, name)
+activate Service
+
+Service -> QualRepo : Search(code, name)
+activate QualRepo
+QualRepo -> DB : Qualifications.Where(...).ToListAsync()
+activate DB
+DB --> QualRepo : List<QualificationDataModel>
+deactivate DB
+
+loop for each dataModel
+    QualRepo -> Mapper : ToDomainAsync(dataModel)
+    activate Mapper
+    Mapper --> QualRepo : Qualification
+    deactivate Mapper
+end
+
+QualRepo --> Service : IEnumerable<Qualification>
+deactivate QualRepo
+Service --> Controller : IEnumerable<Qualification>
+deactivate Service
+
+Controller -> Controller : Create Response Objects
+Controller --> Operator : 200 OK (filteredQualifications)
+deactivate Controller
+
+== Delete Qualification ==
+
+Operator -> Controller : DELETE /api/qualification/{id}
+activate Controller
+
+Controller -> Service : DeleteQualificationAsync(id)
+activate Service
+
+Service -> QualRepo : GetById(new QualificationId(id))
+activate QualRepo
+QualRepo -> DB : Qualifications.FirstOrDefaultAsync(q => q.Id == id)
+activate DB
+DB --> QualRepo : existingDataModel/null
+deactivate DB
+
+alt not found
+    QualRepo --> Service : null
+    deactivate QualRepo
+    Service --> Controller : throw ArgumentException("Qualification not found")
+    Controller --> Operator : 404 Not Found
+else found
+    QualRepo -> Mapper : ToDomainAsync(existingDataModel)
+    activate Mapper
+    Mapper --> QualRepo : Qualification
+    deactivate Mapper
+
+    QualRepo -> QualRepo : Delete(qualification)
+    QualRepo -> DB : Qualifications.Remove(existingDataModel)
+    activate DB
+    QualRepo -> DB : SaveChangesAsync()
+    DB --> QualRepo : void
+    deactivate DB
+
+    QualRepo --> Service : void
+    deactivate QualRepo
+
+    Service --> Controller : true
+    Controller --> Operator : 200 OK (deleted)
+end
+
+deactivate Service
+deactivate Controller
+
+@enduml

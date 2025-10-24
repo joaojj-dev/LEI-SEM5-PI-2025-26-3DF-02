@@ -89,9 +89,12 @@ public static class VesselVisitNotificationMapper
 
     public static CrewList ToCrewListDomain(List<CrewMemberDto> dtos)
     {
+        // Ao criar o CitizenId, passamos também a nacionalidade indicada no DTO para
+        // tentar validar esse formato específico primeiro (evita exceptions de validators
+        // de países que não suportam certos formatos).
         var members = dtos.Select(dto => new CrewMember(
             dto.Name,
-            new CitizenId(dto.CitizenId),
+            new CitizenId(dto.CitizenId, dto.Nationality),
             new Nationality(dto.Nationality)
         )).ToList();
 

@@ -1,0 +1,211 @@
+﻿@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+
+title Class Diagram (CD) - US2.2.13 - Register and manage Qualifications
+
+package "WebApi.Controllers" {
+  class QualificationController {
+    - _qualificationService: IQualificationService
+    + QualificationController(qualificationService: IQualificationService)
+    + CreateQualification(dto: CreateQualificationDto): Task<IActionResult>
+    + UpdateQualification(id: int, dto: UpdateQualificationDto): Task<IActionResult>
+    + GetAllQualifications(): Task<ActionResult>
+    + GetQualificationById(id: int): Task<ActionResult>
+    + SearchQualifications(code?: string, name?: string): Task<ActionResult>
+    + DeleteQualification(id: int): Task<IActionResult>
+  }
+}
+
+package "Application.Services" {
+  interface IQualificationService {
+    +RegisterQualificationAsync(code: string, name: string, description?: string): Task<Qualification>
+    +UpdateQualificationAsync(id: int, code: string, name: string, description?: string): Task<Qualification>
+    +GetAllQualificationsAsync(): Task<IEnumerable<Qualification>>
+    +GetQualificationByIdAsync(id: int): Task<Qualification?>
+    +SearchQualificationsAsync(code?: string, name?: string): Task<IEnumerable<Qualification>>
+    +DeleteQualificationAsync(id: int): Task<bool>
+  }
+
+  class QualificationService {
+    - _qualificationRepository: IQualificationRepository
+    - _qualificationFactory: IQualificationFactory
+    + QualificationService(qualificationRepository: IQualificationRepository, qualificationFactory: IQualificationFactory)
+    + RegisterQualificationAsync(...): Task<Qualification>
+    + UpdateQualificationAsync(...): Task<Qualification>
+    + GetAllQualificationsAsync(): Task<IEnumerable<Qualification>>
+    + GetQualificationByIdAsync(id: int): Task<Qualification?>
+    + SearchQualificationsAsync(...): Task<IEnumerable<Qualification>>
+    + DeleteQualificationAsync(id: int): Task<bool>
+  }
+}
+
+package "Application.DTO.Qualification" {
+  class CreateQualificationDto {
+    +Code: string {private set}
+    +Name: string {private set}
+    +Description: string {private set}
+  }
+
+  class UpdateQualificationDto {
+    +Code: string {private set}
+    +Name: string {private set}
+    +Description: string {private set}
+  }
+
+  class QualificationDto {
+    +Id: int
+    +Code: string {private set}
+    +Name: string {private set}
+    +Description: string {private set}
+    +CreatedTime: DateTime
+    +UpdatedTime: DateTime
+  }
+}
+
+package "Domain.Model.Qualification" {
+  class Qualification <<aggregate root>> {
+    + Id: QualificationId {private set}
+    + Code: QualificationCode {private set}
+    + Name: QualificationName {private set}
+    + Description: QualificationDescription {private set}
+    + CreatedTime: QualificationCreatedTime {private set}
+    + UpdatedTime: QualificationUpdatedTime {private set}
+    --
+    + Qualification(id: QualificationId, code: QualificationCode, name: QualificationName, description: QualificationDescription)
+    --
+    + UpdateCode(code: QualificationCode): void
+    + UpdateName(name: QualificationName): void
+    + UpdateDescription(description: QualificationDescription): void
+  }
+
+  class QualificationId <<value object>> {
+    + Value: int {private set}
+    + QualificationId()
+    + QualificationId(id: int)
+  }
+
+  class QualificationCode <<value object>> {
+    + Value: string {private set}
+    + QualificationCode(code: string)
+  }
+
+  class QualificationName <<value object>> {
+    + Value: string {private set}
+    + QualificationName(name: string)
+  }
+
+  class QualificationDescription <<value object>> {
+    + Value: string {private set}
+    + QualificationDescription(description: string)
+  }
+
+  class QualificationCreatedTime <<value object>> {
+    + Value: DateTime {private set}
+    + QualificationCreatedTime(t: DateTime)
+  }
+
+  class QualificationUpdatedTime <<value object>> {
+    + Value: DateTime {private set}
+    + QualificationUpdatedTime(t: DateTime)
+  }
+}
+
+package "Domain.Factory" {
+  interface IQualificationFactory {
+    +NewQualification(code: QualificationCode, name: QualificationName, description: QualificationDescription): Qualification
+  }
+
+  class QualificationFactory {
+    + NewQualification(code: QualificationCode, name: QualificationName, description: QualificationDescription): Qualification
+  }
+}
+
+package "Domain.IRepository" {
+  interface IQualificationRepository {
+    + Add(qualification: Qualification): Task
+    + Update(qualification: Qualification): Task
+    + Delete(qualification: Qualification): Task
+    + GetById(id: QualificationId): Task<Qualification?>
+    + GetAll(): Task<IEnumerable<Qualification>>
+    + Search(code?: string, name?: string): Task<IEnumerable<Qualification>>
+  }
+}
+
+package "DataModel.Repository" {
+  class QualificationRepository {
+    - _context: AbsanteeContext
+    + QualificationRepository(context: AbsanteeContext)
+    + Add(qualification: Qualification): Task
+    + Update(qualification: Qualification): Task
+    + Delete(qualification: Qualification): Task
+    + GetById(id: QualificationId): Task<Qualification?>
+    + GetAll(): Task<IEnumerable<Qualification>>
+    + Search(code?: string, name?: string): Task<IEnumerable<Qualification>>
+  }
+}
+
+package "DataModel.Mapper" {
+  class QualificationMapper {
+    + {static} ToDataModelForCreate(qualification: Qualification): QualificationDataModel
+    + {static} UpdateDataModel(dataModel: QualificationDataModel, qualification: Qualification): void
+    + {static} ToDomainAsync(dataModel: QualificationDataModel): Task<Qualification>
+  }
+}
+
+package "DataModel.Model" {
+  class QualificationDataModel {
+    + int Id
+    + string Code
+    + string Name
+    + string Description
+    + DateTime CreatedTime
+    + DateTime UpdatedTime
+  }
+}
+
+package "Infrastructure.Persistence" {
+  class AbsanteeContext {
+    + DbSet<QualificationDataModel> Qualifications
+  }
+}
+
+' Relationships
+QualificationController --> IQualificationService : uses
+QualificationService ..|> IQualificationService : implements
+QualificationService --> IQualificationRepository : uses
+QualificationService --> IQualificationFactory : uses
+
+QualificationController --> CreateQualificationDto : uses
+QualificationController --> UpdateQualificationDto : uses
+QualificationController --> QualificationDto : returns
+
+Qualification *-- QualificationId : composition
+Qualification *-- QualificationCode : composition
+Qualification *-- QualificationName : composition
+Qualification *-- QualificationDescription : composition
+Qualification *-- QualificationCreatedTime : composition
+Qualification *-- QualificationUpdatedTime : composition
+
+QualificationFactory ..|> IQualificationFactory : implements
+QualificationFactory ..> Qualification : creates
+
+QualificationRepository ..|> IQualificationRepository : implements
+QualificationRepository --> QualificationMapper : uses
+
+IQualificationRepository --> Qualification : manages
+
+AbsanteeContext --> QualificationDataModel
+QualificationMapper --> Domain.Model.Qualification.Qualification
+QualificationMapper --> QualificationDataModel
+
+note right of QualificationCode
+- Code must be unique (business key)
+- Searchable and filterable by `code` and `name`
+- Must exist before assigning to staff/resources
+end note
+
+@enduml
+
