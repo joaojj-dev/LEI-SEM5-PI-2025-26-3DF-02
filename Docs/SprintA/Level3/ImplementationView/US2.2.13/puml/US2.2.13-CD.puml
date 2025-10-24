@@ -1,0 +1,73 @@
+@startuml US2.2.13-CD
+allowmixing
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+
+title Class Diagram (CD) - US2.2.13 - Simplified (Level 3)
+
+package "Web API" as WebApi {
+  class QualificationController <<controller>> {
+    + Create(dto: CreateQualificationDto)
+    + Update(id: int, dto: UpdateQualificationDto)
+    + GetById(id: int)
+    + GetAll()
+    + Search(code?: string, name?: string)
+  }
+}
+
+package "Application" as App {
+  package "Services" as Services {
+    interface IQualificationService
+    class QualificationService
+    IQualificationService <|.. QualificationService
+  }
+  package "DTO" as DTO {
+    class CreateQualificationDto
+    class UpdateQualificationDto
+    class QualificationDto
+  }
+}
+
+package "Domain" as Dom {
+  class Qualification <<aggregate root>> {
+    + Id: int
+    + Code: string
+    + Name: string
+    + Description: string
+    + CreatedAt: DateTime
+    + UpdatedAt: DateTime
+    + UpdateCode(...)
+    + UpdateName(...)
+    + UpdateDescription(...)
+  }
+}
+
+package "Infrastructure" as Infra {
+  package "Repositories" as Repos {
+    interface IQualificationRepository
+    class QualificationRepository
+    IQualificationRepository <|.. QualificationRepository
+  }
+  package "DataModel" as DataModel {
+    class QualificationDataModel
+  }
+}
+
+database "Relational DB" as DB
+
+' High-level relationships
+WebApi --> App : calls
+App --> Dom : uses
+Infra --> App : implements
+Infra --> Dom : maps
+Infra --> DB : persists
+
+' Detailed relationships
+QualificationController --> IQualificationService : calls
+QualificationService --> IQualificationRepository : uses
+QualificationService --> Qualification : manipulates
+QualificationRepository --> QualificationDataModel : persists/mapping
+QualificationDataModel --> DB : persisted in
+
+@enduml

@@ -155,47 +155,4 @@ Controller -> Controller : Create Response Objects
 Controller --> Operator : 200 OK (filteredQualifications)
 deactivate Controller
 
-== Delete Qualification ==
-
-Operator -> Controller : DELETE /api/qualification/{id}
-activate Controller
-
-Controller -> Service : DeleteQualificationAsync(id)
-activate Service
-
-Service -> QualRepo : GetById(new QualificationId(id))
-activate QualRepo
-QualRepo -> DB : Qualifications.FirstOrDefaultAsync(q => q.Id == id)
-activate DB
-DB --> QualRepo : existingDataModel/null
-deactivate DB
-
-alt not found
-    QualRepo --> Service : null
-    deactivate QualRepo
-    Service --> Controller : throw ArgumentException("Qualification not found")
-    Controller --> Operator : 404 Not Found
-else found
-    QualRepo -> Mapper : ToDomainAsync(existingDataModel)
-    activate Mapper
-    Mapper --> QualRepo : Qualification
-    deactivate Mapper
-
-    QualRepo -> QualRepo : Delete(qualification)
-    QualRepo -> DB : Qualifications.Remove(existingDataModel)
-    activate DB
-    QualRepo -> DB : SaveChangesAsync()
-    DB --> QualRepo : void
-    deactivate DB
-
-    QualRepo --> Service : void
-    deactivate QualRepo
-
-    Service --> Controller : true
-    Controller --> Operator : 200 OK (deleted)
-end
-
-deactivate Service
-deactivate Controller
-
 @enduml

@@ -1,0 +1,60 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US2.2.13 - Register and Manage Qualifications (Level 2)
+
+autonumber
+
+actor "Logistics Operator" as LO
+participant "Backend" as BA
+database "SQLite Database" as DB
+
+activate LO
+
+LO -> BA : asks to create/update/search qualifications
+activate BA
+BA --> LO : requests option (create / update / search)
+LO -> BA : choose option: create
+
+alt create
+    BA --> LO : requests qualification attributes (code, name, description)
+    LO -> BA : provides CreateQualificationDto (code, name, description)
+        BA -> BA : validate dto (code uniqueness, required fields)
+        BA -> DB : INSERT INTO Qualifications(...)
+            activate DB
+            DB --> BA : generated id
+            deactivate DB
+        BA --> LO : 201 Created (qualificationId)
+end
+
+alt update
+    BA --> LO : requests id of qualification to update
+    LO -> BA : provides id
+    BA --> LO : requests new attributes (code?, name?, description?)
+    LO -> BA : provides UpdateQualificationDto
+        BA -> BA : validate update (exists, business rules)
+        BA -> DB : UPDATE Qualifications SET ... WHERE id = ...
+            activate DB
+            DB --> BA : confirmation
+            deactivate DB
+        BA --> LO : 200 OK (updatedQualification)
+end
+
+alt search
+    BA --> LO : requests search parameters (code?, name?)
+    LO -> BA : provides filters
+        BA -> DB : SELECT * FROM Qualifications WHERE ...
+            activate DB
+            DB --> BA : rows
+            deactivate DB
+        BA --> LO : 200 OK (list of qualifications)
+end
+
+BA --> LO : display operation success / results
+deactivate BA
+
+deactivate LO
+
+@enduml

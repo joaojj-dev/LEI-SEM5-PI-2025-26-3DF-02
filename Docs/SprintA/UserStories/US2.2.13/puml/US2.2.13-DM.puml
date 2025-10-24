@@ -1,105 +1,57 @@
-﻿@startuml US2.2.8-DM
-'https://plantuml.com/class-diagram
+﻿@startuml
+hide methods
+left to right direction
+title Domain Model - US2.2.13 - Qualifications (excerpt)
 
-title US2.2.8 - Domain Model Excerpt (Vessel Visit Notification)
-
-package "VesselVisitNotification Aggregate" <<aggregate>> {
-    entity VesselVisitNotification <<aggregate root>> {
-        + Id: VesselVisitNotificationId <<readonly>>
-        + Vessel: Vessel <<reference>>
-        + Representative: Representative <<reference>>
-        + PreferredDock: Dock <<reference>>
-        + EstimatedArrival: EstimatedArrival <<readonly>>
-        + EstimatedDeparture: EstimatedDeparture <<readonly>>
-        + CargoManifest: CargoManifest <<readonly>>
-        + CrewList: CrewList? <<readonly>>
-        + Status: NotificationStatus <<readonly>>
-        + CreatedAt: DateTime <<readonly>>
-        + UpdatedAt: DateTime <<readonly>>
+package "Qualification Aggregate" <<aggregate root>> {
+    entity Qualification <<aggregate root>> {
+        + Id: QualificationId
+        + Code: QualificationCode
+        + Name: QualificationName
+        + Description: QualificationDescription
+        + CreatedAt: DateTime
+        + UpdatedAt: DateTime
         --
-        + VesselVisitNotification(...)
-        --
-        + UpdateEstimatedArrival(newArrival: EstimatedArrival): void
-        + UpdateEstimatedDeparture(newDeparture: EstimatedDeparture): void
-        + UpdateCargoManifest(newManifest: CargoManifest): void
-        + UpdateCrewList(newCrewList: CrewList?): void
-        + Submit(): void
-        + Approve(): void
-        + Reject(): void
-        + Withdraw(): void
-        + Resume(): void
+        + Qualification(id: QualificationId, code: QualificationCode, name: QualificationName, description: QualificationDescription)
+        + UpdateCode(code: QualificationCode)
+        + UpdateName(name: QualificationName)
+        + UpdateDescription(description: QualificationDescription)
     }
 
-    object VesselVisitNotificationId <<value object>> {
-        + Value: int
-        --
-        + VesselVisitNotificationId()
-        + VesselVisitNotificationId(id: int)
+    class QualificationId <<value>>
+    class QualificationCode <<value>>
+    class QualificationName <<value>>
+    class QualificationDescription <<value>>
+    class QualificationCreatedAt <<value>>
+    class QualificationUpdatedAt <<value>>
+
+    Qualification "1" -down-> "1" QualificationId : has >
+    Qualification "1" -down-> "1" QualificationCode : has >
+    Qualification "1" -down-> "1" QualificationName : has >
+    Qualification "1" -down-> "1" QualificationDescription : has >
+    Qualification "1" -down-> "1" QualificationCreatedAt : has >
+    Qualification "1" -down-> "1" QualificationUpdatedAt : has >
+}
+
+package "Related Entities / Usage" {
+    class StaffMember <<entity>> {
+        + Id: StaffId
+        + Name: string
+        + Qualifications: List<QualificationId>
     }
 
-    object EstimatedArrival <<value object>> {
-        + Value: DateTime
-        --
-        + EstimatedArrival(value: DateTime)
-    }
-
-    object EstimatedDeparture <<value object>> {
-        + Value: DateTime
-        --
-        + EstimatedDeparture(value: DateTime)
-    }
-
-    object CargoManifest <<value object>> {
-        + Containers: IReadOnlyList<Container> <<readonly>>
-        --
-        + CargoManifest(containers: IEnumerable<Container>)
-    }
-
-    object CrewList <<value object>> {
-        + CrewMembers: IReadOnlyList<CrewMember> <<readonly>>
-        --
-        + CrewList(members: IEnumerable<CrewMember>)
-    }
-
-    enum NotificationStatus {
-        InProgress
-        Pending
-        Approved
-        Rejected
-        Withdrawn
+    class Resource <<entity>> {
+        + Id: ResourceId
+        + Type: string
+        + RequiredQualifications: List<QualificationId>
     }
 }
 
-package "Referenced Aggregates / Entities" {
-    entity Vessel <<entity>> {
-        + Id: VesselId
-        + Name: string
-    }
+' Associations
+StaffMember --> Qualification : assignedQualifications *
+Resource --> Qualification : requiredQualifications *
 
-    entity Representative <<entity>> {
-        + Id: RepresentativeId
-        + Name: string
-    }
-
-    entity Dock <<aggregate root>> {
-        + Id: DockId
-        + Name: DockName
-    }
-}
-
-' Composition / references
-VesselVisitNotification *-- VesselVisitNotificationId : composed of
-VesselVisitNotification *-- EstimatedArrival : composed of
-VesselVisitNotification *-- EstimatedDeparture : composed of
-VesselVisitNotification *-- CargoManifest : composed of
-VesselVisitNotification *-- CrewList : composed of
-
-' References to external aggregates
-VesselVisitNotification --> Vessel : references
-VesselVisitNotification --> Representative : references
-VesselVisitNotification --> Dock : references
-
-note top: Aggregate root - encapsulates business rules for vessel visit notifications
-note bottom: Value objects are immutable; domain methods update state and timestamps
+note top: Each Qualification has a unique business code.
+note bottom: Qualifications must exist before being assigned to staff or resources.
 
 @enduml

@@ -1,64 +1,108 @@
-﻿# US2.2.8 - Create / Submit Vessel Visit Notification
+﻿# US2.2.13 - Register and manage qualifications
+=======================================
 
-## 1. Requisitos
+# 1. Requirements
 
-US2.2.8 - As a Shipping Agent Representative, I want to create/submit a Vessel Visit Notification, so that the vessel berthing and subsequent (un)loading operations at the port are scheduled and planned in space and timely manner.
+US2.2.13 - As a Logistics Operator, I want to register and manage qualifications (create, update), so that staff members and resources can be consistently associated with the correct skills and certifications required for port operations.
 
 ### Acceptance Criteria
 
-- A notification must reference a Vessel, a Representative and a preferred Dock.
-- The notification must contain estimated arrival and departure times, cargo manifest and optional crew list.
-- The notification supports lifecycle operations: create, update (while editable), submit (for approval), withdraw, resume, approve and reject.
+• Each qualification has a unique business code and a descriptive name.  
+• Qualifications must be searchable and filterable by code or name.  
+• A qualification must exist before it can be assigned to staff members or resources.  
 
-## 2. Analysis
+### 1.1 Specifications and feedback from client (examples)
 
-### 2.1 Excerpt from Domain Model (DM)
+> **Question:** Should the qualification `code` be constrained to a specific format?  
+> **Answer:** Use a short alphanumeric code (e.g., "STS-CRANE") but validation rules are simple: non-empty and unique.  
 
-![Domain Model](svg/US2.2.13-DM.svg)
+> **Question:** Can qualifications be deactivated instead of deleted?  
+> **Answer:** Deactivation is preferable to deletion for auditability—however, this US only requires create/update/search; lifecycle operations (deactivate/reactivate) may be added in later US.
 
-O excerto do Domain Model mostra o agregado `VesselVisitNotification` com os principais value objects e referências externas (Vessel, Representative, Dock). As operações de domínio principais (Submit, Approve, Reject, Withdraw, Resume) e métodos de atualização de campos estão expostos como métodos do agregado.
+# 2. Analysis
 
-### 2.2 Class Diagram (Level 3)
+## 2.1 Excerpt from Domain Model
 
-Para o diagrama de classes simplificado (Level 3) usar:
+![Domain Model](puml/US2.2.13-DM.puml)
 
-![Class Diagram - Level 3](../../Level3/ImplementationView/US2.2.8/svg/US2.2.8-CD.svg)
+The domain excerpt focuses on the `Qualification` aggregate with value objects for code, name and description and shows consumers (`StaffMember`, `Resource`). Qualifications are immutable value objects for their identity and the aggregate provides update methods.
 
-### 2.3 Sequence Diagram (Level 3)
+## 2.2 Class Diagram
 
-Para o diagrama de sequência detalhado (Level 3) usar:
+![Class Diagram](../../Level3/ImplementationView/US2.2.13/svg/US2.2.13-CD.svg)
 
-![Sequence Diagram - Level 3](../../Level3/ProcessesView/US2.2.8/svg/US2.2.8-SD.svg)
+The simplified Class Diagram (Level 3) shows the main layers involved:
+- Web API controller (`QualificationController`) exposing create/update/get/search endpoints
+- Application service (`IQualificationService` / `QualificationService`) implementing business rules (uniqueness of code)
+- Domain aggregate (`Qualification`) and value objects
+- Repository (`IQualificationRepository` / `QualificationRepository`) and DataModel
 
-### 2.4 System Sequence Diagram (Level 1 - SSD)
+> PUML: `Docs/SprintA/Level3/ImplementationView/US2.2.13/puml/US2.2.13-CD.puml`
 
-Visão simplificada do sistema (SSD - Level 1):
+## 2.3 Sequence Diagram (Level 3)
 
-![System Sequence Diagram - Level 1](../../Level1/ProcessesView/US2.2.8/svg/US2.2.8-SSD.svg)
+![Sequence Diagram - Level 3](../../Level3/ProcessesView/US2.2.13/svg/US2.2.13-SD.svg)
 
-## 3. Design
+> PUML: `Docs/SprintA/Level3/ProcessesView/US2.2.13/puml/US2.2.13-SD.puml`
 
-Resumo das camadas envolvidas:
+## 2.4 System Sequence Diagram (Level 1 - SSD)
 
-- Controller: `VesselVisitNotificationController` — expõe endpoints para criar, actualizar, submeter, retirar, retomar e gerir notificações.
-- Application: `IVesselVisitNotificationService` / `VesselVisitNotificationService` — orquestra validações, resoluções de referências, fabrico do agregado e persistência.
-- Domain: `VesselVisitNotification` (aggregate root) com value objects `EstimatedArrival`, `EstimatedDeparture`, `CargoManifest`, `CrewList` e enum `NotificationStatus`.
-- Infrastructure: `IVesselVisitNotificationRepository` / `VesselVisitNotificationRepository`, `VesselVisitNotificationMapper`, `VesselVisitNotificationDataModel` e `AbsanteeContext`.
+![System Sequence Diagram](../../Level1/ProcessesView/US2.2.13/svg/US2.2.13-SSD.svg)
 
-## 4. Endpoints (exemplos)
+> PUML: `Docs/SprintA/Level1/ProcessesView/US2.2.13/puml/US2.2.13-SSD.puml`
 
-- `POST /api/vesselvisitnotification` - Create notification
-- `PUT /api/vesselvisitnotification/{id}` - Update notification
-- `PATCH /api/vesselvisitnotification/{id}/submit` - Submit
-- `PATCH /api/vesselvisitnotification/{id}/withdraw` - Withdraw
-- `PATCH /api/vesselvisitnotification/{id}/resume` - Resume
-- `PATCH /api/vesselvisitnotification/{id}/approve` - Approve
-- `PATCH /api/vesselvisitnotification/{id}/reject` - Reject
-- `GET /api/vesselvisitnotification/{id}` - Get by id
-- `GET /api/vesselvisitnotification` - Get all
-- `GET /api/vesselvisitnotification/status/{status}` - Get by status
+# 3. Design
 
-## 5. Notes & Next Steps
+## 3.1 Sequence Diagram
 
-- Os ficheiros PUML estão disponíveis em `Docs/SprintA/Level3/ImplementationView/US2.2.8/puml/` e `Docs/SprintA/Level3/ProcessesView/US2.2.8/puml/` (CD e SD respetivamente) e o SSD em `Docs/SprintA/Level1/ProcessesView/US2.2.8/puml/`.
-- Se quiseres, posso gerar os SVGs correspondentes e colocá‑los nas respetivas pastas `svg/` com o mesmo nome do PUML (faço isso se confirmares que queres que eu gere aqui).
+![Sequence Diagram](../../Level3/ProcessesView/US2.2.13/svg/US2.2.13-SD.svg)
+
+Key flows:
+1. Register qualification: validate uniqueness of code, create aggregate, persist.  
+2. Update qualification: load aggregate, apply update methods, persist.  
+3. Search qualifications: query repository with filters (code/name) and return results.
+
+## 3.2 Class Diagram
+
+![Class Diagram](../../Level3/ImplementationView/US2.2.13/svg/US2.2.13-CD.svg)
+
+## 3.3 Implementation Details
+
+### 3.3.1 API Endpoints
+- `POST /api/qualification` - Create qualification  
+- `PUT /api/qualification/{id}` - Update qualification  
+- `GET /api/qualification` - Get all qualifications  
+- `GET /api/qualification/{id}` - Get qualification by id  
+- `GET /api/qualification/search?code=&name=` - Search qualifications
+
+### 3.3.2 Key Classes
+- `QualificationController` - handles HTTP requests  
+- `IQualificationService` / `QualificationService` - business logic (ensure unique code)  
+- `Qualification` - domain aggregate root  
+- `QualificationFactory` - creates domain objects  
+- `IQualificationRepository` / `QualificationRepository` - persistence  
+- `QualificationMapper` - map domain <-> data model
+
+### 3.3.3 Validation Rules
+- `code` must be non-empty and unique  
+- `name` must be non-empty  
+- Description is optional but limited in length (e.g., 512 chars)
+
+## 3.4 Tests
+
+### 3.4.1 Unit Tests
+- Value object validation tests (QualificationCode, QualificationName)  
+- Factory creation tests  
+- Service tests: uniqueness check, update flows  
+
+### 3.4.2 Integration Tests
+- API endpoint tests for create/update/search  
+- Repository persistence tests
+
+## 3.5 Database Schema (high-level)
+- `Qualifications` table with columns: Id, Code (unique), Name, Description, CreatedAt, UpdatedAt
+- Index on `Code` and `Name` to support search/filter operations
+
+# 4. Notes & Next Steps
+- The PUMLs for other levels are available in the `Docs/SprintA/Level*` folders referenced above.  
+- If you want, I can generate/update the SVGs from PUML files and place them in the corresponding `svg/` folders.

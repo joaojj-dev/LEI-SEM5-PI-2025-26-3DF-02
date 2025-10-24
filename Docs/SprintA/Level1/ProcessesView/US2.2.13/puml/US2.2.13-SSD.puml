@@ -1,0 +1,41 @@
+@startuml US2.2.13-SSD
+'https://plantuml.com/sequence-diagram
+
+autonumber
+
+title US2.2.13 - System Sequence Diagram
+
+actor "Logistics Operator" as LO
+participant ":System" as System
+
+== Create Qualification ==
+LO -> System : createQualification(dto)
+activate System
+System --> LO : qualificationCreated(id, createdAt, confirmationMessage)
+deactivate System
+
+== Update Qualification ==
+LO -> System : updateQualification(id, updateDto)
+activate System
+System --> LO : qualificationUpdated(id, updatedAt, confirmationMessage)
+deactivate System
+
+== Search Qualifications ==
+LO -> System : searchQualifications(code?, name?)
+activate System
+System --> LO : qualificationsList(list<QualificationDto>)
+deactivate System
+
+== Get Qualification Details ==
+LO -> System : getQualificationById(id)
+activate System
+System --> LO : qualificationDetails(QualificationDto)
+deactivate System
+
+== Get All Qualifications ==
+LO -> System : getAllQualifications()
+activate System
+System --> LO : allQualificationsList(list<QualificationDto>)
+deactivate System
+
+@enduml

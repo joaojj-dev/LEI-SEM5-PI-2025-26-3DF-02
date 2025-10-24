@@ -1,64 +1,115 @@
 # US2.2.8 - Create / Submit Vessel Visit Notification
+=======================================
 
-## 1. Requisitos
+# 1. Requirements
 
 US2.2.8 - As a Shipping Agent Representative, I want to create/submit a Vessel Visit Notification, so that the vessel berthing and subsequent (un)loading operations at the port are scheduled and planned in space and timely manner.
 
 ### Acceptance Criteria
 
-- A notification must reference a Vessel, a Representative and a preferred Dock.
-- The notification must contain estimated arrival and departure times, cargo manifest and optional crew list.
-- The notification supports lifecycle operations: create, update (while editable), submit (for approval), withdraw, resume, approve and reject.
+• A notification must reference a Vessel, a Representative and a preferred Dock.  
+• The notification must contain estimated arrival and departure times, cargo manifest and optional crew list.  
+• The notification supports lifecycle operations: create, update (while editable), submit (for approval), withdraw, resume, approve and reject.
 
-## 2. Analysis
+### 1.1 Specifications and feedback from client (examples)
 
-### 2.1 Excerpt from Domain Model (DM)
+> **Question:** What should be the minimal required fields for creating a Vessel Visit Notification?  
+> **Answer:** A reference to an existing Vessel, the Representative creating the notification, preferred Dock (optional) and estimated arrival/departure times. Cargo manifest and crew list are optional but recommended.
+
+> **Question:** Can a submitted notification be edited?  
+> **Answer:** No. Once submitted, the notification moves to a workflow state where only specific actions (withdraw, approve, reject) are allowed. Updates are only allowed while in an editable state.
+
+# 2. Analysis
+
+## 2.1 Excerpt from Domain Model
 
 ![Domain Model](svg/US2.2.8-DM.svg)
 
-O excerto do Domain Model mostra o agregado `VesselVisitNotification` com os principais value objects e referências externas (Vessel, Representative, Dock). As operações de domínio principais (Submit, Approve, Reject, Withdraw, Resume) e métodos de atualização de campos estão expostos como métodos do agregado.
+The domain excerpt shows the `VesselVisitNotification` aggregate with value objects for times, manifest and references to external aggregates (Vessel, Representative, Dock). It includes domain operations like Submit, Approve, Reject, Withdraw and Resume.
 
-### 2.2 Class Diagram (Level 3)
-
-Para o diagrama de classes simplificado (Level 3) usar:
+## 2.2 Class Diagram (Level 3)
 
 ![Class Diagram - Level 3](../../Level3/ImplementationView/US2.2.8/svg/US2.2.8-CD.svg)
 
-### 2.3 Sequence Diagram (Level 3)
+The simplified Class Diagram (Level 3) shows the main layers involved:
+- Web API controller (`VesselVisitNotificationController`) exposing create/update/submit/withdraw/resume/approve/reject endpoints  
+- Application service (`IVesselVisitNotificationService` / `VesselVisitNotificationService`) implementing business workflow rules  
+- Domain aggregate (`VesselVisitNotification`) and value objects  
+- Repository (`IVesselVisitNotificationRepository` / `VesselVisitNotificationRepository`) and DataModel
 
-Para o diagrama de sequência detalhado (Level 3) usar:
+> PUML: `Docs/SprintA/Level3/ImplementationView/US2.2.8/puml/US2.2.8-CD.puml`
+
+## 2.3 Sequence Diagram (Level 3)
 
 ![Sequence Diagram - Level 3](../../Level3/ProcessesView/US2.2.8/svg/US2.2.8-SD.svg)
 
-### 2.4 System Sequence Diagram (Level 1 - SSD)
+> PUML: `Docs/SprintA/Level3/ProcessesView/US2.2.8/puml/US2.2.8-SD.puml`
 
-Visão simplificada do sistema (SSD - Level 1):
+## 2.4 System Sequence Diagram (Level 1 - SSD)
 
-![System Sequence Diagram - Level 1](../../Level1/ProcessesView/US2.2.8/svg/US2.2.8-SSD.svg)
+![System Sequence Diagram](../../Level1/ProcessesView/US2.2.8/svg/US2.2.8-SSD.svg)
 
-## 3. Design
+> PUML: `Docs/SprintA/Level1/ProcessesView/US2.2.8/puml/US2.2.8-SSD.puml`
 
-Resumo das camadas envolvidas:
+# 3. Design
 
-- Controller: `VesselVisitNotificationController` — expõe endpoints para criar, actualizar, submeter, retirar, retomar e gerir notificações.
-- Application: `IVesselVisitNotificationService` / `VesselVisitNotificationService` — orquestra validações, resoluções de referências, fabrico do agregado e persistência.
-- Domain: `VesselVisitNotification` (aggregate root) com value objects `EstimatedArrival`, `EstimatedDeparture`, `CargoManifest`, `CrewList` e enum `NotificationStatus`.
-- Infrastructure: `IVesselVisitNotificationRepository` / `VesselVisitNotificationRepository`, `VesselVisitNotificationMapper`, `VesselVisitNotificationDataModel` e `AbsanteeContext`.
+## 3.1 Sequence Diagram
 
-## 4. Endpoints (exemplos)
+![Sequence Diagram](../../Level3/ProcessesView/US2.2.8/svg/US2.2.8-SD.svg)
 
-- `POST /api/vesselvisitnotification` - Create notification
-- `PUT /api/vesselvisitnotification/{id}` - Update notification
-- `PATCH /api/vesselvisitnotification/{id}/submit` - Submit
-- `PATCH /api/vesselvisitnotification/{id}/withdraw` - Withdraw
-- `PATCH /api/vesselvisitnotification/{id}/resume` - Resume
-- `PATCH /api/vesselvisitnotification/{id}/approve` - Approve
-- `PATCH /api/vesselvisitnotification/{id}/reject` - Reject
-- `GET /api/vesselvisitnotification/{id}` - Get by id
-- `GET /api/vesselvisitnotification` - Get all
+Key flows:
+1. Create notification: validate references (vessel, representative), create aggregate, persist.  
+2. Submit notification: change status to Pending and persist.  
+3. Approve/Reject: domain commands that change status accordingly.  
+4. Withdraw/Resume: allowed transitions for the notifier.
+
+## 3.2 Class Diagram
+
+![Class Diagram](../../Level3/ImplementationView/US2.2.8/svg/US2.2.8-CD.svg)
+
+## 3.3 Implementation Details
+
+### 3.3.1 API Endpoints
+- `POST /api/vesselvisitnotification` - Create notification  
+- `PUT /api/vesselvisitnotification/{id}` - Update notification (only when editable)  
+- `PATCH /api/vesselvisitnotification/{id}/submit` - Submit  
+- `PATCH /api/vesselvisitnotification/{id}/withdraw` - Withdraw  
+- `PATCH /api/vesselvisitnotification/{id}/resume` - Resume  
+- `PATCH /api/vesselvisitnotification/{id}/approve` - Approve  
+- `PATCH /api/vesselvisitnotification/{id}/reject` - Reject  
+- `GET /api/vesselvisitnotification/{id}` - Get by id  
+- `GET /api/vesselvisitnotification` - Get all  
 - `GET /api/vesselvisitnotification/status/{status}` - Get by status
 
-## 5. Notes & Next Steps
+### 3.3.2 Key Classes
+- `VesselVisitNotificationController` - handles HTTP requests  
+- `IVesselVisitNotificationService` / `VesselVisitNotificationService` - business workflow rules  
+- `VesselVisitNotification` - domain aggregate root  
+- `VesselVisitNotificationFactory` - creates domain objects  
+- `IVesselVisitNotificationRepository` / `VesselVisitNotificationRepository` - persistence  
+- `VesselVisitNotificationMapper` - map domain <-> data model
 
-- Os ficheiros PUML estão disponíveis em `Docs/SprintA/Level3/ImplementationView/US2.2.8/puml/` e `Docs/SprintA/Level3/ProcessesView/US2.2.8/puml/` (CD e SD respetivamente) e o SSD em `Docs/SprintA/Level1/ProcessesView/US2.2.8/puml/`.
-- Se quiseres, posso gerar os SVGs correspondentes e colocá‑los nas respetivas pastas `svg/` com o mesmo nome do PUML (faço isso se confirmares que queres que eu gere aqui).
+### 3.3.3 Validation Rules
+- Vessel, Representative (and preferred Dock if provided) must exist  
+- Estimated arrival < estimated departure  
+- Cargo manifest entries must reference known container types (if modeled)  
+- Once submitted, the notification is not editable until withdrawn or rejected
+
+## 3.4 Tests
+
+### 3.4.1 Unit Tests
+- Aggregate lifecycle tests (submit/approve/reject/withdraw/resume)  
+- Factory and value object validation tests  
+- Service tests for workflow transitions and validation
+
+### 3.4.2 Integration Tests
+- End-to-end API flows (create -> submit -> approve/reject)  
+- Persistence and mapping tests
+
+## 3.5 Database Schema (high-level)
+- `VesselVisitNotifications` table with columns: Id, VesselId, RepresentativeId, PreferredDockId, EstimatedArrival, EstimatedDeparture, CargoManifest (json/text), CrewList (json/text), Status, CreatedAt, UpdatedAt
+- Indexes on `VesselId`, `RepresentativeId` and `Status` to support queries
+
+# 4. Notes & Next Steps
+- The PUMLs for other levels are available in the `Docs/SprintA/Level*` folders referenced above.  
+- If you want, I can generate/update the SVGs from PUML files and place them in the corresponding `svg/` folders.

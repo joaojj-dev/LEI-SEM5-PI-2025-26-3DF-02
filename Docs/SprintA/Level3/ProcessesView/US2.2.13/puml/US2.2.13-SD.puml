@@ -1,0 +1,122 @@
+@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US2.2.13 - Register and Manage Qualifications (Level 3)
+
+autonumber
+
+actor "Logistics Operator" as LO
+participant "WebApiClient" as WAC
+participant "Application" as App
+participant "Domain" as Domain
+participant "DataModel" as Data
+database "SQLite Database" as DB
+
+activate LO
+
+LO -> WAC : asks to create/update/search qualifications
+activate WAC
+
+WAC --> LO : requests option (create / update / search)
+LO -> WAC : choose option
+
+alt if user choose create
+    WAC --> LO : requests qualification attributes (code, name, description)
+    LO -> WAC : provides CreateQualificationDto
+
+    WAC -> App : RegisterQualification(dto)
+    activate App
+        App -> App : validate dto (code uniqueness, required fields)
+
+        ' Create domain entity
+        App -> Domain : NewQualification(code, name, description)
+        activate Domain
+            Domain -> Domain : validate invariants (code non-empty, name non-empty)
+        Domain --> App : Qualification (domain)
+        deactivate Domain
+
+        ' Persist
+        App -> Data : persist new Qualification
+        activate Data
+            Data -> DB : INSERT INTO Qualifications(...)
+            activate DB
+            DB --> Data : generated id
+            deactivate DB
+        Data --> App : persisted
+        deactivate Data
+
+        App -> App : map to response DTO
+        App --> WAC : QualificationDto (201 Created)
+    deactivate App
+
+else if user choose update
+    WAC --> LO : requests id of qualification to update
+    LO -> WAC : provides id
+
+    WAC -> App : RequestQualificationById(id)
+    activate App
+        App -> Data : select Qualification by id
+        activate Data
+            Data -> DB : SELECT * FROM Qualifications WHERE id = ...
+            activate DB
+            DB --> Data : dataRow
+            deactivate DB
+        Data --> App : QualificationDataModel
+        deactivate Data
+
+        App -> Domain : ToDomain(dataModel)
+        activate Domain
+            Domain -> Domain : perform updates via Update methods
+        Domain --> App : updatedQualification
+        deactivate Domain
+
+        App -> Data : update Qualification
+        activate Data
+            Data -> DB : UPDATE Qualifications SET ... WHERE id = ...
+            activate DB
+            DB --> Data : confirmation
+            deactivate DB
+        Data --> App : updated
+        deactivate Data
+
+        App -> App : map to response DTO
+        App --> WAC : QualificationDto (200 OK)
+    deactivate App
+
+else if user choose search
+    WAC --> LO : requests search parameters (code?, name?)
+    LO -> WAC : provides search parameters
+
+    WAC -> App : SearchQualifications(code?, name?)
+    activate App
+        App -> Data : query Qualifications with filters
+        activate Data
+            Data -> DB : SELECT * FROM Qualifications WHERE ...
+            activate DB
+            DB --> Data : rows
+            deactivate DB
+        Data --> App : list of QualificationDataModel
+        deactivate Data
+
+        loop for each dataModel
+            App -> Domain : ToDomain(dataModel)
+            activate Domain
+                Domain -> Domain : map values
+            Domain --> App : Qualification
+            deactivate Domain
+        end
+
+        App -> App : map to response DTOs
+        App --> WAC : List<QualificationDto> (200 OK)
+    deactivate App
+end
+
+WAC --> LO : displays operation success / results
+deactivate WAC
+
+deactivate LO
+
+@enduml
