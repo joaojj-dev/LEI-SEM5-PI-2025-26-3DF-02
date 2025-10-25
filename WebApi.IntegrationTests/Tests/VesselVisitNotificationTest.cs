@@ -1,29 +1,30 @@
-﻿using System.Net;
+﻿// csharp
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using DataModel.Repository;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using WebApi.IntegrationTests.Helpers;
 using Xunit;
+using DataModel.Repository;
 
 namespace WebApi.IntegrationTests.Tests
 {
-    public class VesselVisitNotificationStateIntegrationTest
+    public class VesselVisitNotificationIntegrationTests
         : IClassFixture<IntegrationTestsWebApplicationFactory<Program>>
     {
         private readonly HttpClient _client;
         private readonly IntegrationTestsWebApplicationFactory<Program> _factory;
 
-        public VesselVisitNotificationStateIntegrationTest(IntegrationTestsWebApplicationFactory<Program> factory)
+        public VesselVisitNotificationIntegrationTests(IntegrationTestsWebApplicationFactory<Program> factory)
         {
             _factory = factory;
             _client = factory.CreateClient(new WebApplicationFactoryClientOptions
             {
                 AllowAutoRedirect = false
             });
-            
+
             InitializeDatabase();
         }
 
@@ -38,17 +39,11 @@ namespace WebApi.IntegrationTests.Tests
         [Fact]
         public async Task Submit_ShouldTransitionToPending()
         {
-            // Arrange
             var notificationId = await CreateInProgressNotificationAsync();
 
-            // Act
-            var response = await _client.PatchAsync(
-                $"/api/VesselVisitNotification/{notificationId}/submit",
-                null
-            );
+            var response = await _client.PatchAsync($"/api/VesselVisitNotification/{notificationId}/submit", null);
             var body = await response.Content.ReadAsStringAsync();
 
-            // Assert
             response.StatusCode.Should().Be(HttpStatusCode.OK, because: body);
             body.Should().Contain("Pending");
         }
@@ -56,19 +51,12 @@ namespace WebApi.IntegrationTests.Tests
         [Fact]
         public async Task Approve_ShouldTransitionToApproved()
         {
-            // Arrange
             var notificationId = await CreatePendingNotificationAsync();
-
             var approveRequest = new { officerId = 1 };
 
-            // Act
-            var response = await _client.PatchAsJsonAsync(
-                $"/api/VesselVisitNotification/{notificationId}/approve",
-                approveRequest
-            );
+            var response = await _client.PatchAsJsonAsync($"/api/VesselVisitNotification/{notificationId}/approve", approveRequest);
             var body = await response.Content.ReadAsStringAsync();
 
-            // Assert
             response.StatusCode.Should().Be(HttpStatusCode.OK, because: body);
             body.Should().Contain("Approved");
         }
@@ -76,19 +64,12 @@ namespace WebApi.IntegrationTests.Tests
         [Fact]
         public async Task Reject_ShouldTransitionToRejected()
         {
-            // Arrange
             var notificationId = await CreatePendingNotificationAsync();
-
             var rejectRequest = new { officerId = 1, reason = "Test rejection" };
 
-            // Act
-            var response = await _client.PatchAsJsonAsync(
-                $"/api/VesselVisitNotification/{notificationId}/reject",
-                rejectRequest
-            );
+            var response = await _client.PatchAsJsonAsync($"/api/VesselVisitNotification/{notificationId}/reject", rejectRequest);
             var body = await response.Content.ReadAsStringAsync();
 
-            // Assert
             response.StatusCode.Should().Be(HttpStatusCode.OK, because: body);
             body.Should().Contain("Rejected");
         }
@@ -96,17 +77,11 @@ namespace WebApi.IntegrationTests.Tests
         [Fact]
         public async Task Withdraw_ShouldTransitionToWithdrawn()
         {
-            // Arrange
             var notificationId = await CreateInProgressNotificationAsync();
 
-            // Act
-            var response = await _client.PatchAsync(
-                $"/api/VesselVisitNotification/{notificationId}/withdraw",
-                null
-            );
+            var response = await _client.PatchAsync($"/api/VesselVisitNotification/{notificationId}/withdraw", null);
             var body = await response.Content.ReadAsStringAsync();
 
-            // Assert
             response.StatusCode.Should().Be(HttpStatusCode.OK, because: body);
             body.Should().Contain("Withdrawn");
         }
@@ -114,18 +89,12 @@ namespace WebApi.IntegrationTests.Tests
         [Fact]
         public async Task Resume_ShouldTransitionToInProgress()
         {
-            // Arrange
             var notificationId = await CreateInProgressNotificationAsync();
             await _client.PatchAsync($"/api/VesselVisitNotification/{notificationId}/withdraw", null);
 
-            // Act
-            var response = await _client.PatchAsync(
-                $"/api/VesselVisitNotification/{notificationId}/resume",
-                null
-            );
+            var response = await _client.PatchAsync($"/api/VesselVisitNotification/{notificationId}/resume", null);
             var body = await response.Content.ReadAsStringAsync();
 
-            // Assert
             response.StatusCode.Should().Be(HttpStatusCode.OK, because: body);
             body.Should().Contain("InProgress");
         }
@@ -133,35 +102,80 @@ namespace WebApi.IntegrationTests.Tests
         [Fact]
         public async Task Submit_ShouldFailWhenNotInProgress()
         {
-            // Arrange
             var notificationId = await CreatePendingNotificationAsync();
 
-            // Act
-            var response = await _client.PatchAsync(
-                $"/api/VesselVisitNotification/{notificationId}/submit",
-                null
-            );
+            var response = await _client.PatchAsync($"/api/VesselVisitNotification/{notificationId}/submit", null);
 
-            // Assert
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }
 
         [Fact]
         public async Task GetById_ShouldReflectStateChange()
         {
-            // Arrange
             var notificationId = await CreateInProgressNotificationAsync();
-            
             await _client.PatchAsync($"/api/VesselVisitNotification/{notificationId}/submit", null);
 
-            // Act
             var response = await _client.GetAsync($"/api/VesselVisitNotification/{notificationId}");
             var body = await response.Content.ReadAsStringAsync();
 
-            // Assert
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             body.Should().Contain("Pending");
         }
+
+        // --- Novos testes que verificam DecisionLogs ---
+
+        [Fact]
+        public async Task Approve_ShouldSetApprovedAndAddDecisionLog()
+        {
+            var notificationId = await CreatePendingNotificationAsync();
+            var approveRequest = new { officerId = 42L };
+
+            var response = await _client.PatchAsJsonAsync($"/api/VesselVisitNotification/{notificationId}/approve", approveRequest);
+            var body = await response.Content.ReadAsStringAsync();
+
+            response.StatusCode.Should().Be(HttpStatusCode.OK, because: body);
+            body.Should().Contain("Approved");
+
+            using var doc = JsonDocument.Parse(body);
+            if (doc.RootElement.TryGetProperty("decisionLogs", out var logs) && logs.GetArrayLength() > 0)
+            {
+                var first = logs[0];
+                first.GetProperty("officerId").GetInt64().Should().Be(42);
+                first.GetProperty("outcome").GetString().Should().Be("Approved");
+            }
+            else
+            {
+                Assert.False(true, "DecisionLogs not present after approve");
+            }
+        }
+
+        [Fact]
+        public async Task Reject_ShouldSetRejectedAndAddDecisionLogWithReason()
+        {
+            var notificationId = await CreatePendingNotificationAsync();
+            var rejectRequest = new { officerId = 99L, reason = "Invalid papers" };
+
+            var response = await _client.PatchAsJsonAsync($"/api/VesselVisitNotification/{notificationId}/reject", rejectRequest);
+            var body = await response.Content.ReadAsStringAsync();
+
+            response.StatusCode.Should().Be(HttpStatusCode.OK, because: body);
+            body.Should().Contain("Rejected");
+
+            using var doc = JsonDocument.Parse(body);
+            if (doc.RootElement.TryGetProperty("decisionLogs", out var logs) && logs.GetArrayLength() > 0)
+            {
+                var first = logs[0];
+                first.GetProperty("officerId").GetInt64().Should().Be(99);
+                first.GetProperty("outcome").GetString().Should().Be("Rejected");
+                first.GetProperty("reason").GetString().Should().Be("Invalid papers");
+            }
+            else
+            {
+                Assert.False(true, "DecisionLogs not present after reject");
+            }
+        }
+
+        // --- Helpers ---
 
         private async Task<int> CreateInProgressNotificationAsync()
         {
@@ -171,7 +185,8 @@ namespace WebApi.IntegrationTests.Tests
         private async Task<int> CreatePendingNotificationAsync()
         {
             var id = await CreateInProgressNotificationAsync();
-            await _client.PatchAsync($"/api/VesselVisitNotification/{id}/submit", null);
+            var submitResp = await _client.PatchAsync($"/api/VesselVisitNotification/{id}/submit", null);
+            submitResp.EnsureSuccessStatusCode();
             return id;
         }
 
@@ -179,70 +194,70 @@ namespace WebApi.IntegrationTests.Tests
         {
             var dto = new
             {
-            vesselId = 1,
-            representativeId = 1,
-            preferredDockId = 1,
-            estimatedArrival = DateTime.UtcNow.AddDays(7).ToString("yyyy-MM-ddTHH:mm:ss"),
-            estimatedDeparture = DateTime.UtcNow.AddDays(10).ToString("yyyy-MM-ddTHH:mm:ss"),
-            cargoManifest = new
-            {
-                containersToUnload = new[]
+                vesselId = 1,
+                representativeId = 1,
+                preferredDockId = 1,
+                estimatedArrival = DateTime.UtcNow.AddDays(7).ToString("yyyy-MM-ddTHH:mm:ss"),
+                estimatedDeparture = DateTime.UtcNow.AddDays(10).ToString("yyyy-MM-ddTHH:mm:ss"),
+                cargoManifest = new
                 {
-                    new
+                    containersToUnload = new[]
                     {
-                        containerId = "CSQU3054383",
-                        type = "DRY",
-                        weightKg = 100,
-                        bay = 2,
-                        row = 3,
-                        tier = 1
+                        new
+                        {
+                            containerId = "CSQU3054383",
+                            type = "DRY",
+                            weightKg = 100,
+                            bay = 2,
+                            row = 3,
+                            tier = 1
+                        }
+                    },
+                    containersToLoad = new[]
+                    {
+                        new
+                        {
+                            containerId = "MSCU6639870",
+                            type = "DRY",
+                            weightKg = 100,
+                            bay = 2,
+                            row = 3,
+                            tier = 1
+                        }
                     }
                 },
-                containersToLoad = new[]
+                crewList = new[]
                 {
                     new
                     {
-                        containerId = "MSCU6639870",
-                        type = "DRY",
-                        weightKg = 100,
-                        bay = 2,
-                        row = 3,
-                        tier = 1
+                        name = "John Doe",
+                        citizenId = "314538732",
+                        nationality = "PORTUGAL"
                     }
                 }
-            },
-            crewList = new[]
+            };
+
+            System.Diagnostics.Debug.WriteLine("=== Sending POST request ===");
+            System.Diagnostics.Debug.WriteLine(JsonSerializer.Serialize(dto, new JsonSerializerOptions { WriteIndented = true }));
+
+            var response = await _client.PostAsJsonAsync("/api/VesselVisitNotification", dto);
+            var body = await response.Content.ReadAsStringAsync();
+
+            System.Diagnostics.Debug.WriteLine($"=== Response Status: {response.StatusCode} ===");
+            System.Diagnostics.Debug.WriteLine("=== Response Body ===");
+            System.Diagnostics.Debug.WriteLine(body);
+            System.Diagnostics.Debug.WriteLine("=== End Response ===");
+
+            if (!response.IsSuccessStatusCode)
             {
-                new
-                {
-                    name = "John Doe",
-                    citizenId = "314538732",
-                    nationality = "PORTUGAL"
-                }
+                throw new InvalidOperationException(
+                    $"Failed to create notification. Status: {response.StatusCode}, Body: {body}"
+                );
             }
-        };
 
-        System.Diagnostics.Debug.WriteLine("=== Sending POST request ===");
-        System.Diagnostics.Debug.WriteLine(JsonSerializer.Serialize(dto, new JsonSerializerOptions { WriteIndented = true }));
+            response.StatusCode.Should().Be(HttpStatusCode.Created, because: body);
 
-        var response = await _client.PostAsJsonAsync("/api/VesselVisitNotification", dto);
-        var body = await response.Content.ReadAsStringAsync();
-
-        System.Diagnostics.Debug.WriteLine($"=== Response Status: {response.StatusCode} ===");
-        System.Diagnostics.Debug.WriteLine($"=== Response Body ===");
-        System.Diagnostics.Debug.WriteLine(body);
-        System.Diagnostics.Debug.WriteLine("=== End Response ===");
-
-        if (!response.IsSuccessStatusCode)
-        {
-        throw new InvalidOperationException(
-            $"Failed to create notification. Status: {response.StatusCode}, Body: {body}"
-        );
-        }
-
-        response.StatusCode.Should().Be(HttpStatusCode.Created, because: body);
-
-        return ExtractIdFromResponse(body);
+            return ExtractIdFromResponse(body);
         }
 
         private int ExtractIdFromResponse(string body)
