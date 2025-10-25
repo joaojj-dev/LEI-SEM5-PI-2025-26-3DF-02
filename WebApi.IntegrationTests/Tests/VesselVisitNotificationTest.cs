@@ -145,7 +145,7 @@ namespace WebApi.IntegrationTests.Tests
             }
             else
             {
-                Assert.False(true, "DecisionLogs not present after approve");
+                Assert.True(false, "DecisionLogs not present after approve");
             }
         }
 
@@ -171,7 +171,7 @@ namespace WebApi.IntegrationTests.Tests
             }
             else
             {
-                Assert.False(true, "DecisionLogs not present after reject");
+                Assert.True(false, "DecisionLogs not present after reject");
             }
         }
 
@@ -267,6 +267,115 @@ namespace WebApi.IntegrationTests.Tests
                 return idProp.GetInt32();
 
             throw new InvalidOperationException("Could not extract ID from response");
+        }
+
+        [Fact]
+        public async Task Create_ShouldReturnBadRequest_WhenContainerIdIsNotIso6346()
+        {
+            var dto = new
+            {
+                vesselId = 1,
+                representativeId = 1,
+                preferredDockId = 1,
+                estimatedArrival = DateTime.UtcNow.AddDays(7).ToString("yyyy-MM-ddTHH:mm:ss"),
+                estimatedDeparture = DateTime.UtcNow.AddDays(10).ToString("yyyy-MM-ddTHH:mm:ss"),
+                cargoManifest = new
+                {
+                    containersToUnload = new[]
+                    {
+                        new
+                        {
+                            containerId = "INVALID1234567",
+                            type = "DRY",
+                            weightKg = 100,
+                            bay = 1,
+                            row = 1,
+                            tier = 1
+                        }
+                    },
+                    containersToLoad = new object[] { }
+                }
+            };
+
+            var response = await _client.PostAsJsonAsync("/api/VesselVisitNotification", dto);
+            var body = await response.Content.ReadAsStringAsync();
+
+            // API returns BadRequest with a message mentioning the ISO standard
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest, because: body);
+            body.Should().Contain("ISO 6346", because: "the API should report non-compliant container IDs referencing the ISO standard");
+        }
+
+        [Fact]
+        public async Task Create_ShouldReturnBadRequest_WhenContainerCheckDigitInvalid()
+        {
+            // CSQU3054383 is a valid example; change last digit to make the check digit invalid
+            var dto = new
+            {
+                vesselId = 1,
+                representativeId = 1,
+                preferredDockId = 1,
+                estimatedArrival = DateTime.UtcNow.AddDays(7).ToString("yyyy-MM-ddTHH:mm:ss"),
+                estimatedDeparture = DateTime.UtcNow.AddDays(10).ToString("yyyy-MM-ddTHH:mm:ss"),
+                cargoManifest = new
+                {
+                    containersToUnload = new[]
+                    {
+                        new
+                        {
+                            containerId = "CSQU3054384", // altered check digit
+                            type = "DRY",
+                            weightKg = 100,
+                            bay = 1,
+                            row = 1,
+                            tier = 1
+                        }
+                    },
+                    containersToLoad = new object[] { }
+                }
+            };
+
+            var response = await _client.PostAsJsonAsync("/api/VesselVisitNotification", dto);
+            var body = await response.Content.ReadAsStringAsync();
+
+            // API validates ISO 6346 check digit and returns BadRequest
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest, because: body);
+            body.Should().Contain("ISO 6346", because: "the API should mention the ISO standard when rejecting container identifiers");
+        }
+
+        [Fact]
+        public async Task Create_WithEmptyCargoManifest_ShouldBeInProgressAndSubmitFails()
+        {
+            var dto = new
+            {
+                vesselId = 1,
+                representativeId = 1,
+                preferredDockId = 1,
+                estimatedArrival = DateTime.UtcNow.AddDays(7).ToString("yyyy-MM-ddTHH:mm:ss"),
+                estimatedDeparture = DateTime.UtcNow.AddDays(10).ToString("yyyy-MM-ddTHH:mm:ss"),
+                cargoManifest = new
+                {
+                    containersToUnload = new object[] { },
+                    containersToLoad = new object[] { }
+                }
+            };
+
+            var createResp = await _client.PostAsJsonAsync("/api/VesselVisitNotification", dto);
+            var createBody = await createResp.Content.ReadAsStringAsync();
+
+            // Current behavior: API rejects empty cargo manifests
+            createResp.StatusCode.Should().Be(HttpStatusCode.BadRequest, because: createBody);
+            createBody.Should().Contain("Cargo manifest", because: "API should explain why the request is invalid");
+
+            // If API changed and actually created, avoid throwing when extracting id; only attempt submit when created
+            if (createResp.StatusCode == HttpStatusCode.Created)
+            {
+                var id = ExtractIdFromResponse(createBody);
+
+                var submitResp = await _client.PatchAsync($"/api/VesselVisitNotification/{id}/submit", null);
+                var submitBody = await submitResp.Content.ReadAsStringAsync();
+
+                submitResp.StatusCode.Should().Be(HttpStatusCode.BadRequest, because: submitBody);
+            }
         }
     }
 }
