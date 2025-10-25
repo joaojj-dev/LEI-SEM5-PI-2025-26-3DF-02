@@ -66,38 +66,6 @@ public static class Utilities
             throw;
         }
     }
-
-    /*public static void ReinitializeDbForTests(AbsanteeContext db)
-    {
-        db.VesselVisitNotifications.RemoveRange(db.VesselVisitNotifications);
-        db.Organizations.RemoveRange(db.Organizations);
-        db.Vessels.RemoveRange(db.Vessels);
-        db.VesselTypes.RemoveRange(db.VesselTypes);
-        db.Colaborators.RemoveRange(db.Colaborators);
-        db.Docks.RemoveRange(db.Docks);
-        db.StorageAreas.RemoveRange(db.StorageAreas);
-        InitializeDbForTests(db);
-    }*/
-    
-    /*public static void ReinitializeDbForTests(AbsanteeContext db)
-    {
-        // 1️⃣ Remover primeiro as entidades DEPENDENTES (com FK)
-        db.VesselVisitNotifications.RemoveRange(db.VesselVisitNotifications);
-        db.StorageAreas.RemoveRange(db.StorageAreas);
-        db.Vessels.RemoveRange(db.Vessels);  // ⬅️ Vessels ANTES de VesselTypes
-        
-        // 2️⃣ Depois as entidades REFERENCIADAS (sem dependentes)
-        db.VesselTypes.RemoveRange(db.VesselTypes);
-        db.Colaborators.RemoveRange(db.Colaborators);
-        db.Docks.RemoveRange(db.Docks);
-        db.Organizations.RemoveRange(db.Organizations);
-        
-        // 3️⃣ Salvar as remoções
-        db.SaveChanges();
-        
-        // 4️⃣ Repovoar
-        InitializeDbForTests(db);
-    }*/
     
     public static void ReinitializeDbForTests(AbsanteeContext db)
     {

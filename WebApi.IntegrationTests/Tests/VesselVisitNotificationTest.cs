@@ -38,10 +38,10 @@ namespace WebApi.IntegrationTests.Tests
         [Fact]
         public async Task Submit_ShouldTransitionToPending()
         {
-            // Arrange - cria em InProgress
+            // Arrange
             var notificationId = await CreateInProgressNotificationAsync();
 
-            // Act - submete para Pending
+            // Act
             var response = await _client.PatchAsync(
                 $"/api/VesselVisitNotification/{notificationId}/submit",
                 null
@@ -56,7 +56,7 @@ namespace WebApi.IntegrationTests.Tests
         [Fact]
         public async Task Approve_ShouldTransitionToApproved()
         {
-            // Arrange - cria e submete para Pending
+            // Arrange
             var notificationId = await CreatePendingNotificationAsync();
 
             var approveRequest = new { officerId = 1 };
@@ -114,7 +114,7 @@ namespace WebApi.IntegrationTests.Tests
         [Fact]
         public async Task Resume_ShouldTransitionToInProgress()
         {
-            // Arrange - criar, submeter e depois retirar
+            // Arrange
             var notificationId = await CreateInProgressNotificationAsync();
             await _client.PatchAsync($"/api/VesselVisitNotification/{notificationId}/withdraw", null);
 
@@ -133,10 +133,10 @@ namespace WebApi.IntegrationTests.Tests
         [Fact]
         public async Task Submit_ShouldFailWhenNotInProgress()
         {
-            // Arrange - criar já em Pending
+            // Arrange
             var notificationId = await CreatePendingNotificationAsync();
 
-            // Act - tentar submeter novamente
+            // Act
             var response = await _client.PatchAsync(
                 $"/api/VesselVisitNotification/{notificationId}/submit",
                 null
@@ -165,13 +165,11 @@ namespace WebApi.IntegrationTests.Tests
 
         private async Task<int> CreateInProgressNotificationAsync()
         {
-            // POST cria diretamente em InProgress (status default da factory)
             return await CreateNotificationAsync();
         }
 
         private async Task<int> CreatePendingNotificationAsync()
         {
-            // Cria InProgress e depois submete
             var id = await CreateInProgressNotificationAsync();
             await _client.PatchAsync($"/api/VesselVisitNotification/{id}/submit", null);
             return id;
