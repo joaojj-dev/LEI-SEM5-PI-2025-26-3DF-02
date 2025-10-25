@@ -1,4 +1,4 @@
-﻿﻿using Application.DTOs.VesselVisitNotification;
+﻿using Application.DTOs.VesselVisitNotification;
 using Application.IService;
 using Application.Mappers;
 using Domain.Factory;
@@ -78,11 +78,22 @@ public class VesselVisitNotificationService : IVesselVisitNotificationService
         
         if (notification.Status == NotificationStatus.Rejected)
             notification.ReactivateAfterRejection();
-        if (dto.EstimatedArrival.HasValue)
-            notification.UpdateEstimatedArrival(new EstimatedArrival(dto.EstimatedArrival.Value));
 
-        if (dto.EstimatedDeparture.HasValue)
-            notification.UpdateEstimatedDeparture(new EstimatedDeparture(dto.EstimatedDeparture.Value));
+        // If both arrival and departure are provided, update them together to validate against each other
+        if (dto.EstimatedArrival.HasValue && dto.EstimatedDeparture.HasValue)
+        {
+            var newArrival = new EstimatedArrival(dto.EstimatedArrival.Value);
+            var newDeparture = new EstimatedDeparture(dto.EstimatedDeparture.Value);
+            notification.UpdateEstimatedTimes(newArrival, newDeparture);
+        }
+        else
+        {
+            if (dto.EstimatedArrival.HasValue)
+                notification.UpdateEstimatedArrival(new EstimatedArrival(dto.EstimatedArrival.Value));
+
+            if (dto.EstimatedDeparture.HasValue)
+                notification.UpdateEstimatedDeparture(new EstimatedDeparture(dto.EstimatedDeparture.Value));
+        }
 
         if (dto.PreferredDockId.HasValue)
         {
