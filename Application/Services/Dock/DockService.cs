@@ -98,7 +98,7 @@ public class DockService : IDockService
 
         var dock = await _dockRepository.GetById(new DockId(id));
         if (dock == null)
-            throw new ArgumentException("Dock not found");
+            throw new KeyNotFoundException("Dock not found");
         
         // Use the Update method from Dock class which automatically updates the UpdatedTime
         dock.Update(

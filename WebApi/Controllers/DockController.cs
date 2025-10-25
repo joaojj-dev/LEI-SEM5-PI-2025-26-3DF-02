@@ -135,9 +135,14 @@ public class DockController : ControllerBase
             };
             return Ok(result);
         }
-        catch (ArgumentException)
+        catch (KeyNotFoundException)
         {
             return NotFound($"Dock with ID {id} not found");
+        }
+        catch (ArgumentException ex)
+        {
+            // Validation errors (e.g., invalid vessel type names) -> 400 Bad Request
+            return BadRequest(new { error = ex.Message });
         }
         catch (Exception ex)
         {
