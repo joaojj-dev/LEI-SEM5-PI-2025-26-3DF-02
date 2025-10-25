@@ -36,7 +36,7 @@ public class VesselController : ControllerBase
         var vessel = await _vesselService.CreateVessel(dto, errors);
         if (vessel == null)
             return BadRequest(errors);
-        return Ok(vessel);
+        return CreatedAtAction(nameof(GetById), new { id = vessel.Id }, vessel);
     }
 
     [HttpPut("{id}")]
@@ -48,4 +48,5 @@ public class VesselController : ControllerBase
             return BadRequest(errors);
         return NoContent();
     }
+    
 }

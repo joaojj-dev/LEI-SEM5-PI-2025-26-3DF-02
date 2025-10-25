@@ -1,9 +1,8 @@
 ﻿using Domain.Model;
+using Domain.Model.Organization;
+using Domain.Model.Representative;
 
 namespace Domain.Tests;
-
-using Domain.Model.Representative;
-using Domain.Model.Organization;
 
 public class RepresentativeTest
 {
@@ -21,7 +20,6 @@ public class RepresentativeTest
         long organizationId,
         bool isActive)
     {
-        // Act
         var representative = new Representative(
             new RepresentativeId(id),
             new Name(name),
@@ -33,7 +31,6 @@ public class RepresentativeTest
             new State(isActive)
         );
 
-        // Assert
         Assert.NotNull(representative);
         Assert.Equal(name, representative.Name.Value);
         Assert.Equal(citizenId, representative.CitizenId.Value);
@@ -50,24 +47,14 @@ public class RepresentativeTest
     [InlineData(null)]
     public void WhenPassingInvalidName_ThenThrowsException(string name)
     {
-        // Assert
-        Assert.Throws<ArgumentException>(() =>
-            // Act
-            new Name(name)
-        );
+        Assert.Throws<ArgumentException>(() => new Name(name));
     }
 
     [Fact]
     public void WhenPassingNameTooLong_ThenThrowsException()
     {
-        // Arrange
-        var longName = new string('A', 201); // 201 caracteres
-
-        // Assert
-        Assert.Throws<ArgumentException>(() =>
-            // Act
-            new Name(longName)
-        );
+        var longName = new string('A', 201);
+        Assert.Throws<ArgumentException>(() => new Name(longName));
     }
 
     [Theory]
@@ -76,24 +63,14 @@ public class RepresentativeTest
     [InlineData(null)]
     public void WhenPassingInvalidCitizenId_ThenThrowsException(string citizenId)
     {
-        // Assert
-        Assert.Throws<ArgumentException>(() =>
-            // Act
-            new CitizenId(citizenId)
-        );
+        Assert.Throws<ArgumentException>(() => new CitizenId(citizenId));
     }
 
     [Fact]
     public void WhenPassingCitizenIdTooLong_ThenThrowsException()
     {
-        // Arrange
-        var longCitizenId = new string('1', 51); // 51 caracteres
-
-        // Assert
-        Assert.Throws<ArgumentException>(() =>
-            // Act
-            new CitizenId(longCitizenId)
-        );
+        var longCitizenId = new string('1', 51);
+        Assert.Throws<ArgumentException>(() => new CitizenId(longCitizenId));
     }
 
     [Theory]
@@ -102,24 +79,14 @@ public class RepresentativeTest
     [InlineData(null)]
     public void WhenPassingInvalidNationality_ThenThrowsException(string nationality)
     {
-        // Assert
-        Assert.Throws<ArgumentException>(() =>
-            // Act
-            new Nationality(nationality)
-        );
+        Assert.Throws<ArgumentException>(() => new Nationality(nationality));
     }
 
     [Fact]
     public void WhenPassingNationalityTooLong_ThenThrowsException()
     {
-        // Arrange
-        var longNationality = new string('A', 101); // 101 caracteres
-
-        // Assert
-        Assert.Throws<ArgumentException>(() =>
-            // Act
-            new Nationality(longNationality)
-        );
+        var longNationality = new string('A', 101);
+        Assert.Throws<ArgumentException>(() => new Nationality(longNationality));
     }
 
     [Theory]
@@ -128,11 +95,7 @@ public class RepresentativeTest
     [InlineData(null)]
     public void WhenPassingInvalidEmail_ThenThrowsException(string email)
     {
-        // Assert
-        Assert.Throws<ArgumentException>(() =>
-            // Act
-            new Email(email)
-        );
+        Assert.Throws<ArgumentException>(() => new Email(email));
     }
 
     [Theory]
@@ -143,24 +106,14 @@ public class RepresentativeTest
     [InlineData("spaces in@email.com")]
     public void WhenPassingInvalidEmailFormat_ThenThrowsException(string email)
     {
-        // Assert
-        Assert.Throws<ArgumentException>(() =>
-            // Act
-            new Email(email)
-        );
+        Assert.Throws<ArgumentException>(() => new Email(email));
     }
 
     [Fact]
     public void WhenPassingEmailTooLong_ThenThrowsException()
     {
-        // Arrange
-        var longEmail = new string('a', 191) + "@email.com"; // 191 + 10 = 201 caracteres
-
-        // Assert
-        Assert.Throws<ArgumentException>(() =>
-            // Act
-            new Email(longEmail)
-        );
+        var longEmail = new string('a', 191) + "@email.com";
+        Assert.Throws<ArgumentException>(() => new Email(longEmail));
     }
 
     [Theory]
@@ -169,11 +122,7 @@ public class RepresentativeTest
     [InlineData(null)]
     public void WhenPassingInvalidPhone_ThenThrowsException(string phone)
     {
-        // Assert
-        Assert.Throws<ArgumentException>(() =>
-            // Act
-            new Phone(phone)
-        );
+        Assert.Throws<ArgumentException>(() => new Phone(phone));
     }
 
     [Theory]
@@ -182,24 +131,14 @@ public class RepresentativeTest
     [InlineData("(555) 123-4567")]
     public void WhenPassingInvalidPhoneFormat_ThenThrowsException(string phone)
     {
-        // Assert
-        Assert.Throws<ArgumentException>(() =>
-            // Act
-            new Phone(phone)
-        );
+        Assert.Throws<ArgumentException>(() => new Phone(phone));
     }
 
     [Fact]
     public void WhenPassingPhoneTooLong_ThenThrowsException()
     {
-        // Arrange
-        var longPhone = new string('1', 51); // 51 caracteres
-
-        // Assert
-        Assert.Throws<ArgumentException>(() =>
-            // Act
-            new Phone(longPhone)
-        );
+        var longPhone = new string('1', 51);
+        Assert.Throws<ArgumentException>(() => new Phone(longPhone));
     }
 
     [Theory]
@@ -209,10 +148,7 @@ public class RepresentativeTest
     [InlineData("+34 600 123 456")]
     public void WhenPassingValidPhoneFormats_ThenPhoneIsCreated(string phone)
     {
-        // Act
         var phoneObj = new Phone(phone);
-
-        // Assert
         Assert.NotNull(phoneObj);
         Assert.Equal(phone, phoneObj.Value);
     }
@@ -220,7 +156,6 @@ public class RepresentativeTest
     [Fact]
     public void WhenCreatingRepresentativeWithDefaultState_ShouldBeActive()
     {
-        // Act
         var representative = new Representative(
             new RepresentativeId(1),
             new Name("João Silva"),
@@ -229,17 +164,14 @@ public class RepresentativeTest
             new Email("joao@example.com"),
             new Phone("+351912345678"),
             new OrganizationId(1)
-            // State não especificado, deve ser true por padrão
         );
 
-        // Assert
         Assert.True(representative.State.Value);
     }
 
     [Fact]
     public void WhenCreatingRepresentative_ShouldGetAllAttributes()
     {
-        // Arrange
         var representative = new Representative(
             new RepresentativeId(1),
             new Name("João Silva"),
@@ -251,7 +183,6 @@ public class RepresentativeTest
             new State(true)
         );
 
-        // Act & Assert
         Assert.Equal(1, representative.Id.Value);
         Assert.Equal("João Silva", representative.Name.Value);
         Assert.Equal("123456789", representative.CitizenId.Value);
@@ -265,7 +196,6 @@ public class RepresentativeTest
     [Fact]
     public void WhenCreatingInactiveRepresentative_StateShouldBeFalse()
     {
-        // Act
         var representative = new Representative(
             new RepresentativeId(1),
             new Name("João Silva"),
@@ -277,18 +207,15 @@ public class RepresentativeTest
             new State(false)
         );
 
-        // Assert
         Assert.False(representative.State.Value);
     }
 
     [Fact]
     public void WhenUsingStateHelpers_ShouldCreateCorrectStates()
     {
-        // Act
         var activeState = State.Active();
         var inactiveState = State.Inactive();
 
-        // Assert
         Assert.True(activeState.Value);
         Assert.False(inactiveState.Value);
     }
@@ -296,11 +223,9 @@ public class RepresentativeTest
     [Fact]
     public void WhenComparingNames_ShouldBeEqual()
     {
-        // Arrange
         var name1 = new Name("João Silva");
         var name2 = new Name("João Silva");
 
-        // Act & Assert
         Assert.Equal(name1, name2);
         Assert.True(name1.Equals(name2));
         Assert.Equal(name1.GetHashCode(), name2.GetHashCode());
@@ -309,11 +234,9 @@ public class RepresentativeTest
     [Fact]
     public void WhenComparingEmails_ShouldBeEqual()
     {
-        // Arrange
         var email1 = new Email("test@example.com");
         var email2 = new Email("test@example.com");
 
-        // Act & Assert
         Assert.Equal(email1, email2);
         Assert.True(email1.Equals(email2));
         Assert.Equal(email1.GetHashCode(), email2.GetHashCode());
@@ -322,26 +245,71 @@ public class RepresentativeTest
     [Fact]
     public void WhenConvertingNameToString_ShouldReturnValue()
     {
-        // Arrange
         var name = new Name("João Silva");
-
-        // Act
-        var result = name.ToString();
-
-        // Assert
-        Assert.Equal("João Silva", result);
+        Assert.Equal("João Silva", name.ToString());
     }
 
     [Fact]
     public void WhenConvertingEmailToString_ShouldReturnValue()
     {
-        // Arrange
         var email = new Email("test@example.com");
+        Assert.Equal("test@example.com", email.ToString());
+    }
 
-        // Act
-        var result = email.ToString();
+    [Fact]
+    public void WhenTwoRepresentativesHaveSamePhone_ShouldBeDetectedAsDuplicate()
+    {
+        var phone = new Phone("+351912345678");
+        var rep1 = new Representative(
+            new RepresentativeId(1),
+            new Name("João Silva"),
+            new CitizenId("123456789"),
+            new Nationality("Portuguese"),
+            new Email("joao@example.com"),
+            phone,
+            new OrganizationId(1)
+        );
 
-        // Assert
-        Assert.Equal("test@example.com", result);
+        var rep2 = new Representative(
+            new RepresentativeId(2),
+            new Name("Maria Silva"),
+            new CitizenId("987654321"),
+            new Nationality("Portuguese"),
+            new Email("maria@example.com"),
+            phone,
+            new OrganizationId(1)
+        );
+
+        var uniquePhones = new HashSet<string> { rep1.Phone.Value };
+        bool duplicate = !uniquePhones.Add(rep2.Phone.Value);
+
+        Assert.True(duplicate);
+    }
+
+    [Fact]
+    public void WhenUpdatingRepresentativeWithOwnPhone_ShouldNotBeConsideredDuplicate()
+    {
+        var rep = new Representative(
+            new RepresentativeId(1),
+            new Name("João Silva"),
+            new CitizenId("123456789"),
+            new Nationality("Portuguese"),
+            new Email("joao@example.com"),
+            new Phone("+351912345678"),
+            new OrganizationId(1)
+        );
+
+        var samePhone = new Phone("+351912345678");
+        rep.Update(
+            new Name("João Atualizado"),
+            new CitizenId("123456789"),
+            new Nationality("Portuguese"),
+            new Email("joao.new@example.com"),
+            samePhone,
+            new OrganizationId(1),
+            new State(true)
+        );
+
+        Assert.Equal(samePhone.Value, rep.Phone.Value);
     }
 }

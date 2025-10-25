@@ -5,8 +5,17 @@
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AList_00601_002Ecs_002Fl_003A_002E_002E_003F_002E_002E_003FAppData_003FRoaming_003FJetBrains_003FRider2025_002E2_003Fresharper_002Dhost_003FDecompilerCache_003Fdecompiler_003F114a0a5677ac4113980497cab0663b2dc90930_003F51_003F1966d2da_003FList_00601_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
 	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003ATestFrameworkProvider_002Ecs_002Fl_003A_002E_002E_003F_002E_002E_003FAppData_003FRoaming_003FJetBrains_003FRider2025_002E2_003Fresharper_002Dhost_003FSourcesCache_003F1c62978ce796528ac00d230b74996694ab68983d020c1375c81c6a2cdeb3_003FTestFrameworkProvider_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=382e289f_002D6c88_002D414e_002Db3ef_002D292ca0791228/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="RepresentativeIntegrationTests" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
-  &lt;ProjectFolder&gt;496D3D2F-8BE0-44AF-8DCB-E6A995FA1AAA/d:Tests&lt;/ProjectFolder&gt;&#xD;
+  &lt;Or&gt;&#xD;
+    &lt;TestAncestor&gt;&#xD;
+      &lt;TestId&gt;xUnit::496D3D2F-8BE0-44AF-8DCB-E6A995FA1AAA::net8.0::WebApi.IntegrationTests.Tests.RepresentativeIntegrationTest&lt;/TestId&gt;&#xD;
+      &lt;TestId&gt;xUnit::496D3D2F-8BE0-44AF-8DCB-E6A995FA1AAA::net8.0::WebApi.IntegrationTests.Tests.VesselTypeIntegrationTest&lt;/TestId&gt;&#xD;
+    &lt;/TestAncestor&gt;&#xD;
+    &lt;ProjectFile&gt;496D3D2F-8BE0-44AF-8DCB-E6A995FA1AAA/d:Tests/f:VesselIntegrationTest.cs&lt;/ProjectFile&gt;&#xD;
+    &lt;ProjectFile&gt;496D3D2F-8BE0-44AF-8DCB-E6A995FA1AAA/d:Tests/f:VesselTypeIntegrationTests.cs&lt;/ProjectFile&gt;&#xD;
+    &lt;ProjectFile&gt;496D3D2F-8BE0-44AF-8DCB-E6A995FA1AAA/d:Tests/f:VesselVisitNotificationTest.cs&lt;/ProjectFile&gt;&#xD;
+  &lt;/Or&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
+	
 	
 	
 	

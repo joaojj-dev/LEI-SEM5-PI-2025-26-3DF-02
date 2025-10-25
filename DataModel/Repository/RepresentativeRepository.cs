@@ -73,5 +73,15 @@ namespace DataModel.Repository
         {
             return _context.Representative.Any(r => r.Id != id && r.CitizenId == citizenId);
         }
+        
+        public bool ExistsByPhone(string phone)
+        {
+            return _context.Representative.Any(r => r.Phone == phone);
+        }
+
+        public bool ExistsByPhoneExcludingId(long id, string phone)
+        {
+            return _context.Representative.Any(r => r.Id != id && r.Phone == phone);
+        }
     }
 }

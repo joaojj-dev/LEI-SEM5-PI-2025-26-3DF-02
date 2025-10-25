@@ -114,5 +114,26 @@ namespace DataModel.Repository
 
             _context.SaveChanges();
         }
+        
+        public bool ExistsByEmail(string email)
+        {
+            return _context.Staff.Any(s => s.Email == email);
+        }
+
+        public bool ExistsByEmailExcludingMecanographic(string mecanographicNumber, string email)
+        {
+            return _context.Staff.Any(s => s.MecanographicNumber != mecanographicNumber && s.Email == email);
+        }
+
+        public bool ExistsByPhone(string phone)
+        {
+            return _context.Staff.Any(s => s.Phone == phone);
+        }
+
+        public bool ExistsByPhoneExcludingMecanographic(string mecanographicNumber, string phone)
+        {
+            return _context.Staff.Any(s => s.MecanographicNumber != mecanographicNumber && s.Phone == phone);
+        }
+
     }
 }
