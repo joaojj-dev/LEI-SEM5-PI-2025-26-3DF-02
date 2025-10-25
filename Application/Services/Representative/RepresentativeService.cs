@@ -15,8 +15,8 @@ public class RepresentativeService : IRepresentativeService
 
     public RepresentativeService(IRepresentativeRepository repository, IOrganizationRepository organizationRepository)
     {
-        _repository = repository;
-        _organizationRepository = organizationRepository;
+        _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+        _organizationRepository = organizationRepository ?? throw new ArgumentNullException(nameof(organizationRepository));
     }
 
     public RepresentativeDTO? GetById(long id)
@@ -50,6 +50,13 @@ public class RepresentativeService : IRepresentativeService
         if (_repository.ExistsByCitizenId(dto.CitizenId))
         {
             errorMessages.Add("Representative with same citizen ID already exists");
+            return null;
+        }
+
+        // Check if representative already exists with same phone
+        if (_repository.ExistsByPhone(dto.Phone))
+        {
+            errorMessages.Add("Representative with same phone already exists");
             return null;
         }
 
@@ -98,6 +105,13 @@ public class RepresentativeService : IRepresentativeService
         if (_repository.ExistsByCitizenIdExcludingId(id, dto.CitizenId))
         {
             errorMessages.Add("Another representative with same citizen ID already exists");
+            return false;
+        }
+
+        // Check if another representative exists with same phone
+        if (_repository.ExistsByPhoneExcludingId(id, dto.Phone))
+        {
+            errorMessages.Add("Another representative with same phone already exists");
             return false;
         }
 

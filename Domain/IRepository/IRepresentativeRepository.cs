@@ -13,5 +13,7 @@ namespace Domain.IRepository
         bool ExistsByEmailExcludingId(long id, string email);
         bool ExistsByCitizenId(string citizenId);
         bool ExistsByCitizenIdExcludingId(long id, string citizenId);
+        bool ExistsByPhone(string phone);
+        bool ExistsByPhoneExcludingId(long id, string phone);
     }
 }
