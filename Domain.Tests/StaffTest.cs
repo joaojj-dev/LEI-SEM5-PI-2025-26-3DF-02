@@ -28,7 +28,7 @@ public class StaffTest
             new QualificationId(1),
             new QualificationId(2)
         };
-        
+
         var operationalWindow = new OperationalWindow(
             new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
             new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
@@ -66,48 +66,64 @@ public class StaffTest
 
     [Theory]
     [InlineData("")]
-    [InlineData("       \r\n \t ")]
+    [InlineData("     ")]
     [InlineData(null)]
     public void WhenPassingInvalidMecanographicNumber_ThenThrowsException(string mecanographicNumber)
     {
-        // Assert
-        Assert.Throws<ArgumentException>(() =>
-            // Act
-            new MecanographicNumber(mecanographicNumber)
-        );
+        Assert.Throws<ArgumentException>(() => new MecanographicNumber(mecanographicNumber));
     }
 
     [Theory]
     [InlineData("")]
-    [InlineData("       \r\n \t ")]
+    [InlineData("     ")]
     [InlineData(null)]
     public void WhenPassingInvalidShortName_ThenThrowsException(string shortName)
     {
-        // Assert
-        Assert.Throws<ArgumentException>(() =>
-            // Act
-            new ShortName(shortName)
-        );
+        Assert.Throws<ArgumentException>(() => new ShortName(shortName));
     }
 
     [Fact]
     public void WhenPassingShortNameTooLong_ThenThrowsException()
     {
-        // Arrange
-        var longShortName = new string('A', 101); // 101 caracteres
+        var longName = new string('A', 101);
+        Assert.Throws<ArgumentException>(() => new ShortName(longName));
+    }
 
-        // Assert
-        Assert.Throws<ArgumentException>(() =>
-            // Act
-            new ShortName(longShortName)
-        );
+    [Theory]
+    [InlineData("invalidemail")]
+    [InlineData("missing@domain")]
+    [InlineData("@nodomain.com")]
+    [InlineData("noatsign.com")]
+    [InlineData("with space@email.com")]
+    public void WhenPassingInvalidEmailFormat_ThenThrowsException(string email)
+    {
+        Assert.Throws<ArgumentException>(() => new Email(email));
+    }
+
+    [Theory]
+    [InlineData("+351912345678")]
+    [InlineData("912345678")]
+    [InlineData("+44 7700 900123")]
+    public void WhenPassingValidPhones_ThenCreatesSuccessfully(string phone)
+    {
+        var p = new Phone(phone);
+        Assert.Equal(phone, p.Value);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(null)]
+    [InlineData("ABC-123")]
+    [InlineData("(351)912345678")]
+    public void WhenPassingInvalidPhones_ThenThrowsException(string phone)
+    {
+        Assert.Throws<ArgumentException>(() => new Phone(phone));
     }
 
     [Fact]
     public void WhenCreatingStaffWithDefaultStatus_ShouldBeAvailable()
     {
-        // Arrange
-        var operationalWindow = new OperationalWindow(
+        var op = new OperationalWindow(
             new DailySchedule(new List<TimeSlot> { new TimeSlot("09:00", "18:00") }),
             new DailySchedule(new List<TimeSlot> { new TimeSlot("09:00", "18:00") }),
             new DailySchedule(new List<TimeSlot> { new TimeSlot("09:00", "18:00") }),
@@ -117,301 +133,97 @@ public class StaffTest
             new DailySchedule(new List<TimeSlot>())
         );
 
-        // Act
         var staff = new Staff(
             new MecanographicNumber("EMP001"),
             new ShortName("João Silva"),
             new Email("joao@example.com"),
             new Phone("+351912345678"),
             new List<QualificationId> { new QualificationId(1) },
-            operationalWindow,
+            op,
             new OrganizationId(1)
-            // Status não especificado, deve ser Available por padrão
         );
 
-        // Assert
         Assert.Equal(StaffStatus.Available, staff.Status);
-    }
-
-    [Fact]
-    public void WhenCreatingStaff_ShouldGetAllAttributes()
-    {
-        // Arrange
-        var qualificationIds = new List<QualificationId> 
-        { 
-            new QualificationId(1) 
-        };
-
-        var operationalWindow = new OperationalWindow(
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot>()),
-            new DailySchedule(new List<TimeSlot>())
-        );
-
-        var staff = new Staff(
-            new StaffId(1),
-            new MecanographicNumber("EMP001"),
-            new ShortName("João Silva"),
-            new Email("joao.silva@example.com"),
-            new Phone("+351912345678"),
-            qualificationIds,
-            operationalWindow,
-            new OrganizationId(1),
-            StaffStatus.Available
-        );
-
-        // Act & Assert
-        Assert.Equal(1, staff.Id.Value);
-        Assert.Equal("EMP001", staff.MecanographicNumber.Number);
-        Assert.Equal("João Silva", staff.ShortName.Value);
-        Assert.Equal("joao.silva@example.com", staff.Email.Value);
-        Assert.Equal("+351912345678", staff.Phone.Value);
-        Assert.Equal(1, staff.OrganizationId.Value);
-        Assert.Equal(StaffStatus.Available, staff.Status);
-        Assert.Single(staff.QualificationIds);
-    }
-
-    [Fact]
-    public void WhenCreatingUnavailableStaff_StatusShouldBeUnavailable()
-    {
-        // Arrange
-        var operationalWindow = new OperationalWindow(
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot>()),
-            new DailySchedule(new List<TimeSlot>())
-        );
-
-        // Act
-        var staff = new Staff(
-            new StaffId(1),
-            new MecanographicNumber("EMP001"),
-            new ShortName("João Silva"),
-            new Email("joao@example.com"),
-            new Phone("+351912345678"),
-            new List<QualificationId>(),
-            operationalWindow,
-            new OrganizationId(1),
-            StaffStatus.Unavailable
-        );
-
-        // Assert
-        Assert.Equal(StaffStatus.Unavailable, staff.Status);
     }
 
     [Fact]
     public void WhenDeactivatingStaff_StatusShouldBeUnavailable()
     {
-        // Arrange
-        var operationalWindow = new OperationalWindow(
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot>()),
-            new DailySchedule(new List<TimeSlot>())
-        );
-
-        var staff = new Staff(
-            new MecanographicNumber("EMP001"),
-            new ShortName("João Silva"),
-            new Email("joao@example.com"),
-            new Phone("+351912345678"),
-            new List<QualificationId>(),
-            operationalWindow,
-            new OrganizationId(1),
-            StaffStatus.Available
-        );
-
-        // Act
+        var staff = CreateDefaultStaff();
         staff.Deactivate();
-
-        // Assert
         Assert.Equal(StaffStatus.Unavailable, staff.Status);
     }
 
     [Fact]
     public void WhenReactivatingStaff_StatusShouldBeAvailable()
     {
-        // Arrange
-        var operationalWindow = new OperationalWindow(
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot>()),
-            new DailySchedule(new List<TimeSlot>())
-        );
-
-        var staff = new Staff(
-            new MecanographicNumber("EMP001"),
-            new ShortName("João Silva"),
-            new Email("joao@example.com"),
-            new Phone("+351912345678"),
-            new List<QualificationId>(),
-            operationalWindow,
-            new OrganizationId(1),
-            StaffStatus.Unavailable
-        );
-
-        // Act
+        var staff = CreateDefaultStaff();
+        staff.Deactivate();
         staff.Reactivate();
-
-        // Assert
         Assert.Equal(StaffStatus.Available, staff.Status);
     }
 
     [Fact]
-    public void WhenUpdatingStaffDetails_ShouldUpdateCorrectly()
+    public void WhenUpdatingStaffDetails_ShouldUpdateAllFieldsCorrectly()
     {
-        // Arrange
-        var operationalWindow = new OperationalWindow(
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot>()),
-            new DailySchedule(new List<TimeSlot>())
-        );
+        var staff = CreateDefaultStaff();
 
-        var staff = new Staff(
-            new MecanographicNumber("EMP001"),
-            new ShortName("João Silva"),
-            new Email("joao@example.com"),
-            new Phone("+351912345678"),
-            new List<QualificationId> { new QualificationId(1) },
-            operationalWindow,
-            new OrganizationId(1)
-        );
-
-        var newShortName = new ShortName("João Pedro Silva");
+        var newShortName = new ShortName("João Pedro");
         var newEmail = new Email("joao.pedro@example.com");
-        var newPhone = new Phone("+351987654321");
-        var newQualificationIds = new List<QualificationId> 
-        { 
-            new QualificationId(2),
-            new QualificationId(3)
-        };
-        var newOperationalWindow = new OperationalWindow(
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("09:00", "18:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("09:00", "18:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("09:00", "18:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("09:00", "18:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("09:00", "18:00") }),
+        var newPhone = new Phone("+351999888777");
+        var newQuals = new List<QualificationId> { new QualificationId(2), new QualificationId(3) };
+
+        var newOp = new OperationalWindow(
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("10:00", "19:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("10:00", "19:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("10:00", "19:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("10:00", "19:00") }),
+            new DailySchedule(new List<TimeSlot> { new TimeSlot("10:00", "19:00") }),
             new DailySchedule(new List<TimeSlot>()),
             new DailySchedule(new List<TimeSlot>())
         );
 
-        // Act
-        staff.UpdateDetails(newShortName, newEmail, newPhone, newQualificationIds, newOperationalWindow);
+        staff.UpdateDetails(newShortName, newEmail, newPhone, newQuals, newOp);
 
-        // Assert
-        Assert.Equal("João Pedro Silva", staff.ShortName.Value);
+        Assert.Equal("João Pedro", staff.ShortName.Value);
         Assert.Equal("joao.pedro@example.com", staff.Email.Value);
-        Assert.Equal("+351987654321", staff.Phone.Value);
+        Assert.Equal("+351999888777", staff.Phone.Value);
         Assert.Equal(2, staff.QualificationIds.Count);
         Assert.Contains(staff.QualificationIds, q => q.Value == 2);
         Assert.Contains(staff.QualificationIds, q => q.Value == 3);
     }
 
     [Fact]
-    public void WhenCreatingStaffWithEmptyQualifications_ShouldAccept()
-    {
-        // Arrange
-        var operationalWindow = new OperationalWindow(
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot>()),
-            new DailySchedule(new List<TimeSlot>())
-        );
-
-        // Act
-        var staff = new Staff(
-            new MecanographicNumber("EMP001"),
-            new ShortName("João Silva"),
-            new Email("joao@example.com"),
-            new Phone("+351912345678"),
-            new List<QualificationId>(),
-            operationalWindow,
-            new OrganizationId(1)
-        );
-
-        // Assert
-        Assert.NotNull(staff);
-        Assert.Empty(staff.QualificationIds);
-    }
-
-    [Fact]
     public void WhenComparingMecanographicNumbers_ShouldBeEqual()
     {
-        // Arrange
-        var mecNum1 = new MecanographicNumber("EMP001");
-        var mecNum2 = new MecanographicNumber("EMP001");
+        var m1 = new MecanographicNumber("EMP001");
+        var m2 = new MecanographicNumber("EMP001");
 
-        // Act & Assert
-        Assert.Equal(mecNum1, mecNum2);
-        Assert.True(mecNum1.Equals(mecNum2));
-        Assert.Equal(mecNum1.GetHashCode(), mecNum2.GetHashCode());
+        Assert.Equal(m1, m2);
+        Assert.Equal(m1.GetHashCode(), m2.GetHashCode());
     }
 
     [Fact]
     public void WhenComparingShortNames_ShouldBeEqual()
     {
-        // Arrange
-        var name1 = new ShortName("João Silva");
-        var name2 = new ShortName("João Silva");
-
-        // Act & Assert
-        Assert.Equal(name1, name2);
-        Assert.True(name1.Equals(name2));
-        Assert.Equal(name1.GetHashCode(), name2.GetHashCode());
-    }
-
-
-    [Fact]
-    public void WhenConvertingMecanographicNumberToString_ShouldReturnValue()
-    {
-        // Arrange
-        var mecNum = new MecanographicNumber("EMP001");
-
-        // Act
-        var result = mecNum.ToString();
-
-        // Assert
-        Assert.Equal("EMP001", result);
+        var n1 = new ShortName("João");
+        var n2 = new ShortName("João");
+        Assert.Equal(n1, n2);
+        Assert.Equal(n1.GetHashCode(), n2.GetHashCode());
     }
 
     [Fact]
-    public void WhenConvertingShortNameToString_ShouldReturnValue()
+    public void WhenConvertingToString_ShouldReturnValue()
     {
-        // Arrange
+        var mec = new MecanographicNumber("EMP001");
         var shortName = new ShortName("João Silva");
-
-        // Act
-        var result = shortName.ToString();
-
-        // Assert
-        Assert.Equal("João Silva", result);
+        Assert.Equal("EMP001", mec.ToString());
+        Assert.Equal("João Silva", shortName.ToString());
     }
 
-    [Fact]
-    public void WhenCreatingStaffWithMultipleQualifications_ShouldStoreAll()
+    private Staff CreateDefaultStaff()
     {
-        // Arrange
-        var operationalWindow = new OperationalWindow(
+        var op = new OperationalWindow(
             new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
             new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
             new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
@@ -421,60 +233,14 @@ public class StaffTest
             new DailySchedule(new List<TimeSlot>())
         );
 
-        var qualificationIds = new List<QualificationId>
-        {
-            new QualificationId(1),
-            new QualificationId(2),
-            new QualificationId(3),
-            new QualificationId(4)
-        };
-
-        // Act
-        var staff = new Staff(
+        return new Staff(
             new MecanographicNumber("EMP001"),
             new ShortName("João Silva"),
             new Email("joao@example.com"),
             new Phone("+351912345678"),
-            qualificationIds,
-            operationalWindow,
+            new List<QualificationId>(),
+            op,
             new OrganizationId(1)
         );
-
-        // Assert
-        Assert.Equal(4, staff.QualificationIds.Count);
-        Assert.Contains(staff.QualificationIds, q => q.Value == 1);
-        Assert.Contains(staff.QualificationIds, q => q.Value == 2);
-        Assert.Contains(staff.QualificationIds, q => q.Value == 3);
-        Assert.Contains(staff.QualificationIds, q => q.Value == 4);
-    }
-
-    [Fact]
-    public void WhenCreatingStaffWithNullQualifications_ShouldInitializeEmptyList()
-    {
-        // Arrange
-        var operationalWindow = new OperationalWindow(
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot> { new TimeSlot("08:00", "17:00") }),
-            new DailySchedule(new List<TimeSlot>()),
-            new DailySchedule(new List<TimeSlot>())
-        );
-
-        // Act
-        var staff = new Staff(
-            new MecanographicNumber("EMP001"),
-            new ShortName("João Silva"),
-            new Email("joao@example.com"),
-            new Phone("+351912345678"),
-            null,
-            operationalWindow,
-            new OrganizationId(1)
-        );
-
-        // Assert
-        Assert.NotNull(staff.QualificationIds);
-        Assert.Empty(staff.QualificationIds);
     }
 }

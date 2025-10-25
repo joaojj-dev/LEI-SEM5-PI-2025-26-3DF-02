@@ -141,41 +141,36 @@ namespace WebApi.IntegrationTests.Tests
         {
             var orgId = await CreateValidOrganizationAsync();
 
+            var unique = Guid.NewGuid().ToString()[..6];
+            var phone = $"91{new Random().Next(1000000, 9999999)}";
             var dto = BuildCreateStaffPayload(
                 orgId,
-                "456654",
-                "Carlos Mendes",
-                "carlos.mendes@example.com"
+                mecanographic: $"STF-{unique}",
+                shortName: $"Carlos Mendes {unique}",
+                email: $"carlos.mendes{unique}@example.com",
+                phone: phone
             );
 
             // Cria o staff
             var createResponse = await _client.PostAsJsonAsync("/api/staff", dto);
             var createBody = await createResponse.Content.ReadAsStringAsync();
-
             createResponse.StatusCode.Should().Be(HttpStatusCode.Created, because: createBody);
 
-            // Extrai o mecanographicNumber
-            using var doc = System.Text.Json.JsonDocument.Parse(createBody);
-            string? mecanographicNumber = null;
-            if (doc.RootElement.TryGetProperty("mecanographicNumber", out var mnProp))
-                mecanographicNumber = mnProp.GetString();
-            else if (doc.RootElement.TryGetProperty("MecanographicNumber", out var mnProp2))
-                mecanographicNumber = mnProp2.GetString();
-
-            System.Diagnostics.Debug.WriteLine($"MECANOGRAPHIC NUMBER: {mecanographicNumber}");
+            using var createdDoc = System.Text.Json.JsonDocument.Parse(createBody);
+            var mecanographicNumber = createdDoc.RootElement.GetProperty("mecanographicNumber").GetString();
             mecanographicNumber.Should().NotBeNullOrEmpty();
 
+            // Obtém o staff criado
             var getResponse = await _client.GetAsync($"/api/staff/mecanographic/{mecanographicNumber}");
-            var body = await getResponse.Content.ReadAsStringAsync();
+            var getBody = await getResponse.Content.ReadAsStringAsync();
 
-            getResponse.StatusCode.Should().Be(HttpStatusCode.OK, because: body);
+            getResponse.StatusCode.Should().Be(HttpStatusCode.OK, because: getBody);
 
-            if (getResponse.IsSuccessStatusCode)
-            {
-                using var getDoc = System.Text.Json.JsonDocument.Parse(body);
-                getDoc.RootElement.GetProperty("shortName").GetString().Should().Be("Carlos Mendes");
-            }
+            var json = System.Text.Json.JsonDocument.Parse(getBody);
+            json.RootElement.GetProperty("shortName").GetString().Should().Contain("Carlos Mendes");
+            json.RootElement.GetProperty("phone").GetString().Should().Be(phone);
         }
+
 
         [Fact]
         public async Task GetById_ShouldReturnNotFound_WhenNotExists()
@@ -189,35 +184,47 @@ namespace WebApi.IntegrationTests.Tests
         {
             var orgId = await CreateValidOrganizationAsync();
 
+            var unique = Guid.NewGuid().ToString()[..6];
+            var phone = $"91{new Random().Next(1000000, 9999999)}";
             var dto = BuildCreateStaffPayload(
                 orgId,
-                "PT987654321",
-                "Miguel Costa",
-                "miguel.costa@example.com"
+                mecanographic: $"PT{unique}",
+                shortName: $"Miguel Costa {unique}",
+                email: $"miguel.costa{unique}@example.com",
+                phone: phone
             );
 
+            // Cria Staff
             var postResponse = await _client.PostAsJsonAsync("/api/staff", dto);
             var postBody = await postResponse.Content.ReadAsStringAsync();
-
             postResponse.StatusCode.Should().Be(HttpStatusCode.Created, because: postBody);
 
             using var doc = System.Text.Json.JsonDocument.Parse(postBody);
             var mecanographicNumber = doc.RootElement.GetProperty("mecanographicNumber").GetString();
             mecanographicNumber.Should().NotBeNullOrEmpty();
 
+            // Atualiza Staff
+            var updatePhone = $"91{new Random().Next(1000000, 9999999)}";
             var updateDto = new
             {
                 ShortName = "Miguel C. Updated",
-                Email = "miguel.costa.updated@example.com",
-                Phone = "913333333",
+                Email = $"miguel.updated{unique}@example.com",
+                Phone = updatePhone,
                 OperationalWindow = CreateDefaultOperationalWindow(),
                 QualificationIds = new List<int>()
             };
 
             var putResponse = await _client.PutAsJsonAsync($"/api/staff/{mecanographicNumber}/update", updateDto);
             var putBody = await putResponse.Content.ReadAsStringAsync();
-
             putResponse.StatusCode.Should().Be(HttpStatusCode.NoContent, because: putBody);
+
+            // Verifica que foi realmente atualizado
+            var getResponse = await _client.GetAsync($"/api/staff/mecanographic/{mecanographicNumber}");
+            var getBody = await getResponse.Content.ReadAsStringAsync();
+            var getJson = System.Text.Json.JsonDocument.Parse(getBody);
+
+            getJson.RootElement.GetProperty("shortName").GetString().Should().Be("Miguel C. Updated");
+            getJson.RootElement.GetProperty("phone").GetString().Should().Be(updatePhone);
         }
 
         [Fact]
@@ -243,33 +250,46 @@ namespace WebApi.IntegrationTests.Tests
         {
             var orgId = await CreateValidOrganizationAsync();
 
+            var unique = Guid.NewGuid().ToString()[..6];
+            var phone = $"91{new Random().Next(1000000, 9999999)}";
             var dto = BuildCreateStaffPayload(
                 orgId,
-                "PT112233445",
-                "Tiago Sousa",
-                "tiago.sousa@example.com"
+                mecanographic: $"PT{unique}",
+                shortName: $"Tiago Sousa {unique}",
+                email: $"tiago.sousa{unique}@example.com",
+                phone: phone
             );
 
+            // Cria staff
             var postResponse = await _client.PostAsJsonAsync("/api/staff", dto);
             var postBody = await postResponse.Content.ReadAsStringAsync();
-
             postResponse.StatusCode.Should().Be(HttpStatusCode.Created, because: postBody);
 
             using var doc = System.Text.Json.JsonDocument.Parse(postBody);
             var mecanographicNumber = doc.RootElement.GetProperty("mecanographicNumber").GetString();
-
-            mecanographicNumber.Should().NotBeNullOrEmpty("Staff must have a mecanographic number");
+            mecanographicNumber.Should().NotBeNullOrEmpty();
 
             // Desativar
-            var patchDeactivate = await _client.PatchAsync($"/api/staff/{mecanographicNumber}/deactivate", null);
-            var deactivateBody = await patchDeactivate.Content.ReadAsStringAsync();
-            patchDeactivate.StatusCode.Should().Be(HttpStatusCode.NoContent, because: deactivateBody);
+            var deactivateResponse = await _client.PatchAsync($"/api/staff/{mecanographicNumber}/deactivate", null);
+            var deactivateBody = await deactivateResponse.Content.ReadAsStringAsync();
+            deactivateResponse.StatusCode.Should().Be(HttpStatusCode.NoContent, because: deactivateBody);
+
+            // Verificar status no GET
+            var getDeactivated = await _client.GetAsync($"/api/staff/mecanographic/{mecanographicNumber}");
+            var getDeactivatedBody = await getDeactivated.Content.ReadAsStringAsync();
+            getDeactivatedBody.Should().Contain("Unavailable");
 
             // Reativar
-            var patchReactivate = await _client.PatchAsync($"/api/staff/{mecanographicNumber}/reactivate", null);
-            var reactivateBody = await patchReactivate.Content.ReadAsStringAsync();
-            patchReactivate.StatusCode.Should().Be(HttpStatusCode.NoContent, because: reactivateBody);
+            var reactivateResponse = await _client.PatchAsync($"/api/staff/{mecanographicNumber}/reactivate", null);
+            var reactivateBody = await reactivateResponse.Content.ReadAsStringAsync();
+            reactivateResponse.StatusCode.Should().Be(HttpStatusCode.NoContent, because: reactivateBody);
+
+            // Confirmar que voltou a Available
+            var getReactivated = await _client.GetAsync($"/api/staff/mecanographic/{mecanographicNumber}");
+            var getReactivatedBody = await getReactivated.Content.ReadAsStringAsync();
+            getReactivatedBody.Should().Contain("Available");
         }
+
 
         [Fact]
         public async Task Patch_ShouldReturnBadRequest_WhenDeactivateStaffNotFound()

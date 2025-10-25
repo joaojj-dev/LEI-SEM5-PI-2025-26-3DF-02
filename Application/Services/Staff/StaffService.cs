@@ -69,6 +69,18 @@ public class StaffService : IStaffService
                 return null;
             }
 
+            if (_repository.ExistsByEmail(dto.Email))
+            {
+                errorMessages.Add("A staff member with the same email already exists.");
+                return null;
+            }
+
+            if (_repository.ExistsByPhone(dto.Phone))
+            {
+                errorMessages.Add("A staff member with the same phone number already exists.");
+                return null;
+            }
+
             var staff = StaffMapper.ToDomain(dto);
             var staffSaved = _repository.Add(staff);
             var qualifications = await _qualificationRepository.GetAll();
@@ -81,7 +93,7 @@ public class StaffService : IStaffService
         }
         catch (Exception ex)
         {
-            errorMessages.Add("An error occurred while creating the staff member: {ex.Message}");
+            errorMessages.Add($"An error occurred while creating the staff member: {ex.Message}");
             return null;
         }
     }
@@ -94,6 +106,18 @@ public class StaffService : IStaffService
             if (staff == null)
             {
                 errorMessages.Add("Staff member not found");
+                return false;
+            }
+
+            if (_repository.ExistsByEmailExcludingMecanographic(mecanographicNumber, dto.Email))
+            {
+                errorMessages.Add("Another staff member with the same email already exists.");
+                return false;
+            }
+
+            if (_repository.ExistsByPhoneExcludingMecanographic(mecanographicNumber, dto.Phone))
+            {
+                errorMessages.Add("Another staff member with the same phone number already exists.");
                 return false;
             }
 
@@ -117,7 +141,7 @@ public class StaffService : IStaffService
         }
         catch (Exception ex)
         {
-            errorMessages.Add("An error occurred while updating the staff member: {ex.Message}");
+            errorMessages.Add($"An error occurred while updating the staff member: {ex.Message}");
             return false;
         }
     }

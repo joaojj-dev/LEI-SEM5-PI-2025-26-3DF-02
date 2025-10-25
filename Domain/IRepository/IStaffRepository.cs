@@ -11,4 +11,8 @@ public interface IStaffRepository
     IEnumerable<Staff> SearchByFilters(string? id, string? name, StaffStatus? status, string? qualification);
     Staff Add(Staff staff);
     void Update(Staff staff);
+    bool ExistsByEmail(string email);
+    bool ExistsByEmailExcludingMecanographic(string mecanographicNumber, string email);
+    bool ExistsByPhone(string phone);
+    bool ExistsByPhoneExcludingMecanographic(string mecanographicNumber, string phone);
 }
