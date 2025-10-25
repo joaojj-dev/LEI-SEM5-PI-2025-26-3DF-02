@@ -59,6 +59,9 @@ public class DockRepository : GenericRepository<Dock>, IDockRepository
         _context.Docks.Add(dataModel);
         await _context.SaveChangesAsync();
         
+        // Reload the entity from database to get the generated ID
+        await _context.Entry(dataModel).ReloadAsync();
+        
         // Note: Cannot update dock.Id here since Dock is now immutable
         // The ID will be correct when the dock is retrieved from the database
     }

@@ -13,4 +13,5 @@ public interface IVesselTypeRepository
     Task SaveChangesAsync();
     Task<bool> ExistsByName(string name);
     Task<bool> ExistsByNameExcludingId(int id, string name);
+    Task<VesselType?> GetVesselTypeByName(string name);
 }

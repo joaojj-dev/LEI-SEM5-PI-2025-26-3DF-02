@@ -128,5 +128,13 @@ namespace DataModel.Repository
             await _context.SaveChangesAsync();
             return true;
         }
+
+        public async Task<VesselType?> GetVesselTypeByName(string name)
+        {
+            var vesselTypeDataModel = await _context.VesselTypes
+                .FirstOrDefaultAsync(vt => vt.Name == name);
+
+            return vesselTypeDataModel != null ? VesselTypeMapper.ToDomain(vesselTypeDataModel) : null;
+        }
     }
 }

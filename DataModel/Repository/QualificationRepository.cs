@@ -49,10 +49,8 @@ public class QualificationRepository : GenericRepository<Qualification>, IQualif
     // Searches qualifications by code or name (supports filtering)
     public async Task<IEnumerable<Qualification>> SearchByCodeOrName(string searchTerm)
     {
-        var searchTermUpper = searchTerm.ToUpper();
-        
         var qualificationDataModels = await _context.Qualifications
-            .Where(q => q.Code.Contains(searchTermUpper) || q.Name.Contains(searchTerm))
+            .Where(q => q.Code.Contains(searchTerm) || q.Name.Contains(searchTerm))
             .ToListAsync();
 
         var qualifications = qualificationDataModels

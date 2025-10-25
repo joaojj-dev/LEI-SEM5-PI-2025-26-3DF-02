@@ -56,12 +56,13 @@ public class QualificationController(IQualificationService qualificationService)
         if (!ModelState.IsValid) return BadRequest(ModelState);
         try
         {
-            var updated = await qualificationService.UpdateQualificationAsync(code, updateDto.Name, updateDto.Description);
-            if (updated == null) return NotFound();
+            await qualificationService.UpdateQualificationAsync(code, updateDto.Name, updateDto.Description);
             return NoContent();
         }
         catch (ArgumentException ex)
         {
+            if (ex.Message.Contains("not found"))
+                return NotFound(new { Error = ex.Message });
             return BadRequest(new { Error = ex.Message });
         }
     }

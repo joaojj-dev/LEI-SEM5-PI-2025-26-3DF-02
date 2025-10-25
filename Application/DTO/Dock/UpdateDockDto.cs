@@ -24,7 +24,7 @@ public class UpdateDockDto
     // Can be changed based on new safety assessments
     public double MaxDraft { get; set; }
     
-    // List of allowed vessel type IDs (required, min 1)
+    // List of allowed vessel type names (required, min 1)
     // Can be modified to reflect changes in port policy
-    public required List<int> AllowedVesselTypeIds { get; set; }
+    public required List<string> AllowedVesselTypeNames { get; set; }
 }

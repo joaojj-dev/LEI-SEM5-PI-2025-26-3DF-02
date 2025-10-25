@@ -19,6 +19,6 @@ public class QualificationCode
             throw new ArgumentException("QualificationCode cannot exceed 50 characters.", nameof(code));
         }
 
-        Code = code.Trim().ToUpper();
+        Code = code.Trim();
     }
 }

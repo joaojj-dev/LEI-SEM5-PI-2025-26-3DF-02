@@ -27,7 +27,7 @@ public class DockController : ControllerBase
                 createDockDto.Length,
                 createDockDto.Depth,
                 createDockDto.MaxDraft,
-                createDockDto.AllowedVesselTypeIds);
+                createDockDto.AllowedVesselTypeNames);
 
             var result = new {
                 id = dock.Id.Value,
@@ -36,6 +36,7 @@ public class DockController : ControllerBase
                 length = dock.Length.Length,
                 depth = dock.Depth.Depth,
                 maxDraft = dock.MaxDraft.MaxDraft,
+                allowedVesselTypeNames = dock.AllowedVesselTypes.AllowedTypes.Select(vt => vt.Name.Value).ToList(),
                 createdTime = dock.CreatedTime.CreatedTime,
                 updatedTime = dock.UpdatedTime.UpdatedTime,
                 message = "Dock created successfully"
@@ -63,6 +64,7 @@ public class DockController : ControllerBase
                 length = dock.Length.Length,
                 depth = dock.Depth.Depth,
                 maxDraft = dock.MaxDraft.MaxDraft,
+                allowedVesselTypeNames = dock.AllowedVesselTypes.AllowedTypes.Select(vt => vt.Name.Value).ToList(),
                 createdTime = dock.CreatedTime.CreatedTime,
                 updatedTime = dock.UpdatedTime.UpdatedTime
             });
@@ -93,6 +95,7 @@ public class DockController : ControllerBase
                 length = dock.Length.Length,
                 depth = dock.Depth.Depth,
                 maxDraft = dock.MaxDraft.MaxDraft,
+                allowedVesselTypeNames = dock.AllowedVesselTypes.AllowedTypes.Select(vt => vt.Name.Value).ToList(),
                 createdTime = dock.CreatedTime.CreatedTime,
                 updatedTime = dock.UpdatedTime.UpdatedTime
             };
@@ -117,7 +120,7 @@ public class DockController : ControllerBase
                 updateDockDto.Length,
                 updateDockDto.Depth,
                 updateDockDto.MaxDraft,
-                updateDockDto.AllowedVesselTypeIds);
+                updateDockDto.AllowedVesselTypeNames);
 
             var result = new {
                 id = updatedDock.Id.Value,
@@ -126,6 +129,7 @@ public class DockController : ControllerBase
                 length = updatedDock.Length.Length,
                 depth = updatedDock.Depth.Depth,
                 maxDraft = updatedDock.MaxDraft.MaxDraft,
+                allowedVesselTypeNames = updatedDock.AllowedVesselTypes.AllowedTypes.Select(vt => vt.Name.Value).ToList(),
                 createdTime = updatedDock.CreatedTime.CreatedTime,
                 updatedTime = updatedDock.UpdatedTime.UpdatedTime
             };
@@ -166,11 +170,11 @@ public class DockController : ControllerBase
     public async Task<ActionResult> SearchDocks(
         [FromQuery] string? name = null,
         [FromQuery] string? location = null,
-        [FromQuery] int? vesselTypeId = null)
+        [FromQuery] string? vesselTypeName = null)
     {
         try
         {
-            var docks = await _dockService.SearchDocksAsync(name, vesselTypeId, location);
+            var docks = await _dockService.SearchDocksAsync(name, vesselTypeName, location);
             var result = docks.Select(dock => new {
                 id = dock.Id.Value,
                 name = dock.Name.Name,
@@ -178,6 +182,7 @@ public class DockController : ControllerBase
                 length = dock.Length.Length,
                 depth = dock.Depth.Depth,
                 maxDraft = dock.MaxDraft.MaxDraft,
+                allowedVesselTypeNames = dock.AllowedVesselTypes.AllowedTypes.Select(vt => vt.Name.Value).ToList(),
                 createdTime = dock.CreatedTime.CreatedTime,
                 updatedTime = dock.UpdatedTime.UpdatedTime
             });

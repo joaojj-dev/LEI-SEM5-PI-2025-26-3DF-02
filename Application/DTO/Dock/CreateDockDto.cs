@@ -24,7 +24,7 @@ public class CreateDockDto
     // Critical physical limitation for port operation safety
     public double MaxDraft { get; set; }
     
-    // List of allowed vessel type IDs (required, min 1)
+    // List of allowed vessel type names (required, min 1)
     // Determines which types of ships can use this dock
-    public required List<int> AllowedVesselTypeIds { get; set; }
+    public required List<string> AllowedVesselTypeNames { get; set; }
 }

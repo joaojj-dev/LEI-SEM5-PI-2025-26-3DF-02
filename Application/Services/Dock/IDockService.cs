@@ -16,7 +16,7 @@ public interface IDockService
     // param maxDraft: Maximum draft allowed in meters
     // param allowedVesselTypeIds: IDs of allowed vessel types
     // returns: Created Dock entity with assigned ID
-    Task<Dock> RegisterDockAsync(string name, string location, double length, double depth, double maxDraft, List<int> allowedVesselTypeIds);
+    Task<Dock> RegisterDockAsync(string name, string location, double length, double depth, double maxDraft, List<string> allowedVesselTypeNames);
 
     // Updates an existing dock in the system
     // param id: ID of the dock to be updated
@@ -27,7 +27,7 @@ public interface IDockService
     // param maxDraft: New maximum draft
     // param allowedVesselTypeIds: New IDs of allowed vessel types
     // returns: Updated Dock entity
-    Task<Dock> UpdateDockAsync(int id, string name, string location, double length, double depth, double maxDraft, List<int> allowedVesselTypeIds);
+    Task<Dock> UpdateDockAsync(int id, string name, string location, double length, double depth, double maxDraft, List<string> allowedVesselTypeNames);
 
     // Gets all registered docks in the system
     // returns: List of all docks
@@ -49,5 +49,5 @@ public interface IDockService
     // param vesselTypeId: Optional vessel type ID filter
     // param location: Optional location filter
     // returns: Filtered list of docks
-    Task<IEnumerable<Dock>> SearchDocksAsync(string? name = null, int? vesselTypeId = null, string? location = null);
+    Task<IEnumerable<Dock>> SearchDocksAsync(string? name = null, string? vesselTypeName = null, string? location = null);
 }

@@ -1,4 +1,6 @@
-﻿using Domain.Model.VesselType;
+﻿using System.Linq;
+using System.Collections.Generic;
+using Domain.Model.VesselType;
 using Domain.Model.Dock;
 using Domain.IRepository;
 using Domain.Factory;
@@ -27,35 +29,73 @@ public class DockService : IDockService
         _dockFactory = dockFactory;
     }
 
-    // Registers a new dock in the system using vessel type IDs
+    // Registers a new dock in the system using vessel type names
     // Implements business rule: "Officer must specify the vessel types allowed to berth there"
     public async Task<Dock> RegisterDockAsync(string name, string location,
-        double length, double depth, double maxDraft, List<int> allowedVesselTypeIds)
+        double length, double depth, double maxDraft, List<string> allowedVesselTypeNames)
     {
+        // Validation: must specify at least one vessel type
+        if (allowedVesselTypeNames == null || allowedVesselTypeNames.Count == 0)
+            throw new ArgumentException("At least one vessel type name must be specified");
+
         var vesselTypes = new List<Domain.Model.VesselType.VesselType>();
-        foreach (var id in allowedVesselTypeIds)
+        var foundNames = new List<string>();
+        foreach (var vesselTypeName in allowedVesselTypeNames)
         {
-            var vesselType = await _vesselTypeRepository.GetVesselTypeById(id);
+            var vesselType = await _vesselTypeRepository.GetVesselTypeByName(vesselTypeName);
             if (vesselType != null)
+            {
                 vesselTypes.Add(vesselType);
+                foundNames.Add(vesselTypeName);
+            }
         }
+
+        // If some provided names were not found, fail (do not silently ignore)
+        var missing = allowedVesselTypeNames.Except(foundNames).ToList();
+        if (missing.Any())
+            throw new ArgumentException($"The following vessel type names do not exist: {string.Join(',', missing)}");
+
         var dock = _dockFactory.NewDock(name, location, length, depth, maxDraft, vesselTypes);
         await _dockRepository.Add(dock);
-        return dock;
+        
+        // Small delay to ensure database commit is complete
+        await Task.Delay(10);
+        
+        // Retrieve the dock we just created by matching name and location
+        var allDocks = await _dockRepository.GetAll();
+        var createdDock = allDocks
+            .Where(d => d.Name.Name == name && d.Location.Location == location)
+            .OrderByDescending(d => d.Id.Value)
+            .FirstOrDefault();
+        
+        return createdDock ?? dock;
     }
 
     // Updates an existing dock with new data
     // Implements existence validation and automatically updates timestamp
     public async Task<Dock> UpdateDockAsync(int id, string name, string location,
-        double length, double depth, double maxDraft, List<int> allowedVesselTypeIds)
+        double length, double depth, double maxDraft, List<string> allowedVesselTypeNames)
     {
+        // Validation: must specify at least one vessel type
+        if (allowedVesselTypeNames == null || allowedVesselTypeNames.Count == 0)
+            throw new ArgumentException("At least one vessel type name must be specified");
+
         var vesselTypes = new List<Domain.Model.VesselType.VesselType>();
-        foreach (var vesselTypeId in allowedVesselTypeIds)
+        var foundNames = new List<string>();
+        foreach (var vesselTypeName in allowedVesselTypeNames)
         {
-            var vesselType = await _vesselTypeRepository.GetVesselTypeById(vesselTypeId);
+            var vesselType = await _vesselTypeRepository.GetVesselTypeByName(vesselTypeName);
             if (vesselType != null)
+            {
                 vesselTypes.Add(vesselType);
+                foundNames.Add(vesselTypeName);
+            }
         }
+
+        var missing = allowedVesselTypeNames.Except(foundNames).ToList();
+        if (missing.Any())
+            throw new ArgumentException($"The following vessel type names do not exist: {string.Join(',', missing)}");
+
         var dock = await _dockRepository.GetById(new DockId(id));
         if (dock == null)
             throw new ArgumentException("Dock not found");
@@ -77,17 +117,12 @@ public class DockService : IDockService
     // Implements dock search and filtering according to specified criteria
     // Meets requirement: "searchable and filterable by name, vessel type, and location"
     public async Task<IEnumerable<Dock>> SearchDocksAsync(string? name = null,
-        int? vesselTypeId = null, string? location = null)
+        string? vesselTypeName = null, string? location = null)
     {
         var allDocks = await _dockRepository.GetAll();
-        Domain.Model.VesselType.VesselType? vesselType = null;
-        if (vesselTypeId.HasValue)
-        {
-            vesselType = await _vesselTypeRepository.GetVesselTypeById(vesselTypeId.Value);
-        }
         return allDocks.Where(dock =>
             (string.IsNullOrEmpty(name) || dock.Name.Name.Contains(name, StringComparison.OrdinalIgnoreCase)) &&
-            (vesselType == null || dock.AllowedVesselTypes.AllowedTypes.Contains(vesselType)) &&
+            (string.IsNullOrEmpty(vesselTypeName) || dock.AllowedVesselTypes.AllowedTypes.Any(vt => vt.Name.Value.Contains(vesselTypeName, StringComparison.OrdinalIgnoreCase))) &&
             (string.IsNullOrEmpty(location) || dock.Location.Location.Contains(location, StringComparison.OrdinalIgnoreCase))
         );
     }
