@@ -95,6 +95,20 @@ namespace Domain.Model.VesselVisitNotification
             UpdatedAt = DateTime.UtcNow;
         }
 
+        // New: atomically update both arrival and departure together, validating their relative order
+        public void UpdateEstimatedTimes(EstimatedArrival newArrival, EstimatedDeparture newDeparture)
+        {
+            if (newDeparture == null) throw new ArgumentNullException(nameof(newDeparture));
+            if (newArrival == null) throw new ArgumentNullException(nameof(newArrival));
+
+            if (newDeparture.Value <= newArrival.Value)
+                throw new ArgumentException("Estimated departure must be after estimated arrival");
+
+            EstimatedArrival = newArrival;
+            EstimatedDeparture = newDeparture;
+            UpdatedAt = DateTime.UtcNow;
+        }
+
         public void UpdateCargoManifest(CargoManifest newManifest)
         {
             CargoManifest = newManifest;
