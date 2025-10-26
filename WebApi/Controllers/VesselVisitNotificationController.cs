@@ -90,13 +90,44 @@ public class VesselVisitNotificationController : ControllerBase
         OrganizationDTO? org = await _organizationService.GetById(OrganizationId);
         if (org == null)
             return NotFound();
-        List<String> orgVesselNotifications = new List<String>();
+        List<VesselVisitNotificationResponseDTO> orgVesselNotifications = new List<VesselVisitNotificationResponseDTO>();
         foreach (var representative in org.Representatives)
         {
             foreach (var notification in await _service.GetByRepresentativeId(representative.Id))
             {
-                orgVesselNotifications.Add(notification.Status);
+                orgVesselNotifications.Add(notification);
             }
+        }
+        return Ok(orgVesselNotifications);
+    }
+    
+    [HttpGet("Organization/{OrganizationId}")]
+    public async Task<ActionResult<IEnumerable<VesselVisitNotificationResponseDTO>>> GetByOrganizationIdSorted(long OrganizationId, string sort)
+    {
+        OrganizationDTO? org = await _organizationService.GetById(OrganizationId);
+        if (org == null)
+            return NotFound();
+        List<VesselVisitNotificationResponseDTO> orgVesselNotifications = new List<VesselVisitNotificationResponseDTO>();
+        foreach (var representative in org.Representatives)
+        {
+            foreach (var notification in await _service.GetByRepresentativeId(representative.Id))
+            {
+                orgVesselNotifications.Add(notification);
+            }
+        }
+
+        if (sort.Equals("vessel"))
+        {
+            orgVesselNotifications = orgVesselNotifications.OrderByDescending(o => o.VesselId).ToList();
+        } else if (sort.Equals("status"))
+        {
+            orgVesselNotifications = orgVesselNotifications.OrderByDescending(o => o.Status).ToList();
+        } else if (sort.Equals("representative"))
+        {
+            orgVesselNotifications = orgVesselNotifications.OrderByDescending(o => o.RepresentativeId).ToList();
+        } else if (sort.Equals("status"))
+        {
+            orgVesselNotifications = orgVesselNotifications.OrderByDescending(o => o.UpdatedAt).ToList();
         }
         return Ok(orgVesselNotifications);
     }
