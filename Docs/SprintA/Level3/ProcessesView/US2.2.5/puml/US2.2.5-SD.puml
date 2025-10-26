@@ -1,0 +1,41 @@
+@startuml
+title Sequence Diagram (SD) - US2.2.5 - Register new shipping agent organizations
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant "WebApi Client" as WebApi
+participant "Application " as App
+participant "Domain" as Domain
+participant "DataModel" as Data
+database "SQLite Database" as DB
+
+activate PAO
+PAO -> WebApi : asks to register a new shipping agent organization and provides data
+activate WebApi
+WebApi -> App : Register
+activate App
+App -> App : validate organization data
+App -> Domain : create organization domain entity
+activate Domain
+Domain --> App : new Organization
+deactivate Domain
+App -> Domain : persist organization domain entity
+activate Domain
+Domain -> Data : insert organization
+activate Data
+Data -> DB : insert organization
+activate DB
+DB --> Data : inserted organization
+deactivate DB
+Data --> Domain : inserted organization
+deactivate Data
+Domain --> App : inserted organization
+deactivate Domain
+App --> WebApi : inserted organization
+deactivate App
+WebApi --> PAO : displays operation success
+deactivate WebApi
+@enduml

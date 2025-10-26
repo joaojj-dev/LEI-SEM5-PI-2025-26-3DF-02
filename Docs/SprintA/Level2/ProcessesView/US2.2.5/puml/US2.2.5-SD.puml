@@ -1,0 +1,22 @@
+@startuml
+title Sequence Diagram (SD) - US2.2.5 - Register new shipping agent organizations
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant "Backend" as WA
+database "SQLite Database" as DB
+
+activate PAO
+    PAO -> WA : asks to register a new shipping agent organization and gives data
+    activate WA
+    WA -> WA : validate organization data
+    WA -> DB : insert new shipping agent organization record
+    activate DB
+    DB --> WA : success of the registration
+    deactivate DB
+    WA --> PAO : displays operation success
+    deactivate WA
+@enduml

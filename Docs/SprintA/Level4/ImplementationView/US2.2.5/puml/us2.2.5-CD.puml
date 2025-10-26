@@ -1,0 +1,270 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+
+title Class Diagram (CD) - US2.2.5 - Register new shipping agent organizations
+
+package "Domain.Model.Representative" {
+  class Representative{
+    +RepresentativeId Id
+    +Name Name
+    +CitizenId CitizenId
+    +Nationality Nationality
+    +Email Email
+    +Phone Phone
+    +State State
+    +OrganizationId OrganizationId
+    +Organization Organization
+  }
+
+  class RepresentativeId {
+    +long Value
+    +RepresentativeId(long value)
+  }
+  class Name {
+    +string Value
+    +Name(string value)
+  }
+  class CitizenId {
+    +string Value
+    +CitizenId(string value)
+  }
+  class Nationality {
+    +string Value
+    +Nationality(string value)
+  }
+  class Email{
+    +string Value
+    +Email(string value)
+  }
+  class Phone{
+    +string Value
+    +Phone(string value)
+  }
+  class State{
+    +bool Value
+    +State(string value)
+  }
+
+  Representative "1" o-- "1" RepresentativeId
+  Representative "1" o-- "1" Name
+  Representative "1" o-- "1" CitizenId
+  Representative "1" o-- "1" Nationality
+  Representative "1" o-- "1" Email
+  Representative "1" o-- "1" Phone
+  Representative "1" o-- "1" State
+  Representative "1" o-- "1" "Domain.Model.Organization"
+}
+
+package "Domain.Model.Staff" {
+  class Staff{
+    +StaffId Id
+    +MecanographicNumber MecanographicNumber
+    +ShortName ShortName
+    +Email Email
+    +Phone Phone
+    +List<QualificationId> QualificationIds
+    +OperationalWindow OperationalWindow
+    +StaffStatus Status
+    +OrganizationId OrganizationId
+    +Organization Organization
+  }
+
+  class StaffId {
+    +long Value
+    +StaffId(long value)
+  }
+  class MecanographicNumber {
+    +string Value
+    +MecanographicNumber(string value)
+  }
+  class ShortName {
+    +string Value
+    +ShortName(string value)
+  }
+  class Email {
+    +string Value
+    +Email(string value)
+  }
+  class Phone{
+    +string Value
+    +Phone(string value)
+  }
+  class QualificationId{
+    +int Value
+    +QualificationId(string value)
+  }
+  class OperationalWindow{
+    +DailySchedule Monday
+    +DailySchedule Tuesday
+    +DailySchedule Wednesday
+    +DailySchedule Thursday
+    +DailySchedule Friday
+    +DailySchedule Saturday
+    +DailySchedule Sunday
+    +OperationalWindow(DailySchedule monday, DailySchedule tuesday, DailySchedule wednesday, DailySchedule thursday, DailySchedule friday, DailySchedule saturday, DailySchedule sunday))
+  }
+  enum StaffStatus{
+        Available,
+        Unavailable
+  }
+
+  Staff "1" o-- "1" StaffId
+  Staff "1" o-- "1" MecanographicNumber
+  Staff "1" o-- "1" ShortName
+  Staff "1" o-- "1" Email
+  Staff "1" o-- "1" Phone
+  Staff "1" o-- "1" QualificationId
+  Staff "1" o-- "1" OperationalWindow
+  Staff "1" o-- "1" StaffStatus
+  Staff "1" o-- "1" "Domain.Model.Organization"
+}
+
+package "Domain.Model.Organization" {
+  class Organization{
+    +OrganizationId Id
+    +LegalName LegalName
+    +AlternateName AlternateName 
+    +TaxNumber TaxNumber
+    +IdSAO IdSao
+    +List<RepresentativeEntity> Representatives
+    +List<StaffEntity> Staff
+  }
+
+  class OrganizationId {
+    +long Value
+    +OrganizationId(long value)
+  }
+  class LegalName {
+    +string Value
+    +LegalName(string value)
+  }
+  class AlternateName {
+    +string Value
+    +AlternateName(string value)
+  }
+  class TaxNumber {
+    +string Value
+    +TaxNumber(string value)
+  }
+  class IdSAO{
+    +string Value
+    +IdSAO(string value)
+  }
+
+  Organization "1" o-- "1" OrganizationId 
+  Organization "1" o-- "1" LegalName
+  Organization "1" o-- "1" AlternateName
+  Organization "1" o-- "1" TaxNumber
+  Organization "1" o-- "1" IdSAO
+  Organization "1" o-- "*" Domain.Model.Representative
+  Organization "1" o-- "*" Domain.Model.Staff
+}
+
+' DTO (boundary) remains primitive-friendly
+package "Application.Dto" {
+  class OrganizationDTO {
+    long Id,
+    string LegalName,
+    string AlternateName,
+    string TaxNumber,
+    string IdSao,
+    List<RepresentativeDTO> Representatives,
+    List<StaffDTO> Staff
+  }
+}
+
+' DataModel (persistence) mapping
+package "DataModel.Model" {
+  class OrganizationDataModel {
+    +long Id
+    +LegalName LegalName
+    +AlternateName AlternateName
+    +TaxNumber TaxNumber
+    +IdSAO IdSao 
+    +List<RepresentativeDataModel> Representatives
+    +List<StaffDataModel> Staff
+  }
+}
+
+' Application layer classes/interfaces
+package "Application" {
+  interface IOrganizationRepository {
+    +Organization GetById(OrganizationId id);
+    +IEnumerable<Organization> GetAll();
+    +Organization Add(Organization organization);
+    +void Update(Organization organization);
+  }
+
+  class OrganizationRepository {
+    -AbsanteeContext _context
+    +OrganizationRepository(AbsanteeContext context)
+    +Organization GetById(OrganizationId id);
+    +IEnumerable<Organization> GetAll();
+    +Organization Add(Organization organization);
+    +void Update(Organization organization);
+  }
+
+  interface IOrganizationFactory {
+    +StorageArea CreateOrganization(string legalName, string alternateName, string taxNumber, string idSao)
+  }
+
+  class OrganizationFactory {
+    +StorageArea CreateOrganization(string legalName, string alternateName, string taxNumber, string idSao)
+  }
+
+  interface OrganizationMapper {
+    +Organization ToDomain(OrganizationDTO dto)
+    +Organization ToDomain(CreateOrganizationDTO dto)
+    +Organization ToDomain(UpdateOrganizationDTO dto, long id)
+    +OrganizationDto ToDto(Organization org, IEnumerable<Qualification> qualifications)
+  }
+
+  interface IOrganizationService {
+    +OrganizationService(IOrganizationRepository _repository, IQualificationRepository _qualificationRepository)
+    +OrganizationDto Create(CreateOrganizationDTO dto)
+    +OrganizationDto UpdateOrganization(long id, UpdateOrganizationDTO dto)
+    +OrganizationDto GetById(SAid id)
+    +IEnumerable<OrganizationDto> GetAll()
+  }
+
+  class OrganizationService {
+    -IOrganizationRepository _repository
+    -IQualificationRepository _qualificationRepository
+    +OrganizationService(IOrganizationRepository _repository, IQualificationRepository _qualificationRepository)
+    +OrganizationDto Create(CreateOrganizationDTO dto)
+    +OrganizationDto UpdateOrganization(long id, UpdateOrganizationDTO dto)
+    +OrganizationDto GetById(SAid id)
+    +IEnumerable<OrganizationDto> GetAll()
+  }
+
+  class OrganizationController {
+    -IStorageAreaService _service
+    +OrganizationController(IStorageAreaService service)
+    +ActionResult Create(CreateOrganizationDTO dto)
+    +ActionResult Update(long id, [FromBody] UpdateOrganizationDTO dto)
+    +ActionResult GetById(int id)
+    +ActionResult GetAll()
+  }
+}
+
+' Relationships / dependencies
+OrganizationRepository ..|> IOrganizationRepository
+OrganizationFactory ..|> IOrganizationFactory
+IOrganizationService ..|> OrganizationService
+
+OrganizationService --> IOrganizationRepository
+OrganizationService --> IOrganizationFactory
+OrganizationService --> OrganizationMapper
+OrganizationController --> IOrganizationService
+
+OrganizationMapper --> OrganizationDTO
+OrganizationMapper --> OrganizationDataModel
+
+OrganizationRepository --> OrganizationDataModel
+"Application.OrganizationMapper" --> "Domain.Model.Organization"
+"Application.OrganizationRepository" --> "Domain.Model.Organization"
+
+@enduml

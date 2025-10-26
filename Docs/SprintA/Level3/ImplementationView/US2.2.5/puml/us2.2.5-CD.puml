@@ -1,0 +1,86 @@
+@startuml
+allowmixing
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+
+title Class Diagram (CD) - US2.2.5
+
+package "Web API" as WebApi {
+  class OrganizationController <<controller>>
+}
+
+package "Application" as App {
+  package "Services" as Services {
+    interface IOrganizationService
+    class OrganizationService
+
+    IOrganizationService <|.. OrganizationService
+  }
+  package "Mappers" as Mappers {
+    class OrganizationMapper
+  }
+  package "DTO" as DTO {
+    class OrganizationDto
+  }
+}
+
+package "Domain" as Dom {
+  package "Models and Factories" as MF {
+    class Organization
+    class OrganizationFactory
+
+    OrganizationFactory ..> Organization : creates
+  }
+  package "Value Objects" as VOs {
+    class Id
+    class LegalName
+    class AlternateName
+    class TaxNumber
+    class IdSao
+    class Representatives
+    class Staff
+  }
+
+  Organization .. VOs
+}
+
+package "Infrastructure" as Infra {
+  package "Repositories" as Repos {
+    interface IOrganizationRepository
+    class OrganizationRepository
+
+    IOrganizationRepository <|.. OrganizationRepository
+  }
+  package "DataModel" as DataModel {
+    class OrganizationDataModel
+  }
+  package "ORM (EF Core)" as ORM {
+    class AbsenteeContext
+    class OrganizationEntityTypeConfiguration
+  }
+}
+
+database "Relational DB" as DB
+
+WebApi --> App : call
+App --> Dom : use
+Infra --> App : implements
+Infra --> Dom : use
+Infra --> DB : persistency of data
+
+OrganizationController --> IOrganizationService : calls
+
+OrganizationService --> IOrganizationRepository : uses
+OrganizationService --> OrganizationMapper : uses
+OrganizationService --> Organization : manipulates
+OrganizationService --> OrganizationDto : maps to/from
+
+OrganizationMapper ..> OrganizationDto : maps
+
+OrganizationRepository --> OrganizationDataModel : persists/mapping
+OrganizationEntityTypeConfiguration --> OrganizationDataModel : configures
+AbsenteeContext --> DB
+OrganizationDataModel --> DB : persisted in
+
+@enduml

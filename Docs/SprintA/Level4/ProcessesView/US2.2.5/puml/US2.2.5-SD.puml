@@ -1,0 +1,53 @@
+@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US2.2.5 - Register new shipping agent organizations
+
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant "OrganizationController" as Controller
+participant "OrganizationService" as Service
+participant "OrganizationFactory" as Factory
+participant "OrganizationMapper" as Mapper
+participant "OrganizationRepository" as Repository
+participant "Organization" as ORG
+database "SQLite Database" as DB
+
+activate PAO
+PAO -> Controller : asks to register a new storage area and provides data\nCreate(CreateOrganizationDTO dto)
+activate Controller
+Controller -> Service : Create(dto)
+activate Service
+Service -> Mapper : ToDomain(dto)
+activate Mapper
+Mapper -> ORG : new(ID, Name, Type, Location, MaxCapacity, CurrentOccupancy, ServedDocks, DistancesToDocks, ComplementaryInfo)
+activate ORG
+ORG -> ORG : validate attributes
+
+ORG --> Mapper : Organization
+deactivate ORG
+Mapper --> Service : new Organization
+deactivate Mapper
+
+Service -> Repository : Add(Organization)
+activate Repository
+Repository -> DB : INSERT INTO Organization(...)
+activate DB
+DB --> Repository : Organization
+deactivate DB
+Repository --> Service : Organization
+deactivate Repository
+
+Service -> Mapper : ToDto(Organization)
+activate Mapper
+Mapper --> Service : dto
+deactivate Mapper
+Service --> Controller : dto
+deactivate Service
+Controller --> PAO : displays operation success
+deactivate Controller
+@enduml
