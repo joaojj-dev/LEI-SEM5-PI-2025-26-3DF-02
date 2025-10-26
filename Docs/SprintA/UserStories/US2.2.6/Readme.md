@@ -47,14 +47,9 @@ US 2.2.6 - As a Port Authority Officer, I want to register and manage representa
 
 ![Sequence Diagram](svg/US2.2.6-CD.svg)
 
-## 3.3 Tests
+# 4. Observations
 
-```java
-
-```
-
-### Acceptance Criteria Tests
-
-![Test](Test.png)
-
+All global diagrams and related diagrams to this US were implemented using UML language, so they were properly placed in the
+correct locations, following the C4 model and the “4+1” standard. However, due to some restrictions in UML,
+it may not be possible to distinguish some packages clearly, so care was taken with the organization and placement of the diagrams.
 

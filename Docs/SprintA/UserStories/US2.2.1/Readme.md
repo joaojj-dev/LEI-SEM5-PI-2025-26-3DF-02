@@ -81,5 +81,10 @@ US 2.2.1 - As a Port Authority Officer, I want to create and update vessel types
 
 ![Sequence Diagram](svg/US2.2.1-CD.svg)
 
+# 4. Observations
+
+All global diagrams and related diagrams to this US were implemented using UML language, so they were properly placed in the
+correct locations, following the C4 model and the “4+1” standard. However, due to some restrictions in UML,
+it may not be possible to distinguish some packages clearly, so care was taken with the organization and placement of the diagrams.
 
 
