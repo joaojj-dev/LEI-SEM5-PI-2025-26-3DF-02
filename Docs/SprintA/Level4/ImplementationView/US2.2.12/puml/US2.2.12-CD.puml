@@ -1,0 +1,234 @@
+@startuml US2.2.12-CD
+'https://plantuml.com/class-diagram
+
+title US2.2.12 - Class Diagram
+
+package "WebApi.Controllers" {
+    class PhysicalResourceController {
+        - _service: IPhysicalResourceService
+        + PhysicalResourceController(service: IPhysicalResourceService)
+        + GetAll(): IActionResult
+        + GetById(id: long): IActionResult
+        + GetByCode(code: string): IActionResult
+        + Search(code?: string, description?: string, kind?: string, status?: string): IActionResult
+        + Create(dto: CreatePhysicalResourceDto): Task<IActionResult>
+        + Update(code: string, dto: UpdatePhysicalResourceDto): Task<IActionResult>
+        + Deactivate(code: string): IActionResult
+        + Reactivate(code: string): IActionResult
+        + SetUnderMaintenance(code: string): IActionResult
+    }
+}
+
+package "Application.Services" {
+    interface IPhysicalResourceService {
+        + RegisterPhysicalResource(dto: CreatePhysicalResourceDto): Task<PhysicalResourceDto>
+        + UpdatePhysicalResource(code: string, dto: UpdatePhysicalResourceDto): Task<PhysicalResourceDto>
+        + DeactivatePhysicalResource(code: string): PhysicalResourceDto
+        + ReactivatePhysicalResource(code: string): PhysicalResourceDto
+        + SetUnderMaintenance(code: string): PhysicalResourceDto
+        + GetByCode(code: string): PhysicalResourceDto
+        + GetById(id: long): PhysicalResourceDto?
+        + Search(code?: string, description?: string, kind?: string, status?: string): IEnumerable<PhysicalResourceDto>
+        + GetAll(): IEnumerable<PhysicalResourceDto>
+    }
+
+    class PhysicalResourceService {
+        - _repository: IPhysicalResourceRepository
+        - _factory: IPhysicalResourceFactory
+        - _mapper: PhysicalResourceMapper
+        - _qualificationRepository: IQualificationRepository
+        + PhysicalResourceService(repository: IPhysicalResourceRepository, factory: IPhysicalResourceFactory, mapper: PhysicalResourceMapper, qualificationRepository: IQualificationRepository)
+        + RegisterPhysicalResource(dto: CreatePhysicalResourceDto): Task<PhysicalResourceDto>
+        + UpdatePhysicalResource(code: string, dto: UpdatePhysicalResourceDto): Task<PhysicalResourceDto>
+        + DeactivatePhysicalResource(code: string): PhysicalResourceDto
+        + ReactivatePhysicalResource(code: string): PhysicalResourceDto
+        + SetUnderMaintenance(code: string): PhysicalResourceDto
+        + GetByCode(code: string): PhysicalResourceDto
+        + GetById(id: long): PhysicalResourceDto?
+        + Search(code?: string, description?: string, kind?: string, status?: string): IEnumerable<PhysicalResourceDto>
+        + GetAll(): IEnumerable<PhysicalResourceDto>
+    }
+}
+
+package "Application.DTOs.PhysicalResource" {
+    class CreatePhysicalResourceDto {
+        + Code: string
+        + Description: string
+        + Kind: string
+        + OperationalCapacityValue: double
+        + OperationalCapacityUnit: string
+        + AssignedArea?: string
+        + Status?: string
+        + SetupTimeMinutes?: int
+        + QualificationRequirements?: List<int>
+    }
+
+    class UpdatePhysicalResourceDto {
+        + Description: string
+        + OperationalCapacityValue: double
+        + OperationalCapacityUnit: string
+        + AssignedArea?: string
+        + SetupTimeMinutes?: int
+        + QualificationRequirements?: List<int>
+    }
+
+    class PhysicalResourceDto {
+        + Id: long
+        + Code: string
+        + Description: string
+        + Kind: string
+        + OperationalCapacityValue: double
+        + OperationalCapacityUnit: string
+        + AssignedArea?: string
+        + Status: string
+        + SetupTimeMinutes?: int
+        + QualificationRequirements: List<int>
+    }
+}
+
+package "Domain.Model.PhysicalResource" {
+    class PhysicalResource <<aggregate root>> {
+        + Id: PhysicalResourceId {private set}
+        + Code: ResourceCode
+        + Description: ResourceDescription
+        + Kind: ResourceKind
+        + OperationalCapacity: OperationalCapacity
+        + AssignedArea?: AssignedArea
+        + Status: ResourceStatus
+        + SetupTime?: SetupTime
+        + QualificationRequirements: List<QualificationId>
+        --
+        + PhysicalResource(...)
+        + UpdateDetails(description: ResourceDescription, operationalCapacity: OperationalCapacity, assignedArea?: AssignedArea, setupTime?: SetupTime, qualificationRequirements?: List<QualificationId>)
+        + Deactivate()
+        + Reactivate()
+        + SetUnderMaintenance()
+        + AddQualificationRequirement(q: QualificationId)
+        + RemoveQualificationRequirement(q: QualificationId)
+    }
+
+    class PhysicalResourceId <<value object>> {
+        + Value: long {private set}
+    }
+
+    class ResourceCode <<value object>> {
+        + Value: string {private set}
+    }
+
+    class ResourceDescription <<value object>> {
+        + Value: string {private set}
+    }
+
+    enum ResourceKind {
+        FixedCrane
+        MobileCrane
+        Truck
+        Forklift
+        ReachStacker
+        StraddleCarrier
+        OtherEquipment
+    }
+
+    class OperationalCapacity <<value object>> {
+        + Value: double {private set}
+        + Unit: string {private set}
+    }
+
+    class AssignedArea <<value object>> {
+        + Value: string {private set}
+    }
+
+    enum ResourceStatus {
+        Active
+        Inactive
+        UnderMaintenance
+    }
+
+    class SetupTime <<value object>> {
+        + Minutes: int {private set}
+    }
+}
+
+package "Domain.Factory" {
+    interface IPhysicalResourceFactory {
+        + NewPhysicalResource(id?: PhysicalResourceId, code: ResourceCode, description: ResourceDescription, kind: ResourceKind, operationalCapacity: OperationalCapacity, assignedArea?: AssignedArea, status?: ResourceStatus, setupTime?: SetupTime, qualificationRequirements?: List<QualificationId>): PhysicalResource
+    }
+
+    class PhysicalResourceFactory {
+        + NewPhysicalResource(...): PhysicalResource
+    }
+}
+
+package "Domain.IRepository" {
+    interface IPhysicalResourceRepository {
+        + GetById(id: PhysicalResourceId): PhysicalResource?
+        + GetByCode(code: ResourceCode): PhysicalResource?
+        + GetAll(): IEnumerable<PhysicalResource>
+        + SearchResources(code?: string, description?: string, kind?: ResourceKind, status?: ResourceStatus): IEnumerable<PhysicalResource>
+        + Add(resource: PhysicalResource): PhysicalResource
+        + Update(resource: PhysicalResource): PhysicalResource
+        + Delete(id: PhysicalResourceId): void
+    }
+
+    interface IQualificationRepository
+}
+
+package "DataModel.Repository" {
+    class PhysicalResourceRepository {
+        - _context: AbsanteeContext
+        - _mapper: DataModel.Mapper.PhysicalResourceMapper
+        + PhysicalResourceRepository(context: AbsanteeContext)
+        + GetById(id: PhysicalResourceId): PhysicalResource?
+        + GetByCode(code: ResourceCode): PhysicalResource?
+        + GetAll(): IEnumerable<PhysicalResource>
+        + SearchResources(code?: string, description?: string, kind?: ResourceKind, status?: ResourceStatus): IEnumerable<PhysicalResource>
+        + Add(resource: PhysicalResource): PhysicalResource
+        + Update(resource: PhysicalResource): PhysicalResource
+        + Delete(id: PhysicalResourceId): void
+    }
+}
+
+package "DataModel.Mapper" {
+    class PhysicalResourceMapper {
+        + ToDto(resource: PhysicalResource): PhysicalResourceDto
+        + ToDomain(dto: CreatePhysicalResourceDto): PhysicalResource
+        + ToDataModel(resource: PhysicalResource): PhysicalResourceDataModel
+        + ToDomainFromDataModel(dataModel: PhysicalResourceDataModel): PhysicalResource
+    }
+}
+
+package "DataModel.Model" {
+    class PhysicalResourceDataModel {
+        + Id: long
+        + Code: string
+        + Description: string
+        + Kind: string
+        + OperationalCapacityValue: double
+        + OperationalCapacityUnit: string
+        + AssignedArea?: string
+        + Status: string
+        + SetupTimeMinutes?: int
+        + QualificationRequirementsJson?: string
+    }
+}
+
+package "DataModel.Migrations" {
+    class AddPhysicalResources_Migration
+}
+
+' Relationships
+PhysicalResourceController --> IPhysicalResourceService : uses
+PhysicalResourceService ..|> IPhysicalResourceService : implements
+PhysicalResourceService --> IPhysicalResourceRepository : uses
+PhysicalResourceService --> IPhysicalResourceFactory : uses
+PhysicalResourceService --> PhysicalResourceMapper : uses
+PhysicalResourceService --> IQualificationRepository : uses
+
+PhysicalResourceRepository ..|> IPhysicalResourceRepository : implements
+PhysicalResourceRepository --> PhysicalResourceMapper : uses
+PhysicalResourceRepository --> PhysicalResourceDataModel : persists
+PhysicalResourceMapper ..> PhysicalResource : creates/reads
+
+IQualificationRepository --> Qualification : manages
+
+@enduml

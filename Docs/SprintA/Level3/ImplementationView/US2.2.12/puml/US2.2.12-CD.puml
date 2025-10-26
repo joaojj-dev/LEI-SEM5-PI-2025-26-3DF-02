@@ -1,0 +1,82 @@
+@startuml US2.2.12-CD
+allowmixing
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+
+title Class Diagram (CD) - US2.2.12 - Simplified (Level 3)
+
+package "Web API" as WebApi {
+  class PhysicalResourceController <<controller>> {
+    + GetAll()
+    + GetById(id: long)
+    + GetByCode(code: string)
+    + Search(code?: string, description?: string, kind?: string, status?: string)
+    + Create(dto: CreatePhysicalResourceDto)
+    + Update(code: string, dto: UpdatePhysicalResourceDto)
+    + Deactivate(code: string)
+    + Reactivate(code: string)
+    + SetUnderMaintenance(code: string)
+  }
+}
+
+package "Application" as App {
+  package "Services" as Services {
+    interface IPhysicalResourceService
+    class PhysicalResourceService
+
+    IPhysicalResourceService <|.. PhysicalResourceService
+  }
+  package "DTO" as DTO {
+    class CreatePhysicalResourceDto
+    class UpdatePhysicalResourceDto
+    class PhysicalResourceDto
+  }
+}
+
+package "Domain" as Dom {
+  class PhysicalResource <<aggregate root>> {
+    + Id: PhysicalResourceId
+    + Code: ResourceCode
+    + Description: ResourceDescription
+    + Kind: ResourceKind
+    + OperationalCapacity: OperationalCapacity
+    + AssignedArea: AssignedArea?
+    + Status: ResourceStatus
+    + SetupTime: SetupTime?
+    + QualificationRequirements: List<QualificationId>
+    + UpdateDetails(...)
+    + Deactivate()
+    + Reactivate()
+    + SetUnderMaintenance()
+  }
+}
+
+package "Infrastructure" as Infra {
+  package "Repositories" as Repos {
+    interface IPhysicalResourceRepository
+    class PhysicalResourceRepository
+    IPhysicalResourceRepository <|.. PhysicalResourceRepository
+  }
+  package "DataModel" as DataModel {
+    class PhysicalResourceDataModel
+  }
+}
+
+database "Relational DB" as DB
+
+' High-level relationships
+WebApi --> App : calls
+App --> Dom : uses
+Infra --> App : implements
+Infra --> Dom : maps
+Infra --> DB : persists
+
+' Detailed relationships
+PhysicalResourceController --> IPhysicalResourceService : calls
+PhysicalResourceService --> IPhysicalResourceRepository : uses
+PhysicalResourceService --> PhysicalResource : manipulates
+PhysicalResourceRepository --> PhysicalResourceDataModel : persists/mapping
+PhysicalResourceDataModel --> DB : persisted in
+
+@enduml
