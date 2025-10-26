@@ -101,7 +101,7 @@ public class VesselVisitNotificationController : ControllerBase
         return Ok(orgVesselNotifications);
     }
     
-    [HttpGet("Organization/{OrganizationId}")]
+    [HttpGet("Organization/Sorted/{OrganizationId}")]
     public async Task<ActionResult<IEnumerable<VesselVisitNotificationResponseDTO>>> GetByOrganizationIdSorted(long OrganizationId, string sort)
     {
         OrganizationDTO? org = await _organizationService.GetById(OrganizationId);
