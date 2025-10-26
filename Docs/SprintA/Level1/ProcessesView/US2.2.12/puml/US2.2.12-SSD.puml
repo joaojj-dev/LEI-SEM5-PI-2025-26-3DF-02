@@ -1,0 +1,75 @@
+﻿@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - US2.2.12 - Register and manage physical resources
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":System" as System
+
+activate LOG
+
+    alt User wants to register a new physical resource
+        
+        LOG --> System : requests to register new physical resource
+        activate System
+        
+        System --> LOG : requests physical resource data
+        deactivate System
+        
+        LOG -> System : provides data
+        activate System
+        
+        System -> System : validates data
+        System -> System : creates physical resource
+        
+        System --> LOG : shows operation success
+        deactivate System
+
+    else User wants to update a physical resource
+        
+        LOG --> System : requests to update physical resource
+        activate System
+        
+        System --> LOG : requests physical resource identifier
+        deactivate System
+        
+        LOG -> System : provides identifier
+        activate System
+        
+        System -> System : validates identifier
+        System --> LOG : requests updated data
+        deactivate System
+        
+        LOG -> System : provides updated data
+        activate System
+        
+        System -> System : validates data
+        System -> System : updates physical resource
+        
+        System --> LOG : shows operation success
+        deactivate System
+
+    else User wants to activate/deactivate a physical resource
+        
+        LOG --> System : requests to activate/deactivate physical resource
+        activate System
+        
+        System --> LOG : requests physical resource identifier
+        deactivate System
+        
+        LOG -> System : provides identifier
+        activate System
+        
+        System -> System : validates identifier
+        System -> System : changes physical resource state
+        
+        System --> LOG : shows operation success
+        deactivate System
+    end
+
+@enduml

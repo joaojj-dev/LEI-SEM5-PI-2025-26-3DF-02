@@ -13,6 +13,7 @@ package "Transport Aggregate" {
 
     Transport "1" -down-> "1" Id
     Transport "1" -down-> "1" Type
+    Transport "1" -down-> "1" TransportStatus : has >
 }
 
 package "Dock Aggregate" {
@@ -52,9 +53,9 @@ package "Vessel Type Aggregate" {
     class Name <<value>>
     class Description <<value>>
     class Capacity <<value>>
-    class Rows <<value>>
-    class Bays <<value>>
-    class Tiers <<value>>
+    class MaxRows <<value>>
+    class MaxBays <<value>>
+    class MaxTiers <<value>>
     class Size <<value>>
     class MinDockLength <<value>>
     class MaxSTSNumber <<value>>
@@ -128,13 +129,8 @@ package "Crane Aggregate" {
     Crane "1" -down-> "1" Type : has >
     Crane "1" -down-> "1" MaxLoad : has >
     Crane "1" -down-> "1" CapacityPerHour : has >
+    Crane "1" -down-> "1" Status : has >
 }
-
-VesselType "1" --down- "*" Vessel : classifies >
-Dock "*" --down- "*" Vessel : has >
-Dock "1" --down- "*" StorageArea : has >
-Transport "1" --down- "1..*" Container : transports >
-Transport "1" --down- "1" TransportStatus : has >
 
 package "Vessel Visit Notification Aggregate" {
 
@@ -151,9 +147,7 @@ package "Vessel Visit Notification Aggregate" {
     VesselVisitNotification "1" -down-> "1" SubmissionTime : has >
     VesselVisitNotification "1" -down-> "1" Dock : has >
     VesselVisitNotification "1" -down-> "1" CargoManifest : has >
-
     VesselVisitNotification "1" --> "1" VNStatus : has >
-    Crane "1" --down- "1" Status : contains >
 }
 
 package "Organization Aggregate" {
@@ -176,7 +170,6 @@ package "Organization Aggregate" {
         class ShortName <<value>>
         class Email <<value>>
         class Phone <<value>>
-        class Qualification <<value>>
         enum StaffStatus <<value>> {
             available
             unavailable
@@ -190,7 +183,6 @@ package "Organization Aggregate" {
 
     Organization "1" --down- "1..*" Representative : has >
     Organization "1" --down- "1..*" Staff : has >
-    Organization "1" --down- "*" VesselVisitNotification : submits >
 
     Representative "1" -down-> "1" Name : has >
     Representative "1" -down-> "1" Email : has >
@@ -204,11 +196,64 @@ package "Organization Aggregate" {
     Staff "1" -down-> "1" Email : has >
     Staff "1" -down-> "1" Phone : has >
     Staff "1" -down-> "1" StaffStatus : has >
-
-    Staff "*" --down- "*" Qualification : has >
-    Staff "1" --down- "*" VesselVisitNotification : processes >
 }
 
-Vessel "1" --down- "*" VesselVisitNotification : assignedTo >
-Dock "1" --down- "1..*" Crane : contains >
+package "Qualification Aggregate" {
+
+    entity Qualification <<entity, root>>
+    class QualificationCode <<value>>
+    class QualificationName <<value>>
+    class QualificationDescription <<value>>
+    class QualificationCreatedTime <<value>>
+    class QualificationUpdatedTime <<value>>
+
+    Qualification "1" -down-> "1" QualificationCode : has >
+    Qualification "1" -down-> "1" QualificationName : has >
+    Qualification "1" -down-> "0..1" QualificationDescription : has >
+    Qualification "1" -down-> "1" QualificationCreatedTime : has >
+    Qualification "1" -down-> "0..1" QualificationUpdatedTime : has >
+}
+
+package "Physical Resource Aggregate" {
+    entity PhysicalResource <<entity, root>>
+    class ResourceCode <<value>>
+    class ResourceDescription <<value>>
+    class ResourceKind <<value>>
+    class OperationalCapacity <<value>>
+    class AssignedArea <<value>> 
+    class SetupTime <<value>>
+    enum ResourceStatus <<value>> {
+        Active
+        Inactive
+        UnderMaintenance
+    }
+
+    PhysicalResource "1" -down-> "1" ResourceCode : has >
+    PhysicalResource "1" -down-> "1" ResourceDescription : has >
+    PhysicalResource "1" -down-> "1" ResourceKind : has >
+    PhysicalResource "1" -down-> "1" OperationalCapacity : has >
+    PhysicalResource "1" -down-> "1" AssignedArea : assigned >
+    PhysicalResource "1" -down-> "1" SetupTime : has >
+    PhysicalResource "1" -down-> "1" ResourceStatus : has >
+}
+
+Transport "1" --down- "1..*" Container : transports >
+
+Dock "*" --down-- "*" Vessel : hosts >
+Dock "1" --down-- "*" StorageArea : has >
+Dock "1" --down-- "1..*" Crane : contains >
+
+VesselType "1" --down-- "*" Vessel : classifies >
+Vessel "1" --down-- "*" VesselVisitNotification : assignedTo >
+Dock "1" --down-- "*" VesselVisitNotification : hosts >
+
+Organization "1" --down-- "1..*" Representative : has >
+Organization "1" --down-- "1..*" Staff : employs >
+Organization "1" --down-- "*" VesselVisitNotification : submits >
+Staff "*" --down-- "*" Qualification : has >
+Staff "1" --down-- "*" VesselVisitNotification : processes >
+
+PhysicalResource "*" --down-- "*" Qualification : requires >
+PhysicalResource "*" --down-- "1" Dock : canOperateAt >
+PhysicalResource "*" --down-- "1" StorageArea : canServe >
 @enduml

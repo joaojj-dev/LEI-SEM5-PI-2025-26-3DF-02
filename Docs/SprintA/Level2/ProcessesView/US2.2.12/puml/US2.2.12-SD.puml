@@ -1,0 +1,104 @@
+﻿@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+autonumber
+
+title Sequence Diagram (SD) - US2.2.12 - Register and manage physical resources
+
+actor "Logistics Operator" as LOG
+participant "Backend" as WA
+database "SQLite Database" as DB
+
+activate LOG
+alt User wants to register a new physical resource
+    
+    LOG -> WA : asks to register a new physical resource
+    activate WA
+    
+    WA -> LOG : request physical resource data
+    deactivate WA
+    
+    LOG -> WA : provide the data
+    activate WA
+    WA -> WA : validate data
+    
+    WA -> DB : insert new physical resource record
+    activate DB
+    
+    DB --> WA : notification of the registration
+    deactivate DB
+    
+    WA --> LOG : displays operation success
+    deactivate WA
+
+else User wants to update a physical resource
+    
+    LOG -> WA : asks to update a physical resource
+    activate WA
+    
+    WA -> LOG : request resource identifier
+    deactivate WA
+    
+    LOG -> WA : provide the identifier
+    activate WA
+    WA -> WA : validate identifier
+    
+    WA -> LOG : request updated data
+    deactivate WA
+    
+    LOG -> WA : provide updated data
+    activate WA
+    WA -> WA : validate data
+    
+    WA -> DB : update the physical resource record
+    activate DB
+    
+    DB --> WA : notification of the update
+    deactivate DB
+    
+    WA --> LOG : displays operation success
+    deactivate WA
+
+else User wants to deactivate a physical resource
+    
+    LOG -> WA : asks to deactivate a physical resource
+    activate WA
+    
+    WA -> LOG : request resource identifier
+    deactivate WA
+    
+    LOG -> WA : provide the identifier
+    activate WA
+    
+    WA -> WA : validate identifier
+    WA -> DB : update resource status to 'Unavailable'
+    activate DB
+    
+    DB --> WA : notification of the deactivation
+    deactivate DB
+    
+    WA --> LOG : displays operation success
+    deactivate WA
+
+else User wants to reactivate a physical resource
+    LOG -> WA : asks to reactivate a physical resource
+    activate WA
+    
+    WA -> LOG : request resource identifier
+    deactivate WA
+    
+    LOG -> WA : provide the identifier
+    activate WA
+    
+    WA -> WA : validate identifier
+    WA -> DB : update resource status to 'Available'
+    activate DB
+    
+    DB --> WA : notification of the reactivation
+    deactivate DB
+    
+    WA --> LOG : displays operation success
+    deactivate WA
+end
+@enduml

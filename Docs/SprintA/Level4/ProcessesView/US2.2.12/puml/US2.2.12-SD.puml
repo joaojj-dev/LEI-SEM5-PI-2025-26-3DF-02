@@ -1,0 +1,251 @@
+﻿@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US2.2.12 - Register and manage physical resources
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant "PhysicalResourceController" as Controller
+participant "PhysicalResourceService" as Service
+participant "PhysicalResourceMapper" as Mapper
+participant "PhysicalResourceFactory" as Factory
+participant "PhysicalResource" as PR
+participant "PhysicalResourceRepository" as PRRepo
+participant "OrganizationRepository" as OrgRepo
+database "SQLite Database" as DB
+
+activate LOG
+    alt User wants to register a new physical resource
+        
+        LOG -> Controller : asks to register a new physical resource
+        activate Controller
+        
+        Controller --> LOG : request physical resource data
+        deactivate Controller
+        
+        LOG -> Controller : provide the data
+        activate Controller
+        
+        Controller -> Service : Create(dto, errorMessages)
+        activate Service
+        
+        Service -> OrgRepo : GetById(OrganizationId)
+        activate OrgRepo
+        
+        OrgRepo -> DB : SELECT Organization WHERE Id = OrganizationId
+        activate DB
+        
+        DB --> OrgRepo : Organization
+        deactivate DB
+        
+        OrgRepo --> Service : organization
+        deactivate OrgRepo
+
+        Service -> Mapper : ToDomain(dto)
+        activate Mapper
+        
+        Mapper --> Service : new PhysicalResource
+        deactivate Mapper
+
+        Service -> Factory : NewPhysicalResource(identifier, name, type, status, organizationId, ... )
+        activate Factory
+
+        Factory -> PR : NewPhysicalResource(identifier, name, type, status, organizationId, ... )
+        activate PR
+
+        PR -> PR : validate attributes
+
+        PR --> Factory : physical resource
+        deactivate PR
+        
+        Factory --> Service : physical resource
+        deactivate Factory
+
+        Service -> PRRepo : Add(PhysicalResource)
+        activate PRRepo
+        
+        PRRepo -> DB : INSERT INTO PhysicalResource(...)
+        activate DB
+        
+        DB --> PRRepo : success
+        deactivate DB
+        
+        PRRepo --> Service : physical resource added
+        deactivate PRRepo
+
+        Service -> Mapper : ToDTO(physicalResource)
+        activate Mapper
+        
+        Mapper --> Service : PhysicalResourceDTO
+        deactivate Mapper
+
+        Service --> Controller : PhysicalResourceDTO
+        deactivate Service
+        
+        Controller --> LOG : displays operation success
+        deactivate Controller
+
+    else User wants to update a physical resource
+        
+        LOG -> Controller : asks to update a physical resource
+        activate Controller
+        
+        Controller --> LOG : request physical resource identifier
+        deactivate Controller
+        
+        LOG -> Controller : provide the identifier
+        activate Controller
+        
+        Controller -> Service : Update(identifier, dto)
+        activate Service
+
+        Service -> PRRepo : GetByIdentifier(identifier)
+        activate PRRepo
+        
+        PRRepo -> DB : SELECT PhysicalResource WHERE identifier=identifier
+        activate DB
+        
+        DB --> PRRepo : PhysicalResource record
+        deactivate DB
+        
+        PRRepo --> Service : PhysicalResource
+        deactivate PRRepo
+
+        Service -> PR : UpdateDetails(name, type, status, ...)
+        activate PR
+        PR -> PR : validate new attributes
+        
+        PR --> Service : updated PhysicalResource
+        deactivate PR
+
+        Service -> PRRepo : Update(PhysicalResource)
+        activate PRRepo
+        
+        PRRepo -> DB : UPDATE PhysicalResource SET ... WHERE identifier = identifier
+        activate DB
+        
+        DB --> PRRepo : success
+        deactivate DB
+        
+        PRRepo --> Service : updated
+        deactivate PRRepo
+        
+        Service -> Mapper : ToDto(physicalResource)
+        activate Mapper
+        
+        Mapper --> Service : dto
+        deactivate Mapper
+        
+        Service --> Controller : dto
+        deactivate Service
+        
+        Controller --> LOG : displays operation success
+        deactivate Controller
+
+    else User wants to deactivate a physical resource
+        
+        LOG -> Controller : asks to deactivate a physical resource
+        activate Controller
+        
+        Controller --> LOG : request physical resource identifier
+        deactivate Controller
+        
+        LOG -> Controller : provide the identifier
+        activate Controller
+        
+        Controller -> Service : Deactivate(identifier)
+        activate Service
+
+        Service -> PRRepo : GetByIdentifier(identifier)
+        activate PRRepo
+        
+        PRRepo -> DB : SELECT PhysicalResource WHERE identifier=identifier
+        activate DB
+        
+        DB --> PRRepo : PhysicalResource record
+        deactivate DB
+        
+        PRRepo --> Service : PhysicalResource
+        deactivate PRRepo
+
+        Service -> PR : Deactivate()
+        activate PR
+        PR -> PR : deactivate physical resource
+        
+        PR --> Service : physical resource deactivated
+        deactivate PR
+
+        Service -> PRRepo : Update(PhysicalResource)
+        activate PRRepo
+        
+        PRRepo -> DB : UPDATE PhysicalResource SET (Status = Unavailable) WHERE identifier = ...
+        activate DB
+        
+        DB --> PRRepo : success
+        deactivate DB
+        
+        PRRepo --> Service : success
+        deactivate PRRepo
+
+        Service --> Controller : success
+        deactivate Service
+        
+        Controller --> LOG : displays operation success
+        deactivate Controller
+
+    else User wants to reactivate a physical resource
+        
+        LOG -> Controller : asks to reactivate a physical resource
+        activate Controller
+        
+        Controller --> LOG : request physical resource identifier
+        deactivate Controller
+        
+        LOG -> Controller : provide the identifier
+        activate Controller
+        
+        Controller -> Service : Reactivate(identifier)
+        activate Service
+
+        Service -> PRRepo : GetByIdentifier(identifier)
+        activate PRRepo
+        
+        PRRepo -> DB : SELECT PhysicalResource WHERE identifier=identifier
+        activate DB
+        
+        DB --> PRRepo : PhysicalResource record
+        deactivate DB
+        
+        PRRepo --> Service : PhysicalResource
+        deactivate PRRepo
+
+        Service -> PR : Reactivate()
+        activate PR
+        PR -> PR : reactivate physical resource
+        
+        PR --> Service : physical resource reactivated
+        deactivate PR
+
+        Service -> PRRepo : Update(PhysicalResource)
+        activate PRRepo
+        
+        PRRepo -> DB : UPDATE PhysicalResource SET (Status = Available) WHERE identifier = ...
+        activate DB
+        
+        DB --> PRRepo : success
+        deactivate DB
+        
+        PRRepo --> Service : success
+        deactivate PRRepo
+
+        Service --> Controller : success
+        deactivate Service
+        
+        Controller --> LOG : displays operation success
+        deactivate Controller
+    end
+@enduml

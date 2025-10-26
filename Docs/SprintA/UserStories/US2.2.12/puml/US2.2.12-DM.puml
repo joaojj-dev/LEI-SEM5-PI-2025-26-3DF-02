@@ -2,90 +2,92 @@
 ' Domain Model excerpt for US2.2.12 - Physical Resources
 ' https://plantuml.com/class-diagram
 
-title US2.2.12 - Domain Model (excerpt)
+title US2.2.12 - Domain Model
 
 skinparam classAttributeIconSize 0
 
-package "Domain.Model.PhysicalResource" {
+package "Dock Aggregate" {
 
-  class PhysicalResource <<aggregate root>> {
-    + Id: PhysicalResourceId
-    + Code: ResourceCode
-    + Description: ResourceDescription
-    + Kind: ResourceKind
-    + OperationalCapacity: OperationalCapacity
-    + AssignedArea?: AssignedArea
-    + Status: ResourceStatus
-    + SetupTime?: SetupTime
-    + QualificationRequirements: List<QualificationId>
-    --
-    + PhysicalResource(...)
-    + UpdateDetails(...)
-    + Deactivate()
-    + Reactivate()
-    + SetUnderMaintenance()
-    + AddQualificationRequirement(q: QualificationId)
-    + RemoveQualificationRequirement(q: QualificationId)
-  }
+    entity Dock <<entity, root>>
+    class Id <<value>>
+    class Name <<value>>
+    class Location <<value>>
+    class Length <<value>>
+    class Depth <<value>>
+    class MaxDraft <<value>>
 
-  class PhysicalResourceId <<value object>> {
-    + Value: long
-  }
-
-  class ResourceCode <<value object>> {
-    + Value: string
-  }
-
-  class ResourceDescription <<value object>> {
-    + Value: string
-  }
-
-  class OperationalCapacity <<value object>> {
-    + Value: double
-    + Unit: string
-  }
-
-  class AssignedArea <<value object>> {
-    + Value: string
-  }
-
-  class SetupTime <<value object>> {
-    + Minutes: int
-  }
-
-  enum ResourceKind {
-    FixedCrane
-    MobileCrane
-    Truck
-    Forklift
-    ReachStacker
-    StraddleCarrier
-    OtherEquipment
-  }
-
-  enum ResourceStatus {
-    Active
-    Inactive
-    UnderMaintenance
-  }
-
+    Dock "1" -down-> "1" Id : has >
+    Dock "1" -down-> "1" Name : has >
+    Dock "1" -down-> "1" Location : has >
+    Dock "1" -down-> "1" Length : has >
+    Dock "1" -down-> "1" Depth : has >
+    Dock "1" -down-> "1" MaxDraft : has >
+    Dock "1" -down-> "1" Transport : has >
 }
 
-package "Domain.Model.Qualification" {
-  class QualificationId <<value object>> {
-    + Value: int
-  }
+package "Storage Area Aggregate" {
+    entity "StorageArea" <<entity, root>>
+    class SAid <<value>>
+    class Location <<value>>
+    class ComplementaryInfo <<value>>
+    class CurrentOccupancy <<value>>
+    class DistanceToDocks <<value>>
+    class MaxCapacity <<value>>
+    class SAName <<value>>
+    class ServedDocks <<value>>
+    class Type <<value>>
+
+    StorageArea "1" -down-> "1" SAid : represents <
+    StorageArea "1" -down-> "1" Location : located >
+    StorageArea "1" -down-> "1" ComplementaryInfo : contains >
+    StorageArea "1" -down-> "1" CurrentOccupancy : characterized with >
+    StorageArea "1" -down-> "1" DistanceToDocks : has >
+    StorageArea "1" -down-> "1" MaxCapacity : defined by >
+    StorageArea "1" -down-> "1" SAName : contains >
+    StorageArea "1" -down-> "1" ServedDocks : served >
+    StorageArea "1" -down-> "1" Type : has >
 }
 
-' Relationships
-PhysicalResource --> PhysicalResourceId : has
-PhysicalResource --> ResourceCode : has
-PhysicalResource --> ResourceDescription : has
-PhysicalResource --> ResourceKind : has
-PhysicalResource --> OperationalCapacity : has
-PhysicalResource --> AssignedArea : has
-PhysicalResource --> SetupTime : has
-PhysicalResource --> ResourceStatus : has
-PhysicalResource --> QualificationId : references *
+package "Physical Resource Aggregate" {
+    entity PhysicalResource <<entity, root>>
+    class ResourceCode <<value>>
+    class ResourceDescription <<value>>
+    class ResourceKind <<value>>
+    class OperationalCapacity <<value>>
+    class AssignedArea <<value>> 
+    class SetupTime <<value>>
+    enum ResourceStatus <<value>> {
+        Active
+        Inactive
+        UnderMaintenance
+    }
 
+    PhysicalResource "1" -down-> "1" ResourceCode : has >
+    PhysicalResource "1" -down-> "1" ResourceDescription : has >
+    PhysicalResource "1" -down-> "1" ResourceKind : has >
+    PhysicalResource "1" -down-> "1" OperationalCapacity : has >
+    PhysicalResource "1" -down-> "1" AssignedArea : assigned >
+    PhysicalResource "1" -down-> "1" SetupTime : has >
+    PhysicalResource "1" -down-> "1" ResourceStatus : has >
+}
+
+package "Qualification Aggregate" {
+
+    entity Qualification <<entity, root>>
+    class QualificationCode <<value>>
+    class QualificationName <<value>>
+    class QualificationDescription <<value>>
+    class QualificationCreatedTime <<value>>
+    class QualificationUpdatedTime <<value>>
+
+    Qualification "1" -down-> "1" QualificationCode : has >
+    Qualification "1" -down-> "1" QualificationName : has >
+    Qualification "1" -down-> "0..1" QualificationDescription : has >
+    Qualification "1" -down-> "1" QualificationCreatedTime : has >
+    Qualification "1" -down-> "0..1" QualificationUpdatedTime : has >
+}
+
+PhysicalResource "*" --down-- "*" Qualification : requires >
+PhysicalResource "*" --down-- "1" Dock : canOperateAt >
+PhysicalResource "*" --down-- "1" StorageArea : canServe >
 @enduml

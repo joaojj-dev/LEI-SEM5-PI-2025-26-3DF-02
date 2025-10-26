@@ -1,0 +1,204 @@
+﻿@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+autonumber
+
+title Sequence Diagram (SD) - US2.2.12 - Register and manage physical resources
+
+actor "Logistics Operator" as LOG
+participant "WebApi Client" as WebApi
+participant "Application" as App
+participant "Domain" as Domain
+participant "DataModel" as Data
+database "SQLite Database" as DB
+
+activate LOG
+alt User wants to register a new physical resource
+    
+    LOG -> WebApi : asks to register a new physical resource
+    activate WebApi
+    
+    WebApi -> LOG : request physical resource data
+    deactivate WebApi
+    
+    LOG -> WebApi : provide the data
+    activate WebApi
+    
+    WebApi -> App : Create
+    activate App
+    
+    App -> App : validate all data
+    App -> Domain : create domain entity
+    activate Domain
+    
+    Domain --> App : new PhysicalResource
+    deactivate Domain
+    
+    App -> Domain : persist PhysicalResource
+    activate Domain
+    
+    Domain -> Data : insert PhysicalResource
+    activate Data
+    
+    Data -> DB : insert PhysicalResource
+    activate DB
+    
+    DB --> Data : success
+    deactivate DB
+    
+    Data --> Domain : success
+    deactivate Data
+    
+    Domain --> App : physical resource added
+    deactivate Domain
+    
+    App --> WebApi : physical resource added
+    deactivate App
+    
+    WebApi --> LOG : displays operation success
+    deactivate WebApi
+
+else User wants to update a physical resource
+    
+    LOG -> WebApi : asks to update a physical resource
+    activate WebApi
+    
+    WebApi -> LOG : request resource identifier
+    deactivate WebApi
+    
+    LOG -> WebApi : provide the identifier
+    activate WebApi
+    
+    WebApi -> App : validate resource identifier
+    activate App
+    
+    App -> App : checks if identifier is valid
+    App --> WebApi : identifier is valid
+    deactivate App
+    
+    WebApi -> LOG : request updated data
+    deactivate WebApi
+    
+    LOG -> WebApi : provide updated data
+    activate WebApi
+    
+    WebApi -> App : Update
+    activate App
+    
+    App -> App : validate new data
+    App -> Domain : apply updates to PhysicalResource
+    activate Domain
+    
+    Domain -> Data : update PhysicalResource
+    activate Data
+    
+    Data -> DB : UPDATE PhysicalResource
+    activate DB
+    
+    DB --> Data : success
+    deactivate DB
+    
+    Data --> Domain : success
+    deactivate Data
+    
+    Domain --> App : physical resource updated
+    deactivate Domain
+    
+    App --> WebApi : physical resource updated
+    deactivate App
+    
+    WebApi --> LOG : displays operation success
+    deactivate WebApi
+
+else User wants to deactivate a physical resource
+    
+    LOG -> WebApi : asks to deactivate a physical resource
+    activate WebApi
+    
+    WebApi -> LOG : request resource identifier
+    deactivate WebApi
+    
+    LOG -> WebApi : provide the identifier
+    activate WebApi
+    
+    WebApi -> App : validate resource identifier
+    activate App
+    
+    App -> App : checks if identifier is valid
+    App --> WebApi : identifier is valid
+    deactivate App
+    
+    WebApi -> App : Deactivate
+    activate App
+    
+    App -> Domain : change status to Unavailable
+    activate Domain
+    
+    Domain -> Data : update PhysicalResource status
+    activate Data
+    
+    Data -> DB : UPDATE PhysicalResource (Status = Unavailable)
+    activate DB
+    
+    DB --> Data : success
+    deactivate DB
+    
+    Data --> Domain : success
+    deactivate Data
+    
+    Domain --> App : physical resource deactivated
+    deactivate Domain
+    
+    App --> WebApi : physical resource deactivated
+    deactivate App
+    
+    WebApi --> LOG : displays operation success
+    deactivate WebApi
+
+else User wants to reactivate a physical resource
+    
+    LOG -> WebApi : asks to reactivate a physical resource
+    activate WebApi
+    
+    WebApi -> LOG : request resource identifier
+    deactivate WebApi
+    
+    LOG -> WebApi : provide the identifier
+    activate WebApi
+    
+    WebApi -> App : validate resource identifier
+    activate App
+    
+    App -> App : checks if identifier is valid
+    App --> WebApi : identifier is valid
+    deactivate App
+    
+    WebApi -> App : Reactivate
+    activate App
+    
+    App -> Domain : change status to Available
+    activate Domain
+    
+    Domain -> Data : update PhysicalResource status
+    activate Data
+    
+    Data -> DB : UPDATE PhysicalResource (Status = Available)
+    activate DB
+    
+    DB --> Data : success
+    deactivate DB
+    
+    Data --> Domain : success
+    deactivate Data
+    
+    Domain --> App : physical resource reactivated
+    deactivate Domain
+    
+    App --> WebApi : physical resource reactivated
+    deactivate App
+    
+    WebApi --> LOG : displays operation success
+    deactivate WebApi
+end
+@enduml
