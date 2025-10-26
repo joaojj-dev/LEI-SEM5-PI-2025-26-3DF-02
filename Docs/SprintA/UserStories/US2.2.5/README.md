@@ -30,22 +30,15 @@ decisions and the authentication process
 
 ## 2.1 Excerpt from Domain Model
 
-<!-- ![Domain Model](svg/US2_2_5-DM.svg) -->
+![Domain Model](svg/US2.2.5-DM.svg)
 
 ## 2.2 System Sequence Diagram (SSD)
 
-<!-- ![System Sequence Diagram](svg/US2_2_5-SSD.svg) -->
+![System Sequence Diagram](svg/US2.2.5-SSD.svg)
 
 
 # 3. Design
 
 ## 3.1 Sequence Diagram
 
-<!-- ![Sequence Diagram](svg/US2_2_5-SD.svg) -->
-
-## 3.2 Tests (unitários)
-
-### Acceptance Criteria Tests
-
-### Shipping Agent Organization Registered Successfully
-
+![Sequence Diagram](svg/US2.2.5-SD.svg)
