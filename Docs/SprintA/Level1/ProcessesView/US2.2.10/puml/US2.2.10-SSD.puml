@@ -1,0 +1,21 @@
+﻿@startuml
+
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Sequence Diagram (SSD) - US2.2.10 - view the status of submitted Vessel Visit Notifications
+
+autonumber
+
+actor "Shipping Agent Representative" as SAR
+participant ":System" as System
+
+activate SAR
+        SAR --> System : asks for Vessel Visit Notifications from the organization
+        activate System
+        System -> System : get Data
+        System -> System : sort Data
+        System --> SAR : return Vessel Visit Notifications
+        deactivate System
+@enduml

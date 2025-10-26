@@ -5,15 +5,15 @@ skinparam packageStyle rectangle
 skinparam shadowing false
 autonumber
 
-actor "Port Authority Officer" as PAO
+actor "Shipping Agent Representative" as SAR
 participant "WebApi Client" as WebApi
 participant "Application " as App
 participant "Domain" as Domain
 participant "DataModel" as Data
 database "SQLite Database" as DB
 
-activate PAO
-PAO -> WebApi : asks to register a new shipping agent organization and provides data
+activate SAR
+SAR -> WebApi : asks to register a new shipping agent organization and provides data
 activate WebApi
 WebApi -> App : Register
 activate App
@@ -36,6 +36,6 @@ Domain --> App : inserted organization
 deactivate Domain
 App --> WebApi : inserted organization
 deactivate App
-WebApi --> PAO : displays operation success
+WebApi --> SAR : displays operation success
 deactivate WebApi
 @enduml

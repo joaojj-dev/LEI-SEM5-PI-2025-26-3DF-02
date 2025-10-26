@@ -1,0 +1,51 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US2.2.9 - Change/complete a Vessel Visit Notification (VVN)
+
+autonumber
+
+actor "Shipping Agent Representative" as SAR
+participant "VesselVisitNotificationController" as Controller
+participant "VesselVisitNotificationService" as Service
+participant "OrganizationService" as OrgService
+participant "VesselVisitNotificationRepository" as Repository
+participant "OrganizationRepository" as OrgRepository
+database "SQLite Database" as DB
+
+activate SAR
+    SAR -> Controller : asks to get submitted VesselVisitNotifications
+    activate Controller
+    Controller -> OrgService : GetById(organizationId)
+    activate OrgService
+    OrgService -> OrgRepository : GetById(organizationId)
+    activate OrgRepository
+    OrgRepository -> DB : SELECT * FROM Organization(...)
+    activate DB
+    DB --> OrgRepository : VesselVisitNotifications
+    deactivate DB
+    OrgRepository --> OrgService : Organization
+    deactivate OrgRepository
+    OrgService --> Controller : Organization
+    deactivate OrgService
+    loop for all representatives
+    Controller -> Service : GetByRepresentativeId()
+    activate Service
+    Service -> Repository : GetByRepresentativeId()
+    activate Repository
+    Repository -> DB : SELECT * FROM VesselVisitNotifications(...)
+    activate DB
+    DB --> Repository : VesselVisitNotifications
+    deactivate DB
+    Repository --> Service : VesselVisitNotifications
+    deactivate Repository
+    Service --> Controller : VesselVisitNotifications
+    end
+    deactivate Service
+    Controller --> Controller : VesselVisitNotifications
+    Controller --> SAR : Sorted VesselVisitNotifications
+    deactivate Controller
+deactivate SAR
+@enduml

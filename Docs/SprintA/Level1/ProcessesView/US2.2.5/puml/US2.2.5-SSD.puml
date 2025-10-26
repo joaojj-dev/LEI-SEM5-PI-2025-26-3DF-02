@@ -8,14 +8,14 @@ title System Sequence Diagram (SSD) - US2.2.5 - Register and Update Storage Area
 
 autonumber
 
-actor "Port Authority Officer" as PAO
+actor "Shipping Agent Representative" as SAR
 participant ":System" as System
 
-activate PAO
-        PAO --> System : asks to register a new shipping agent organization and provides data
+activate SAR
+        SAR --> System : asks to register a new shipping agent organization and provides data
         activate System
         System -> System : validate data
         System -> System : saves organization
-        System --> PAO : displays operation success
+        System --> SAR : displays operation success
         deactivate System
 @enduml

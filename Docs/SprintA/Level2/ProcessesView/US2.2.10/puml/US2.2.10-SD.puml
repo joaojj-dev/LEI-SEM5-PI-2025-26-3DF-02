@@ -1,0 +1,26 @@
+@startuml
+title Sequence Diagram (SD) - US2.2.10 - view the status of submitted Vessel Visit Notifications
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+autonumber
+
+actor "Shipping Agent Representative" as SAR
+participant "Backend" as WA
+database "SQLite Database" as DB
+
+activate SAR
+    SAR -> WA : asks for Vessel Visit Notifications from the organization
+    activate WA
+    WA -> DB : get Representative's Organization
+    activate DB
+    DB --> WA : Organization
+    deactivate DB
+    WA -> DB : get VesselVisitNotifications From Organization Representatives
+    activate DB
+    DB --> WA : VesselVisitNotifications
+    deactivate DB
+    WA -> WA : sort Data
+    WA --> SAR : return Vessel Visit Notifications
+    deactivate WA
+@enduml

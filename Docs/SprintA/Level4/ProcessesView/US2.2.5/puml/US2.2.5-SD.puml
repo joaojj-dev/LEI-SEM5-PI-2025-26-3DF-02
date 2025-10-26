@@ -8,7 +8,7 @@ title Sequence Diagram (SD) - US2.2.5 - Register new shipping agent organization
 
 autonumber
 
-actor "Port Authority Officer" as PAO
+actor "Shipping Agent Representative" as SAR
 participant "OrganizationController" as Controller
 participant "OrganizationService" as Service
 participant "OrganizationFactory" as Factory
@@ -17,8 +17,8 @@ participant "OrganizationRepository" as Repository
 participant "Organization" as ORG
 database "SQLite Database" as DB
 
-activate PAO
-PAO -> Controller : asks to register a new storage area and provides data\nCreate(CreateOrganizationDTO dto)
+activate SAR
+SAR -> Controller : asks to register a new storage area and provides data\nCreate(CreateOrganizationDTO dto)
 activate Controller
 Controller -> Service : Create(dto)
 activate Service
@@ -48,6 +48,6 @@ Mapper --> Service : dto
 deactivate Mapper
 Service --> Controller : dto
 deactivate Service
-Controller --> PAO : displays operation success
+Controller --> SAR : displays operation success
 deactivate Controller
 @enduml
