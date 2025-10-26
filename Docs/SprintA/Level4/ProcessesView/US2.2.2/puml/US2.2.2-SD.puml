@@ -2,88 +2,168 @@
 skinparam monochrome true
 skinparam packageStyle rectangle
 skinparam shadowing false
+
 title Sequence Diagram (SD) - US2.2.2 - Register, update and search vessels
 
 autonumber
 
 actor "Port Authority Officer" as PAO
-participant "Backend" as BA
+participant "VesselController" as Controller
+participant "VesselService" as Service
+participant "VesselFactory" as Factory
+participant "VesselMapper" as Mapper
+participant "VesselRepository" as Repository
+participant "VesselTypeRepository" as VTRepository
+participant "Vessel" as V
 database "SQLite Database" as DB
 
 activate PAO
+    alt User wants to register a new Vessel
+        PAO -> Controller : asks to register a new vessel
+        activate Controller
+        Controller -> PAO : request vessel data
+        deactivate Controller
+        PAO -> Controller : provide the data (CreateVesselDto)
+        activate Controller
+        Controller -> Service : CreateVessel(dto, errors)
+        activate Service
 
-PAO -> BA : open vessel management
+        Service -> Service : ImoValidator.IsValid(dto.ImoNumber)
 
-activate BA
-BA --> PAO : choose action (create / update / search)
-deactivate BA
-
-== Creation ==
-PAO -> BA : create (ImoNumber, Name, Type, Operator)
-
-alt Create Vessel - main flow
-    activate BA
-    BA -> BA : validate basic fields
-    BA -> BA : ImoValidator.IsValid(ImoNumber)?
-    alt Invalid IMO
-        BA --> PAO : error "Invalid IMO" (400)
-        deactivate BA
-    else Valid IMO
-        BA -> DB : search VesselType by Name
-        activate DB
-        DB --> BA : VesselTypeDataModel or null
-        deactivate DB
-
-        alt VesselType not found
-            BA --> PAO : error "VesselType 'Type' not found" (400)
-            deactivate BA
-        else VesselType found
-            BA -> DB : insert new Vessel (ImoNumber, Name, Type, Operator)
+        alt Invalid IMO
+            Service --> Controller : error Invalid IMO
+            deactivate Service
+            Controller --> PAO : error Invalid IMO
+            deactivate Controller
+        else Valid IMO
+            Service -> VTRepository : GetVesselTypeByName(dto.Type)
+            activate Service
+            activate VTRepository
+            VTRepository -> DB : SELECT * FROM VesselType WHERE Name = ...
             activate DB
-            DB --> BA : inserted (Id)
+            DB --> VTRepository : VesselType record or null
             deactivate DB
+            VTRepository --> Service : VesselType or null
+            deactivate VTRepository
 
-            BA --> PAO : success (vessel created, return DTO)
-            deactivate BA
+            alt VesselType not found
+                Service --> Controller : error "VesselType not found"
+                activate Controller
+                deactivate Service
+                Controller --> PAO : error "VesselType not found"
+                deactivate Controller
+            else VesselType found
+                Service -> Factory : NewVessel(ImoNumber, Name, VesselType, Operator)
+                activate Service
+                activate Factory
+
+                Factory -> V : new(ImoNumber, Name, VesselType, Operator)
+                activate V
+
+                V -> V : validate attributes
+
+                V --> Factory : vessel
+                deactivate V
+
+                Factory --> Service : vessel
+                deactivate Factory
+
+                Service -> Repository : RegisterVessel(vessel)
+                activate Repository
+                Repository -> DB : INSERT INTO Vessel(...)
+                activate DB
+                DB --> Repository : success (Id)
+                deactivate DB
+                Repository --> Service : vessel registered
+                deactivate Repository
+
+                Service -> Mapper : ToDto(vessel)
+                activate Mapper
+                Mapper --> Service : dto
+                deactivate Mapper
+                Service --> Controller : dto
+                activate Controller
+                deactivate Service
+                Controller --> PAO : success (vessel created)
+                deactivate Controller
+            end
+        end
+
+    else User wants to update a Vessel
+        PAO -> Controller : asks to update a vessel
+        activate Controller
+        Controller -> PAO : request vessel id
+        deactivate Controller
+        PAO -> Controller : provide the id
+        activate Controller
+        Controller -> Service : UpdateVessel(id, dto, errors)
+        activate Service
+
+        Service -> Repository : GetVesselById(id)
+        activate Repository
+        Repository -> DB : SELECT * FROM Vessel WHERE Id = ...
+        activate DB
+        DB --> Repository : vessel record or null
+        deactivate DB
+        Repository --> Service : vessel or null
+        deactivate Repository
+
+        alt Vessel not found
+            Service --> Controller : error: "Vessel not found"
+            deactivate Service
+            Controller --> PAO : error "Vessel not found"
+            deactivate Controller
+        else Vessel found
+            Service -> VTRepository : GetVesselTypeByName(dto.Type)
+            activate Service
+            activate VTRepository
+            VTRepository -> DB : SELECT * FROM VesselType WHERE Name = ...
+            activate DB
+            DB --> VTRepository : VesselType record or null
+            deactivate DB
+            VTRepository --> Service : VesselType or null
+            deactivate VTRepository
+
+            alt VesselType not found
+                Service --> Controller : error: "VesselType not found"
+                activate Controller
+                deactivate Service
+                Controller --> PAO : error: "VesselType not found"
+                deactivate Controller
+            else VesselType found
+                Service -> V : UpdateName(dto.Name)
+                activate Service
+                activate V
+                V -> V : validate new name
+                V --> Service : name updated
+                deactivate V
+
+                Service -> V : UpdateOperator(dto.Operator)
+                activate V
+                V -> V : validate new operator
+                V --> Service : operator updated
+                deactivate V
+
+                Service -> V : UpdateVesselType(vesselType)
+                activate V
+                V --> Service : vessel type updated
+                deactivate V
+
+                Service -> Repository : UpdateVessel(vessel)
+                activate Repository
+                Repository -> DB : UPDATE Vessel SET ... WHERE Id = ...
+                activate DB
+                DB --> Repository : success
+                deactivate DB
+                Repository --> Service : vessel updated
+                deactivate Repository
+
+                Service --> Controller : true
+                activate Controller
+                deactivate Service
+                Controller --> PAO : success (NoContent)
+                deactivate Controller
+            end
         end
     end
-end
-
-== Update ==
-PAO -> BA : update (id, Name, Type, Operator)
-
-alt Update Vessel - main flow
-    activate BA
-    BA -> DB : fetch vessel by id
-    activate DB
-    DB --> BA : vessel data or null
-    deactivate DB
-
-    alt Vessel not found
-        BA --> PAO : error "Vessel not found" (404)
-        deactivate BA
-    else Vessel found
-        BA -> DB : search VesselType by Name
-        activate DB
-        DB --> BA : VesselTypeDataModel or null
-        deactivate DB
-
-        alt VesselType not found
-            BA --> PAO : error "VesselType 'Type' not found" (400)
-            deactivate BA
-        else VesselType found
-            BA -> BA : validate editable fields (name, operator, type)
-            note right: DO NOT change ImoNumber\n(IMO is immutable)
-            BA -> DB : update existing Vessel record (Name, Type, Operator)
-            activate DB
-            DB --> BA : updated
-            deactivate DB
-
-            BA --> PAO : success (NoContent / updated DTO)
-            deactivate BA
-        end
-    end
-end
-
-deactivate PAO
 @enduml
