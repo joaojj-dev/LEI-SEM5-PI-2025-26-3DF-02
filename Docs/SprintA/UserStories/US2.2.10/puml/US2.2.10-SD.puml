@@ -1,0 +1,52 @@
+﻿@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US2.2.10 - view the status of submitted Vessel Visit Notifications
+
+autonumber
+
+actor "Shipping Agent Representative" as SAR
+participant "WebApi Client" as WebApi
+participant "Application" as App
+participant "Domain" as Domain
+participant "DataModel" as Data
+database "SQLite Database" as DB
+
+activate SAR
+    SAR -> WebApi : asks to get submitted VesselVisitNotifications
+    activate WebApi
+    WebApi -> App : Get submitted VesselVisitNotifications
+    activate App
+
+    App -> Domain : get Representative Organization
+    activate Domain
+    Domain -> Data : get Organization
+    activate Data
+    Data -> DB : SELECT * FROM Organization(...)
+    activate DB
+    DB --> Data : Organization Record
+    deactivate DB
+    Data --> Domain : Organization
+    deactivate Data
+    Domain --> App : Organization
+    deactivate Domain
+    App -> Domain : get VesselVisitNotifications for all Representatives
+    activate Domain
+    Domain -> Data : get VesselVisitNotifications
+    activate Data
+    Data -> DB : SELECT * FROM VesselVisitNotifications(...)
+    activate DB
+    DB --> Data : VesselVisitNotifications
+    deactivate DB
+    Data --> Domain : VesselVisitNotifications
+    deactivate Data
+    Domain --> Domain : sort
+    Domain --> App : sorted VesselVisitNotifications
+    deactivate Domain
+    App --> WebApi : sorted VesselVisitNotifications
+    WebApi --> SAR : sorted VesselVisitNotifications
+    deactivate WebApi
+  
+@enduml
