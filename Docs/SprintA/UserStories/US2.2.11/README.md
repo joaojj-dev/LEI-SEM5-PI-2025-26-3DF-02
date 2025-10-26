@@ -23,6 +23,18 @@ current status (e.g., available, unavailable). <br>
 > **Answer:** The mecanographic number cannot be modified. Everything else might be modified. When registering a staff member, (s)he must be, by default, available.
 Mandatory information comprehends, the mecanographic number, short name, contacts and status.<br>
 
+> **Question:** Just to clarify, if some information (outside the mandatory) is missing at registration because it will
+> be provided later, should the staff member be marked as "available" or "unavailable"?<br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=728)<br>
+> **Answer:** The user - logistic operator - may choose. Notice that, for instance, if the operational window is not specified, 
+> latter (on another US) the system will not be able to assign task to this staff member.<br>
+
+> **Question:** Another question was raised: When does the action of changing a staff member’s status take place? 
+> For example, the statement mentioned the statuses on leave and in training. In what situations would someone change 
+> a staff member’s status? Should this be addressed in this sprint?<br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=728)<br>
+> **Answer:** Yes, in those scenarios someone has to update the staff member status. This is being already requested in this sprint.<br>
+
 > **Question:** Boa tarde,"The system must therefore ensure that each resource (e.g., a crane or a truck) is matched with the required (number of) qualified staff 
 > members whose availability overlaps with the resource’s operational window." É possível existir um membro da equipa que opera mais 
 > de um recurso? Por exemplo, temos um camião com uma janela operacional entre 8:00-15:00, e está pareado com um membro que tem a janela operacional entre 8:00-20:00. Esse membro pode também operar outro recurso no resto da sua janela, caso tenha qualificações?<br>
@@ -48,3 +60,7 @@ Exemplo 1: - 2º feira: das 7h00 às 10h00; das 10h30 às 13h30; das 15h00 às 1
 ![Domain Model](svg/US2.2.11-DM.svg)
 
 # 3. Observations
+
+All global diagrams and related diagrams to this US were implemented using UML language, so they were properly placed in the
+correct locations, following the C4 model and the “4+1” standard. However, due to some restrictions in UML,
+it may not be possible to distinguish some packages clearly, so care was taken with the organization and placement of the diagrams.

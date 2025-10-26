@@ -65,3 +65,6 @@ Therefore, it is important that the system be able to distinguish (somehow) betw
 
 # 3. Observations
 
+All diagrams related to this US were implemented using UML language, so they were properly placed in the 
+correct locations, following the C4 model and the “4+1” standard. However, due to some restrictions in UML, 
+it may not be possible to distinguish some packages clearly, so care was taken with the organization and placement of the diagrams.

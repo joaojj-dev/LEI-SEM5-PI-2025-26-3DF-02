@@ -46,3 +46,7 @@ withdraw requests if necessary.", is there any field not possible to change/corr
 ![Domain Model](svg/US2.2.9-DM.svg)
 
 # 3. Observations
+
+All global diagrams and related diagrams to this US were implemented using UML language, so they were properly placed in the
+correct locations, following the C4 model and the “4+1” standard. However, due to some restrictions in UML,
+it may not be possible to distinguish some packages clearly, so care was taken with the organization and placement of the diagrams.
