@@ -1,0 +1,91 @@
+@startuml US2.2.12-DM
+' Domain Model excerpt for US2.2.12 - Physical Resources
+' https://plantuml.com/class-diagram
+
+title US2.2.12 - Domain Model (excerpt)
+
+skinparam classAttributeIconSize 0
+
+package "Domain.Model.PhysicalResource" {
+
+  class PhysicalResource <<aggregate root>> {
+    + Id: PhysicalResourceId
+    + Code: ResourceCode
+    + Description: ResourceDescription
+    + Kind: ResourceKind
+    + OperationalCapacity: OperationalCapacity
+    + AssignedArea?: AssignedArea
+    + Status: ResourceStatus
+    + SetupTime?: SetupTime
+    + QualificationRequirements: List<QualificationId>
+    --
+    + PhysicalResource(...)
+    + UpdateDetails(...)
+    + Deactivate()
+    + Reactivate()
+    + SetUnderMaintenance()
+    + AddQualificationRequirement(q: QualificationId)
+    + RemoveQualificationRequirement(q: QualificationId)
+  }
+
+  class PhysicalResourceId <<value object>> {
+    + Value: long
+  }
+
+  class ResourceCode <<value object>> {
+    + Value: string
+  }
+
+  class ResourceDescription <<value object>> {
+    + Value: string
+  }
+
+  class OperationalCapacity <<value object>> {
+    + Value: double
+    + Unit: string
+  }
+
+  class AssignedArea <<value object>> {
+    + Value: string
+  }
+
+  class SetupTime <<value object>> {
+    + Minutes: int
+  }
+
+  enum ResourceKind {
+    FixedCrane
+    MobileCrane
+    Truck
+    Forklift
+    ReachStacker
+    StraddleCarrier
+    OtherEquipment
+  }
+
+  enum ResourceStatus {
+    Active
+    Inactive
+    UnderMaintenance
+  }
+
+}
+
+package "Domain.Model.Qualification" {
+  class QualificationId <<value object>> {
+    + Value: int
+  }
+}
+
+' Relationships
+PhysicalResource --> PhysicalResourceId : has
+PhysicalResource --> ResourceCode : has
+PhysicalResource --> ResourceDescription : has
+PhysicalResource --> ResourceKind : has
+PhysicalResource --> OperationalCapacity : has
+PhysicalResource --> AssignedArea : has
+PhysicalResource --> SetupTime : has
+PhysicalResource --> ResourceStatus : has
+PhysicalResource --> QualificationId : references *
+
+@enduml
