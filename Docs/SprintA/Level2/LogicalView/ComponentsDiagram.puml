@@ -10,6 +10,8 @@ actor "Port Authority Officer" as PortOfficer
 
 boundary "HTTP API" as Entry
 
+'retirar a API
+
 rectangle "Shipping Management System" as SMS {
   package "API (WebApi)" as Api {
     component "Endpoints/Controllers" as Controllers
