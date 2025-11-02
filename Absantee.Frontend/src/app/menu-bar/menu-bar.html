@@ -1,0 +1,10 @@
+<ul>
+    @for (button of buttonNames; track button) {
+      <button (click)="(this.handleClick(button))">
+        {{button}}
+      </button>
+    }
+    @empty {
+      <p>No button Names Available</p>
+    }
+</ul>

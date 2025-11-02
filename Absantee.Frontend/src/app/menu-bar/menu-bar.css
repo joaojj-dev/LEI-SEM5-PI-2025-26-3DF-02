@@ -1,0 +1,22 @@
+ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #333333;
+  opacity: 0.9;
+}
+
+ul button {
+  color: white;
+  background-color: #444444;
+  text-align: center;
+  padding: 14px 16px;
+  text-decoration: none;
+  float: left;
+}
+
+ul button:hover {
+  background-color: #111111;
+  float: left;
+}
