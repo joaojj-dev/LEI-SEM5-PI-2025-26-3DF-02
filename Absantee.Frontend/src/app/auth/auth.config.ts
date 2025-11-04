@@ -1,4 +1,4 @@
-﻿﻿import { AuthConfig } from 'angular-oauth2-oidc';
+﻿import { AuthConfig } from 'angular-oauth2-oidc';
 
 /**
  * OAuth2/OIDC Configuration for Keycloak Integration
@@ -12,10 +12,10 @@ export const authConfig: AuthConfig = {
   clientId: 'absantee-frontend',
 
   // Redirect URI after successful login
-  redirectUri: window.location.origin + '/',
+  redirectUri: 'http://localhost:4200/',
 
   // Post logout redirect URI
-  postLogoutRedirectUri: window.location.origin + '/',
+  postLogoutRedirectUri: 'http://localhost:4200/',
 
   // OAuth2 response type (authorization code flow)
   responseType: 'code',

@@ -7,24 +7,40 @@ import { AccessDeniedComponent } from './pages/access-denied.component';
 export const routes: Routes = [
   {
     path: '',
-    component: HomeComponent
+    component: HomeComponent,
+    title: 'Absantee System'
   },
   {
     path: 'access-denied',
-    component: AccessDeniedComponent
+    component: AccessDeniedComponent,
+    title: 'Access Denied'
   },
-  // Example: Protected route that requires authentication
-  // {
-  //   path: 'dashboard',
-  //   component: DashboardComponent,
-  //   canActivate: [authGuard]
-  // },
-  // Example: Protected route that requires specific role
-  // {
-  //   path: 'admin',
-  //   component: AdminComponent,
-  //   canActivate: [authGuard, roleGuard(['Admin'])]
-  // },
+
+  // Example: Protected manager dashboard
+  {
+    path: 'manager',
+    canActivate: [authGuard, roleGuard(['Manager'])],
+    loadComponent: () => import('./pages/home.component').then(m => m.HomeComponent),
+    title: 'Manager Dashboard'
+  },
+
+  // Example: Protected admin panel
+  {
+    path: 'admin',
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    loadComponent: () => import('./pages/home.component').then(m => m.HomeComponent),
+    title: 'Admin Panel'
+  },
+
+  // Example: Protected employee area
+  {
+    path: 'employee',
+    canActivate: [authGuard, roleGuard(['Employee'])],
+    loadComponent: () => import('./pages/home.component').then(m => m.HomeComponent),
+    title: 'Employee Area'
+  },
+
+  // Fallback route
   {
     path: '**',
     redirectTo: ''

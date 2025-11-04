@@ -17,26 +17,30 @@ namespace WebApi
 
 		public IConfiguration Configuration { get; }
 
-		protected virtual void ConfigureServices(IServiceCollection services)
+		public virtual void ConfigureServices(IServiceCollection services)
 		{
 			services.AddControllers();
 
+			// Swagger + DB Context
 			services
 				.AddEndpointsApiExplorer()
-				.AddSwaggerGen()
-				.AddDbContext<AbsanteeContext>(options =>
-				{
-					options.UseSqlServer(Configuration["ConnectionString"]);
-				});
+				.AddSwaggerGen();
 
-			// US 3.2.1: Configure JWT Bearer Authentication with Keycloak
+			services.AddDbContext<AbsanteeContext>(options =>
+			{
+				options.UseSqlite(Configuration.GetConnectionString("AbsanteeDatabase"));
+			});
+
+			// ===============================
+			// 🔹 JWT Bearer Authentication (Keycloak)
+			// ===============================
 			services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 				.AddJwtBearer(options =>
 				{
 					options.Authority = Configuration["Keycloak:Authority"];
 					options.Audience = Configuration["Keycloak:Audience"];
 					options.RequireHttpsMetadata = Configuration.GetValue<bool>("Keycloak:RequireHttpsMetadata");
-					
+
 					options.TokenValidationParameters = new TokenValidationParameters
 					{
 						ValidateIssuer = true,
@@ -50,12 +54,12 @@ namespace WebApi
 					{
 						OnAuthenticationFailed = context =>
 						{
-							Console.WriteLine($"Authentication failed: {context.Exception.Message}");
+							Console.WriteLine($"❌ Authentication failed: {context.Exception.Message}");
 							return Task.CompletedTask;
 						},
 						OnTokenValidated = _ =>
 						{
-							Console.WriteLine("Token validated successfully");
+							Console.WriteLine("✅ Token validated successfully");
 							return Task.CompletedTask;
 						}
 					};
@@ -63,19 +67,23 @@ namespace WebApi
 
 			services.AddAuthorization();
 
-			// CORS configuration for Angular SPA
+			// ===============================
+			// 🔹 CORS for Angular SPA
+			// ===============================
 			services.AddCors(options =>
 			{
 				options.AddPolicy("AllowAngularApp", builder =>
 				{
-					builder.WithOrigins("http://localhost:4200") // Angular dev server
+					builder.WithOrigins("http://localhost:4200")
 						   .AllowAnyHeader()
 						   .AllowAnyMethod()
 						   .AllowCredentials();
 				});
 			});
 
-			// US 3.2.2: Register User services and repositories
+			// ===============================
+			// 🔹 User Services
+			// ===============================
 			services.AddScoped<IUserRepository, UserRepository>();
 			services.AddScoped<IUserService, UserService>();
 			services.AddScoped<UserMapper>();
@@ -88,18 +96,18 @@ namespace WebApi
 				app.UseSwagger();
 				app.UseSwaggerUI();
 			}
-
-			app.UseHttpsRedirection();
 			
+			// app.UseHttpsRedirection();
+
+			app.UseRouting();
+
 			// Enable CORS
 			app.UseCors("AllowAngularApp");
-			
-			app.UseRouting();
-			
-			// US 3.2.1: Enable Authentication & Authorization middleware
-			app.UseAuthentication(); // Must be before UseAuthorization()
+
+			// Enable Auth
+			app.UseAuthentication();
 			app.UseAuthorization();
-			
+
 			app.UseEndpoints(endpoints =>
 			{
 				endpoints.MapControllers();

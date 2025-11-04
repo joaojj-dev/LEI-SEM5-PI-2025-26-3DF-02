@@ -13,16 +13,19 @@ import { AuthorizationService, UserRole } from '../auth/authorization.service';
       <div class="home-card">
         <h1>🚢 Absantee System</h1>
 
+        <!-- Not authenticated -->
         <div *ngIf="!isAuthenticated" class="not-authenticated">
           <p>Welcome! Please login to access the system.</p>
           <button (click)="login()" class="btn-login">Login with Keycloak</button>
         </div>
 
-        <div *ngIf="isAuthenticated && !userRole" class="loading">
+        <!-- Loading -->
+        <div *ngIf="isAuthenticated && loading" class="loading">
           <p>Loading your profile...</p>
         </div>
 
-        <div *ngIf="isAuthenticated && userRole" class="authenticated">
+        <!-- Authenticated with valid role -->
+        <div *ngIf="isAuthenticated && !loading && userRole" class="authenticated">
           <h2>Welcome, {{ userRole.name || userRole.email }}!</h2>
 
           <div class="user-info">
@@ -45,7 +48,8 @@ import { AuthorizationService, UserRole } from '../auth/authorization.service';
           <button (click)="logout()" class="btn-logout">Logout</button>
         </div>
 
-        <div *ngIf="isAuthenticated && noRole" class="no-role">
+        <!-- Authenticated but no role -->
+        <div *ngIf="isAuthenticated && !loading && noRole" class="no-role">
           <h2>⚠️ No Role Assigned</h2>
           <p>You have successfully authenticated, but you don't have an assigned role in the system.</p>
           <p>Please contact your administrator to assign you a role.</p>
@@ -105,123 +109,46 @@ import { AuthorizationService, UserRole } from '../auth/authorization.service';
       margin: 20px 0;
     }
 
-    .user-info p {
-      margin: 10px 0;
-      color: #555;
-    }
-
-    .active {
-      color: #27ae60;
-      font-weight: bold;
-    }
-
-    .inactive {
-      color: #e74c3c;
-      font-weight: bold;
-    }
-
-    .permissions {
-      margin: 20px 0;
-    }
-
-    .permissions h3 {
-      color: #555;
-      margin-bottom: 10px;
-    }
-
-    .permissions ul {
-      list-style: none;
-      padding: 0;
-    }
-
+    .user-info p { margin: 10px 0; color: #555; }
+    .active { color: #27ae60; font-weight: bold; }
+    .inactive { color: #e74c3c; font-weight: bold; }
+    .permissions { margin: 20px 0; }
+    .permissions ul { list-style: none; padding: 0; }
     .permissions li {
-      background: #ecf0f1;
-      padding: 8px 15px;
-      margin: 5px 0;
-      border-radius: 3px;
-      color: #555;
+      background: #ecf0f1; padding: 8px 15px; margin: 5px 0;
+      border-radius: 3px; color: #555;
     }
 
     button {
       padding: 12px 30px;
-      border: none;
-      border-radius: 5px;
-      cursor: pointer;
-      font-size: 16px;
-      transition: all 0.3s;
-      margin: 10px 5px;
+      border: none; border-radius: 5px; cursor: pointer;
+      font-size: 16px; transition: all 0.3s; margin: 10px 5px;
     }
 
-    .btn-login {
-      background: #3498db;
-      color: white;
-    }
-
-    .btn-login:hover {
-      background: #2980b9;
-    }
-
-    .btn-logout {
-      background: #e74c3c;
-      color: white;
-    }
-
-    .btn-logout:hover {
-      background: #c0392b;
-    }
-
-    .no-role {
-      color: #e67e22;
-    }
-
+    .btn-login { background: #3498db; color: white; }
+    .btn-login:hover { background: #2980b9; }
+    .btn-logout { background: #e74c3c; color: white; }
+    .btn-logout:hover { background: #c0392b; }
+    .no-role { color: #e67e22; }
     .sub-claim-box {
-      background: #fff3cd;
-      border: 2px solid #ffc107;
-      border-radius: 8px;
-      padding: 20px;
-      margin: 20px 0;
-      text-align: left;
+      background: #fff3cd; border: 2px solid #ffc107;
+      border-radius: 8px; padding: 20px; margin: 20px 0; text-align: left;
     }
-
-    .sub-claim-box h3 {
-      color: #856404;
-      margin-bottom: 10px;
-    }
-
     .sub-value {
-      background: white;
-      padding: 15px;
-      border-radius: 5px;
-      font-family: monospace;
-      font-size: 14px;
-      word-break: break-all;
-      border: 1px solid #ffc107;
-      margin: 10px 0;
-      color: #333;
+      background: white; padding: 15px; border-radius: 5px;
+      font-family: monospace; font-size: 14px; word-break: break-all;
+      border: 1px solid #ffc107; margin: 10px 0; color: #333;
     }
-
-    .sub-instructions {
-      font-size: 14px;
-      color: #856404;
-      margin-top: 10px;
-    }
-
-    .btn-show-sub {
-      background: #ffc107;
-      color: #212529;
-      margin-bottom: 10px;
-    }
-
-    .btn-show-sub:hover {
-      background: #e0a800;
-    }
+    .btn-show-sub { background: #ffc107; color: #212529; margin-bottom: 10px; }
+    .btn-show-sub:hover { background: #e0a800; }
   `]
 })
 export class HomeComponent implements OnInit {
   isAuthenticated = false;
   userRole: UserRole | null = null;
   noRole = false;
-  subClaim: string = '';
+  subClaim = '';
+  loading = false;
 
   constructor(
     private authService: AuthService,
@@ -233,9 +160,13 @@ export class HomeComponent implements OnInit {
     this.isAuthenticated = this.authService.isAuthenticated();
 
     if (this.isAuthenticated) {
-      this.authzService.userRole$.subscribe(role => {
+      this.loading = true;
+
+      // Carrega o role automaticamente do backend
+      this.authzService.loadUserRole().subscribe(role => {
         this.userRole = role;
         this.noRole = role === null;
+        this.loading = false;
       });
     }
   }
@@ -253,4 +184,3 @@ export class HomeComponent implements OnInit {
     this.authService.logout();
   }
 }
-

@@ -1,125 +1,166 @@
-﻿namespace Application.Services.User;
-
-using Application.DTO;
-using Application.Mappers;
-using Domain.IRepository;
-using Domain.Model;
-
-/// <summary>
-/// Service implementation for user authentication and authorization.
-/// Implements US 3.2.1 and US 3.2.2.
-/// </summary>
-public class UserService : IUserService
+﻿namespace Application.Services.User
 {
-    private readonly IUserRepository _userRepository;
-    private readonly UserMapper _userMapper;
-
-    public UserService(IUserRepository userRepository, UserMapper userMapper)
-    {
-        _userRepository = userRepository ?? throw new ArgumentNullException(nameof(userRepository));
-        _userMapper = userMapper ?? throw new ArgumentNullException(nameof(userMapper));
-    }
+    using Application.DTO;
+    using Application.Mappers;
+    using Domain.IRepository;
+    using Domain.Model;
+    using Microsoft.Extensions.Logging;
 
     /// <summary>
-    /// US 3.2.2: Get user role and permissions after IAM authentication.
+    /// Service implementation for user authentication and authorization.
+    /// Implements US 3.2.1 and US 3.2.2.
     /// </summary>
-    public async Task<UserRoleDTO?> GetUserRoleByExternalIdAsync(string externalId)
+    public class UserService : IUserService
     {
-        if (string.IsNullOrWhiteSpace(externalId))
-            throw new ArgumentException("External ID cannot be empty", nameof(externalId));
+        private readonly IUserRepository _userRepository;
+        private readonly UserMapper _userMapper;
+        private readonly ILogger<UserService> _logger;
 
-        var user = await _userRepository.GetByExternalIdAsync(externalId);
-        
-        if (user == null)
-            return null;
-
-        // US 3.2.2 Acceptance Criteria: If user has no role or is inactive, return null
-        if (!user.IsActive)
-            return null;
-
-        return _userMapper.ToRoleDTO(user);
-    }
-
-    public async Task<UserRoleDTO?> GetUserRoleByEmailAsync(string email)
-    {
-        if (string.IsNullOrWhiteSpace(email))
-            throw new ArgumentException("Email cannot be empty", nameof(email));
-
-        var user = await _userRepository.GetByEmailAsync(email);
-        
-        if (user == null || !user.IsActive)
-            return null;
-
-        return _userMapper.ToRoleDTO(user);
-    }
-
-    public async Task<UserRoleDTO> CreateUserAsync(CreateUserDTO createUserDto)
-    {
-        if (createUserDto == null)
-            throw new ArgumentNullException(nameof(createUserDto));
-
-        // Check if user already exists
-        if (await _userRepository.ExistsByExternalIdAsync(createUserDto.ExternalId))
+        public UserService(IUserRepository userRepository, UserMapper userMapper, ILogger<UserService> logger)
         {
-            throw new InvalidOperationException($"User with external ID {createUserDto.ExternalId} already exists");
+            _userRepository = userRepository ?? throw new ArgumentNullException(nameof(userRepository));
+            _userMapper = userMapper ?? throw new ArgumentNullException(nameof(userMapper));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
-        var user = _userMapper.ToDomain(createUserDto);
-        var createdUser = await _userRepository.AddAsync(user);
+        /// <summary>
+        /// US 3.2.2: Get user role and permissions after IAM authentication.
+        /// If user does not exist, create a new record with default "Viewer" role.
+        /// </summary>
+        public async Task<UserRoleDTO?> GetUserRoleByExternalIdAsync(string externalId)
+        {
+            if (string.IsNullOrWhiteSpace(externalId))
+                throw new ArgumentException("External ID cannot be empty", nameof(externalId));
 
-        return _userMapper.ToRoleDTO(createdUser);
-    }
+            _logger.LogInformation("Fetching user by ExternalId: {ExternalId}", externalId);
 
-    public async Task<UserRoleDTO> UpdateUserRoleAsync(string externalId, string newRole)
-    {
-        if (string.IsNullOrWhiteSpace(externalId))
-            throw new ArgumentException("External ID cannot be empty", nameof(externalId));
+            var user = await _userRepository.GetByExternalIdAsync(externalId);
 
-        if (!Enum.TryParse<UserRole>(newRole, out var userRole))
-            throw new ArgumentException($"Invalid role: {newRole}");
+            if (user == null)
+            {
+                _logger.LogWarning("User {ExternalId} not found in DB. Creating default entry...", externalId);
 
-        var user = await _userRepository.GetByExternalIdAsync(externalId);
-        if (user == null)
-            throw new InvalidOperationException($"User with external ID {externalId} not found");
+                // Automatically create user with default Viewer role (on first login)
+                var newUser = new User(
+                    externalId,
+                    email: $"unknown-{externalId}@auto.local",
+                    name: "New User",
+                    role: UserRole.Viewer,
+                    isActive: true
+                );
 
-        user.UpdateRole(userRole);
-        var updatedUser = await _userRepository.UpdateAsync(user);
+                user = await _userRepository.AddAsync(newUser);
+                _logger.LogInformation("Created new user record for {ExternalId}", externalId);
+            }
 
-        return _userMapper.ToRoleDTO(updatedUser);
-    }
+            if (!user.IsActive)
+            {
+                _logger.LogWarning("User {ExternalId} is inactive.", externalId);
+                return null;
+            }
 
-    public async Task ActivateUserAsync(string externalId)
-    {
-        if (string.IsNullOrWhiteSpace(externalId))
-            throw new ArgumentException("External ID cannot be empty", nameof(externalId));
+            return _userMapper.ToRoleDTO(user);
+        }
 
-        var user = await _userRepository.GetByExternalIdAsync(externalId);
-        if (user == null)
-            throw new InvalidOperationException($"User with external ID {externalId} not found");
+        /// <summary>
+        /// Retrieve user by email (used for admin operations).
+        /// </summary>
+        public async Task<UserRoleDTO?> GetUserRoleByEmailAsync(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                throw new ArgumentException("Email cannot be empty", nameof(email));
 
-        user.Activate();
-        await _userRepository.UpdateAsync(user);
-    }
+            var user = await _userRepository.GetByEmailAsync(email);
+            if (user == null || !user.IsActive)
+                return null;
 
-    public async Task DeactivateUserAsync(string externalId)
-    {
-        if (string.IsNullOrWhiteSpace(externalId))
-            throw new ArgumentException("External ID cannot be empty", nameof(externalId));
+            return _userMapper.ToRoleDTO(user);
+        }
 
-        var user = await _userRepository.GetByExternalIdAsync(externalId);
-        if (user == null)
-            throw new InvalidOperationException($"User with external ID {externalId} not found");
+        /// <summary>
+        /// Create a new user explicitly (Admin only).
+        /// </summary>
+        public async Task<UserRoleDTO> CreateUserAsync(CreateUserDTO createUserDto)
+        {
+            if (createUserDto == null)
+                throw new ArgumentNullException(nameof(createUserDto));
 
-        user.Deactivate();
-        await _userRepository.UpdateAsync(user);
-    }
+            if (await _userRepository.ExistsByExternalIdAsync(createUserDto.ExternalId))
+                throw new InvalidOperationException($"User with external ID {createUserDto.ExternalId} already exists.");
 
-    public async Task<bool> UserExistsAsync(string externalId)
-    {
-        if (string.IsNullOrWhiteSpace(externalId))
-            return false;
+            var user = _userMapper.ToDomain(createUserDto);
+            var createdUser = await _userRepository.AddAsync(user);
 
-        return await _userRepository.ExistsByExternalIdAsync(externalId);
+            _logger.LogInformation("User {Email} created successfully with role {Role}", user.Email, user.Role);
+
+            return _userMapper.ToRoleDTO(createdUser);
+        }
+
+        /// <summary>
+        /// Update an existing user's role.
+        /// </summary>
+        public async Task<UserRoleDTO> UpdateUserRoleAsync(string externalId, string newRole)
+        {
+            if (string.IsNullOrWhiteSpace(externalId))
+                throw new ArgumentException("External ID cannot be empty", nameof(externalId));
+
+            if (!Enum.TryParse<UserRole>(newRole, out var parsedRole))
+                throw new ArgumentException($"Invalid role value: {newRole}");
+
+            var user = await _userRepository.GetByExternalIdAsync(externalId);
+            if (user == null)
+                throw new InvalidOperationException($"User with external ID {externalId} not found.");
+
+            user.UpdateRole(parsedRole);
+            var updated = await _userRepository.UpdateAsync(user);
+
+            _logger.LogInformation("Updated role for user {ExternalId} to {Role}", externalId, parsedRole);
+            return _userMapper.ToRoleDTO(updated);
+        }
+
+        /// <summary>
+        /// Activate a user account (Admin only).
+        /// </summary>
+        public async Task ActivateUserAsync(string externalId)
+        {
+            if (string.IsNullOrWhiteSpace(externalId))
+                throw new ArgumentException("External ID cannot be empty", nameof(externalId));
+
+            var user = await _userRepository.GetByExternalIdAsync(externalId)
+                       ?? throw new InvalidOperationException($"User {externalId} not found.");
+
+            user.Activate();
+            await _userRepository.UpdateAsync(user);
+
+            _logger.LogInformation("Activated user {ExternalId}", externalId);
+        }
+
+        /// <summary>
+        /// Deactivate a user account (Admin only).
+        /// </summary>
+        public async Task DeactivateUserAsync(string externalId)
+        {
+            if (string.IsNullOrWhiteSpace(externalId))
+                throw new ArgumentException("External ID cannot be empty", nameof(externalId));
+
+            var user = await _userRepository.GetByExternalIdAsync(externalId)
+                       ?? throw new InvalidOperationException($"User {externalId} not found.");
+
+            user.Deactivate();
+            await _userRepository.UpdateAsync(user);
+
+            _logger.LogInformation("Deactivated user {ExternalId}", externalId);
+        }
+
+        /// <summary>
+        /// Check if a user exists by their IAM external ID.
+        /// </summary>
+        public async Task<bool> UserExistsAsync(string externalId)
+        {
+            if (string.IsNullOrWhiteSpace(externalId))
+                return false;
+
+            return await _userRepository.ExistsByExternalIdAsync(externalId);
+        }
     }
 }
-

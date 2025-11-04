@@ -93,7 +93,6 @@ O frontend estará disponível em: http://localhost:4200
 ├── DataModel/                  # Camada de dados
 ├── keycloak-config/            # Configuração do Keycloak
 │   ├── absantee-realm.json     # Realm pré-configurado
-│   └── README.md               # Documentação do Keycloak
 ├── docker-compose.yml          # Docker Compose (Keycloak)
 ├── .env.example                # Template de variáveis de ambiente
 ├── .env                        # Variáveis de ambiente (não commitado)

@@ -12,6 +12,8 @@ using DataModel.Repository;
 using DataModel.Mapper;
 using Domain.Factory;
 using Domain.IRepository;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,7 +26,39 @@ builder.Services.AddDbContext<AbsanteeContext>(opt =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddScoped<IVesselTypeRepository, VesselTypeRepository>();
+// ===============================
+// 🔹 Authentication (Keycloak Integration)
+// ===============================
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        // URL do Keycloak realm (ajusta se o nome do realm for diferente)
+        options.Authority = "http://localhost:8080/realms/absantee";
+        options.RequireHttpsMetadata = false;
+        options.Audience = "absantee-backend"; 
+        
+        // Validação opcional — aceita tokens do realm
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateAudience = false,
+            ValidateIssuer = true
+        };
+    });
+
+// ===============================
+// 🔹 CORS
+// ===============================
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngularDevClient", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
+    });
+});
+
 
 // ===============================
 // 🔹 Colaborator Services
@@ -37,6 +71,7 @@ builder.Services.AddScoped<ColaboratorService>();
 // ===============================
 // 🔹 VesselType Services
 // ===============================
+builder.Services.AddScoped<IVesselTypeRepository, VesselTypeRepository>();
 builder.Services.AddScoped<IVesselTypeFactory, VesselTypeFactory>();
 builder.Services.AddScoped<IVesselTypeService, VesselTypeService>();
 
@@ -93,24 +128,38 @@ builder.Services.AddTransient<Domain.Factory.IPhysicalResourceFactory, Domain.Fa
 builder.Services.AddTransient<Application.Mappers.PhysicalResourceMapper>();
 builder.Services.AddScoped<IPhysicalResourceService, PhysicalResourceService>();
 
+// ===============================
+// 🔹 User Services
+// ===============================
+builder.Services.AddScoped<Application.Services.User.IUserService, Application.Services.User.UserService>();
+builder.Services.AddScoped<Domain.IRepository.IUserRepository, DataModel.Repository.UserRepository>();
+builder.Services.AddScoped<Application.Mappers.UserMapper>();
+
 var app = builder.Build();
 
-// Apply migrations automatically on startup (optional, useful for dev)
+// ===============================
+// 🔹 DB Migrations (optional in dev)
+// ===============================
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AbsanteeContext>();
     db.Database.Migrate();
 }
 
-// Configure the HTTP request pipeline.
+// ===============================
+// 🔹 Middleware Pipeline
+// ===============================
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+// app.UseHttpsRedirection();
 
+app.UseCors("AllowAngularDevClient");
+
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

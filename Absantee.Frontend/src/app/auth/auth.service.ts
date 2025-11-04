@@ -35,6 +35,10 @@ export class AuthService {
     this.oauthService.events.subscribe((event: OAuthEvent) => {
       if (event.type === 'token_received') {
         console.log('[Auth] Access token received');
+
+        // 🔍 Debug: print full access token to console (for local testing only)
+        console.log('[DEBUG] Access Token:', this.oauthService.getAccessToken());
+
         this.isAuthenticatedSubject.next(true);
       } else if (event.type === 'token_expires') {
         console.warn('[Auth] Token about to expire, attempting refresh...');
@@ -58,6 +62,10 @@ export class AuthService {
 
       if (this.oauthService.hasValidAccessToken()) {
         console.log('[Auth] Valid access token found');
+
+        // Debug token again when restored from session
+        console.log('[DEBUG] Access Token (restored):', this.oauthService.getAccessToken());
+
         this.isAuthenticatedSubject.next(true);
         return true;
       } else {

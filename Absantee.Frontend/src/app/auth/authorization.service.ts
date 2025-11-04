@@ -1,7 +1,7 @@
 ﻿import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, BehaviorSubject, of } from 'rxjs';
-import { tap, catchError } from 'rxjs/operators';
+import { Observable, BehaviorSubject, of, from } from 'rxjs';
+import { tap, catchError, switchMap } from 'rxjs/operators';
 import { AuthService } from './auth.service';
 
 /**
@@ -26,7 +26,7 @@ export interface UserRole {
   providedIn: 'root'
 })
 export class AuthorizationService {
-  private apiUrl = 'https://localhost:5001/api/user'; // Update with your API URL
+  private apiUrl = 'http://localhost:5005/api/user';
 
   private userRoleSubject = new BehaviorSubject<UserRole | null>(null);
   public userRole$: Observable<UserRole | null> = this.userRoleSubject.asObservable();
@@ -38,7 +38,7 @@ export class AuthorizationService {
 
   /**
    * US 3.2.2: Load user's internal role from backend
-   * Called after successful IAM authentication
+   * Called automatically after successful IAM login
    */
   public loadUserRole(): Observable<UserRole | null> {
     if (!this.authService.isAuthenticated()) {
@@ -46,74 +46,66 @@ export class AuthorizationService {
       return of(null);
     }
 
-    const token = this.authService.getAccessToken();
-    const headers = new HttpHeaders({
-      'Authorization': `Bearer ${token}`
-    });
-
-    return this.http.get<UserRole>(`${this.apiUrl}/role`, { headers }).pipe(
-      tap(role => {
-        console.log('User role loaded:', role);
-        this.userRoleSubject.next(role);
-      }),
-      catchError(error => {
-        console.error('Error loading user role:', error);
-
-        // US 3.2.2 Acceptance Criteria: Handle no role or inactive role
-        if (error.status === 403) {
-          console.error('Access denied: User has no role or role is inactive');
-          this.userRoleSubject.next(null);
+    // Converte a Promise (initAuth) em Observable
+    return from(this.authService.initAuth()).pipe(
+      switchMap(() => {
+        const token = this.authService.getAccessToken();
+        if (!token) {
+          console.warn('No access token found');
+          return of(null);
         }
 
-        return of(null);
+        const headers = new HttpHeaders({
+          'Authorization': `Bearer ${token}`
+        });
+
+        // Chamada HTTP ao backend (GET /api/user/role)
+        return this.http.get<UserRole>(`${this.apiUrl}/role`, { headers }).pipe(
+          tap(role => {
+            console.log('✅ User role loaded from backend:', role);
+            this.userRoleSubject.next(role);
+          }),
+          catchError(error => {
+            console.error('❌ Error loading user role:', error);
+
+            // US 3.2.2 Acceptance Criteria: Handle no role or inactive role
+            if (error.status === 403) {
+              console.warn('Access denied: User has no role or inactive role');
+              this.userRoleSubject.next(null);
+            }
+
+            return of(null);
+          })
+        );
       })
     );
   }
 
-  /**
-   * Get current user role
-   */
+  /** Get current user role snapshot */
   public getUserRole(): UserRole | null {
     return this.userRoleSubject.value;
   }
 
-  /**
-   * Check if user has a specific role
-   */
+  /** Check if user has a specific role */
   public hasRole(role: string): boolean {
     const userRole = this.userRoleSubject.value;
-    return userRole !== null && userRole.role === role;
+    return !!userRole && userRole.role.toLowerCase() === role.toLowerCase();
   }
 
-  /**
-   * Check if user has any of the specified roles
-   */
+  /** Check if user has any of the specified roles */
   public hasAnyRole(roles: string[]): boolean {
     const userRole = this.userRoleSubject.value;
-    return userRole !== null && roles.includes(userRole.role);
+    return !!userRole && roles.map(r => r.toLowerCase()).includes(userRole.role.toLowerCase());
   }
 
-  /**
-   * Check if user has a specific permission
-   */
+  /** Check if user has a specific permission */
   public hasPermission(permission: string): boolean {
     const userRole = this.userRoleSubject.value;
-    return userRole !== null && userRole.permissions.includes(permission);
+    return !!userRole && userRole.permissions.includes(permission);
   }
 
-  /**
-   * Check if user has any of the specified permissions
-   */
-  public hasAnyPermission(permissions: string[]): boolean {
-    const userRole = this.userRoleSubject.value;
-    return userRole !== null && userRole.permissions.some(p => permissions.includes(p));
-  }
-
-  /**
-   * Clear user role (on logout)
-   */
+  /** Clear user role (on logout) */
   public clearUserRole(): void {
     this.userRoleSubject.next(null);
   }
 }
-

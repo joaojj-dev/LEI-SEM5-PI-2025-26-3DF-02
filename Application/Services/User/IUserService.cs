@@ -1,50 +1,47 @@
-﻿namespace Application.Services.User;
-
-using Application.DTO;
-
-/// <summary>
-/// Service interface for user authentication and authorization operations.
-/// Implements business logic for US 3.2.1 and US 3.2.2.
-/// </summary>
-public interface IUserService
+﻿namespace Application.Services.User
 {
-    /// <summary>
-    /// Get user role and permissions by external ID (from Keycloak token).
-    /// US 3.2.2: Load internal authorization role after authentication.
-    /// </summary>
-    /// <param name="externalId">The external ID from IAM provider (sub claim)</param>
-    /// <returns>UserRoleDTO with role and permissions, or null if not found</returns>
-    Task<UserRoleDTO?> GetUserRoleByExternalIdAsync(string externalId);
+    using Application.DTO;
 
     /// <summary>
-    /// Get user role by email.
+    /// Business logic for authentication and authorization.
+    /// Implements US 3.2.1 and 3.2.2.
     /// </summary>
-    Task<UserRoleDTO?> GetUserRoleByEmailAsync(string email);
+    public interface IUserService
+    {
+        /// <summary>
+        /// US 3.2.2: Load internal role after IAM login.
+        /// If user does not exist, it will be created with a default Viewer role.
+        /// </summary>
+        Task<UserRoleDTO?> GetUserRoleByExternalIdAsync(string externalId);
 
-    /// <summary>
-    /// Create a new user in the system.
-    /// Called when a user authenticates for the first time via IAM.
-    /// </summary>
-    Task<UserRoleDTO> CreateUserAsync(CreateUserDTO createUserDto);
+        /// <summary>
+        /// Retrieve user role by email.
+        /// </summary>
+        Task<UserRoleDTO?> GetUserRoleByEmailAsync(string email);
 
-    /// <summary>
-    /// Update user's role.
-    /// </summary>
-    Task<UserRoleDTO> UpdateUserRoleAsync(string externalId, string newRole);
+        /// <summary>
+        /// Explicitly create a new user (Admin action).
+        /// </summary>
+        Task<UserRoleDTO> CreateUserAsync(CreateUserDTO createUserDto);
 
-    /// <summary>
-    /// Activate a user.
-    /// </summary>
-    Task ActivateUserAsync(string externalId);
+        /// <summary>
+        /// Update a user's internal role (Admin action).
+        /// </summary>
+        Task<UserRoleDTO> UpdateUserRoleAsync(string externalId, string newRole);
 
-    /// <summary>
-    /// Deactivate a user.
-    /// </summary>
-    Task DeactivateUserAsync(string externalId);
+        /// <summary>
+        /// Activate a user (Admin action).
+        /// </summary>
+        Task ActivateUserAsync(string externalId);
 
-    /// <summary>
-    /// Check if user exists by external ID.
-    /// </summary>
-    Task<bool> UserExistsAsync(string externalId);
+        /// <summary>
+        /// Deactivate a user (Admin action).
+        /// </summary>
+        Task DeactivateUserAsync(string externalId);
+
+        /// <summary>
+        /// Check if a user exists by IAM external ID.
+        /// </summary>
+        Task<bool> UserExistsAsync(string externalId);
+    }
 }
-
