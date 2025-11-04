@@ -1,5 +1,5 @@
 <main class="main" style="background:whitesmoke;">
-  <app-menu-bar [buttonNames]="this.mainMenu" (buttonClick)="onButtonClick($event)"/>
-  <app-text-display [text]="this.mainText"/>
-  <app-three-environment/>
+  <div style="padding: 20px;">
+    <router-outlet></router-outlet>
+  </div>
 </main>

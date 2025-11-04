@@ -7,6 +7,9 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/main/Dotnet.gitignore
 
+# Environment variables with sensitive data
+.env
+
 # Build results
 [Dd]ebug/
 [Dd]ebugPublic/
@@ -52,3 +55,13 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Docker
+.docker/
+
+# Keycloak local data (only commit the realm config JSON)
+# The realm JSON in keycloak-config/ should be committed
+keycloak-data/
+*.db
+*.db-shm
+*.db-wal

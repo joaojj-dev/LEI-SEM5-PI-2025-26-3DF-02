@@ -32,6 +32,7 @@ public class AbsanteeContext : DbContext
 	public virtual DbSet<VesselVisitNotificationDataModel> VesselVisitNotifications { get; set; } = null;
 	public virtual DbSet<QualificationDataModel> Qualifications { get; set; } = null!;
 	public virtual DbSet<PhysicalResourceDataModel> PhysicalResources { get; set; } = null!;
+	public virtual DbSet<UserDataModel> Users { get; set; } = null!;
 	
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -77,6 +78,24 @@ public class AbsanteeContext : DbContext
 			entity.Property(e => e.UpdatedTime).IsRequired();
 			
 			entity.HasIndex(e => e.Code).IsUnique();
+		});
+
+		// Configuração para UserDataModel (Authentication & Authorization)
+		modelBuilder.Entity<UserDataModel>(entity =>
+		{
+			entity.HasKey(e => e.Id);
+			entity.Property(e => e.ExternalId).HasMaxLength(255).IsRequired();
+			entity.Property(e => e.Email).HasMaxLength(255).IsRequired();
+			entity.Property(e => e.Name).HasMaxLength(200);
+			entity.Property(e => e.Role).HasMaxLength(50).IsRequired();
+			entity.Property(e => e.IsActive).IsRequired();
+			entity.Property(e => e.CreatedAt).IsRequired();
+			entity.Property(e => e.UpdatedAt).IsRequired();
+			
+			// Unique constraint on ExternalId (Keycloak sub claim)
+			entity.HasIndex(e => e.ExternalId).IsUnique();
+			// Index on Email for faster lookups
+			entity.HasIndex(e => e.Email);
 		});
 		
 		
