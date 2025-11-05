@@ -1,24 +1,36 @@
-﻿using Application.DTO.Dock;
+﻿﻿using Application.DTO.Dock;
 using Application.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace WebApi.Controllers;
 
+/// <summary>
+/// US 3.2.4: Dock management with RBAC
+/// </summary>
 [Route("api/dock")]
 [ApiController]
+[Authorize] // Require authentication for all endpoints
 public class DockController : ControllerBase
 {
     private readonly IDockService _dockService;
+    private readonly ILogger<DockController> _logger;
 
-    public DockController(IDockService dockService)
+    public DockController(IDockService dockService, ILogger<DockController> logger)
     {
         _dockService = dockService;
+        _logger = logger;
     }
 
-    // Registers a new dock in the system
+    /// <summary>
+    /// Create dock - Admin only
+    /// </summary>
     [HttpPost]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> CreateDock([FromBody] CreateDockDto createDockDto)
     {
+        _logger.LogInformation("Creating new dock");
+
         try
         {
             var dock = await _dockService.RegisterDockAsync(
@@ -46,12 +58,16 @@ public class DockController : ControllerBase
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Error creating dock");
             return BadRequest(new { error = "An error occurred while creating dock", details = ex.Message });
         }
     }
 
-    // Gets all docks from the system
+    /// <summary>
+    /// Get all docks - Accessible by all authenticated users
+    /// </summary>
     [HttpGet]
+    [Authorize(Policy = "AllRoles")]
     public async Task<ActionResult> GetAllDocks()
     {
         try
@@ -76,8 +92,11 @@ public class DockController : ControllerBase
         }
     }
 
-    // Gets a specific dock by ID
+    /// <summary>
+    /// Get dock by ID - Accessible by all authenticated users
+    /// </summary>
     [HttpGet("{id:int}")]
+    [Authorize(Policy = "AllRoles")]
     public async Task<ActionResult> GetDockById(int id)
     {
         try

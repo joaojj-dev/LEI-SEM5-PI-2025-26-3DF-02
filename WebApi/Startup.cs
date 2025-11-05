@@ -5,6 +5,9 @@ using DataModel.Repository;
 using Domain.IRepository;
 using Application.Services.User;
 using Application.Mappers;
+using WebApi.Authorization;
+using WebApi.Middleware;
+using Microsoft.AspNetCore.Authorization;
 
 namespace WebApi
 {
@@ -65,7 +68,38 @@ namespace WebApi
 					};
 				});
 
-			services.AddAuthorization();
+			// ===============================
+			// 🔹 US 3.2.4: Role-Based Authorization (RBAC)
+			// ===============================
+			services.AddScoped<Microsoft.AspNetCore.Authentication.IClaimsTransformation, ClaimsTransformation>();
+			services.AddSingleton<IAuthorizationHandler, RoleAuthorizationHandler>();
+
+			services.AddAuthorization(options =>
+			{
+				// Define role-based policies
+				options.AddPolicy("AdminOnly", policy =>
+					policy.Requirements.Add(new RoleRequirement("Admin")));
+
+				options.AddPolicy("ManagerOnly", policy =>
+					policy.Requirements.Add(new RoleRequirement("Manager")));
+
+				options.AddPolicy("EmployeeOnly", policy =>
+					policy.Requirements.Add(new RoleRequirement("Employee")));
+
+				options.AddPolicy("ManagerOrAdmin", policy =>
+					policy.Requirements.Add(new RoleRequirement("Manager", "Admin")));
+
+				options.AddPolicy("EmployeeOrManager", policy =>
+					policy.Requirements.Add(new RoleRequirement("Employee", "Manager")));
+
+				options.AddPolicy("AllRoles", policy =>
+					policy.Requirements.Add(new RoleRequirement("Admin", "Manager", "Employee")));
+
+				// Fallback policy: require authenticated users
+				options.FallbackPolicy = new AuthorizationPolicyBuilder()
+					.RequireAuthenticatedUser()
+					.Build();
+			});
 
 			// ===============================
 			// 🔹 CORS for Angular SPA
@@ -107,6 +141,9 @@ namespace WebApi
 			// Enable Auth
 			app.UseAuthentication();
 			app.UseAuthorization();
+
+			// US 3.2.4: Log unauthorized access attempts
+			app.UseMiddleware<UnauthorizedAccessLoggingMiddleware>();
 
 			app.UseEndpoints(endpoints =>
 			{

@@ -7,7 +7,7 @@ Sistema de gestão portuária com autenticação via Keycloak.
 ## Pré-requisitos
 
 - **Docker Desktop** (para Keycloak)
-- **Node.js 18.x ou 20.x LTS** (para o frontend Angular)
+- **Node.js 24.11.0 (para o frontend Angular)
 - **.NET 8 SDK** (para o backend)
 
 ## Início Rápido

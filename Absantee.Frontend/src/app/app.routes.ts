@@ -3,6 +3,7 @@ import { authGuard } from './auth/auth.guard';
 import { roleGuard } from './auth/role.guard';
 import { HomeComponent } from './pages/home.component';
 import { AccessDeniedComponent } from './pages/access-denied.component';
+import { DashboardComponent } from './pages/dashboard.component';
 
 export const routes: Routes = [
   {
@@ -16,27 +17,35 @@ export const routes: Routes = [
     title: 'Access Denied'
   },
 
-  // Example: Protected manager dashboard
+  // US 3.2.4: Protected dashboard - all authenticated users
+  {
+    path: 'dashboard',
+    component: DashboardComponent,
+    canActivate: [authGuard],
+    title: 'Dashboard'
+  },
+
+  // US 3.2.4: Protected manager dashboard - Manager role only
   {
     path: 'manager',
     canActivate: [authGuard, roleGuard(['Manager'])],
-    loadComponent: () => import('./pages/home.component').then(m => m.HomeComponent),
+    loadComponent: () => import('./pages/dashboard.component').then(m => m.DashboardComponent),
     title: 'Manager Dashboard'
   },
 
-  // Example: Protected admin panel
+  // US 3.2.4: Protected admin panel - Admin role only
   {
     path: 'admin',
     canActivate: [authGuard, roleGuard(['Admin'])],
-    loadComponent: () => import('./pages/home.component').then(m => m.HomeComponent),
+    loadComponent: () => import('./pages/dashboard.component').then(m => m.DashboardComponent),
     title: 'Admin Panel'
   },
 
-  // Example: Protected employee area
+  // US 3.2.4: Protected employee area - Employee role only
   {
     path: 'employee',
     canActivate: [authGuard, roleGuard(['Employee'])],
-    loadComponent: () => import('./pages/home.component').then(m => m.HomeComponent),
+    loadComponent: () => import('./pages/dashboard.component').then(m => m.DashboardComponent),
     title: 'Employee Area'
   },
 
