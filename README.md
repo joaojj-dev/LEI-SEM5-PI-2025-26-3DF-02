@@ -15,7 +15,7 @@ Sistema de gestão portuária com autenticação via Keycloak.
 ### 1. Clonar o repositório
 
 ```bash
-git clone <url-do-repositorio>
+git clone https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DF-02.git
 cd LEI-SEM5-PI-2025-26-3DF-02
 ```
 
@@ -36,16 +36,17 @@ Edite o ficheiro `.env` e altere as passwords (ou mantenha as padrão para desen
 
 ### 3. Iniciar o Keycloak (IAM/Autenticação)
 
-```bash
-docker-compose up -d
-```
+**Nota:** usar docker v2
 
-Aguarde 30-60 segundos até o Keycloak estar pronto. Verifique em: http://localhost:8080
+```bash
+docker compose up -d
+```
 
 **Para ver os logs em tempo real:**
 ```bash
-docker-compose logs --follow keycloak
+docker compose logs --follow keycloak
 ```
+Aguarde 30-60 segundos até o Keycloak estar pronto. Verifique em: http://localhost:8080
 
 **Credenciais do Keycloak Admin:**
 - Conforme definido no ficheiro `.env`
@@ -57,6 +58,8 @@ docker-compose logs --follow keycloak
 
 ### 4. Iniciar o Backend (.NET)
 
+**Nota:** Usar Node.js v24.11.0
+
 ```bash
 cd WebApi
 dotnet run
@@ -66,10 +69,12 @@ O backend estará disponível em: http://localhost:5005
 
 ### 5. Iniciar o Frontend (Angular)
 
+**Nota:** Usar nvm install 24
+
 ```bash
 cd Absantee.Frontend
 npm install
-npm start
+npm run start
 ```
 
 O frontend estará disponível em: http://localhost:4200
@@ -93,40 +98,34 @@ O frontend estará disponível em: http://localhost:4200
 ├── DataModel/                  # Camada de dados
 ├── keycloak-config/            # Configuração do Keycloak
 │   ├── absantee-realm.json     # Realm pré-configurado
-├── docker-compose.yml          # Docker Compose (Keycloak)
+├── docker compose.yml          # Docker Compose (Keycloak)
 ├── .env.example                # Template de variáveis de ambiente
 ├── .env                        # Variáveis de ambiente (não commitado)
 └── README.md                   # Este ficheiro
 ```
-
-## Documentação Adicional
-
-- **Keycloak Setup:** Ver `keycloak-config/README.md`
-- **Frontend:** Ver `Absantee.Frontend/README.md`
-- **API Docs:** Acesse http://localhost:5005/swagger após iniciar o backend
 
 ## Comandos Úteis
 
 ### Keycloak
 ```bash
 # Iniciar
-docker-compose up -d
+docker compose up -d
 
 # Parar
-docker-compose down
+docker compose down
 
 # Ver logs (em tempo real)
-docker-compose logs --follow keycloak
+docker compose logs --follow keycloak
 
 # Ver logs (últimas 100 linhas)
-docker-compose logs --tail=100 keycloak
+docker compose logs --tail=100 keycloak
 
 # Reiniciar (mantendo dados)
-docker-compose restart keycloak
+docker compose restart keycloak
 
 # Apagar tudo e recomeçar
-docker-compose down -v
-docker-compose up -d
+docker compose down -v
+docker compose up -d
 ```
 
 **Nota:** Em alguns sistemas use `docker compose` (sem hífen).
@@ -143,7 +142,7 @@ dotnet test                   # Executar testes
 ```bash
 cd Absantee.Frontend
 npm install                   # Instalar dependências
-npm start                     # Iniciar (dev mode)
+npm run start                 # Iniciar (dev mode)
 npm run build                 # Build para produção
 npm test                      # Executar testes
 ```
@@ -158,7 +157,7 @@ cp .env.example .env
 Depois edite o `.env` conforme necessário.
 
 ### Porta 8080 já em uso (Keycloak)
-Altere a porta no `docker-compose.yml` e no `Absantee.Frontend/src/app/auth/auth.config.ts`.
+Altere a porta no `docker compose.yml` e no `Absantee.Frontend/src/app/auth/auth.config.ts`.
 
 ### Porta 5005 já em uso (Backend)
 Altere a porta no `WebApi/Properties/launchSettings.json`.
@@ -169,8 +168,8 @@ Altere a porta no `WebApi/Properties/launchSettings.json`.
 
 ### Keycloak não conecta
 - Verifique se o Docker está a correr
-- Verifique se o Keycloak está pronto: `docker-compose logs --follow keycloak`
-- Aguarde 30-60 segundos após `docker-compose up`
+- Verifique se o Keycloak está pronto: `docker compose logs --follow keycloak`
+- Aguarde 30-60 segundos após `docker compose up`
 - Certifique-se de que o ficheiro `.env` existe e tem as credenciais corretas
 
 ## Segurança

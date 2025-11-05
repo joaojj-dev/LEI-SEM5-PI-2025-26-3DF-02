@@ -50,26 +50,36 @@
       "implicitFlowEnabled": false,
       "serviceAccountsEnabled": false,
       "authorizationServicesEnabled": false
+    },
+    {
+      "clientId": "absantee-backend",
+      "name": "Absantee Backend API",
+      "description": "Backend service for Absantee system",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "authorizationServicesEnabled": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "super-secret-key-12345",
+      "fullScopeAllowed": false,
+      "redirectUris": [],
+      "webOrigins": [],
+      "attributes": {
+        "access.token.lifespan": "300",
+        "use.refresh.tokens": "true"
+      }
     }
   ],
   "roles": {
     "realm": [
-      {
-        "name": "admin",
-        "description": "Administrator role with full access"
-      },
-      {
-        "name": "user",
-        "description": "Regular user role"
-      },
-      {
-        "name": "dock_manager",
-        "description": "Dock manager role"
-      },
-      {
-        "name": "vessel_manager",
-        "description": "Vessel manager role"
-      }
+      { "name": "admin", "description": "Administrator role with full access" },
+      { "name": "user", "description": "Regular user role" },
+      { "name": "dock_manager", "description": "Dock manager role" },
+      { "name": "vessel_manager", "description": "Vessel manager role" }
     ]
   },
   "users": [
@@ -81,21 +91,11 @@
       "firstName": "Admin",
       "lastName": "User",
       "credentials": [
-        {
-          "type": "password",
-          "value": "ChangeMe123!",
-          "temporary": true
-        }
+        { "type": "password", "value": "ChangeMe123!", "temporary": true }
       ],
-      "realmRoles": [
-        "admin",
-        "user"
-      ],
+      "realmRoles": ["admin", "user"],
       "clientRoles": {
-        "account": [
-          "manage-account",
-          "view-profile"
-        ]
+        "account": ["manage-account", "view-profile"]
       }
     },
     {
@@ -106,29 +106,17 @@
       "firstName": "Test",
       "lastName": "User",
       "credentials": [
-        {
-          "type": "password",
-          "value": "ChangeMe123!",
-          "temporary": true
-        }
+        { "type": "password", "value": "ChangeMe123!", "temporary": true }
       ],
-      "realmRoles": [
-        "user"
-      ],
+      "realmRoles": ["user"],
       "clientRoles": {
-        "account": [
-          "view-profile"
-        ]
+        "account": ["view-profile"]
       }
     }
   ],
   "scopeMappings": [],
   "clientScopeMappings": {},
-  "defaultDefaultClientScopes": [
-    "role_list",
-    "profile",
-    "email"
-  ],
+  "defaultDefaultClientScopes": ["role_list", "profile", "email"],
   "defaultOptionalClientScopes": [
     "offline_access",
     "address",
@@ -136,4 +124,3 @@
     "microprofile-jwt"
   ]
 }
-
