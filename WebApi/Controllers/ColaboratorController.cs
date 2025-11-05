@@ -5,7 +5,7 @@ using Application.DTO;
 
 namespace WebApi.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/collaborator")]
     [ApiController]
     public class ColaboratorController : ControllerBase
     {   

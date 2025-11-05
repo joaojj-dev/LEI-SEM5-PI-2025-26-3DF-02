@@ -5,7 +5,7 @@ using DataModel.Repository;
 using Domain.IRepository;
 using Application.Services.User;
 using Application.Mappers;
-using WebApi.Authorization;
+//using WebApi.Authorization;
 using WebApi.Middleware;
 using Microsoft.AspNetCore.Authorization;
 
@@ -34,6 +34,7 @@ namespace WebApi
 				options.UseSqlite(Configuration.GetConnectionString("AbsanteeDatabase"));
 			});
 
+			/*
 			// ===============================
 			// 🔹 JWT Bearer Authentication (Keycloak)
 			// ===============================
@@ -114,6 +115,7 @@ namespace WebApi
 						   .AllowCredentials();
 				});
 			});
+			*/
 
 			// ===============================
 			// 🔹 User Services
@@ -142,13 +144,14 @@ namespace WebApi
 			app.UseAuthentication();
 			app.UseAuthorization();
 
+			/*
 			// US 3.2.4: Log unauthorized access attempts
 			app.UseMiddleware<UnauthorizedAccessLoggingMiddleware>();
 
 			app.UseEndpoints(endpoints =>
 			{
 				endpoints.MapControllers();
-			});
+			});*/
 		}
 	}
 }

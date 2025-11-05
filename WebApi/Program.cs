@@ -29,14 +29,14 @@ builder.Services.AddSwaggerGen();
 // ===============================
 // 🔹 Authentication (Keycloak Integration)
 // ===============================
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+/*builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         // URL do Keycloak realm (ajusta se o nome do realm for diferente)
         options.Authority = "http://localhost:8080/realms/absantee";
         options.RequireHttpsMetadata = false;
-        options.Audience = "absantee-backend"; 
-        
+        options.Audience = "absantee-backend";
+
         // Validação opcional — aceita tokens do realm
         options.TokenValidationParameters = new TokenValidationParameters
         {
@@ -58,7 +58,7 @@ builder.Services.AddCors(options =>
             .AllowCredentials();
     });
 });
-
+*/
 
 // ===============================
 // 🔹 Colaborator Services
@@ -146,6 +146,7 @@ using (var scope = app.Services.CreateScope())
     db.Database.Migrate();
 }
 
+/*
 // ===============================
 // 🔹 Middleware Pipeline
 // ===============================
@@ -155,15 +156,18 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-// app.UseHttpsRedirection();
+app.UseHttpsRedirection();
 
 app.UseCors("AllowAngularDevClient");
 
+
 app.UseAuthentication();
 app.UseAuthorization();
+*/
 
 app.MapControllers();
 
+app.MapGet("/", () => Results.Content("Absantee OK", "text/plain"));
 app.Run();
 
 public partial class Program { }

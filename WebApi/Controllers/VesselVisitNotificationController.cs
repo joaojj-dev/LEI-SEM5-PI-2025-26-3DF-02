@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace WebApi.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/VesselVisitNotification")]
 public class VesselVisitNotificationController : ControllerBase
 {
     private readonly IVesselVisitNotificationService _service;

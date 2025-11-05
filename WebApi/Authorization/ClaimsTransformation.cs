@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authentication;
+/*using Microsoft.AspNetCore.Authentication;
 using System.Security.Claims;
 using Application.Services.User;
 
@@ -89,4 +89,4 @@ public class RoleRequirement : IAuthorizationRequirement
         AllowedRoles = allowedRoles ?? throw new ArgumentNullException(nameof(allowedRoles));
     }
 }
-
+*/

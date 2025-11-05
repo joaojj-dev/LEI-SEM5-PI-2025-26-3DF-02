@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+/*using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 
 namespace WebApi.Authorization;
@@ -49,4 +49,4 @@ public class RoleAuthorizationHandler : AuthorizationHandler<RoleRequirement>
         return Task.CompletedTask;
     }
 }
-
+*/

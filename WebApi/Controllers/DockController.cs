@@ -10,7 +10,7 @@ namespace WebApi.Controllers;
 /// </summary>
 [Route("api/dock")]
 [ApiController]
-[Authorize] // Require authentication for all endpoints
+//[Authorize] // Require authentication for all endpoints
 public class DockController : ControllerBase
 {
     private readonly IDockService _dockService;
@@ -26,7 +26,7 @@ public class DockController : ControllerBase
     /// Create dock - Admin only
     /// </summary>
     [HttpPost]
-    [Authorize(Policy = "AdminOnly")]
+    //[Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> CreateDock([FromBody] CreateDockDto createDockDto)
     {
         _logger.LogInformation("Creating new dock");
@@ -67,7 +67,7 @@ public class DockController : ControllerBase
     /// Get all docks - Accessible by all authenticated users
     /// </summary>
     [HttpGet]
-    [Authorize(Policy = "AllRoles")]
+    //[Authorize(Policy = "AllRoles")]
     public async Task<ActionResult> GetAllDocks()
     {
         try
@@ -96,7 +96,7 @@ public class DockController : ControllerBase
     /// Get dock by ID - Accessible by all authenticated users
     /// </summary>
     [HttpGet("{id:int}")]
-    [Authorize(Policy = "AllRoles")]
+    //[Authorize(Policy = "AllRoles")]
     public async Task<ActionResult> GetDockById(int id)
     {
         try
