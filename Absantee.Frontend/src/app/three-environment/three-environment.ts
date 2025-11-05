@@ -1,6 +1,7 @@
 import {ChangeDetectionStrategy, Component, ElementRef, Input, OnInit, ViewChild, ViewEncapsulation} from '@angular/core';
 import * as THREE from 'three';
 import { EngineService } from './three.service';
+import { ThreeObject } from './threeObject';
 
 @Component({
   selector: 'app-three-environment',
@@ -16,8 +17,8 @@ export class ThreeEnvironment implements OnInit {
 
   private scene: THREE.Scene;
   private camera: THREE.PerspectiveCamera;
-  private light: THREE.AmbientLight;
-  private cube: THREE.Mesh;
+
+  @Input() public objects: ThreeObject[] = [];
 
   public constructor(private engServ: EngineService) {}
 
@@ -33,19 +34,22 @@ export class ThreeEnvironment implements OnInit {
   }
 
   public Init(): void {
-    // soft white light
-    this.light = new THREE.AmbientLight(0x404040);
-    this.light.position.z = 10;
-    this.scene.add(this.light);
-
-    const geometry = new THREE.BoxGeometry(1, 1, 1);
-    const material = new THREE.MeshBasicMaterial({color: 0x00ff00});
-    this.cube = new THREE.Mesh(geometry, material);
-    this.scene.add(this.cube);
+    this.scene.add(this.camera);
+    this.objects.forEach((object) => {
+      object.start(this.scene);
+    })
   }
 
-  public update() {
-    this.cube.rotation.x += 0.01;
-    this.cube.rotation.y += 0.01;
+  public update(delta: number): void {
+    this.objects.forEach((object) => {
+      object.update(delta);
+    })
+  }
+
+  public keyboardEvent(event: KeyboardEvent): void {
+    console.log('key')
+    this.objects.forEach((object) => {
+      object.keyboardEvent(event);
+    })
   }
 }

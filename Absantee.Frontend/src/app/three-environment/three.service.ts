@@ -7,8 +7,9 @@ export class EngineService implements OnDestroy {
   private renderer: THREE.WebGLRenderer;
   private camera: THREE.PerspectiveCamera;
   private scene: THREE.Scene;
-  private updateFunc: (() => void) | null = null;
+  private updateFunc: ((delta: number) => void) | null = null;
 
+  private clock : THREE.Clock;
   private frameId: number;
 
   public constructor(private ngZone: NgZone) {
@@ -40,6 +41,7 @@ export class EngineService implements OnDestroy {
     );
     this.camera.position.z = 5;
     this.scene.add(this.camera);
+    this.clock = new THREE.Clock();
   }
 
   public animate(): void {
@@ -64,7 +66,7 @@ export class EngineService implements OnDestroy {
     });
 
     if (this.updateFunc !== null) {
-      this.updateFunc();
+      this.updateFunc(this.clock.getDelta());
     }
 
     this.renderer.render(this.scene, this.camera);
@@ -88,7 +90,7 @@ export class EngineService implements OnDestroy {
     return this.scene;
   }
 
-  public setUpdate(func: () => void, ctx?: any): void {
+  public setUpdate(func: (delta: number) => void, ctx?: any): void {
     this.updateFunc = ctx ? func.bind(ctx) : func;
   }
 
