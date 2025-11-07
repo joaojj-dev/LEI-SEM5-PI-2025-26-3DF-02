@@ -29,7 +29,7 @@ builder.Services.AddSwaggerGen();
 // ===============================
 // 🔹 Authentication (Keycloak Integration)
 // ===============================
-/*builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         // URL do Keycloak realm (ajusta se o nome do realm for diferente)
@@ -58,7 +58,6 @@ builder.Services.AddCors(options =>
             .AllowCredentials();
     });
 });
-*/
 
 // ===============================
 // 🔹 Colaborator Services
@@ -146,7 +145,6 @@ using (var scope = app.Services.CreateScope())
     db.Database.Migrate();
 }
 
-/*
 // ===============================
 // 🔹 Middleware Pipeline
 // ===============================
@@ -163,7 +161,6 @@ app.UseCors("AllowAngularDevClient");
 
 app.UseAuthentication();
 app.UseAuthorization();
-*/
 
 app.MapControllers();
 

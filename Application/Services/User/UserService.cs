@@ -162,5 +162,12 @@
 
             return await _userRepository.ExistsByExternalIdAsync(externalId);
         }
+
+        public async Task<IEnumerable<UserRoleDTO>> GetAllUsersAsync()
+        {
+            _logger.LogInformation("Fetching all users");
+            var users = await _userRepository.GetAllAsync();
+            return users.Select(u => _userMapper.ToRoleDTO(u));
+        }
     }
 }

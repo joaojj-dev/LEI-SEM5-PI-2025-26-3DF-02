@@ -1,17 +1,15 @@
-import {Component, EventEmitter, Input, Output} from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-menu-bar',
-  exportAs: 'app-menu-bar',
-  imports: [],
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './menu-bar.html',
-  styleUrl: './menu-bar.css',
+  styleUrls: ['./menu-bar.css']
 })
-
 export class MenuBar {
   @Input() buttonNames: string[] = [];
-  @Input() buttonStyles: string[] = [];
-
   @Output() buttonClick = new EventEmitter<string>();
   handleClick(item: string) {
     this.buttonClick.emit(item);

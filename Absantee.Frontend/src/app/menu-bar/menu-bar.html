@@ -1,10 +1,8 @@
 <ul>
-    @for (button of buttonNames; track button) {
-      <button (click)="(this.handleClick(button))">
-        {{button}}
-      </button>
-    }
-    @empty {
-      <p>No button Names Available</p>
-    }
+  <li *ngFor="let button of buttonNames">
+    <button (click)="handleClick(button)">{{ button }}</button>
+  </li>
+  <li *ngIf="!buttonNames?.length">
+    <p>No button Names Available</p>
+  </li>
 </ul>

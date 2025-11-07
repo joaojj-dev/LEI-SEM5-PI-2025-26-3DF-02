@@ -1,3 +1,8 @@
+<app-menu-bar
+  [buttonNames]="menuButtons"
+  (buttonClick)="handleMenuClick($event)">
+</app-menu-bar>
+
 <main class="main" style="background:whitesmoke;">
   <div style="padding: 20px;">
     <router-outlet></router-outlet>

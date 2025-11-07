@@ -1,0 +1,86 @@
+<div class="user-management-container">
+  <h2>User Management</h2>
+
+  <!-- Success/Error Messages -->
+  <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+  <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+
+  <!-- Create User Button -->
+  <button class="btn btn-primary" (click)="toggleCreateForm()">
+    {{ showCreateForm ? 'Cancel' : 'Create New User' }}
+  </button>
+
+  <!-- Create User Form -->
+  <div *ngIf="showCreateForm" class="create-form">
+    <h3>Create New User</h3>
+    <form (ngSubmit)="createUser()">
+      <div class="form-group">
+        <label>External ID (Keycloak sub):</label>
+        <input type="text" [(ngModel)]="newUser.externalId" name="externalId" required class="form-control">
+      </div>
+      <div class="form-group">
+        <label>Email:</label>
+        <input type="email" [(ngModel)]="newUser.email" name="email" required class="form-control">
+      </div>
+      <div class="form-group">
+        <label>Name:</label>
+        <input type="text" [(ngModel)]="newUser.name" name="name" class="form-control">
+      </div>
+      <div class="form-group">
+        <label>Role:</label>
+        <select [(ngModel)]="newUser.role" name="role" required class="form-control">
+          <option *ngFor="let role of availableRoles" [value]="role">{{ role }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" [(ngModel)]="newUser.isActive" name="isActive">
+          Active
+        </label>
+      </div>
+      <button type="submit" class="btn btn-success" [disabled]="loading">Create</button>
+    </form>
+  </div>
+
+  <!-- Users Table -->
+  <div *ngIf="loading" class="loading">Loading...</div>
+
+  <table *ngIf="!loading" class="table">
+    <thead>
+    <tr>
+      <th>ID</th>
+      <th>Email</th>
+      <th>Name</th>
+      <th>Role</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let user of users" [class.inactive]="!user.isActive">
+      <td>{{ user.userId }}</td>
+      <td>{{ user.email }}</td>
+      <td>{{ user.name || 'N/A' }}</td>
+      <td>
+        <span *ngIf="editingUser?.userId !== user.userId">{{ user.role }}</span>
+        <select *ngIf="editingUser?.userId === user.userId" [(ngModel)]="editRole.role" class="form-control">
+          <option *ngFor="let role of availableRoles" [value]="role">{{ role }}</option>
+        </select>
+      </td>
+      <td>
+          <span [class.badge-success]="user.isActive" [class.badge-secondary]="!user.isActive" class="badge">
+            {{ user.isActive ? 'Active' : 'Inactive' }}
+          </span>
+      </td>
+      <td>
+        <button *ngIf="editingUser?.userId !== user.userId" (click)="startEditRole(user)" class="btn btn-sm btn-warning">Edit Role</button>
+        <button *ngIf="editingUser?.userId === user.userId" (click)="updateRole()" class="btn btn-sm btn-success">Save</button>
+        <button *ngIf="editingUser?.userId === user.userId" (click)="cancelEditRole()" class="btn btn-sm btn-secondary">Cancel</button>
+        <button (click)="toggleUserStatus(user)" class="btn btn-sm" [class.btn-danger]="user.isActive" [class.btn-success]="!user.isActive">
+          {{ user.isActive ? 'Deactivate' : 'Activate' }}
+        </button>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>

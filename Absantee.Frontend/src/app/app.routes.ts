@@ -4,6 +4,7 @@ import { roleGuard } from './auth/role.guard';
 import { HomeComponent } from './pages/home.component';
 import { AccessDeniedComponent } from './pages/access-denied.component';
 import { DashboardComponent } from './pages/dashboard.component';
+import { UserManagementComponent } from './admin/user-management/user-management.component';
 
 export const routes: Routes = [
   {
@@ -47,6 +48,12 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard(['Employee'])],
     loadComponent: () => import('./pages/dashboard.component').then(m => m.DashboardComponent),
     title: 'Employee Area'
+  },
+
+  {
+    path: 'admin/users',
+    component: UserManagementComponent,
+    canActivate: [roleGuard(['Admin'])]
   },
 
   // Fallback route

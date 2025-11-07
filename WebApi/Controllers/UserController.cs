@@ -1,4 +1,4 @@
-﻿/*using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Application.Services.User;
@@ -7,11 +7,11 @@ using Application.DTO;
 namespace WebApi.Controllers;
 
 /// <summary>
-/// Controller for user authentication and authorization.
-/// Implements US 3.2.1 and US 3.2.2.
+/// US 3.2.5: Admin management of users
 /// </summary>
-[Route("api/[controller]")]
+[Route("api/user")]
 [ApiController]
+[Authorize] // Require authentication
 public class UserController : ControllerBase
 {
     private readonly IUserService _userService;
@@ -19,126 +19,148 @@ public class UserController : ControllerBase
 
     public UserController(IUserService userService, ILogger<UserController> logger)
     {
-        _userService = userService ?? throw new ArgumentNullException(nameof(userService));
-        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _userService = userService;
+        _logger = logger;
     }
 
     /// <summary>
-    /// US 3.2.2: Get user's internal role and permissions after IAM authentication.
-    /// The SPA calls this endpoint after successful Keycloak login.
+    /// US 3.2.2: Get current user's role (called by frontend after login)
     /// </summary>
-    /// <returns>UserRoleDTO with role and permissions</returns>
     [HttpGet("role")]
-    [Authorize] // US 3.2.1: Requires valid JWT token from Keycloak
     public async Task<ActionResult<UserRoleDTO>> GetUserRole()
     {
         try
         {
-            // Extract external ID from JWT token (Keycloak's "sub" claim)
             var externalId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value 
                            ?? User.FindFirst("sub")?.Value;
 
             if (string.IsNullOrWhiteSpace(externalId))
             {
-                _logger.LogWarning("Token does not contain valid user identifier (sub claim)");
+                _logger.LogWarning("Token does not contain valid user identifier");
                 return Unauthorized(new { message = "Invalid token: missing user identifier" });
             }
 
-            _logger.LogInformation("Fetching role for user with external ID: {ExternalId}", externalId);
-
             var userRole = await _userService.GetUserRoleByExternalIdAsync(externalId);
 
-            // US 3.2.2 Acceptance Criteria: If no role or inactive, deny access
-            if (userRole == null)
+            if (userRole == null || !userRole.IsActive)
             {
-                _logger.LogWarning("User {ExternalId} has no assigned role or is inactive", externalId);
-                return StatusCode(403, new 
-                { 
-                    message = "Access denied: User has no assigned role or role is inactive. Please contact an administrator." 
-                });
+                _logger.LogWarning("User {ExternalId} has no active role", externalId);
+                return StatusCode(403, new { message = "Access denied: User has no assigned role" });
             }
 
-            if (!userRole.IsActive)
-            {
-                _logger.LogWarning("User {ExternalId} role is inactive", externalId);
-                return StatusCode(403, new 
-                { 
-                    message = "Access denied: User role is inactive. Please contact an administrator." 
-                });
-            }
-
-            _logger.LogInformation("User {ExternalId} has role: {Role}", externalId, userRole.Role);
             return Ok(userRole);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving user role");
-            return StatusCode(500, new { message = "An error occurred while retrieving user role" });
+            return StatusCode(500, new { message = "An error occurred" });
         }
     }
 
     /// <summary>
-    /// Create a new user (Admin only).
-    /// Used to assign internal roles to users who have authenticated via Keycloak.
+    /// US 3.2.5: Get all users (Admin only)
     /// </summary>
-    [HttpPost]
-    [Authorize(Roles = "Admin")]
-    public async Task<ActionResult<UserRoleDTO>> CreateUser([FromBody] CreateUserDTO createUserDto)
+    [HttpGet]
+    //[Authorize(Policy = "AdminOnly")] // TODO: Uncomment when auth is enabled
+    public async Task<ActionResult<IEnumerable<UserRoleDTO>>> GetAllUsers()
     {
         try
         {
-            if (createUserDto == null)
+            _logger.LogInformation("Admin fetching all users");
+            
+            var users = await _userService.GetAllUsersAsync();
+            return Ok(users);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching all users");
+            return StatusCode(500, new { message = "An error occurred" });
+        }
+    }
+
+    /// <summary>
+    /// US 3.2.5: Create new user (Admin only)
+    /// </summary>
+    [HttpPost]
+    //[Authorize(Policy = "AdminOnly")]
+    public async Task<ActionResult<UserRoleDTO>> CreateUser([FromBody] CreateUserDTO dto)
+    {
+        try
+        {
+            if (dto == null)
                 return BadRequest(new { message = "Invalid user data" });
 
-            var userRole = await _userService.CreateUserAsync(createUserDto);
-            return CreatedAtAction(nameof(GetUserRole), new { id = userRole.UserId }, userRole);
+            var userRole = await _userService.CreateUserAsync(dto);
+            return CreatedAtAction(nameof(GetUserById), new { externalId = userRole.ExternalId }, userRole);
         }
         catch (InvalidOperationException ex)
         {
-            _logger.LogWarning(ex, "Failed to create user");
+            _logger.LogWarning(ex, "User already exists");
             return Conflict(new { message = ex.Message });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error creating user");
-            return StatusCode(500, new { message = "An error occurred while creating user" });
+            return StatusCode(500, new { message = "An error occurred" });
         }
     }
 
     /// <summary>
-    /// Update user's role (Admin only).
+    /// US 3.2.5: Get user by external ID (Admin only)
     /// </summary>
-    [HttpPut("{externalId}/role")]
-    [Authorize(Roles = "Admin")]
-    public async Task<ActionResult<UserRoleDTO>> UpdateUserRole(string externalId, [FromBody] string newRole)
+    [HttpGet("{externalId}")]
+    //[Authorize(Policy = "AdminOnly")]
+    public async Task<ActionResult<UserRoleDTO>> GetUserById(string externalId)
     {
         try
         {
-            var userRole = await _userService.UpdateUserRoleAsync(externalId, newRole);
+            var user = await _userService.GetUserRoleByExternalIdAsync(externalId);
+            if (user == null)
+                return NotFound(new { message = "User not found" });
+
+            return Ok(user);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching user");
+            return StatusCode(500, new { message = "An error occurred" });
+        }
+    }
+
+    /// <summary>
+    /// US 3.2.5: Update user role (Admin only)
+    /// </summary>
+    [HttpPut("{externalId}/role")]
+    //[Authorize(Policy = "AdminOnly")]
+    public async Task<ActionResult<UserRoleDTO>> UpdateUserRole(string externalId, [FromBody] UpdateUserRoleDTO dto)
+    {
+        try
+        {
+            var userRole = await _userService.UpdateUserRoleAsync(externalId, dto.Role);
             return Ok(userRole);
         }
         catch (InvalidOperationException ex)
         {
-            _logger.LogWarning(ex, "Failed to update user role");
+            _logger.LogWarning(ex, "User not found");
             return NotFound(new { message = ex.Message });
         }
         catch (ArgumentException ex)
         {
-            _logger.LogWarning(ex, "Invalid role value");
+            _logger.LogWarning(ex, "Invalid role");
             return BadRequest(new { message = ex.Message });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error updating user role");
-            return StatusCode(500, new { message = "An error occurred while updating user role" });
+            return StatusCode(500, new { message = "An error occurred" });
         }
     }
 
     /// <summary>
-    /// Deactivate a user (Admin only).
+    /// US 3.2.5: Deactivate user (Admin only)
     /// </summary>
     [HttpPatch("{externalId}/deactivate")]
-    [Authorize(Roles = "Admin")]
+    //[Authorize(Policy = "AdminOnly")]
     public async Task<ActionResult> DeactivateUser(string externalId)
     {
         try
@@ -148,21 +170,21 @@ public class UserController : ControllerBase
         }
         catch (InvalidOperationException ex)
         {
-            _logger.LogWarning(ex, "Failed to deactivate user");
+            _logger.LogWarning(ex, "User not found");
             return NotFound(new { message = ex.Message });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error deactivating user");
-            return StatusCode(500, new { message = "An error occurred while deactivating user" });
+            return StatusCode(500, new { message = "An error occurred" });
         }
     }
 
     /// <summary>
-    /// Activate a user (Admin only).
+    /// US 3.2.5: Reactivate user (Admin only)
     /// </summary>
     [HttpPatch("{externalId}/activate")]
-    [Authorize(Roles = "Admin")]
+    //[Authorize(Policy = "AdminOnly")]
     public async Task<ActionResult> ActivateUser(string externalId)
     {
         try
@@ -172,14 +194,13 @@ public class UserController : ControllerBase
         }
         catch (InvalidOperationException ex)
         {
-            _logger.LogWarning(ex, "Failed to activate user");
+            _logger.LogWarning(ex, "User not found");
             return NotFound(new { message = ex.Message });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error activating user");
-            return StatusCode(500, new { message = "An error occurred while activating user" });
+            return StatusCode(500, new { message = "An error occurred" });
         }
     }
 }
-*/

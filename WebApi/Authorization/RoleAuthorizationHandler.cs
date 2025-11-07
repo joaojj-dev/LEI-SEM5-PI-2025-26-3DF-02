@@ -1,4 +1,4 @@
-/*using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 
 namespace WebApi.Authorization;
@@ -34,7 +34,7 @@ public class RoleAuthorizationHandler : AuthorizationHandler<RoleRequirement>
         var userRole = roleClaim.Value;
 
         // Check if user's role is in the allowed roles
-        if (requirement.AllowedRoles.Contains(userRole, StringComparer.OrdinalIgnoreCase))
+        if (requirement.Roles.Contains(userRole, StringComparer.OrdinalIgnoreCase))
         {
             _logger.LogInformation("✅ User with role '{Role}' authorized", userRole);
             context.Succeed(requirement);
@@ -42,11 +42,10 @@ public class RoleAuthorizationHandler : AuthorizationHandler<RoleRequirement>
         else
         {
             _logger.LogWarning("❌ User with role '{Role}' not authorized. Required: {RequiredRoles}",
-                userRole, string.Join(", ", requirement.AllowedRoles));
+                userRole, string.Join(", ", requirement.Roles));
             context.Fail();
         }
 
         return Task.CompletedTask;
     }
 }
-*/

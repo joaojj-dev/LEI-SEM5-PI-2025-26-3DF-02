@@ -43,5 +43,7 @@
         /// Check if a user exists by IAM external ID.
         /// </summary>
         Task<bool> UserExistsAsync(string externalId);
+
+        Task<IEnumerable<UserRoleDTO>> GetAllUsersAsync();
     }
 }

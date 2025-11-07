@@ -1,4 +1,4 @@
-/*using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication;
 using System.Security.Claims;
 using Application.Services.User;
 
@@ -72,21 +72,3 @@ public class ClaimsTransformation : IClaimsTransformation
         return principal;
     }
 }
-using Microsoft.AspNetCore.Authorization;
-
-namespace WebApi.Authorization;
-
-/// <summary>
-/// Custom authorization requirement for role-based access control
-/// US 3.2.4: Restrict access based on user role
-/// </summary>
-public class RoleRequirement : IAuthorizationRequirement
-{
-    public string[] AllowedRoles { get; }
-
-    public RoleRequirement(params string[] allowedRoles)
-    {
-        AllowedRoles = allowedRoles ?? throw new ArgumentNullException(nameof(allowedRoles));
-    }
-}
-*/
