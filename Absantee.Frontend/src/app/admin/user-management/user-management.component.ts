@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { UserService, User, CreateUserDto, UpdateRoleDto } from '../../services/user.service';
+import { UserService, User, UpdateRoleDto } from '../../services/user.service';
 
 @Component({
   selector: 'app-user-management',
@@ -15,16 +15,6 @@ export class UserManagementComponent implements OnInit {
   loading = false;
   errorMessage = '';
   successMessage = '';
-
-  // Create user form
-  showCreateForm = false;
-  newUser: CreateUserDto = {
-    externalId: '',
-    email: '',
-    name: '',
-    role: 'Viewer',
-    isActive: true
-  };
 
   // Edit role form
   editingUser: User | null = null;
@@ -52,41 +42,6 @@ export class UserManagementComponent implements OnInit {
         console.error(error);
       }
     });
-  }
-
-  // Create user
-  toggleCreateForm(): void {
-    this.showCreateForm = !this.showCreateForm;
-    this.resetCreateForm();
-  }
-
-  createUser(): void {
-    this.loading = true;
-    this.errorMessage = '';
-    this.successMessage = '';
-
-    this.userService.createUser(this.newUser).subscribe({
-      next: () => {
-        this.successMessage = 'User created successfully';
-        this.showCreateForm = false;
-        this.resetCreateForm();
-        this.loadUsers();
-      },
-      error: (error) => {
-        this.errorMessage = error.error?.message || 'Failed to create user';
-        this.loading = false;
-      }
-    });
-  }
-
-  resetCreateForm(): void {
-    this.newUser = {
-      externalId: '',
-      email: '',
-      name: '',
-      role: 'Viewer',
-      isActive: true
-    };
   }
 
   // Edit role
@@ -139,5 +94,13 @@ export class UserManagementComponent implements OnInit {
         this.loading = false;
       }
     });
+  }
+
+  closeSuccess(): void {
+    this.successMessage = '';
+  }
+
+  closeError(): void {
+    this.errorMessage = '';
   }
 }
