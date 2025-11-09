@@ -3,6 +3,8 @@ import { Router, RouterOutlet } from '@angular/router';
 import { MenuBar } from './menu-bar/menu-bar';
 import { AuthService } from './auth/auth.service';
 import { AuthorizationService } from './auth/authorization.service';
+import { UserService } from './services/user.service';
+import { MenuService } from './services/menu.service';
 
 @Component({
   selector: 'app-root',
@@ -17,12 +19,62 @@ export class AppComponent implements OnInit {
   constructor(
     private router: Router,
     private authService: AuthService,
-    private authzService: AuthorizationService
+    private authzService: AuthorizationService,
+    private userService: UserService,
+    private menuService: MenuService
   ) {}
 
   ngOnInit(): void {
-    this.updateMenu();
-    this.authService.isAuthenticated$.subscribe(() => this.updateMenu());
+    this.authService.isAuthenticated$.subscribe((isAuthenticated) => {
+      if (isAuthenticated) {
+        this.loadUserRoleAndMenu(); // US 3.2.2: Load role after authentication
+      } else {
+        this.menuService.clearMenu();
+        this.updateMenu();
+      }
+    });
+
+    // Initial check
+    if (this.authService.isAuthenticated()) {
+      this.loadUserRoleAndMenu();
+    } else {
+      this.updateMenu();
+    }
+  }
+
+  /**
+   * US 3.2.2: Load user's role and build menu based on permissions
+   */
+  private loadUserRoleAndMenu(): void {
+    this.userService.getCurrentUserRole().subscribe({
+      next: (userRole) => {
+        console.log('User role loaded:', userRole);
+
+        // Store role in AuthorizationService for later use
+        this.authzService.setUserRole(userRole.role);
+
+        // Build menu based on permissions
+        this.menuService.buildMenu(userRole.permissions);
+
+        // Update legacy menu buttons
+        this.updateMenu();
+      },
+      error: (error) => {
+        console.error('Error loading user role:', error);
+
+        if (error.status === 403) {
+          // User has no active role
+          alert('Access denied: User has no assigned role');
+          this.authService.logout();
+        } else if (error.status === 401) {
+          // Token invalid or expired
+          console.warn('Token invalid, redirecting to login');
+          this.authService.logout();
+        } else {
+          alert('An error occurred while loading your profile. Please try again.');
+        }
+      }
+    });
   }
 
   private updateMenu(): void {

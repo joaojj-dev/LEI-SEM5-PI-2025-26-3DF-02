@@ -1,0 +1,45 @@
+@startuml
+left to right direction
+skinparam componentStyle rectangle
+title Components Diagram
+
+actor "Administrator" as Admin
+actor "Shipping Agent Representative" as Agent
+actor "Logistic Operator" as Operator
+actor "Port Authority Officer" as PortOfficer
+
+boundary "HTTP API" as Entry
+
+'retirar a API
+
+rectangle "Shipping Management System" as SMS {
+  package "API (WebApi)" as Api {
+    component "Endpoints/Controllers" as Controllers
+  }
+
+  package "Application" as App {
+    component "Use Cases/Services" as Services
+  }
+
+  package "Domain" as Dom {
+    component "Entities + Business Rules" as DomainModel
+  }
+
+  package "Persistence" as Persist {
+    component "Repositories + ORM (DataModel)" as DataAccess
+  }
+
+  database "SQLite DB" as DB
+}
+
+Admin --> Entry
+Agent --> Entry
+Operator --> Entry
+PortOfficer --> Entry
+
+Entry --> Controllers
+Controllers --> Services
+Services <--> DomainModel
+Services --> DataAccess
+DataAccess --> DB
+@enduml

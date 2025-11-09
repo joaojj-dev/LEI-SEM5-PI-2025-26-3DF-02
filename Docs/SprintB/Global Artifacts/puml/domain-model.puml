@@ -1,0 +1,259 @@
+@startuml domain-model
+
+package "Transport Aggregate" {
+
+    entity Transport <<entity, root>>
+    class Id <<value>>
+    class Type <<value>>
+    enum TransportStatus <<value>> {
+        active
+        inactive
+        under maintenance
+    }
+
+    Transport "1" -down-> "1" Id
+    Transport "1" -down-> "1" Type
+    Transport "1" -down-> "1" TransportStatus : has >
+}
+
+package "Dock Aggregate" {
+
+    entity Dock <<entity, root>>
+    class Id <<value>>
+    class Name <<value>>
+    class Location <<value>>
+    class Length <<value>>
+    class Depth <<value>>
+    class MaxDraft <<value>>
+
+    Dock "1" -down-> "1" Id : has >
+    Dock "1" -down-> "1" Name : has >
+    Dock "1" -down-> "1" Location : has >
+    Dock "1" -down-> "1" Length : has >
+    Dock "1" -down-> "1" Depth : has >
+    Dock "1" -down-> "1" MaxDraft : has >
+    Dock "1" -down-> "1" Transport : has >
+}
+
+package "Vessel Aggregate" {
+    entity Vessel <<entity, root>>
+    class ImoNumber <<value>>
+    class Name <<value>>
+    class Operator <<value>>
+
+    Vessel "1" -down-> "1" ImoNumber
+    Vessel "1" -down-> "1" Name
+    Vessel "1" -down-> "1" Operator
+}
+
+package "Vessel Type Aggregate" {
+
+    entity VesselType <<entity, root>>
+    class Id <<value>>
+    class Name <<value>>
+    class Description <<value>>
+    class Capacity <<value>>
+    class MaxRows <<value>>
+    class MaxBays <<value>>
+    class MaxTiers <<value>>
+    class Size <<value>>
+    class MinDockLength <<value>>
+    class MaxSTSNumber <<value>>
+    class VolumeOfContainers <<value>>
+    class MaxTEUCapacity <<value>>
+
+    VesselType "1" -down-> "1" Id : has >
+    VesselType "1" -down-> "1" Name : has >
+    VesselType "1" -down-> "1" Description : has >
+    VesselType "1" -down-> "1" Capacity : has >
+    VesselType "1" -down-> "1" MaxRows : has >
+    VesselType "1" -down-> "1" MaxBays : has >
+    VesselType "1" -down-> "1" MaxTiers : has >
+    VesselType "1" -down-> "1" Size : has >
+    VesselType "1" -down-> "1" MinDockLength : has >
+    VesselType "1" -down-> "1" MaxSTSNumber : has >
+    VesselType "1" -down-> "1" VolumeOfContainers : has >
+    VesselType "1" -down-> "1" MaxTEUCapacity : has >
+}
+
+package "Storage Area Aggregate" {
+    entity "StorageArea" <<entity, root>>
+    class SAid <<value>>
+    class Location <<value>>
+    class ComplementaryInfo <<value>>
+    class CurrentOccupancy <<value>>
+    class DistanceToDocks <<value>>
+    class MaxCapacity <<value>>
+    class SAName <<value>>
+    class ServedDocks <<value>>
+    class Type <<value>>
+
+    StorageArea "1" -down-> "1" SAid : represents <
+    StorageArea "1" -down-> "1" Location : located >
+    StorageArea "1" -down-> "1" ComplementaryInfo : contains >
+    StorageArea "1" -down-> "1" CurrentOccupancy : characterized with >
+    StorageArea "1" -down-> "1" DistanceToDocks : has >
+    StorageArea "1" -down-> "1" MaxCapacity : defined by >
+    StorageArea "1" -down-> "1" SAName : contains >
+    StorageArea "1" -down-> "1" ServedDocks : served >
+    StorageArea "1" -down-> "1" Type : has >
+}
+
+package "Container Aggregate" {
+    entity "Container" <<entity, root>>
+    class Id <<value>>
+    class Type <<value>>
+    class Weight <<value>>
+    class Size <<value>>
+
+    Container "1" -down-> "1" Id : has >
+    Container "1" -down-> "1" Type : has >
+    Container "1" -down-> "1" Weight : has >
+    Container "1" -down-> "1" Size : has >
+}
+
+package "Crane Aggregate" {
+
+    entity Crane <<entity, root>>
+    class Id <<value>>
+    class Type <<value>>
+    class MaxLoad <<value>>
+    class CapacityPerHour <<value>>
+    enum Status <<value>> {
+            active
+            inactive
+            under maintenance
+    }
+
+    Crane "1" -down-> "1" Id : has >
+    Crane "1" -down-> "1" Type : has >
+    Crane "1" -down-> "1" MaxLoad : has >
+    Crane "1" -down-> "1" CapacityPerHour : has >
+    Crane "1" -down-> "1" Status : has >
+}
+
+package "Vessel Visit Notification Aggregate" {
+
+    entity VesselVisitNotification <<entity, root>>
+    class IdVVN <<value>>
+    class SubmissionTime <<value>>
+    class CargoManifest <<value>>
+    enum VNStatus <<value>>  {
+        in progress
+        submitted
+    }
+
+    VesselVisitNotification "1" -down-> "1" IdVVN : has >
+    VesselVisitNotification "1" -down-> "1" SubmissionTime : has >
+    VesselVisitNotification "1" -down-> "1" Dock : has >
+    VesselVisitNotification "1" -down-> "1" CargoManifest : has >
+    VesselVisitNotification "1" --> "1" VNStatus : has >
+}
+
+package "Organization Aggregate" {
+    entity Organization <<entity, root>>
+    class IdSAO <<value>>
+    class LegalName <<value>>
+    class AlternateName <<value>>
+    class TaxNumber <<value>>
+
+    entity Representative <<entity>>
+        class Name <<value>>
+        class Email <<value>>
+        class Phone <<value>>
+        class Nationality <<value>>
+        class CitizenID <<value>>
+        class State <<value>>
+        
+    entity Staff <<entity>>
+        class MecanographicNumber <<value>>
+        class ShortName <<value>>
+        class Email <<value>>
+        class Phone <<value>>
+        enum StaffStatus <<value>> {
+            available
+            unavailable
+            temporarily reassigned
+        }
+
+    Organization "1" -down-> "1" IdSAO : has >
+    Organization "1" -down-> "1" LegalName : has >
+    Organization "1" -down-> "1" AlternateName : has >
+    Organization "1" -down-> "1" TaxNumber : has >
+
+    Organization "1" --down- "1..*" Representative : has >
+    Organization "1" --down- "1..*" Staff : has >
+
+    Representative "1" -down-> "1" Name : has >
+    Representative "1" -down-> "1" Email : has >
+    Representative "1" -down-> "1" Phone : has >
+    Representative "1" -down-> "1" Nationality : has >
+    Representative "1" -down-> "1" CitizenID : has >
+    Representative "1" -down-> "1" State : has >
+
+    Staff "1" -down-> "1" MecanographicNumber : has >
+    Staff "1" -down-> "1" ShortName : has >
+    Staff "1" -down-> "1" Email : has >
+    Staff "1" -down-> "1" Phone : has >
+    Staff "1" -down-> "1" StaffStatus : has >
+}
+
+package "Qualification Aggregate" {
+
+    entity Qualification <<entity, root>>
+    class QualificationCode <<value>>
+    class QualificationName <<value>>
+    class QualificationDescription <<value>>
+    class QualificationCreatedTime <<value>>
+    class QualificationUpdatedTime <<value>>
+
+    Qualification "1" -down-> "1" QualificationCode : has >
+    Qualification "1" -down-> "1" QualificationName : has >
+    Qualification "1" -down-> "0..1" QualificationDescription : has >
+    Qualification "1" -down-> "1" QualificationCreatedTime : has >
+    Qualification "1" -down-> "0..1" QualificationUpdatedTime : has >
+}
+
+package "Physical Resource Aggregate" {
+    entity PhysicalResource <<entity, root>>
+    class ResourceCode <<value>>
+    class ResourceDescription <<value>>
+    class ResourceKind <<value>>
+    class OperationalCapacity <<value>>
+    class AssignedArea <<value>> 
+    class SetupTime <<value>>
+    enum ResourceStatus <<value>> {
+        Active
+        Inactive
+        UnderMaintenance
+    }
+
+    PhysicalResource "1" -down-> "1" ResourceCode : has >
+    PhysicalResource "1" -down-> "1" ResourceDescription : has >
+    PhysicalResource "1" -down-> "1" ResourceKind : has >
+    PhysicalResource "1" -down-> "1" OperationalCapacity : has >
+    PhysicalResource "1" -down-> "1" AssignedArea : assigned >
+    PhysicalResource "1" -down-> "1" SetupTime : has >
+    PhysicalResource "1" -down-> "1" ResourceStatus : has >
+}
+
+Transport "1" --down- "1..*" Container : transports >
+
+Dock "*" --down-- "*" Vessel : hosts >
+Dock "1" --down-- "*" StorageArea : has >
+Dock "1" --down-- "1..*" Crane : contains >
+
+VesselType "1" --down-- "*" Vessel : classifies >
+Vessel "1" --down-- "*" VesselVisitNotification : assignedTo >
+Dock "1" --down-- "*" VesselVisitNotification : hosts >
+
+Organization "1" --down-- "1..*" Representative : has >
+Organization "1" --down-- "1..*" Staff : employs >
+Organization "1" --down-- "*" VesselVisitNotification : submits >
+Staff "*" --down-- "*" Qualification : has >
+Staff "1" --down-- "*" VesselVisitNotification : processes >
+
+PhysicalResource "*" --down-- "*" Qualification : requires >
+PhysicalResource "*" --down-- "1" Dock : canOperateAt >
+PhysicalResource "*" --down-- "1" StorageArea : canServe >
+@enduml

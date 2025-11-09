@@ -1,0 +1,185 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+title Class Diagram (CD) - US3.2.2 - Load Internal Authorization Role (Level 3)
+
+package "Angular Frontend" {
+  class NavigationComponent <<component>> {
+    -menuService: MenuService
+    -menuItems$: Observable<MenuItem[]>
+    +ngOnInit(): void
+  }
+
+  class AuthorizationService <<service>> {
+    -http: HttpClient
+    -apiUrl: string
+    -currentRoleSubject: BehaviorSubject<UserRoleDTO | null>
+    +currentRole$: Observable<UserRoleDTO | null>
+    +loadUserRole(): Observable<UserRoleDTO>
+    +hasPermission(permission: string): boolean
+  }
+
+  class MenuService <<service>> {
+    -authorizationService: AuthorizationService
+    -allMenuItems: MenuItem[]
+    -menuItemsSubject: BehaviorSubject<MenuItem[]>
+    +menuItems$: Observable<MenuItem[]>
+    +updateMenuBasedOnPermissions(): void
+  }
+
+  class MenuItem {
+    +label: string
+    +route: string
+    +requiredPermission?: string
+    +visible?: boolean
+  }
+
+  interface UserRoleDTO {
+    +userId: number
+    +externalId: string
+    +email: string
+    +name: string | null
+    +role: string
+    +isActive: boolean
+    +permissions: string[]
+  }
+
+  class AuthInterceptor <<interceptor>> {
+    -authService: AuthService
+    +intercept(req: HttpRequest, next: HttpHandler): Observable<HttpEvent>
+  }
+
+  class HttpClient <<service>> {
+    +get<T>(url: string): Observable<T>
+  }
+}
+
+package "ASP.NET Core Backend" {
+  class UserController <<controller>> {
+    -_userService: IUserService
+    +GetUserRole(): Task<ActionResult<UserRoleDTO>>
+  }
+
+  interface IUserService {
+    +GetUserRoleByExternalIdAsync(externalId: string): Task<UserRoleDTO?>
+  }
+
+  class UserService <<service>> {
+    -_userRepository: IUserRepository
+    -_userMapper: UserMapper
+    +GetUserRoleByExternalIdAsync(externalId: string): Task<UserRoleDTO?>
+  }
+
+  interface IUserRepository {
+    +GetByExternalIdAsync(externalId: string): Task<User?>
+    +AddAsync(user: User): Task<User>
+  }
+
+  class UserMapper <<mapper>> {
+    +ToRoleDTO(user: User): UserRoleDTO
+  }
+
+  class DDDNetCoreDbContext <<DbContext>> {
+    +Users: DbSet<User>
+    +OnModelCreating(modelBuilder: ModelBuilder): void
+  }
+
+  class UserRoleDTO <<DTO>> {
+    +UserId: long
+    +ExternalId: string
+    +Email: string
+    +Name: string?
+    +Role: string
+    +IsActive: bool
+    +Permissions: List<string>
+  }
+}
+
+package "Domain Entities" {
+  class User <<entity>> {
+    +Id: long
+    +ExternalId: string
+    +Email: string
+    +Name: string?
+    +Role: UserRole
+    +IsActive: bool
+    +Permissions: List<string>
+    +UpdateRole(newRole: UserRole): void
+    +Activate(): void
+    +Deactivate(): void
+  }
+
+  enum UserRole <<enum>> {
+    Admin
+    Manager
+    Viewer
+  }
+}
+
+package "Security" {
+  class AuthorizeAttribute <<attribute>> {
+    +Policy: string
+  }
+
+  class JwtMiddleware <<middleware>> {
+    +InvokeAsync(context: HttpContext): Task
+  }
+}
+
+' Frontend Relationships
+NavigationComponent --> MenuService : injects
+MenuService --> AuthorizationService : injects
+AuthorizationService --> HttpClient : injects
+AuthorizationService ..> UserRoleDTO : uses
+HttpClient --> AuthInterceptor : intercepted by
+MenuService ..> MenuItem : manages
+
+' Backend Relationships
+UserController --> IUserService : injects
+UserController ..> AuthorizeAttribute : decorated with
+IUserService <|.. UserService : implements
+UserService --> IUserRepository : injects
+UserService --> UserMapper : injects
+UserService ..> UserRoleDTO : returns
+UserMapper ..> UserRoleDTO : creates
+UserMapper ..> User : maps from
+IUserRepository ..> User : returns
+DDDNetCoreDbContext --> User : manages
+UserController ..> JwtMiddleware : protected by
+
+' Domain Relationships
+User --> UserRole : has
+User ..> UserRoleDTO : mapped to
+
+' HTTP Communication
+AuthorizationService -right-> UserController : HTTP GET /api/users/role
+
+note right of UserController
+  **Endpoint**: GET /api/users/role
+  **Auth**: JWT Bearer Token
+  **Extrai externalId do token**: User.FindFirst("sub")?.Value
+  **Retorna**: 200 OK (UserRoleDTO) | 404 Not Found
+  **Auto-criação**: Se user não existe, cria com role "Viewer"
+end note
+
+note left of MenuService
+  **Filtra menu** baseado em permissions
+  do UserRoleDTO retornado pelo backend
+end note
+
+note bottom of UserService
+  **Auto-provisioning**:
+  Se user não existe na BD, cria automaticamente
+  com role "Viewer" e isActive=true
+end note
+
+note bottom of AuthorizationService
+  **JWT Claims extraídos do token**:
+  - sub: externalId (Keycloak user ID)
+  - email: user email
+  - name: user full name
+end note
+
+@enduml

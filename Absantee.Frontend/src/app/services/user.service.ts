@@ -44,6 +44,11 @@ export class UserService {
     });
   }
 
+  // US 3.2.2: Get current user's role
+  getCurrentUserRole(): Observable<User> {
+    return this.http.get<User>(`${this.apiUrl}/role`, { headers: this.getHeaders() });
+  }
+
   // US 3.2.5: Get all users (Admin)
   getAllUsers(): Observable<User[]> {
     return this.http.get<User[]>(this.apiUrl, { headers: this.getHeaders() });

@@ -1,0 +1,153 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US3.2.1 - Authenticate using the external IAM provider (Level 3)
+
+autonumber
+
+actor "System User" as User
+participant "Angular SPA" as SPA
+participant "AuthGuard" as Guard
+participant "KeycloakService" as KeycloakService
+participant "AuthInterceptor" as Interceptor
+participant "Backend API" as API
+participant "Keycloak\n(IAM Provider)" as Keycloak
+participant "JwtBearer\nMiddleware" as Middleware
+
+activate User
+
+User -> SPA : navigates to protected route
+
+activate SPA
+
+SPA -> Guard : canActivate(route)
+
+activate Guard
+
+Guard -> KeycloakService : isLoggedIn()
+
+activate KeycloakService
+
+KeycloakService -> KeycloakService : check token validity
+
+KeycloakService --> Guard : false (not authenticated)
+deactivate KeycloakService
+
+Guard -> KeycloakService : login()
+
+activate KeycloakService
+
+KeycloakService --> User : redirect browser to Keycloak
+deactivate KeycloakService
+deactivate Guard
+deactivate SPA
+
+User -> Keycloak : GET /auth/realms/{realm}/protocol/openid-connect/auth
+
+activate Keycloak
+
+Keycloak --> User : display login form
+deactivate Keycloak
+
+User -> Keycloak : submit credentials
+
+activate Keycloak
+
+Keycloak -> Keycloak : validate credentials
+
+Keycloak --> User : redirect to callback with authorization code
+deactivate Keycloak
+
+User -> SPA : callback route with code
+
+activate SPA
+
+SPA -> KeycloakService : handleCallback(code)
+
+activate KeycloakService
+
+KeycloakService -> Keycloak : POST /token\n(code, client_id, redirect_uri, grant_type)
+
+activate Keycloak
+
+Keycloak -> Keycloak : validate authorization code
+
+Keycloak --> KeycloakService : {access_token, refresh_token, id_token}
+deactivate Keycloak
+
+KeycloakService -> KeycloakService : store tokens internally
+
+KeycloakService --> SPA : authentication successful
+deactivate KeycloakService
+
+SPA -> SPA : redirect to originally requested route
+
+SPA -> Interceptor : HTTP request (automatic)
+
+activate Interceptor
+
+Interceptor -> KeycloakService : getToken()
+
+activate KeycloakService
+
+KeycloakService --> Interceptor : access_token
+deactivate KeycloakService
+
+Interceptor -> Interceptor : add Authorization header
+
+Interceptor -> API : GET /api/resource\nAuthorization: Bearer {token}
+
+activate API
+
+API -> Middleware : process request
+
+activate Middleware
+
+Middleware -> Keycloak : validate token (JWKS)
+
+activate Keycloak
+
+Keycloak --> Middleware : token valid + claims
+deactivate Keycloak
+
+Middleware -> Middleware : populate HttpContext.User
+
+Middleware --> API : continue pipeline
+deactivate Middleware
+
+API --> Interceptor : 200 OK + data
+deactivate API
+
+Interceptor --> SPA : response
+deactivate Interceptor
+
+SPA --> User : display protected content
+deactivate SPA
+
+... user session continues ...
+
+User -> SPA : clicks logout button
+
+activate SPA
+
+SPA -> KeycloakService : logout()
+
+activate KeycloakService
+
+KeycloakService -> Keycloak : redirect to /logout
+
+activate Keycloak
+
+Keycloak -> Keycloak : revoke tokens
+
+Keycloak --> User : redirect to post_logout_redirect_uri
+deactivate Keycloak
+
+deactivate KeycloakService
+
+deactivate SPA
+
+deactivate User
+@enduml

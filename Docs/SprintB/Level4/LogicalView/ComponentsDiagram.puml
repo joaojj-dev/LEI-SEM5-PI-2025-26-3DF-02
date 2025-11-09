@@ -1,0 +1,144 @@
+@startuml
+title Components Diagram
+top to bottom direction
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam nodesep 40
+skinparam ranksep 60
+skinparam dpi 150
+
+boundary "HTTP API" as Entry
+
+package "Shipping Management System" as SMS {
+  package "WebApi" as WebApi {
+    component "DockController" as DockCtrl
+    component "OrganizationController" as OrgCtrl
+    component "RepresentativeController" as RepCtrl
+    component "StorageAreaController" as StorCtrl
+    component "VesselController" as VesselCtrl
+    component "VesselTypeController" as VesselTypeCtrl
+  }
+
+  package "Application" as App {
+    package "Services" {
+      component "DockService" as DockSvc
+      component "OrganizationService" as OrgSvc
+      component "RepresentativeService" as RepSvc
+      component "StorageAreaService" as StorSvc
+      component "VesselService" as VesselSvc
+      component "VesselTypeService" as VesselTypeSvc
+    }
+
+    package "Mappers" {
+      component "DockMapper" as DockMap
+      component "OrganizationMapper" as OrgMap
+      component "RepresentativeMapper" as RepMap
+      component "StorageAreaMapper" as StorMap
+      component "VesselMapper" as VesselMap
+      component "VesselTypeMapper" as VesselTypeMap
+    }
+
+    component "DTOs" as DTOs
+  }
+
+  package "Domain" as Dom {
+    package "IRepository" {
+      interface "IDockRepository" as IDockRepo
+      interface "IOrganizationRepository" as IOrgRepo
+      interface "IRepresentativeRepository" as IRepRepo
+      interface "IStorageAreaRepository" as IStorRepo
+      interface "IGenericRepository" as IGenericRepo
+    }
+    package "Factory" {
+      interface "IDockFactory" as IDockFac
+      interface "IStorageAreaFactory" as IStorFac
+      interface "IVesselFactory" as IVesselFac
+      interface "IVesselTypeFactory" as IVesselTypeFac
+
+      component "DockFactory" as DockFac
+      component "StorageAreaFactory" as StorFac
+      component "VesselFactory" as VesselFac
+      component "VesselTypeFactory" as VesselTypeFac
+    }
+  }
+
+  package "DataModel" as Data {
+    component "AddressDataModel" as AddressDM
+    component "DockDataModel" as DockDM
+    component "OrganizationDataModel" as OrgDM
+    component "StorageAreaDataModel" as StorDM
+    component "VesselDataModel" as VesselDM
+    component "VesselTypeDataModel" as VesselTypeDM
+    component "RepresentativeDataModel" as RepDM
+    component "VesselVisitNotificationDataModel" as VisitDM
+  }
+
+  database "SQLite DB" as DB
+}
+
+Entry --> DockCtrl
+Entry --> OrgCtrl
+Entry --> RepCtrl
+Entry --> StorCtrl
+Entry --> VesselCtrl
+Entry --> VesselTypeCtrl
+
+DockCtrl --> DockSvc
+OrgCtrl --> OrgSvc
+RepCtrl --> RepSvc
+StorCtrl --> StorSvc
+VesselCtrl --> VesselSvc
+VesselTypeCtrl --> VesselTypeSvc
+
+DockCtrl ..> DTOs
+OrgCtrl ..> DTOs
+RepCtrl ..> DTOs
+StorCtrl ..> DTOs
+VesselCtrl ..> DTOs
+VesselTypeCtrl ..> DTOs
+DockSvc ..> DTOs
+OrgSvc ..> DTOs
+RepSvc ..> DTOs
+StorSvc ..> DTOs
+VesselSvc ..> DTOs
+VesselTypeSvc ..> DTOs
+
+DockSvc --> DockMap
+OrgSvc --> OrgMap
+RepSvc --> RepMap
+StorSvc --> StorMap
+VesselSvc --> VesselMap
+VesselTypeSvc --> VesselTypeMap
+
+DockSvc --> IDockRepo
+OrgSvc --> IOrgRepo
+RepSvc --> IRepRepo
+StorSvc --> IStorRepo
+VesselSvc --> IGenericRepo
+VesselTypeSvc --> IGenericRepo
+
+DockSvc ..> IDockFac
+StorSvc ..> IStorFac
+VesselSvc ..> IVesselFac
+VesselTypeSvc ..> IVesselTypeFac
+
+DockFac -up-|> IDockFac
+StorFac -up-|> IStorFac
+VesselFac -up-|> IVesselFac
+VesselTypeFac -up-|> IVesselTypeFac
+
+IDockRepo --> DockDM
+IOrgRepo --> OrgDM
+IRepRepo --> RepDM
+IStorRepo --> StorDM
+IGenericRepo --> VesselDM
+IGenericRepo --> VesselTypeDM
+
+DockDM --> DB
+OrgDM --> DB
+RepDM --> DB
+StorDM --> DB
+VesselDM --> DB
+VesselTypeDM --> DB
+VisitDM --> DB
+@enduml

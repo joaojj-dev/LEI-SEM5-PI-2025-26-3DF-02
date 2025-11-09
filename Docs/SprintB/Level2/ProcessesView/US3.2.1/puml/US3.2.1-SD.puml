@@ -1,0 +1,93 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - US3.2.1 - Authenticate using the external IAM provider
+
+autonumber
+
+actor "System User" as User
+participant "Frontend (SPA)" as Frontend
+participant "Backend API" as Backend
+participant "JwtBearer\nMiddleware" as Middleware
+participant "Keycloak\n(IAM Provider)" as IAM
+
+activate User
+
+User -> Frontend : requests access to protected page
+
+activate Frontend
+
+Frontend -> Frontend : check if authenticated
+
+Frontend --> User : redirects to Keycloak login page
+deactivate Frontend
+
+User -> IAM : enters credentials
+
+activate IAM
+
+IAM -> IAM : validates credentials
+
+IAM --> User : returns authorization code and redirects to callback URL
+deactivate IAM
+
+User -> Frontend : callback with authorization code
+
+activate Frontend
+
+Frontend -> IAM : exchanges code for tokens
+
+activate IAM
+
+IAM -> IAM : validates code
+
+IAM --> Frontend : returns access token, refresh token, and ID token
+deactivate IAM
+
+Frontend -> Frontend : stores tokens securely (Keycloak manages)
+
+Frontend -> Backend : requests protected resource with access token\nAuthorization: Bearer {token}
+
+activate Backend
+
+Backend -> Middleware : process request
+
+activate Middleware
+
+Middleware -> IAM : validates token (JWKS)
+
+activate IAM
+
+IAM --> Middleware : token validation result (valid + claims)
+deactivate IAM
+
+Middleware --> Backend : token valid, continue pipeline
+deactivate Middleware
+
+Backend --> Frontend : returns protected resource data
+deactivate Backend
+
+Frontend --> User : displays requested content
+deactivate Frontend
+
+... later ...
+
+User -> Frontend : requests logout
+
+activate Frontend
+
+Frontend -> IAM : logout request (revoke tokens)
+
+activate IAM
+
+IAM --> Frontend : logout confirmation
+deactivate IAM
+
+Frontend -> Frontend : clear local session data
+
+Frontend --> User : redirects to login page
+deactivate Frontend
+
+deactivate User
+@enduml

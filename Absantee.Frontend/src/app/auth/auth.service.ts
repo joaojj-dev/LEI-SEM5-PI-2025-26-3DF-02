@@ -1,5 +1,5 @@
 ﻿import { Injectable } from '@angular/core';
-import { OAuthService, AuthConfig, OAuthEvent } from 'angular-oauth2-oidc';
+import { OAuthService, OAuthEvent } from 'angular-oauth2-oidc';
 import { Router } from '@angular/router';
 import { authConfig } from './auth.config';
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -34,11 +34,7 @@ export class AuthService {
     // Listen for authentication events
     this.oauthService.events.subscribe((event: OAuthEvent) => {
       if (event.type === 'token_received') {
-        console.log('[Auth] Access token received');
-
-        // 🔍 Debug: print full access token to console (for local testing only)
-        console.log('[DEBUG] Access Token:', this.oauthService.getAccessToken());
-
+        // token received
         this.isAuthenticatedSubject.next(true);
       } else if (event.type === 'token_expires') {
         console.warn('[Auth] Token about to expire, attempting refresh...');
@@ -46,7 +42,6 @@ export class AuthService {
         console.error('[Auth] Token error:', event);
         this.isAuthenticatedSubject.next(false);
       } else if (event.type === 'logout') {
-        console.log('[Auth] User logged out');
         this.isAuthenticatedSubject.next(false);
       }
     });
@@ -61,15 +56,9 @@ export class AuthService {
       await this.oauthService.loadDiscoveryDocumentAndTryLogin();
 
       if (this.oauthService.hasValidAccessToken()) {
-        console.log('[Auth] Valid access token found');
-
-        // Debug token again when restored from session
-        console.log('[DEBUG] Access Token (restored):', this.oauthService.getAccessToken());
-
         this.isAuthenticatedSubject.next(true);
         return true;
       } else {
-        console.log('[Auth] No valid token found, user not authenticated');
         this.isAuthenticatedSubject.next(false);
         return false;
       }
@@ -84,7 +73,6 @@ export class AuthService {
    * Start login flow: redirect user to Keycloak for authentication.
    */
   public login(): void {
-    console.log('[Auth] Redirecting to Keycloak login...');
     this.oauthService.initCodeFlow(); // Will use PKCE automatically if supported
   }
 
@@ -92,7 +80,6 @@ export class AuthService {
    * Logout: clear tokens and end Keycloak session.
    */
   public logout(): void {
-    console.log('[Auth] Logging out...');
     this.oauthService.logOut(); // Redirects to Keycloak logout endpoint
     this.isAuthenticatedSubject.next(false);
     this.router.navigate(['/']);

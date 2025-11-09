@@ -104,6 +104,15 @@ export class AuthorizationService {
     return !!userRole && userRole.permissions.includes(permission);
   }
 
+  /** Set user role manually (used by AppComponent after loading from UserService) */
+  public setUserRole(role: string): void {
+    const currentRole = this.userRoleSubject.value;
+    if (currentRole) {
+      currentRole.role = role;
+      this.userRoleSubject.next(currentRole);
+    }
+  }
+
   /** Clear user role (on logout) */
   public clearUserRole(): void {
     this.userRoleSubject.next(null);

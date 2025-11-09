@@ -3,15 +3,6 @@
   <component name="CopilotDiffPersistence">
     <option name="pendingDiffs">
       <map>
-        <entry key="$PROJECT_DIR$/Absantee.Frontend/src/app/app.html">
-          <value>
-            <PendingDiffInfo>
-              <option name="filePath" value="$PROJECT_DIR$/Absantee.Frontend/src/app/app.html" />
-              <option name="originalContent" value="&lt;main class=&quot;main&quot; style=&quot;background:whitesmoke;&quot;&gt;&#10;  &lt;div style=&quot;padding: 20px;&quot;&gt;&#10;    &lt;router-outlet&gt;&lt;/router-outlet&gt;&#10;  &lt;/div&gt;&#10;&lt;/main&gt;&#10;" />
-              <option name="updatedContent" value="&lt;main class=&quot;main&quot; style=&quot;background:whitesmoke;&quot;&gt;&#10;  &lt;div style=&quot;padding: 20px;&quot;&gt;&#10;    &lt;router-outlet&gt;&lt;/router-outlet&gt;&#10;  &lt;/div&gt;&#10;&lt;/main&gt;&#10;" />
-            </PendingDiffInfo>
-          </value>
-        </entry>
         <entry key="$PROJECT_DIR$/SETUP.md">
           <value>
             <PendingDiffInfo>

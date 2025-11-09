@@ -1,0 +1,58 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam shadowing false
+title Physical Diagram - View
+
+actor "Administrator" as User
+
+node "Dev Machine (localhost)" {
+  node "Kestrel (ASP.NET Core WebApi)" {
+
+    frame "WebApi" as WebApiAsm {
+      component "Controllers\n(Dock, Organization,\nRepresentative, StorageArea,\nVessel, VesselType...)" as Controllers <<ASP.NET Web API>>
+    }
+
+    frame "Application" as AppAsm {
+      component "Services\n(Dock, Organization,\nRepresentative, StorageArea,\nVessel, VesselType...)" as Services
+      component "Mappers\n(Dock, Organization,\nRepresentative, StorageArea,\nVessel, VesselType...)" as Mappers
+      component "DTOs\n(Dock, Organization,\nRepresentative, StorageArea,\nVessel, VesselType...)" as DTOs
+    }
+
+    frame "Domain" as DomainAsm {
+      component "Factories\n(Dock, StorageArea,\nVessel, VesselType...)" as Factories
+      component "Various Repositories" as Repos
+      component "Domain Model\n(Entities)" as DomainModel
+    }
+
+    frame "DataModel" as DataAsm {
+      component "Data Models\n(Address, Dock, Organization,\nRepresentative, StorageArea,\nVessel, VesselType,\nVesselVisitNotification...)" as DataModels
+      component "EF Core Provider\n(SQLite)" as EFCore
+    }
+  }
+}
+
+node "File System" {
+  artifact "'appsettings.json'\n'appsettings.Development.json'" as AppSettings
+  database "'AbsanteeDB.sqlite'" as Sqlite
+}
+
+User --> Controllers : HTTP/JSON
+
+Controllers --> Services
+Services --> Mappers
+Services --> Repos
+Services --> Factories
+Mappers --> DTOs
+
+WebApiAsm ..> AppAsm
+AppAsm ..> DomainAsm
+AppAsm ..> DataAsm
+DomainAsm ..> DataAsm
+
+Repos --> DataModels
+DataAsm --> EFCore
+EFCore --> Sqlite : file access
+
+Controllers --> AppSettings : read
+
+@enduml

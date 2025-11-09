@@ -1,0 +1,257 @@
+﻿@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US3.2.2 - Load Internal Authorization Role (Level 4)
+
+autonumber
+
+actor "System User" as User
+participant "NavigationComponent" as Navigation
+participant "MenuService" as MenuService
+participant "AuthorizationService" as AuthzService
+participant "HttpClient" as HttpClient
+participant "AuthInterceptor" as Interceptor
+participant "UserController" as Controller
+participant "IUserService" as IUserService
+participant "UserService" as Service
+participant "IUserRepository" as IUserRepository
+participant "UserRepository" as Repository
+participant "DDDNetCoreDbContext" as DbContext
+participant "UserMapper" as Mapper
+participant "HttpContext" as Context
+
+activate User
+
+note over User, DbContext: User authenticated via IAM (US3.2.1 completed)
+
+User -> Navigation : application initializes
+
+activate Navigation
+
+Navigation -> MenuService : subscribe to menuItems$
+
+activate MenuService
+
+MenuService -> AuthzService : loadUserRole()
+
+activate AuthzService
+
+AuthzService -> HttpClient : GET /api/users/role
+
+activate HttpClient
+
+HttpClient -> Interceptor : intercept(request)
+
+activate Interceptor
+
+note right of Interceptor
+  Interceptor adds JWT Bearer token
+  to Authorization header
+end note
+
+Interceptor -> Interceptor : add Authorization header\n(Bearer {token})
+
+Interceptor -> Controller : HTTP GET /api/users/role\n[Authorization: Bearer {token}]
+
+activate Controller
+
+note right of Controller
+  **Authorization**: JWT middleware validates token
+  **Endpoint**: [HttpGet("role")]
+  **Auth Required**: [Authorize]
+end note
+
+Controller -> Context : User.FindFirst("sub")
+
+activate Context
+
+Context --> Controller : externalId (from JWT "sub" claim)
+
+deactivate Context
+
+alt externalId is null or empty
+  Controller --> Interceptor : 401 Unauthorized
+  deactivate Controller
+  Interceptor --> HttpClient : 401 Unauthorized
+  deactivate Interceptor
+  HttpClient --> AuthzService : error
+  deactivate HttpClient
+  AuthzService --> MenuService : error
+  deactivate AuthzService
+  MenuService --> Navigation : error (default menu shown)
+  deactivate MenuService
+  Navigation --> User : display default menu (public only)
+  deactivate Navigation
+else externalId exists
+  Controller -> IUserService : GetUserRoleByExternalIdAsync(externalId)
+  
+  activate IUserService
+  
+  IUserService -> Service : GetUserRoleByExternalIdAsync(externalId)
+  
+  activate Service
+  
+  Service -> IUserRepository : GetByExternalIdAsync(externalId)
+  
+  activate IUserRepository
+  
+  IUserRepository -> Repository : GetByExternalIdAsync(externalId)
+  
+  activate Repository
+  
+  Repository -> DbContext : Users.FirstOrDefaultAsync(u => u.ExternalId == externalId)
+  
+  activate DbContext
+  
+  DbContext --> Repository : User? (null if not found)
+  
+  deactivate DbContext
+  
+  Repository --> IUserRepository : User?
+  
+  deactivate Repository
+  
+  IUserRepository --> Service : User?
+  
+  deactivate IUserRepository
+  
+  alt user is null (first login - auto-provisioning)
+    note right of Service
+      **Auto-provisioning logic**:
+      If user doesn't exist in DB,
+      create default entry with role "Viewer"
+    end note
+    
+    Service -> Service : create new User(\n  externalId,\n  email: "unknown-{externalId}@auto.local",\n  name: "New User",\n  role: UserRole.Viewer,\n  isActive: true\n)
+    
+    Service -> IUserRepository : AddAsync(newUser)
+    
+    activate IUserRepository
+    
+    IUserRepository -> Repository : AddAsync(newUser)
+    
+    activate Repository
+    
+    Repository -> DbContext : Users.Add(newUser)
+    
+    activate DbContext
+    
+    Repository -> DbContext : SaveChangesAsync()
+    
+    DbContext --> Repository : saved user
+    
+    deactivate DbContext
+    
+    Repository --> IUserRepository : saved user
+    
+    deactivate Repository
+    
+    IUserRepository --> Service : saved user
+    
+    deactivate IUserRepository
+  end
+  
+  alt user.IsActive == false
+    Service --> IUserService : null (inactive user)
+    deactivate Service
+    IUserService --> Controller : null
+    deactivate IUserService
+    Controller --> Interceptor : 404 Not Found
+    deactivate Controller
+    Interceptor --> HttpClient : 404 Not Found
+    deactivate Interceptor
+    HttpClient --> AuthzService : error
+    deactivate HttpClient
+    AuthzService --> MenuService : error
+    deactivate AuthzService
+    MenuService --> Navigation : error (default menu shown)
+    deactivate MenuService
+    Navigation --> User : display default menu (public only)
+    deactivate Navigation
+  else user.IsActive == true
+    Service -> Mapper : ToRoleDTO(user)
+    
+    activate Mapper
+    
+    note right of Mapper
+      Converts User entity to UserRoleDTO:
+      - Maps Id, ExternalId, Email, Name
+      - Converts UserRole enum to string
+      - Copies Permissions list
+    end note
+    
+    Mapper --> Service : UserRoleDTO
+    
+    deactivate Mapper
+    
+    Service --> IUserService : UserRoleDTO
+    
+    deactivate Service
+    
+    IUserService --> Controller : UserRoleDTO
+    
+    deactivate IUserService
+    
+    Controller --> Interceptor : 200 OK (UserRoleDTO)
+    
+    deactivate Controller
+    
+    Interceptor --> HttpClient : 200 OK (UserRoleDTO)
+    
+    deactivate Interceptor
+    
+    HttpClient --> AuthzService : UserRoleDTO
+    
+    deactivate HttpClient
+    
+    AuthzService -> AuthzService : currentRoleSubject.next(userRoleDTO)
+    
+    note right of AuthzService
+      **BehaviorSubject** stores current role
+      for reactive access throughout the app
+    end note
+    
+    AuthzService --> MenuService : UserRoleDTO
+    
+    deactivate AuthzService
+    
+    MenuService -> MenuService : updateMenuBasedOnPermissions(userRoleDTO.permissions)
+    
+    activate MenuService
+    
+    note right of MenuService
+      **Menu Filtering Logic**:
+      - Shows items without requiredPermission
+      - Shows items if user has the permission
+      - Hides items if user lacks permission
+    end note
+    
+    MenuService -> MenuService : menuItemsSubject.next(filteredItems)
+    
+    deactivate MenuService
+    
+    MenuService --> Navigation : menu updated
+    
+    deactivate MenuService
+    
+    Navigation -> MenuService : subscribe to menuItems$
+    
+    activate MenuService
+    
+    MenuService --> Navigation : filtered MenuItem[]
+    
+    deactivate MenuService
+    
+    Navigation -> Navigation : display filtered menu (based on permissions)
+    
+    Navigation --> User : show application with role-based menu
+    
+    deactivate Navigation
+  end
+end
+
+deactivate User
+
+@enduml

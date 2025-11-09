@@ -1,0 +1,80 @@
+@startuml
+allowmixing
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+
+title Class Diagram (CD) - US3.2.1 - Authenticate using the external IAM provider (Level 3 - AS-IS)
+
+package "Angular Frontend" {
+  class AuthGuard {
+    -keycloakService: KeycloakService
+    -router: Router
+    +canActivate(route, state): boolean | UrlTree
+  }
+
+  class KeycloakService {
+    -keycloakInstance: Keycloak
+    +init(config): Promise<boolean>
+    +login(): void
+    +logout(): void
+    +isLoggedIn(): boolean
+    +getToken(): string
+    +getUserProfile(): KeycloakProfile
+    +updateToken(minValidity): Promise<boolean>
+  }
+
+  class AuthInterceptor {
+    -keycloakService: KeycloakService
+    +intercept(req, next): Observable<HttpEvent<any>>
+  }
+
+  class AppModule {
+    +providers: Provider[]
+  }
+}
+
+package "ASP.NET Core Backend" {
+  class Program {
+    +Main(args): void
+    +ConfigureServices(): void
+    +AddAuthentication(): void
+    +AddJwtBearer(): void
+  }
+
+  class JwtBearerHandler {
+    -options: JwtBearerOptions
+    +HandleAuthenticateAsync(): Task<AuthenticateResult>
+  }
+
+  class "appsettings.json" as Config {
+    +Authentication.Authority: string
+    +Authentication.Audience: string
+    +Authentication.RequireHttpsMetadata: bool
+  }
+}
+
+package "Keycloak (External IAM)" {
+  interface KeycloakAPI {
+    +/auth/realms/{realm}/protocol/openid-connect/auth
+    +/auth/realms/{realm}/protocol/openid-connect/token
+    +/auth/realms/{realm}/protocol/openid-connect/logout
+    +/auth/realms/{realm}/protocol/openid-connect/certs
+    +/.well-known/openid-configuration
+  }
+}
+
+AuthGuard --> KeycloakService : uses
+AuthInterceptor --> KeycloakService : uses
+AppModule --> KeycloakService : initializes
+AppModule --> AuthGuard : provides
+AppModule --> AuthInterceptor : provides
+
+KeycloakService --> KeycloakAPI : OAuth2/OIDC flow
+
+Program --> JwtBearerHandler : configures
+Program --> Config : reads
+JwtBearerHandler --> Config : uses
+JwtBearerHandler --> KeycloakAPI : validates tokens (JWKS)
+
+@enduml

@@ -1,0 +1,133 @@
+﻿@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+title Class Diagram (CD) - US3.2.1 - Authenticate using the external IAM provider
+
+package "Angular Frontend" {
+  class AuthGuard {
+    -authService: AuthService
+    -router: Router
+    +canActivate(route, state): boolean | UrlTree
+  }
+
+  class AuthService {
+    -keycloakInstance: Keycloak
+    -storage: TokenStorage
+    -httpClient: HttpClient
+    +init(config): Promise<boolean>
+    +login(): void
+    +logout(): void
+    +isLoggedIn(): boolean
+    +getToken(): string
+    +getUserProfile(): KeycloakProfile
+    +updateToken(minValidity): Promise<boolean>
+    +generatePKCEChallenge(): string
+    +handleCallback(code, state): void
+    +scheduleTokenRefresh(): void
+  }
+
+  class AuthInterceptor {
+    -authService: AuthService
+    +intercept(req, next): Observable<HttpEvent<any>>
+  }
+
+  class TokenStorage {
+    +storeTokens(access, refresh, id): void
+    +getAccessToken(): string
+    +getRefreshToken(): string
+    +getCodeVerifier(state): string
+    +clearAllTokens(): void
+  }
+
+  class HttpClient {
+    +get(url, options): Observable<any>
+    +post(url, body, options): Observable<any>
+  }
+
+  class AppModule {
+    +providers: Provider[]
+  }
+}
+
+package "ASP.NET Core Backend" {
+  class Program {
+    +Main(args): void
+    +CreateHostBuilder(): IHostBuilder
+    +ConfigureServices(): void
+    +AddAuthentication(): void
+    +AddJwtBearer(): void
+  }
+
+  class AuthController {
+    -authService: IAuthService
+    +GetProtectedResource(): IActionResult
+    +ValidateToken(): Task<IActionResult>
+  }
+
+  interface IAuthService {
+    +ValidateAndGetUserClaimsAsync(token): Task<UserClaimsDto>
+  }
+
+  class AuthServiceImpl {
+    -tokenValidator: ITokenValidator
+    +ValidateAndGetUserClaimsAsync(token): Task<UserClaimsDto>
+  }
+
+  interface ITokenValidator {
+    +ValidateTokenAsync(token): Task<ClaimsPrincipal>
+  }
+
+  class TokenValidatorImpl {
+    -httpClient: HttpClient
+    -configuration: IConfiguration
+    +ValidateTokenAsync(token): Task<ClaimsPrincipal>
+  }
+
+  class HttpContext {
+    +User: ClaimsPrincipal
+    +Request: HttpRequest
+  }
+
+  class "appsettings.json" as Config {
+    +Authentication.Authority: string
+    +Authentication.Audience: string
+    +Authentication.RequireHttpsMetadata: bool
+  }
+}
+
+package "Keycloak (External IAM)" {
+  interface KeycloakAPI {
+    +/auth/realms/{realm}/protocol/openid-connect/auth
+    +/auth/realms/{realm}/protocol/openid-connect/token
+    +/auth/realms/{realm}/protocol/openid-connect/logout
+    +/auth/realms/{realm}/protocol/openid-connect/certs
+    +/.well-known/openid-configuration
+    +/revoke
+  }
+}
+
+' Frontend Relationships
+AuthGuard --> AuthService : uses
+AuthInterceptor --> AuthService : uses
+AuthService --> TokenStorage : uses
+AuthService --> HttpClient : uses
+AuthService --> KeycloakAPI : OAuth2/OIDC flow
+AppModule --> AuthService : initializes
+AppModule --> AuthGuard : provides
+AppModule --> AuthInterceptor : provides
+
+' Backend Relationships
+Program --> Config : reads
+Program --> IAuthService : registers
+Program --> ITokenValidator : registers
+AuthController --> IAuthService : uses
+AuthController --> HttpContext : accesses
+IAuthService <|.. AuthServiceImpl : implements
+AuthServiceImpl --> ITokenValidator : uses
+ITokenValidator <|.. TokenValidatorImpl : implements
+TokenValidatorImpl --> Config : reads
+TokenValidatorImpl --> KeycloakAPI : validates tokens (JWKS)
+
+@enduml

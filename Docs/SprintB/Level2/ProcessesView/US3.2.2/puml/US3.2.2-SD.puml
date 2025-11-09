@@ -1,0 +1,66 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US3.2.2 - Load Internal Authorization Role (Level 2)
+
+autonumber
+
+actor "System User" as User
+participant ":Frontend\n(Angular SPA)" as Frontend
+participant ":Backend\n(ASP.NET Core API)" as Backend
+participant ":Database" as DB
+
+activate User
+
+note over User, DB: User has already authenticated via IAM (US3.2.1 completed)\nand possesses valid JWT access token
+
+User -> Frontend : application loads after login
+
+activate Frontend
+
+Frontend -> Frontend : extract userId (sub claim)\nfrom ID token
+
+Frontend -> Backend : GET /api/authorization/role\nAuthorization: Bearer <JWT>
+
+activate Backend
+
+Backend -> Backend : validate JWT token signature\nusing Keycloak public key
+
+Backend -> Backend : extract userId (sub) from token claims
+
+Backend -> DB : SELECT Users WHERE ExternalId = userId
+
+activate DB
+
+alt user exists in database
+    DB --> Backend : User entity
+    Backend -> DB : SELECT Role + Permissions\nWHERE UserId = user.Id AND IsActive = true
+    
+    alt role exists and is active
+        DB --> Backend : Role + Permissions[]
+        Backend --> Frontend : 200 OK\n{ "roleId": "...", "name": "admin", "permissions": [...] }
+    else no active role
+        DB --> Backend : null
+        Backend --> Frontend : 403 Forbidden\n{ "error": "User has no assigned role" }
+    end
+else user not found
+    DB --> Backend : null
+    Backend --> Frontend : 404 Not Found\n{ "error": "User not registered in internal system" }
+end
+
+deactivate DB
+deactivate Backend
+
+alt role loaded successfully
+    Frontend -> Frontend : store role in AuthorizationService
+    Frontend -> Frontend : filter menu items based on permissions
+    Frontend --> User : display permitted menu options
+else access denied (403/404)
+    Frontend --> User : display error message\n"Access denied" or "User not found"
+end
+
+deactivate Frontend
+deactivate User
+@enduml

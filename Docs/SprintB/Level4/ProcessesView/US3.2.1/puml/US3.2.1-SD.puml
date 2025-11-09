@@ -1,0 +1,256 @@
+﻿@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US3.2.1 - Authenticate using the external IAM provider (Level 4)
+
+autonumber
+
+actor "System User" as User
+participant "Angular SPA" as SPA
+participant "AuthGuard" as Guard
+participant "AuthService" as AuthService
+participant "TokenStorage" as Storage
+participant "AuthInterceptor" as Interceptor
+participant "HttpClient" as HttpClient
+participant "AuthController" as Controller
+participant "IAuthService" as IAuthService
+participant "AuthServiceImpl" as ServiceImpl
+participant "ITokenValidator" as ITokenValidator
+participant "TokenValidatorImpl" as Validator
+participant "HttpContext" as Context
+participant "IAM Provider" as IAM
+
+activate User
+
+User -> SPA : navigates to protected route
+
+activate SPA
+
+SPA -> Guard : canActivate(route)
+
+activate Guard
+
+Guard -> AuthService : isAuthenticated()
+
+activate AuthService
+
+AuthService -> Storage : getAccessToken()
+
+activate Storage
+
+Storage --> AuthService : null (no token)
+deactivate Storage
+
+AuthService --> Guard : false
+deactivate AuthService
+
+Guard -> AuthService : initiateLogin()
+
+activate AuthService
+
+AuthService -> AuthService : generatePKCEChallenge()
+AuthService -> Storage : store(codeVerifier, state)
+activate Storage
+Storage --> AuthService : stored
+deactivate Storage
+
+AuthService --> User : redirect browser to IAM
+deactivate AuthService
+deactivate Guard
+deactivate SPA
+
+User -> IAM : GET /authorize\n(response_type, client_id, redirect_uri, scope, state, code_challenge)
+
+activate IAM
+
+IAM --> User : login form
+deactivate IAM
+
+User -> IAM : POST credentials
+
+activate IAM
+
+IAM -> IAM : authenticate user
+
+IAM --> User : redirect to callback with code & state
+deactivate IAM
+
+User -> SPA : callback route with code & state
+
+activate SPA
+
+SPA -> AuthService : handleCallback(code, state)
+
+activate AuthService
+
+AuthService -> Storage : getCodeVerifier(state)
+
+activate Storage
+
+Storage --> AuthService : codeVerifier
+deactivate Storage
+
+AuthService -> HttpClient : POST /token\n{code, code_verifier, client_id, redirect_uri, grant_type}
+
+activate HttpClient
+
+HttpClient -> IAM : token request
+
+activate IAM
+
+IAM -> IAM : validate code and verifier
+
+IAM --> HttpClient : {access_token, refresh_token, id_token}
+deactivate IAM
+
+HttpClient --> AuthService : tokens
+deactivate HttpClient
+
+AuthService -> AuthService : parseIdToken()
+
+AuthService -> Storage : storeTokens(accessToken, refreshToken, idToken)
+
+activate Storage
+
+Storage --> AuthService : tokens stored
+deactivate Storage
+
+AuthService -> AuthService : scheduleTokenRefresh()
+
+AuthService --> SPA : authentication successful
+deactivate AuthService
+
+SPA -> SPA : redirect to originally requested route
+
+SPA -> Interceptor : HTTP request (automatic)
+
+activate Interceptor
+
+Interceptor -> AuthService : getToken()
+
+activate AuthService
+
+AuthService -> Storage : getAccessToken()
+
+activate Storage
+
+Storage --> AuthService : access_token
+deactivate Storage
+
+AuthService --> Interceptor : access_token
+deactivate AuthService
+
+Interceptor -> Interceptor : add Authorization header
+
+Interceptor -> HttpClient : GET /api/protected-resource\nAuthorization: Bearer {token}
+
+activate HttpClient
+
+HttpClient -> Controller : HTTP Request with token
+
+activate Controller
+
+Controller -> Context : GetAccessToken()
+
+activate Context
+
+Context --> Controller : access_token
+deactivate Context
+
+Controller -> IAuthService : ValidateAndGetUserClaimsAsync(token)
+
+activate IAuthService
+
+IAuthService -> ServiceImpl : ValidateAndGetUserClaimsAsync(token)
+
+activate ServiceImpl
+
+ServiceImpl -> ITokenValidator : ValidateTokenAsync(token)
+
+activate ITokenValidator
+
+ITokenValidator -> Validator : ValidateTokenAsync(token)
+
+activate Validator
+
+Validator -> IAM : GET /.well-known/openid-configuration
+
+activate IAM
+
+IAM --> Validator : JWKS and configuration
+deactivate IAM
+
+Validator -> Validator : validate signature, issuer, audience, expiry
+
+Validator --> ITokenValidator : ClaimsPrincipal
+deactivate Validator
+
+ITokenValidator --> ServiceImpl : ClaimsPrincipal
+deactivate ITokenValidator
+
+ServiceImpl --> IAuthService : UserClaimsDto
+deactivate ServiceImpl
+
+IAuthService --> Controller : UserClaimsDto
+deactivate IAuthService
+
+Controller -> Controller : process business logic
+
+Controller --> HttpClient : 200 OK + data
+deactivate Controller
+
+HttpClient --> Interceptor : response
+deactivate HttpClient
+
+Interceptor --> SPA : response
+deactivate Interceptor
+
+SPA --> User : display protected content
+deactivate SPA
+
+... user session continues ...
+
+User -> SPA : clicks logout button
+
+activate SPA
+
+SPA -> AuthService : logout()
+
+activate AuthService
+
+AuthService -> HttpClient : POST /revoke\n{token, token_type_hint}
+
+activate HttpClient
+
+HttpClient -> IAM : revoke token
+
+activate IAM
+
+IAM --> HttpClient : 200 OK
+deactivate IAM
+
+HttpClient --> AuthService : revoked
+deactivate HttpClient
+
+AuthService -> Storage : clearAllTokens()
+
+activate Storage
+
+Storage --> AuthService : cleared
+deactivate Storage
+
+AuthService --> User : redirect browser to IAM logout
+deactivate AuthService
+deactivate SPA
+
+User -> IAM : GET /logout\n(post_logout_redirect_uri)
+
+activate IAM
+
+IAM --> User : redirect to application
+deactivate IAM
+
+deactivate User
+@enduml

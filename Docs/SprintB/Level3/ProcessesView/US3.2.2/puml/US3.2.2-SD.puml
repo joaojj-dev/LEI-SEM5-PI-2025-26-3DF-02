@@ -1,0 +1,137 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US3.2.2 - Load Internal Authorization Role (Level 3)
+
+autonumber
+
+actor "System User" as User
+participant ":NavigationComponent" as NavComp
+participant ":AuthorizationService\n(Frontend)" as AuthServiceFE
+participant ":MenuService" as MenuService
+participant ":HttpClient" as HttpClient
+participant ":AuthInterceptor" as Interceptor
+participant ":AuthorizationController" as Controller
+participant "[Authorize]\nMiddleware" as Middleware
+participant ":IAuthorizationService\n(Backend)" as AuthServiceBE
+participant ":DDDNetCoreDbContext" as DbContext
+participant ":Database" as DB
+
+activate User
+
+note over User, DB: User has already authenticated via Keycloak (US3.2.1)\nand possesses valid JWT access token
+
+User -> NavComp : application loads after login
+
+activate NavComp
+
+NavComp -> NavComp : ngOnInit()
+
+NavComp -> MenuService : menuItems$ (subscribe)
+
+activate MenuService
+
+MenuService -> AuthServiceFE : loadUserRole()
+
+activate AuthServiceFE
+
+AuthServiceFE -> HttpClient : get<RoleDto>('/api/authorization/role')
+
+activate HttpClient
+
+HttpClient -> Interceptor : intercept(request)
+
+activate Interceptor
+
+Interceptor -> Interceptor : add Authorization header\nBearer {JWT}
+
+Interceptor -> Controller : GET /api/authorization/role\nAuthorization: Bearer {JWT}
+
+deactivate Interceptor
+
+activate Controller
+
+Controller -> Middleware : [Authorize] attribute triggers validation
+
+activate Middleware
+
+Middleware -> Middleware : validate JWT signature\nissuer, audience, expiry
+
+Middleware --> Controller : token valid + User claims
+deactivate Middleware
+
+Controller -> Controller : User.FindFirst("sub")?.Value\nextract externalId
+
+Controller -> AuthServiceBE : GetUserRoleAsync(externalId)
+
+activate AuthServiceBE
+
+AuthServiceBE -> DbContext : Users.Include(u => u.Role)\n.ThenInclude(r => r.Permissions)\n.FirstOrDefaultAsync(u => u.ExternalId == externalId)
+
+activate DbContext
+
+DbContext -> DB : SELECT * FROM Users u\nJOIN Roles r ON u.RoleId = r.Id\nJOIN Permissions p ON r.Id = p.RoleId\nWHERE u.ExternalId = '{externalId}'
+
+activate DB
+
+alt user exists with active role
+    DB --> DbContext : User + Role + Permissions[]
+else user not found
+    DB --> DbContext : null
+end
+
+deactivate DB
+
+DbContext --> AuthServiceBE : User entity or null
+deactivate DbContext
+
+alt user and role exist
+    AuthServiceBE -> AuthServiceBE : map to RoleDto\n{RoleId, Name, Permissions[]}
+    AuthServiceBE --> Controller : RoleDto
+else user not found
+    AuthServiceBE --> Controller : null
+end
+
+deactivate AuthServiceBE
+
+alt role loaded successfully
+    Controller --> HttpClient : 200 OK\n{roleId, name, permissions}
+else user not found
+    Controller --> HttpClient : 404 Not Found\n{"error": "User not registered"}
+else no active role
+    Controller --> HttpClient : 403 Forbidden\n{"error": "User has no assigned role"}
+end
+
+deactivate Controller
+
+HttpClient --> AuthServiceFE : RoleDto or HttpErrorResponse
+deactivate HttpClient
+
+alt role loaded successfully
+    AuthServiceFE -> AuthServiceFE : currentRoleSubject.next(role)
+    AuthServiceFE -> MenuService : updateMenuBasedOnPermissions()
+    
+    MenuService -> MenuService : filter allMenuItems\nby role.Permissions
+    
+    MenuService -> MenuService : menuItemsSubject.next(filteredItems)
+    
+    MenuService --> NavComp : emit filtered menu items
+    
+    NavComp -> NavComp : render menu (ngFor)
+    
+    NavComp --> User : displays permitted menu options
+
+else error (403/404)
+    AuthServiceFE -> AuthServiceFE : catchError()
+    AuthServiceFE --> NavComp : error
+    NavComp --> User : display error message\n"Access denied" or "User not found"
+end
+
+deactivate AuthServiceFE
+deactivate MenuService
+deactivate NavComp
+deactivate User
+
+@enduml
