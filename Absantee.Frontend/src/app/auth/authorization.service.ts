@@ -41,69 +41,77 @@ export class AuthorizationService {
    * Called automatically after successful IAM login
    */
   public loadUserRole(): Observable<UserRole | null> {
+    // If user is not authenticated, bail out early
     if (!this.authService.isAuthenticated()) {
       console.warn('User not authenticated, cannot load role');
       return of(null);
     }
 
-    // Converte a Promise (initAuth) em Observable
-    return from(this.authService.initAuth()).pipe(
-      switchMap(() => {
-        const token = this.authService.getAccessToken();
-        if (!token) {
-          console.warn('No access token found');
-          return of(null);
-        }
+    // Read token from AuthService (AuthService.initAuth() should have run in APP_INITIALIZER)
+    const token = this.authService.getAccessToken();
+    if (!token) {
+      console.warn('No access token found');
+      return of(null);
+    }
 
-        const headers = new HttpHeaders({
-          'Authorization': `Bearer ${token}`
-        });
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
 
-        // Chamada HTTP ao backend (GET /api/user/role)
-        return this.http.get<UserRole>(`${this.apiUrl}/role`, { headers }).pipe(
-          tap(role => {
-            console.log('✅ User role loaded from backend:', role);
-            this.userRoleSubject.next(role);
-          }),
-          catchError(async (error) => {
-            console.error('❌ Error loading user role:', error);
+    // Call backend (GET /api/user/role)
+    return this.http.get<UserRole>(`${this.apiUrl}/role`, { headers }).pipe(
+      tap(role => {
+        console.log('\u2705 User role loaded from backend:', role);
+        this.userRoleSubject.next(role);
+      }),
+      catchError(error => {
+        console.error('\u274c Error loading user role:', error);
 
-            // If unauthorized, try to refresh token once before failing
-            if (error.status === 401) {
-              console.warn('401 received, attempting token refresh and retry');
-
-              const refreshed = await this.authService.tryRefresh();
+        // If 401, attempt a single refresh and retry the request using Observable flow
+        if (error && error.status === 401) {
+          console.warn('401 received, attempting token refresh and retry');
+          return from(this.authService.tryRefresh()).pipe(
+            switchMap(refreshed => {
               if (refreshed) {
                 const newToken = this.authService.getAccessToken();
                 if (newToken) {
                   const newHeaders = new HttpHeaders({ 'Authorization': `Bearer ${newToken}` });
                   return this.http.get<UserRole>(`${this.apiUrl}/role`, { headers: newHeaders }).pipe(
                     tap(role => {
-                      console.log('✅ User role loaded after refresh:', role);
+                      console.log('\u2705 User role loaded after refresh:', role);
                       this.userRoleSubject.next(role);
                     }),
                     catchError(innerErr => {
-                      console.error('❌ Error loading user role after refresh:', innerErr);
+                      console.error('\u274c Error loading user role after refresh:', innerErr);
+                      this.userRoleSubject.next(null);
                       return of(null);
                     })
-                  ).toPromise();
+                  );
                 }
               }
 
-              // If refresh failed, treat as not authenticated
+              // refresh failed or no new token
               this.userRoleSubject.next(null);
               return of(null);
-            }
-
-            // US 3.2.2 Acceptance Criteria: Handle no role or inactive role
-            if (error.status === 403) {
-              console.warn('Access denied: User has no role or inactive role');
+            }),
+            catchError(err => {
+              console.warn('Token refresh observable failed:', err);
               this.userRoleSubject.next(null);
-            }
+              return of(null);
+            })
+          );
+        }
 
-            return of(null);
-          })
-        );
+        // US 3.2.2 Acceptance Criteria: Handle no role or inactive role (403)
+        if (error && error.status === 403) {
+          console.warn('Access denied: User has no role or inactive role');
+          this.userRoleSubject.next(null);
+          return of(null);
+        }
+
+        // Other errors -> set null and return observable of null
+        this.userRoleSubject.next(null);
+        return of(null);
       })
     );
   }
