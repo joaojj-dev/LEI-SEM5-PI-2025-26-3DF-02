@@ -14,6 +14,9 @@ using Domain.Factory;
 using Domain.IRepository;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims; 
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,16 +35,47 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        // URL do Keycloak realm (ajusta se o nome do realm for diferente)
         options.Authority = "http://localhost:8080/realms/absantee";
         options.RequireHttpsMetadata = false;
-        options.Audience = "absantee-backend";
-
-        // Validação opcional — aceita tokens do realm
+        // Valide explicitamente a audience/cliente configurado no Keycloak
         options.TokenValidationParameters = new TokenValidationParameters
         {
-            ValidateAudience = false,
-            ValidateIssuer = true
+            ValidateAudience = true,
+            ValidAudience = "absantee-backend", // confirme no client settings do Keycloak
+            ValidateIssuer = true,
+            NameClaimType = "preferred_username",
+            RoleClaimType = ClaimTypes.Role
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = ctx =>
+            {
+                // Mapear roles do Keycloak (realm_access.roles) para ClaimTypes.Role
+                var jwt = ctx.SecurityToken as JwtSecurityToken;
+                var realmAccess = jwt?.Claims.FirstOrDefault(c => c.Type == "realm_access")?.Value;
+                if (!string.IsNullOrEmpty(realmAccess))
+                {
+                    try
+                    {
+                        using var doc = JsonDocument.Parse(realmAccess);
+                        if (doc.RootElement.TryGetProperty("roles", out var roles))
+                        {
+                            var id = new ClaimsIdentity();
+                            foreach (var r in roles.EnumerateArray())
+                            {
+                                var role = r.GetString();
+                                if (!string.IsNullOrEmpty(role))
+                                    id.AddClaim(new Claim(ClaimTypes.Role, role));
+                            }
+                            if (id.Claims.Any())
+                                ctx.Principal?.AddIdentity(id);
+                        }
+                    }
+                    catch { /* swallow parse errors; logging can be adicionado */ }
+                }
+                return Task.CompletedTask;
+            }
         };
     });
 
