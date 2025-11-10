@@ -1,0 +1,147 @@
+﻿{
+  "info": {
+    "name": "Planning API Tests",
+    "_postman_id": "planning-api-tests",
+    "description": "Test collection for Planning.WebApi module",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/planning/health",
+          "host": ["{{base_url}}"],
+          "path": ["api", "planning", "health"]
+        },
+        "description": "Check if the Planning API is healthy and running"
+      },
+      "response": []
+    },
+    {
+      "name": "Compute Planning - Valid Request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startDate\": \"2025-01-10T00:00:00Z\",\n  \"endDate\": \"2025-01-15T00:00:00Z\",\n  \"resourceIds\": [\"resource-1\", \"resource-2\"],\n  \"staffIds\": [\"staff-1\", \"staff-2\", \"staff-3\"],\n  \"constraints\": {\n    \"maxTaskDuration\": 4,\n    \"priority\": \"high\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/planning/compute",
+          "host": ["{{base_url}}"],
+          "path": ["api", "planning", "compute"]
+        },
+        "description": "Compute a planning schedule with specific resource and staff IDs"
+      },
+      "response": []
+    },
+    {
+      "name": "Compute Planning - Fetch All",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startDate\": \"2025-01-20T08:00:00Z\",\n  \"endDate\": \"2025-01-22T18:00:00Z\",\n  \"resourceIds\": [],\n  \"staffIds\": [],\n  \"constraints\": {\n    \"workingHours\": \"8-18\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/planning/compute",
+          "host": ["{{base_url}}"],
+          "path": ["api", "planning", "compute"]
+        },
+        "description": "Compute planning by fetching all available staff and resources"
+      },
+      "response": []
+    },
+    {
+      "name": "Compute Planning - Short Period",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startDate\": \"2025-01-10T09:00:00Z\",\n  \"endDate\": \"2025-01-10T17:00:00Z\",\n  \"resourceIds\": [\"resource-1\"],\n  \"staffIds\": [\"staff-1\"],\n  \"constraints\": {}\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/planning/compute",
+          "host": ["{{base_url}}"],
+          "path": ["api", "planning", "compute"]
+        },
+        "description": "Compute planning for a short 8-hour period"
+      },
+      "response": []
+    },
+    {
+      "name": "Compute Planning - Invalid Date Range",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startDate\": \"2025-01-15T00:00:00Z\",\n  \"endDate\": \"2025-01-10T00:00:00Z\",\n  \"resourceIds\": [],\n  \"staffIds\": [],\n  \"constraints\": {}\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/planning/compute",
+          "host": ["{{base_url}}"],
+          "path": ["api", "planning", "compute"]
+        },
+        "description": "Test error handling with invalid date range (start after end)"
+      },
+      "response": []
+    },
+    {
+      "name": "Compute Planning - Long Period",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startDate\": \"2025-01-01T00:00:00Z\",\n  \"endDate\": \"2025-01-31T23:59:59Z\",\n  \"resourceIds\": [\"resource-1\", \"resource-2\", \"resource-3\"],\n  \"staffIds\": [\"staff-1\", \"staff-2\", \"staff-3\", \"staff-4\"],\n  \"constraints\": {\n    \"maxTaskDuration\": 8,\n    \"priority\": \"normal\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/planning/compute",
+          "host": ["{{base_url}}"],
+          "path": ["api", "planning", "compute"]
+        },
+        "description": "Compute planning for a full month with multiple resources and staff"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5001",
+      "type": "string"
+    }
+  ]
+}
+

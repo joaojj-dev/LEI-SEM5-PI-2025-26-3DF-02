@@ -1,0 +1,11 @@
+﻿services:
+  planning-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "5003:80"
+    environment:
+      - ExternalApis__StaffApi=http://localhost:5005/api/staff
+      - ExternalApis__ResourceApi=http://localhost:5005/api/physicalresource
+      - ASPNETCORE_ENVIRONMENT=Development

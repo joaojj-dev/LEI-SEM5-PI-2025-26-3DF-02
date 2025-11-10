@@ -1,0 +1,10 @@
+﻿bin/
+obj/
+*.md
+*.txt
+*.log
+.vs/
+.idea/
+*.user
+Dockerfile
+

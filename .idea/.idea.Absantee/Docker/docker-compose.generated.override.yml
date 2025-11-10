@@ -1,0 +1,19 @@
+# This is a generated file. Not intended for manual editing.
+services:
+  planning-api:
+    build:
+      context: "C:\\Users\\Dinis\\RiderProjects\\LEI-SEM5-PI-2025-26-3DF-02\\Planning.WebApi"
+      dockerfile: "Dockerfile"
+      target: "build"
+    command: []
+    entrypoint:
+    - "dotnet"
+    - "/app/bin/Debug/net8.0/Planning.WebApi.dll"
+    environment: {}
+    image: "planning.webapi:dev"
+    ports: []
+    volumes:
+    - "C:\\Users\\Dinis\\RiderProjects\\LEI-SEM5-PI-2025-26-3DF-02\\Planning.WebApi:/app:rw"
+    - "C:\\Users\\Dinis\\RiderProjects\\LEI-SEM5-PI-2025-26-3DF-02:/src:rw"
+    - "C:\\Users\\Dinis\\.nuget\\packages:/root/.nuget/packages"
+    working_dir: "/app"
