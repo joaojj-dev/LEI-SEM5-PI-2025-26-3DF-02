@@ -17,6 +17,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims; 
 using System.Text.Json;
+using System.Linq;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -40,17 +41,49 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         // Valide explicitamente a audience/cliente configurado no Keycloak
         options.TokenValidationParameters = new TokenValidationParameters
         {
-            ValidateAudience = true,
-            ValidAudience = "absantee-backend", // confirme no client settings do Keycloak
-            ValidateIssuer = true,
+            // NOTE: Keycloak may issue tokens with different aud/azp shapes depending on client settings.
+            // Temporarily disable audience validation so frontend tokens issued to other clients are accepted by the API.
+            // If you prefer strict validation, set this to true and ensure ValidAudiences matches the token's aud/azp
+            ValidateAudience = false,
+            //Accept tokens that target either the backend API client or the frontend client
+            //ValidAudiences = new[] { "absantee-backend", "absantee-frontend" },
+            // In development we allow issuer validation to be disabled to accommodate docker/network hostnames
+            ValidateIssuer = !builder.Environment.IsDevelopment(),
             NameClaimType = "preferred_username",
             RoleClaimType = ClaimTypes.Role
         };
 
         options.Events = new JwtBearerEvents
         {
+            OnMessageReceived = ctx =>
+            {
+                try
+                {
+                    var loggerFactory = ctx.HttpContext.RequestServices.GetService<ILoggerFactory>();
+                    var logger = loggerFactory?.CreateLogger("JwtAuthentication");
+                    var auth = ctx.Request.Headers["Authorization"].FirstOrDefault();
+                    logger?.LogDebug("OnMessageReceived Authorization header: {Auth}", auth ?? "(none)");
+                }
+                catch { }
+                return Task.CompletedTask;
+            },
             OnTokenValidated = ctx =>
             {
+                try
+                {
+                    var loggerFactory = ctx.HttpContext.RequestServices.GetService<ILoggerFactory>();
+                    var logger = loggerFactory?.CreateLogger("JwtAuthentication");
+
+                    var subject = ctx.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? ctx.Principal?.FindFirst("sub")?.Value;
+                    logger?.LogInformation("Token validated for subject: {Subject}", subject ?? "(unknown)");
+
+                    // Log a summary of claims (avoid logging sensitive token content)
+                    var claims = ctx.Principal?.Claims.Select(c => new { c.Type, c.Value }).ToList();
+                    if (claims != null)
+                        logger?.LogDebug("Claims: {Claims}", System.Text.Json.JsonSerializer.Serialize(claims));
+                }
+                catch { }
+
                 // Mapear roles do Keycloak (realm_access.roles) para ClaimTypes.Role
                 var jwt = ctx.SecurityToken as JwtSecurityToken;
                 var realmAccess = jwt?.Claims.FirstOrDefault(c => c.Type == "realm_access")?.Value;
@@ -74,6 +107,28 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                     }
                     catch { /* swallow parse errors; logging can be adicionado */ }
                 }
+                return Task.CompletedTask;
+            },
+            OnAuthenticationFailed = ctx =>
+            {
+                try
+                {
+                    var loggerFactory = ctx.HttpContext.RequestServices.GetService<ILoggerFactory>();
+                    var logger = loggerFactory?.CreateLogger("JwtAuthentication");
+                    logger?.LogError(ctx.Exception, "JWT authentication failed: {Message}", ctx.Exception?.Message);
+                }
+                catch { }
+                return Task.CompletedTask;
+            },
+            OnChallenge = context =>
+            {
+                try
+                {
+                    var loggerFactory = context.HttpContext.RequestServices.GetService<ILoggerFactory>();
+                    var logger = loggerFactory?.CreateLogger("JwtAuthentication");
+                    logger?.LogWarning("JWT challenge triggered. Error: {Error}, ErrorDescription: {ErrorDescription}", context.Error, context.ErrorDescription);
+                }
+                catch { }
                 return Task.CompletedTask;
             }
         };

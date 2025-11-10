@@ -9,13 +9,14 @@ export class AmbientLight implements ThreeObject {
     this.scene = scene;
 
     this.light = new THREE.DirectionalLight();
-    this.light.color = new THREE.Color(0xff2f4f)
+    this.light.color = new THREE.Color(0xffffff)
     this.light.intensity = 1;
     this.light.position.z = 3;
     this.scene.add(this.light);
   }
 
   update(delta: number): void {
+    this.light.rotation.y += delta;
   }
 
   keyboardEvent(event: KeyboardEvent): void {

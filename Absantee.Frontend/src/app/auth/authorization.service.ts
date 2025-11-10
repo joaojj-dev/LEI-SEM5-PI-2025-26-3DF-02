@@ -65,8 +65,35 @@ export class AuthorizationService {
             console.log('✅ User role loaded from backend:', role);
             this.userRoleSubject.next(role);
           }),
-          catchError(error => {
+          catchError(async (error) => {
             console.error('❌ Error loading user role:', error);
+
+            // If unauthorized, try to refresh token once before failing
+            if (error.status === 401) {
+              console.warn('401 received, attempting token refresh and retry');
+
+              const refreshed = await this.authService.tryRefresh();
+              if (refreshed) {
+                const newToken = this.authService.getAccessToken();
+                if (newToken) {
+                  const newHeaders = new HttpHeaders({ 'Authorization': `Bearer ${newToken}` });
+                  return this.http.get<UserRole>(`${this.apiUrl}/role`, { headers: newHeaders }).pipe(
+                    tap(role => {
+                      console.log('✅ User role loaded after refresh:', role);
+                      this.userRoleSubject.next(role);
+                    }),
+                    catchError(innerErr => {
+                      console.error('❌ Error loading user role after refresh:', innerErr);
+                      return of(null);
+                    })
+                  ).toPromise();
+                }
+              }
+
+              // If refresh failed, treat as not authenticated
+              this.userRoleSubject.next(null);
+              return of(null);
+            }
 
             // US 3.2.2 Acceptance Criteria: Handle no role or inactive role
             if (error.status === 403) {

@@ -1,4 +1,13 @@
-import {ChangeDetectionStrategy, Component, ElementRef, Input, OnInit, ViewChild, ViewEncapsulation} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  HostListener,
+  Input,
+  OnInit,
+  ViewChild,
+  ViewEncapsulation
+} from '@angular/core';
 import * as THREE from 'three';
 import { EngineService } from './three.service';
 import { ThreeObject } from './threeObject';
@@ -20,9 +29,15 @@ export class ThreeEnvironment implements OnInit {
 
   @Input() public objects: ThreeObject[] = [];
 
+  @Input() public size: { width: number; height: number } = { width: 0, height: 0 };
+
+  private focused: boolean = false;
+
   public constructor(private engServ: EngineService) {}
 
   public ngOnInit(): void {
+    this.rendererCanvas.nativeElement.width = this.size.width;
+    this.rendererCanvas.nativeElement.height = this.size.height;
     this.engServ.createScene(this.rendererCanvas);
     this.scene = this.engServ.getScene();
     this.camera = this.engServ.getCamera();
@@ -47,9 +62,31 @@ export class ThreeEnvironment implements OnInit {
   }
 
   public keyboardEvent(event: KeyboardEvent): void {
-    console.log('key')
     this.objects.forEach((object) => {
       object.keyboardEvent(event);
     })
   }
+
+  public mouseEvent(event: MouseEvent): void {
+    this.objects.forEach((object) => {
+      object.mouseEvent(event);
+    })
+  }
+
+  onCanvasFocus() {
+    this.focused = true;
+    console.log('onCanvasFocus');
+  }
+
+  onCanvasBlur() {
+    this.focused = false;
+    console.log('onCanvasBlur');
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onWindowKeydown(event: KeyboardEvent): void {
+    if (!this.focused) return;
+    this.keyboardEvent(event);
+  }
+
 }

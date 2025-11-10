@@ -5,11 +5,15 @@ import { AuthService } from './auth/auth.service';
 import { AuthorizationService } from './auth/authorization.service';
 import { UserService } from './services/user.service';
 import { MenuService } from './services/menu.service';
+import {ThreeEnvironment} from './three-environment/three-environment';
+import {ThreeObject} from './three-environment/threeObject';
+import {Earth} from './three-objects/earth';
+import * as THREE from 'three';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, MenuBar],
+  imports: [RouterOutlet, MenuBar, ThreeEnvironment],
   templateUrl: './app.html',
   styleUrls: ['./app.css']
 })
@@ -100,4 +104,9 @@ export class AppComponent implements OnInit {
       case 'Logout': this.authService.logout(); break;
     }
   }
+
+  canvasSize: {width: number, height: number} = {width: 800, height: 600};
+  objects: ThreeObject[] = [
+      new Earth(new THREE.Vector3(0, 0, 0))
+    ]
 }

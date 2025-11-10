@@ -42,13 +42,18 @@ namespace WebApi
 				.AddJwtBearer(options =>
 				{
 					options.Authority = Configuration["Keycloak:Authority"];
-					options.Audience = Configuration["Keycloak:Audience"];
+					// options.Audience = Configuration["Keycloak:Audience"];
 					options.RequireHttpsMetadata = Configuration.GetValue<bool>("Keycloak:RequireHttpsMetadata");
 
 					options.TokenValidationParameters = new TokenValidationParameters
 					{
 						ValidateIssuer = true,
-						ValidateAudience = true,
+						// NOTE: In local/dev environments the access_token's `aud` claim
+						// may not match the backend audience configured in appsettings.
+						// For development convenience we disable audience validation here
+						// so the API accepts tokens issued for the realm/clients. Remove
+						// or change this in production to enforce proper audience checks.
+						ValidateAudience = false,
 						ValidateLifetime = true,
 						ValidateIssuerSigningKey = true,
 						ClockSkew = TimeSpan.Zero

@@ -26,13 +26,28 @@ export class AuthService {
    * Configure OAuth2/OIDC settings and attach event handlers.
    */
   private configureOAuth(): void {
+    // Configure the OAuthService with our auth settings
     this.oauthService.configure(authConfig);
 
-    // Attempt silent refresh automatically when token is near expiry
-    this.oauthService.setupAutomaticSilentRefresh();
+    // Use localStorage (persist across tabs/refresh) - optional but helpful for debugging
+    try {
+      // Some library versions expose setStorage, guard defensively
+      // @ts-ignore
+      if (typeof this.oauthService.setStorage === 'function') {
+        // prefer localStorage so the login state persists across refreshes during dev
+        // note: in production you may prefer sessionStorage
+        // @ts-ignore
+        this.oauthService.setStorage(localStorage);
+      }
+    } catch (e) {
+      console.warn('[Auth] Could not set storage on OAuthService:', e);
+    }
 
     // Listen for authentication events
     this.oauthService.events.subscribe((event: OAuthEvent) => {
+      // Helpful debug logs for common oauth events
+      console.debug('[Auth Event]', event.type, event);
+
       if (event.type === 'token_received') {
         // token received
         this.isAuthenticatedSubject.next(true);
@@ -45,6 +60,9 @@ export class AuthService {
         this.isAuthenticatedSubject.next(false);
       }
     });
+
+    // Note: do NOT call setupAutomaticSilentRefresh() here because it requires the
+    // discovery document to be loaded first (issuer endpoints must be known).
   }
 
   /**
@@ -53,12 +71,31 @@ export class AuthService {
    */
   public async initAuth(): Promise<boolean> {
     try {
+      console.log('[Auth] initAuth: loading discovery document and trying silent login');
+
+      // Load the discovery document and attempt to restore any existing session
       await this.oauthService.loadDiscoveryDocumentAndTryLogin();
 
+      // Once discovery is loaded we can setup silent refresh safely
+      try {
+        // setupAutomaticSilentRefresh will use the endpoints from the discovery document
+        // @ts-ignore
+        if (typeof this.oauthService.setupAutomaticSilentRefresh === 'function') {
+          // configure automatic silent refresh (best-effort; may fail in some environments)
+          // call without await — it sets up the iframe and timers
+          // @ts-ignore
+          this.oauthService.setupAutomaticSilentRefresh();
+        }
+      } catch (e) {
+        console.warn('[Auth] setupAutomaticSilentRefresh failed (non-fatal):', e);
+      }
+
       if (this.oauthService.hasValidAccessToken()) {
+        console.log('[Auth] Existing valid access token found');
         this.isAuthenticatedSubject.next(true);
         return true;
       } else {
+        console.log('[Auth] No valid access token present after init');
         this.isAuthenticatedSubject.next(false);
         return false;
       }
@@ -80,26 +117,101 @@ export class AuthService {
    * Logout: clear tokens and end Keycloak session.
    */
   public logout(): void {
-    // Try to use end_session_endpoint with id_token_hint (required by some Keycloak setups)
-    let idToken = this.oauthService.getIdToken();
+    // Build logout URL that includes either client_id or id_token_hint because
+    // Keycloak requires one of them when post_logout_redirect_uri is used.
+    const idToken = this.getIdToken();
+    const postLogout = authConfig.postLogoutRedirectUri || window.location.origin;
+    const issuer = authConfig.issuer || '';
+    // NOTE: sending client_id in the logout redirect can cause Keycloak
+    // to render a logout confirmation page which performs a POST to
+    // /logout-confirm. Some Keycloak setups reject that POST (400) or
+    // require additional parameters/CSRF. To avoid that behavior prefer
+    // using only id_token_hint + post_logout_redirect_uri which avoids
+    // the confirmation step in most Keycloak versions.
+    // Keep clientId available for diagnostics only.
+    const clientId = authConfig.clientId || '';
 
-    // defensive: ensure idToken is a string and trimmed
-    if (typeof idToken !== 'string') {
-      idToken = idToken ? String(idToken) : '';
+    try {
+      // Best-effort: remove tokens from local storage so the app is signed out locally.
+      localStorage.removeItem('id_token');
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('refresh_token');
+    } catch (e) {
+      console.warn('[Auth] Failed to clear tokens from storage:', e);
     }
-    idToken = idToken ? idToken.trim() : '';
 
-    // discoveryDocument is populated after loadDiscoveryDocumentAndTryLogin()
-    const discovery: any = (this.oauthService as any).discoveryDocument;
     this.isAuthenticatedSubject.next(false);
-  }
 
+    // Construct Keycloak end-session endpoint URL
+    try {
+      const logoutUrl = new URL(issuer + '/protocol/openid-connect/logout');
+      // Always set the post logout redirect uri (must exactly match a redirect URI
+      // registered in Keycloak for the client). Prefer id_token_hint over client_id.
+      logoutUrl.searchParams.set('post_logout_redirect_uri', postLogout);
+      if (idToken) {
+        // include id_token_hint when available (recommended)
+        logoutUrl.searchParams.set('id_token_hint', idToken);
+      } else {
+        // If we don't have an id_token, avoid sending client_id unless absolutely necessary.
+        // Sending client_id may trigger a logout confirmation page on Keycloak which
+        // performs a POST to /logout-confirm and can return 400 in some setups.
+        // We keep client_id only as a last resort (commented out for safety).
+        // logoutUrl.searchParams.set('client_id', clientId);
+      }
+
+      // Helpful debug log to inspect the exact logout URL
+      console.debug('[Auth] Redirecting to Keycloak logout URL:', logoutUrl.toString());
+
+      // Redirect the browser to Keycloak logout. Keycloak will perform server-side
+      // session logout and then redirect back to `post_logout_redirect_uri`.
+      window.location.href = logoutUrl.toString();
+    } catch (err) {
+      // Fallback to the library logout if URL construction fails for some reason.
+      console.error('[Auth] Failed to build logout URL, falling back to library logout', err);
+      try {
+        this.oauthService.logOut();
+      } catch (e) {
+        console.error('[Auth] Fallback logout also failed:', e);
+        // As a last resort, navigate to root
+        this.router.navigate(['/']);
+      }
+    }
+  }
 
   /**
    * Check if user currently has a valid access token.
    */
   public isAuthenticated(): boolean {
     return this.oauthService.hasValidAccessToken();
+  }
+
+  /**
+   * Try to refresh tokens using the refresh_token flow (if available).
+   * Returns true when refresh succeeded and a valid access token is present.
+   * This is best-effort and safe to call from UI code when receiving 401 responses.
+   */
+  public async tryRefresh(): Promise<boolean> {
+    try {
+      // Only attempt refresh if the OAuthService exposes refreshToken (it does in code flow)
+      // and a refresh token exists.
+      // @ts-ignore
+      if (typeof this.oauthService.refreshToken === 'function') {
+        // refreshToken returns a Promise<TokenResponse>
+        await this.oauthService.refreshToken();
+
+        // after refresh, check for a valid access token
+        if (this.oauthService.hasValidAccessToken()) {
+          this.isAuthenticatedSubject.next(true);
+          return true;
+        }
+      }
+    } catch (err) {
+      console.warn('[Auth] token refresh failed (will require login):', err);
+      this.isAuthenticatedSubject.next(false);
+      return false;
+    }
+
+    return false;
   }
 
   /**
