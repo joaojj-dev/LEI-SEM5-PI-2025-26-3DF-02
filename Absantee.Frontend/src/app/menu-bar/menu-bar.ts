@@ -1,6 +1,16 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { MenuService, MenuItem } from '../services/menu.service';
+import { AuthService } from '../auth/auth.service';
+import { AuthorizationService } from '../auth/authorization.service';
 
+/**
+ * US 3.1.3: Menu Bar Component
+ * Shows only menu options relevant to user's permissions
+ * Dynamically renders based on authenticated user's role
+ */
 @Component({
   selector: 'app-menu-bar',
   standalone: true,
@@ -8,10 +18,75 @@ import { CommonModule } from '@angular/common';
   templateUrl: './menu-bar.html',
   styleUrls: ['./menu-bar.css']
 })
-export class MenuBar {
-  @Input() buttonNames: string[] = [];
-  @Output() buttonClick = new EventEmitter<string>();
-  handleClick(item: string) {
-    this.buttonClick.emit(item);
+export class MenuBar implements OnInit, OnDestroy {
+  menuItems: MenuItem[] = [];
+  isAuthenticated = false;
+  userRole: string | null = null;
+
+  private subscriptions: Subscription[] = [];
+
+  constructor(
+    private menuService: MenuService,
+    private authService: AuthService,
+    private authzService: AuthorizationService,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    // US 3.1.3: Subscribe to authentication state
+    this.subscriptions.push(
+      this.authService.isAuthenticated$.subscribe(isAuth => {
+        this.isAuthenticated = isAuth;
+      })
+    );
+
+    // US 3.1.3: Subscribe to menu items filtered by permissions
+    this.subscriptions.push(
+      this.menuService.menuItems$.subscribe(items => {
+        this.menuItems = items;
+      })
+    );
+
+    // US 3.1.3: Subscribe to user role changes
+    this.subscriptions.push(
+      this.authzService.userRole$.subscribe(role => {
+        this.userRole = role?.role || null;
+      })
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.forEach(sub => sub.unsubscribe());
+  }
+
+  /**
+   * US 3.1.3: Navigate to menu item route
+   * Only accessible items are shown, so navigation is safe
+   */
+  navigateTo(item: MenuItem): void {
+    if (item.route) {
+      this.router.navigate([item.route]);
+    }
+  }
+
+  /**
+   * Handle login
+   */
+  login(): void {
+    this.authService.login();
+  }
+
+  /**
+   * Handle logout
+   */
+  logout(): void {
+    this.authService.logout();
+  }
+
+  /**
+   * Navigate to home
+   */
+  goHome(): void {
+    this.router.navigate(['/']);
   }
 }

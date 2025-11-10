@@ -10,6 +10,11 @@ import {ThreeObject} from './three-environment/threeObject';
 import {Earth} from './three-objects/earth';
 import * as THREE from 'three';
 
+/**
+ * US 3.1.3: Main App Component
+ * Manages authentication state and loads user role/permissions
+ * Ensures menu is dynamically rendered based on user permissions
+ */
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -29,12 +34,15 @@ export class AppComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    // US 3.1.3: Subscribe to authentication changes
     this.authService.isAuthenticated$.subscribe((isAuthenticated) => {
       if (isAuthenticated) {
         this.loadUserRoleAndMenu(); // US 3.2.2: Load role after authentication
       } else {
+        // US 3.1.3: Clear menu when user logs out
         this.menuService.clearMenu();
         this.updateMenu();
+        this.authzService.clearUserRole();
       }
     });
 
@@ -47,28 +55,29 @@ export class AppComponent implements OnInit {
   }
 
   /**
-   * US 3.2.2: Load user's role and build menu based on permissions
+   * US 3.1.3 & 3.2.2: Load user's role and build menu based on permissions
+   * Menu items are filtered dynamically based on user's permissions
    */
   private loadUserRoleAndMenu(): void {
     this.userService.getCurrentUserRole().subscribe({
       next: (userRole) => {
-        console.log('User role loaded:', userRole);
+        console.log('✅ [US 3.1.3] User role loaded:', userRole);
 
-        // Store role in AuthorizationService for later use
+        // Store role in AuthorizationService for guards and directives
         this.authzService.setUserRole(userRole.role);
 
-        // Build menu based on permissions
+        // US 3.1.3: Build menu dynamically based on permissions
         this.menuService.buildMenu(userRole.permissions);
 
-        // Update legacy menu buttons
+        console.log('✅ [US 3.1.3] Menu built with permissions:', userRole.permissions);
         this.updateMenu();
-      },
+        },
       error: (error) => {
-        console.error('Error loading user role:', error);
+        console.error('❌ Error loading user role:', error);
 
         if (error.status === 403) {
           // User has no active role
-          alert('Access denied: User has no assigned role');
+          alert('Access denied: User has no assigned role or role is inactive');
           this.authService.logout();
         } else if (error.status === 401) {
           // Token invalid or expired

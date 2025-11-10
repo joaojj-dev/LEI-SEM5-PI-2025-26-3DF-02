@@ -6,9 +6,15 @@ export interface MenuItem {
   route: string;
   icon?: string;
   requiredPermission?: string;
+  requiredRole?: string;
   children?: MenuItem[];
 }
 
+/**
+ * US 3.1.3: Menu Service
+ * Manages dynamic menu rendering based on user permissions
+ * Filters menu items according to authenticated user's role
+ */
 @Injectable({
   providedIn: 'root'
 })
@@ -16,42 +22,79 @@ export class MenuService {
   private menuItemsSubject = new BehaviorSubject<MenuItem[]>([]);
   public menuItems$: Observable<MenuItem[]> = this.menuItemsSubject.asObservable();
 
+  /**
+   * US 3.1.3: All available menu items with their required permissions
+   * Menu items are filtered based on user's actual permissions
+   */
   private allMenuItems: MenuItem[] = [
     {
-      label: 'Dashboard',
+      label: '📊 Dashboard',
       route: '/dashboard',
-      icon: 'dashboard'
+      icon: '📊',
+      // No permission required - available to all authenticated users
     },
     {
-      label: 'User Management',
-      route: '/users',
-      icon: 'people',
-      requiredPermission: 'MANAGE_USERS'
+      label: '👥 User Management',
+      route: '/admin/users',
+      icon: '👥',
+      requiredPermission: 'MANAGE_USERS',
+      requiredRole: 'Admin'
     },
     {
-      label: 'Organizations',
+      label: '🏢 Organizations',
       route: '/organizations',
-      icon: 'business',
+      icon: '🏢',
       requiredPermission: 'VIEW_ORGANIZATIONS'
     },
     {
-      label: 'Vessels',
+      label: '🚢 Vessels',
       route: '/vessels',
-      icon: 'directions_boat',
+      icon: '🚢',
       requiredPermission: 'VIEW_VESSELS'
     },
     {
-      label: 'Reports',
+      label: '⚓ Docks',
+      route: '/docks',
+      icon: '⚓',
+      requiredPermission: 'VIEW_DOCKS'
+    },
+    {
+      label: '📦 Storage Areas',
+      route: '/storage-areas',
+      icon: '📦',
+      requiredPermission: 'VIEW_STORAGE'
+    },
+    {
+      label: '📋 Reports',
       route: '/reports',
-      icon: 'assessment',
+      icon: '📋',
       requiredPermission: 'VIEW_REPORTS'
+    },
+    {
+      label: '👔 Staff',
+      route: '/staff',
+      icon: '👔',
+      requiredPermission: 'VIEW_STAFF'
+    },
+    {
+      label: '🎓 Qualifications',
+      route: '/qualifications',
+      icon: '🎓',
+      requiredPermission: 'VIEW_QUALIFICATIONS'
+    },
+    {
+      label: '⚙️ Settings',
+      route: '/settings',
+      icon: '⚙️',
+      requiredPermission: 'MANAGE_SETTINGS'
     }
   ];
 
   constructor() {}
 
   /**
-   * US 3.2.2: Build menu based on user permissions
+   * US 3.1.3: Build menu based on user permissions
+   * Filters menu items to show only those the user has access to
    */
   buildMenu(permissions: string[]): void {
     const filteredItems = this.filterMenuByPermissions(this.allMenuItems, permissions);
@@ -59,7 +102,8 @@ export class MenuService {
   }
 
   /**
-   * Filter menu items based on user permissions
+   * US 3.1.3: Filter menu items based on user permissions
+   * Recursively filters nested menu items
    */
   private filterMenuByPermissions(items: MenuItem[], permissions: string[]): MenuItem[] {
     return items.filter(item => {
@@ -88,10 +132,17 @@ export class MenuService {
   }
 
   /**
-   * Clear menu items
+   * US 3.1.3: Clear menu items (called on logout)
    */
   clearMenu(): void {
     this.menuItemsSubject.next([]);
+  }
+
+  /**
+   * Get current menu items snapshot
+   */
+  getMenuItems(): MenuItem[] {
+    return this.menuItemsSubject.value;
   }
 }
 

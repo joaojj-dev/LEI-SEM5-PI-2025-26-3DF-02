@@ -71,8 +71,6 @@ export class AuthService {
    */
   public async initAuth(): Promise<boolean> {
     try {
-      console.log('[Auth] initAuth: loading discovery document and trying silent login');
-
       // Load the discovery document and attempt to restore any existing session
       await this.oauthService.loadDiscoveryDocumentAndTryLogin();
 
@@ -91,7 +89,7 @@ export class AuthService {
       }
 
       if (this.oauthService.hasValidAccessToken()) {
-        console.log('[Auth] Existing valid access token found');
+        const token = this.oauthService.getAccessToken();
         this.isAuthenticatedSubject.next(true);
         return true;
       } else {
@@ -111,6 +109,12 @@ export class AuthService {
    */
   public login(): void {
     this.oauthService.initCodeFlow(); // Will use PKCE automatically if supported
+
+    // Print token if available (may not be available until after redirect)
+    setTimeout(() => {
+      const token = this.oauthService.getAccessToken();
+      console.log('[DEBUG] Access Token after login:', token);
+    }, 2000);
   }
 
   /**

@@ -5,6 +5,7 @@ import { HomeComponent } from './pages/home.component';
 import { AccessDeniedComponent } from './pages/access-denied.component';
 import { DashboardComponent } from './pages/dashboard.component';
 import { UserManagementComponent } from './admin/user-management/user-management.component';
+import { RoleBasedContentDemoComponent } from './pages/role-based-content-demo.component';
 
 export const routes: Routes = [
   {
@@ -24,6 +25,14 @@ export const routes: Routes = [
     component: DashboardComponent,
     canActivate: [authGuard],
     title: 'Dashboard'
+  },
+
+  // US 3.1.3: Demo page showing role-based content rendering
+  {
+    path: 'role-demo',
+    component: RoleBasedContentDemoComponent,
+    canActivate: [authGuard],
+    title: 'Role-Based Content Demo'
   },
 
   // US 3.2.4: Protected manager dashboard - Manager role only
