@@ -80,10 +80,20 @@ export class AuthService {
    * Logout: clear tokens and end Keycloak session.
    */
   public logout(): void {
-    this.oauthService.logOut(); // Redirects to Keycloak logout endpoint
+    // Try to use end_session_endpoint with id_token_hint (required by some Keycloak setups)
+    let idToken = this.oauthService.getIdToken();
+
+    // defensive: ensure idToken is a string and trimmed
+    if (typeof idToken !== 'string') {
+      idToken = idToken ? String(idToken) : '';
+    }
+    idToken = idToken ? idToken.trim() : '';
+
+    // discoveryDocument is populated after loadDiscoveryDocumentAndTryLogin()
+    const discovery: any = (this.oauthService as any).discoveryDocument;
     this.isAuthenticatedSubject.next(false);
-    this.router.navigate(['/']);
   }
+
 
   /**
    * Check if user currently has a valid access token.
