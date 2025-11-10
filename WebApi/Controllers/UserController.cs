@@ -31,12 +31,24 @@ public class UserController : ControllerBase
     {
         try
         {
+            // Log incoming claims for diagnostic purposes
+            try
+            {
+                var claimsSummary = User.Claims.Select(c => new { c.Type, c.Value }).ToList();
+                _logger.LogDebug("Incoming JWT claims: {Claims}", System.Text.Json.JsonSerializer.Serialize(claimsSummary));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to serialize incoming claims for logging");
+            }
+
             var externalId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value 
                            ?? User.FindFirst("sub")?.Value;
 
             if (string.IsNullOrWhiteSpace(externalId))
             {
-                _logger.LogWarning("Token does not contain valid user identifier");
+                _logger.LogWarning("Token does not contain valid user identifier (NameIdentifier/sub missing). Claims: {Claims}",
+                    User.Claims.Select(c => new { c.Type, c.Value }).ToList());
                 return Unauthorized(new { message = "Invalid token: missing user identifier" });
             }
 
