@@ -249,6 +249,102 @@ app.UseCors("AllowAngularDevClient");
 
 
 app.UseAuthentication();
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity?.IsAuthenticated == true)
+    {
+        var externalId = context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                      ?? context.User.FindFirst("sub")?.Value;
+        var roles = context.User.Claims
+            .Where(c => c.Type == ClaimTypes.Role || c.Type == "roles" || c.Type == "realm_access")
+            .SelectMany(c =>
+            {
+                if (c.Type == "realm_access")
+                {
+                    try
+                    {
+                        using var doc = JsonDocument.Parse(c.Value);
+                        if (doc.RootElement.TryGetProperty("roles", out var rolesElement))
+                        {
+                            return rolesElement.EnumerateArray().Select(r => r.GetString()).Where(s => s != null).Cast<string>().ToArray();
+                        }
+                    }
+                    catch { }
+                    return Enumerable.Empty<string>();
+                }
+                else if (c.Type == "roles")
+                {
+                    return c.Value.Split(',').Select(r => r.Trim());
+                }
+                else
+                {
+                    return new[] { c.Value };
+                }
+            })
+            .Where(r => !string.IsNullOrEmpty(r))
+            .ToList();
+        var logger = context.RequestServices.GetService<ILoggerFactory>()?.CreateLogger("UserSync");
+
+        var allClaims = context.User.Claims.Select(c => $"{c.Type}: {c.Value}").ToList();
+
+        if (!string.IsNullOrEmpty(externalId) && roles.Any())
+        {
+            using var scope = context.RequestServices.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<AbsanteeContext>();
+
+            var userDataModel = await dbContext.Users.FirstOrDefaultAsync(u => u.ExternalId == externalId);
+            
+            // Determine highest role
+            string highestRoleStr;
+            if (roles.Contains("admin"))
+                highestRoleStr = "Admin";
+            else if (roles.Contains("hr"))
+                highestRoleStr = "HR";
+            else if (roles.Contains("manager"))
+                highestRoleStr = "Manager";
+            else
+                highestRoleStr = "Viewer";
+
+            if (userDataModel == null)
+            {
+                // Create user if not exists
+                var name = context.User.FindFirst("name")?.Value ?? "Unknown";
+                var email = context.User.FindFirst("email")?.Value ?? $"unknown-{externalId}@auto.local";
+
+                userDataModel = new DataModel.Model.UserDataModel
+                {
+                    ExternalId = externalId,
+                    Email = email,
+                    Name = name,
+                    Role = highestRoleStr,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow
+                };
+
+                dbContext.Users.Add(userDataModel);
+                await dbContext.SaveChangesAsync();
+            }
+            else
+            {
+                // Update role using direct SQL query for reliability
+                try
+                {
+                    await dbContext.Database.ExecuteSqlRawAsync(
+                        "UPDATE Users SET Role = {0}, UpdatedAt = {1} WHERE ExternalId = {2}",
+                        highestRoleStr, DateTime.UtcNow, externalId
+                    );
+                }
+                catch (Exception ex)
+                {
+                    logger?.LogError(ex, $"[UserSync] SQL update failed for user {externalId}");
+                }
+            }
+        }
+    }
+
+    await next();
+});
 app.UseAuthorization();
 
 app.MapControllers();
