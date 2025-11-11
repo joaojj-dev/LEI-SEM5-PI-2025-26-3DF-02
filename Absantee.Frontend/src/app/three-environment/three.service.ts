@@ -1,11 +1,11 @@
-import { ElementRef, Injectable, NgZone, OnDestroy } from '@angular/core';
+import {ElementRef, Injectable, Input, NgZone, OnDestroy} from '@angular/core';
 import * as THREE from 'three';
 
 @Injectable({ providedIn: 'root' })
 export class EngineService implements OnDestroy {
   private canvas: HTMLCanvasElement;
   private renderer: THREE.WebGLRenderer;
-  private camera: THREE.PerspectiveCamera;
+  private camera: THREE.Camera | null;
   private scene: THREE.Scene;
   private updateFunc: ((delta: number) => void) | null = null;
 
@@ -24,7 +24,7 @@ export class EngineService implements OnDestroy {
     }
   }
 
-  public createScene(canvas: ElementRef<HTMLCanvasElement>): void {
+  public createScene(canvas: ElementRef<HTMLCanvasElement>, size: { width: number; height: number }): void {
     this.canvas = canvas.nativeElement;
 
     this.renderer = new THREE.WebGLRenderer({
@@ -32,17 +32,9 @@ export class EngineService implements OnDestroy {
       alpha: true,
       antialias: true
     });
-    this.renderer.setSize(this.canvas.width, this.canvas.height);
+    this.renderer.setSize(size.width, size.height);
 
     this.scene = new THREE.Scene();
-
-    this.camera = new THREE.PerspectiveCamera(
-      75, this.canvas.width / this.canvas.height, 0.1, 1000
-    );
-    this.camera.position.y = 1.5;
-    this.camera.position.z = 1.5;
-    this.camera.lookAt(new THREE.Vector3(0, 0, 0));
-    this.scene.add(this.camera);
     this.clock = new THREE.Clock();
   }
 
@@ -55,10 +47,6 @@ export class EngineService implements OnDestroy {
           this.render();
         });
       }
-
-      window.addEventListener('resize', () => {
-        this.resize();
-      });
     });
   }
 
@@ -71,21 +59,21 @@ export class EngineService implements OnDestroy {
       this.updateFunc(this.clock.getDelta());
     }
 
+    if (this.camera == null)
+      return;
+
     this.renderer.render(this.scene, this.camera);
   };
 
-  public resize(): void {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-
-    this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
+  public resize(size: { width: number; height: number }): void {
+    const width = size.width;
+    const height = size.height;
 
     this.renderer.setSize(width, height);
   }
 
-  public getCamera() : THREE.PerspectiveCamera {
-    return this.camera;
+  public setCamera(camera: THREE.Camera): void {
+    this.camera = camera;
   }
 
   public getScene() : THREE.Scene {

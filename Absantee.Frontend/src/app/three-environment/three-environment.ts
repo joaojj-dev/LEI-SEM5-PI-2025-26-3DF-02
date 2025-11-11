@@ -25,7 +25,7 @@ export class ThreeEnvironment implements OnInit {
   public rendererCanvas: ElementRef<HTMLCanvasElement>;
 
   private scene: THREE.Scene;
-  private camera: THREE.PerspectiveCamera;
+  private camera: THREE.Camera | null;
 
   @Input() public objects: ThreeObject[] = [];
 
@@ -38,20 +38,30 @@ export class ThreeEnvironment implements OnInit {
   public ngOnInit(): void {
     this.rendererCanvas.nativeElement.width = this.size.width;
     this.rendererCanvas.nativeElement.height = this.size.height;
-    this.engServ.createScene(this.rendererCanvas);
+    this.engServ.createScene(this.rendererCanvas, this.size);
     this.scene = this.engServ.getScene();
-    this.camera = this.engServ.getCamera();
+    this.camera = null;
 
     this.Init();
+
+    window.addEventListener('resize', () => {
+      this.resize();
+    });
 
     this.engServ.setUpdate(this.update, this);
     this.engServ.animate();
   }
 
+  public UpdateCamera(camera: THREE.Camera): void {
+    this.camera = camera;
+    this.engServ.setCamera(camera);
+  }
+
   public Init(): void {
-    this.scene.add(this.camera);
     this.objects.forEach((object) => {
-      object.start(this.scene);
+      object.cameraUpdater = this.UpdateCamera.bind(this);
+      object.start(this.scene, this.rendererCanvas);
+      object.sizeUpdate(this.size);
     })
   }
 
@@ -83,8 +93,21 @@ export class ThreeEnvironment implements OnInit {
     console.log('onCanvasBlur');
   }
 
+  public resize(): void {
+    this.engServ.resize(this.size);
+    this.objects.forEach((object) => {
+      object.sizeUpdate(this.size);
+    })
+  }
+
   @HostListener('window:keydown', ['$event'])
   onWindowKeydown(event: KeyboardEvent): void {
+    if (!this.focused) return;
+    this.keyboardEvent(event);
+  }
+
+  @HostListener('window:keyup', ['$event'])
+  onWindowKeyUp(event: KeyboardEvent): void {
     if (!this.focused) return;
     this.keyboardEvent(event);
   }

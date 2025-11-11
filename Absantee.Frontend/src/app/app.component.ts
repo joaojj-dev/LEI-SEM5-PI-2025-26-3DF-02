@@ -9,6 +9,7 @@ import {ThreeEnvironment} from './three-environment/three-environment';
 import {ThreeObject} from './three-environment/threeObject';
 import {Earth} from './three-objects/earth';
 import * as THREE from 'three';
+import {AmbientLight} from './three-objects/ambientLight';
 
 /**
  * US 3.1.3: Main App Component
@@ -116,6 +117,7 @@ export class AppComponent implements OnInit {
 
   canvasSize: {width: number, height: number} = {width: 800, height: 600};
   objects: ThreeObject[] = [
-      new Earth(new THREE.Vector3(0, 0, 0))
-    ]
+    new Earth(new THREE.Vector3(0, 0, 0)),
+    new AmbientLight()
+  ];
 }

@@ -1,11 +1,17 @@
 import * as THREE from 'three';
+import {ElementRef} from '@angular/core';
 
 export interface ThreeObject {
   scene: THREE.Scene;
+  cameraUpdater : ((camera: THREE.Camera) => void);
 
-  start : (scene: THREE.Scene) => void;
+  start : (scene: THREE.Scene, canvas : ElementRef<HTMLCanvasElement>) => void;
   update : (delta: number) => void;
 
   keyboardEvent : (event: KeyboardEvent) => void;
   mouseEvent : (event: MouseEvent) => void;
+  mouseUp : (event: MouseEvent) => void;
+  mouseDown : (event: MouseEvent) => void;
+
+  sizeUpdate: (newSize: { width: number; height: number }) => void;
 }
