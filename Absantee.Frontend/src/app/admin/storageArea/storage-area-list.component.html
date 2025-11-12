@@ -1,0 +1,206 @@
+<div class="sa-page">
+  <div class="sa-list-panel">
+    <h2>Storage Areas</h2>
+
+    <div class="controls">
+      <button class="create-btn" (click)="toggleCreate()">Create</button>
+      <input
+        placeholder="Search"
+        [(ngModel)]="search"
+        (ngModelChange)="load()"
+      />
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-error">
+      <span>{{ errorMessage }}</span>
+      <button type="button" class="close-btn" (click)="errorMessage = ''">×</button>
+    </div>
+
+    <div *ngIf="loading" class="loading">Loading...</div>
+
+    <div class="table-wrap" *ngIf="!loading && items.length">
+      <table>
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Location</th>
+          <th>Max Capacity</th>
+          <th>Current Occupancy</th>
+          <th>Served Docks</th>
+          <th>Distances to Docks</th>
+          <th>Complementary Info</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let it of items" [class.editing]="editingModel && editingModel.id === it.id">
+          <td>{{it.id}}</td>
+
+          <td>
+            <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.name}}</span>
+            <input
+              *ngIf="editingModel && editingModel.id === it.id"
+              type="text"
+              [(ngModel)]="editingModel.name"
+              class="edit-input"
+            />
+          </td>
+
+          <td>
+            <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.type}}</span>
+            <select
+              *ngIf="editingModel && editingModel.id === it.id"
+              [(ngModel)]="editingModel.type"
+              class="edit-select"
+            >
+              <option value="Warehouse">Warehouse</option>
+              <option value="Yard">Yard</option>
+            </select>
+          </td>
+
+          <td>
+            <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.location}}</span>
+            <input
+              *ngIf="editingModel && editingModel.id === it.id"
+              type="text"
+              [(ngModel)]="editingModel.location"
+              class="edit-input"
+            />
+          </td>
+
+          <td>
+            <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.maxCapacity}}</span>
+            <input
+              *ngIf="editingModel && editingModel.id === it.id"
+              type="number"
+              [(ngModel)]="editingModel.maxCapacity"
+              class="edit-input"
+            />
+          </td>
+
+          <td>
+            <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.currentOccupancy}}</span>
+            <input
+              *ngIf="editingModel && editingModel.id === it.id"
+              type="number"
+              [(ngModel)]="editingModel.currentOccupancy"
+              class="edit-input"
+            />
+          </td>
+
+          <td>
+            <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.servedDocks?.join(', ') || 'N/A'}}</span>
+            <input
+              *ngIf="editingModel && editingModel.id === it.id"
+              type="text"
+              [(ngModel)]="editServedDocksInput"
+              class="edit-input"
+              placeholder="1,2,3"
+            />
+          </td>
+
+          <td>
+            <span *ngIf="!editingModel || editingModel.id !== it.id">{{getDistancesDisplay(it)}}</span>
+            <input
+              *ngIf="editingModel && editingModel.id === it.id"
+              type="text"
+              [(ngModel)]="editDistancesInput"
+              class="edit-input"
+              placeholder="12.5;13.3;11"
+            />
+          </td>
+
+          <td>
+            <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.complementaryInfo || 'N/A'}}</span>
+            <textarea
+              *ngIf="editingModel && editingModel.id === it.id"
+              [(ngModel)]="editingModel.complementaryInfo"
+              class="edit-textarea"
+            ></textarea>
+          </td>
+
+          <td>
+            <div class="action-buttons" *ngIf="!editingModel || editingModel.id !== it.id">
+              <button class="edit-btn" (click)="edit(it)">Edit</button>
+              <button class="delete-btn" (click)="deleteItem(it)">Delete</button>
+            </div>
+            <div class="action-buttons" *ngIf="editingModel && editingModel.id === it.id">
+              <button class="save-btn" (click)="applyUpdate()">Save</button>
+              <button class="cancel-btn" (click)="cancelEdit()">Cancel</button>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="!loading && !items.length" class="empty">No storage areas found.</div>
+  </div>
+
+  <!-- Form lateral mantém-se igual -->
+  <aside *ngIf="showCreatePanel" class="sa-side-panel">
+    <h3>Create Storage Area</h3>
+    <form (ngSubmit)="create()" class="create-form">
+
+      <label>ID* <small>(must be unique)</small></label>
+      <input type="number" [(ngModel)]="createId" name="id" required placeholder="e.g. 1" />
+
+      <label>Name*</label>
+      <input [(ngModel)]="createModel.name" name="name" required placeholder="e.g. Warehouse A" />
+
+      <label>Type*</label>
+      <select [(ngModel)]="createModel.type" name="type" required>
+        <option value="Warehouse">Warehouse</option>
+        <option value="Yard">Yard</option>
+      </select>
+
+      <label>Location*</label>
+      <input [(ngModel)]="createModel.location" name="location" required placeholder="e.g. Sector A1 B1" />
+
+      <label>Max Capacity*</label>
+      <input type="number" [(ngModel)]="createModel.maxCapacity" name="maxCapacity" required placeholder="e.g. 100" />
+
+      <label>Current Occupancy*</label>
+      <input type="number" [(ngModel)]="createModel.currentOccupancy" name="currentOccupancy" required placeholder="e.g. 30" />
+
+      <label>Served Docks* <small>(comma-separated, e.g. "1,2,3")</small></label>
+      <input
+        [(ngModel)]="servedDocksInput"
+        name="servedDocks"
+        required
+        placeholder="e.g. 1,2,3"
+      />
+
+      <label>Distances to Docks* <small>(semicolon-separated, e.g. "12.5;13.3;11")</small></label>
+      <input
+        [(ngModel)]="distancesInput"
+        name="distances"
+        required
+        placeholder="e.g. 12.5;13.3;11"
+      />
+
+      <label>Complementary Info</label>
+      <textarea [(ngModel)]="createModel.complementaryInfo" name="complementaryInfo" placeholder="Optional notes"></textarea>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="createLoading">
+          {{ createLoading ? 'Creating...' : 'Create' }}
+        </button>
+        <button type="button" class="cancel-btn" (click)="resetForm()">Clear</button>
+      </div>
+
+      <div *ngIf="createError" class="alert alert-error">
+        <span>{{ createError }}</span>
+        <button type="button" class="close-btn" (click)="createError = null">×</button>
+      </div>
+
+      <div *ngIf="createSuccess" class="alert alert-success">
+        <span>{{ createSuccess }}</span>
+        <button type="button" class="close-btn" (click)="createSuccess = null">×</button>
+      </div>
+
+    </form>
+  </aside>
+</div>

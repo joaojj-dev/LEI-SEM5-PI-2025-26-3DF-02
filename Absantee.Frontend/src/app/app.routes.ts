@@ -87,6 +87,13 @@ export const routes: Routes = [
     title: 'Edit Representative'
   },
 
+  {
+    path: 'admin/storage-areas',
+    loadComponent: () => import('./admin/storageArea/storage-area-list.component').then(m => m.StorageAreaListComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'Storage Areas'
+  },
+
   // US 3.2.4: Protected employee area - Employee role only
   {
     path: 'employee',

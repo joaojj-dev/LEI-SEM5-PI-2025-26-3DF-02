@@ -75,7 +75,7 @@ namespace Application.Services.StorageArea
             return dto;
         }
 
-        public StorageAreaDTO Update(int id, StorageAreaDTO dto)
+        /*public StorageAreaDTO Update(int id, StorageAreaDTO dto)
         {   var saId = new SAid(id);
             var existing = _repository.GetById(saId);
             if (existing == null)
@@ -130,6 +130,40 @@ namespace Application.Services.StorageArea
             _repository.Update(updated);
 
             return dto;
+        }*/
+
+public StorageAreaDTO Update(int id, StorageAreaDTO dto)
+        {
+            var existing = _repo.GetById(id) ?? throw new ArgumentException($"StorageArea with ID {id} not found.");
+
+            // Opcional: só valida se vier um Id diferente e não for 0
+            if (dto.Id != 0 && dto.Id != id)
+                throw new ArgumentException("ID of the storage area cannot be changed.");
+
+            // Ignorar dto.Id e atualizar apenas campos editáveis
+            existing.Name = dto.Name;
+            existing.Type = dto.Type;
+            existing.Location = dto.Location;
+            existing.MaxCapacity = dto.MaxCapacity;
+            existing.CurrentOccupancy = dto.CurrentOccupancy;
+            existing.ServedDocks = dto.ServedDocks;
+            existing.DistancesToDocks = dto.DistancesToDocks;
+            existing.ComplementaryInfo = dto.ComplementaryInfo;
+
+            _repo.Update(existing);
+
+            return new StorageAreaDTO
+            {
+                Id = existing.Id,
+                Name = existing.Name,
+                Type = existing.Type,
+                Location = existing.Location,
+                MaxCapacity = existing.MaxCapacity,
+                CurrentOccupancy = existing.CurrentOccupancy,
+                ServedDocks = existing.ServedDocks,
+                DistancesToDocks = existing.DistancesToDocks,
+                ComplementaryInfo = existing.ComplementaryInfo
+            };
         }
 
         public IEnumerable<StorageAreaDTO> GetAll()

@@ -60,8 +60,8 @@ namespace WebApi.Controllers
             }
         }
 
-
-        [HttpPut("{id}")]
+        // ANTIGO
+        /*[HttpPut("{id}")]
         public IActionResult Update(int id, [FromBody] StorageAreaDTO dto)
         {
             try
@@ -73,7 +73,22 @@ namespace WebApi.Controllers
             {
                 return BadRequest(ex.Message);
             }
+        }*/
+
+        [HttpPut("{id}")]
+        public IActionResult Update(int id, [FromBody] StorageAreaDTO dto)
+        {
+            try
+            {
+                var result = _service.Update(id, dto);
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
         }
+
         
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)

@@ -60,6 +60,12 @@ export class MenuService {
           label: 'Staff',
           route: '/staff',
           requiredPermission: 'VIEW_STAFF'
+        },
+        {
+          label: 'Storage Areas',
+          route: '/admin/storage-areas',
+          requiredPermission: 'MANAGE_STORAGE_AREAS',
+          requiredRole: 'Admin'
         }
       ]
     },

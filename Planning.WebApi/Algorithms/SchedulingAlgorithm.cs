@@ -68,7 +68,7 @@ public class SchedulingAlgorithm : ISchedulingAlgorithm
     {
         if (constraints == null || !constraints.Any())
         {
-            return $"Operação com {staff.Name} usando {resource.Name}";
+            return $"Operação com {staff.Name} e usa {resource.Name}";
         }
 
         var parts = new List<string>();
