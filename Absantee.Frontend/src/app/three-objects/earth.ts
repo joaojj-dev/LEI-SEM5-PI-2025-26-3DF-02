@@ -121,6 +121,11 @@ export class Earth implements ThreeObject {
 
     this.Earth = new THREE.Mesh(geometry, material);
     this.Clouds = new THREE.Mesh(geometry2, cloudMaterial);
+    // Enable shadows for meshes
+    this.Earth.castShadow = true;
+    this.Earth.receiveShadow = true;
+    this.Clouds.castShadow = false;
+    this.Clouds.receiveShadow = false;
     this.Earth.position.set(this.coords.x, this.coords.y, this.coords.z);
     this.Clouds.position.set(this.coords.x, this.coords.y, this.coords.z);
     this.scene.add(this.Earth);

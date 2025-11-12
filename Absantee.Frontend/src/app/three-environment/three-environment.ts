@@ -55,6 +55,12 @@ export class ThreeEnvironment implements OnInit {
   public UpdateCamera(camera: THREE.Camera): void {
     this.camera = camera;
     this.engServ.setCamera(camera);
+    // Notify objects that camera changed so they can adapt lights/shadow volumes
+    this.objects.forEach((object) => {
+      if (object.onCameraChanged) {
+        object.onCameraChanged!(camera);
+      }
+    });
   }
 
   public Init(): void {

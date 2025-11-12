@@ -1,4 +1,4 @@
-import {ElementRef, Injectable, Input, NgZone, OnDestroy} from '@angular/core';
+import {ElementRef, Injectable, NgZone, OnDestroy} from '@angular/core';
 import * as THREE from 'three';
 
 @Injectable({ providedIn: 'root' })
@@ -33,6 +33,9 @@ export class EngineService implements OnDestroy {
       antialias: true
     });
     this.renderer.setSize(size.width, size.height);
+    // Enable shadows and better light/material handling
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.scene = new THREE.Scene();
     this.clock = new THREE.Clock();

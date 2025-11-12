@@ -14,4 +14,7 @@ export interface ThreeObject {
   mouseDown : (event: MouseEvent) => void;
 
   sizeUpdate: (newSize: { width: number; height: number }) => void;
+
+  // Optional hook that will be called when the active camera changes in the environment
+  onCameraChanged?: (camera: THREE.Camera) => void;
 }

@@ -1,24 +1,87 @@
 import * as THREE from 'three';
 import { ThreeObject } from '../three-environment/threeObject';
-import {Camera} from 'three';
 import {ElementRef} from '@angular/core';
 
 export class AmbientLight implements ThreeObject {
   scene: THREE.Scene;
   cameraUpdater : ((camera: THREE.Camera) => void);
+  onCameraChanged?: (camera: THREE.Camera) => void;
 
-  light: THREE.DirectionalLight;
+  // Lights
+  ambientLight: THREE.AmbientLight;
+  hemiLight: THREE.HemisphereLight;
+  directionalLight: THREE.DirectionalLight;
+
+  // Shadow / performance tuning
+  private shadowMapSize = 1024; // default, will be adjusted in sizeUpdate
+  private directionalDistance = 10; // distance of directional light from scene center
+
   start(scene : THREE.Scene, canvas: ElementRef<HTMLCanvasElement>): void {
     this.scene = scene;
-    this.light = new THREE.DirectionalLight();
-    this.light.color = new THREE.Color(0xffffff)
-    this.light.intensity = 1;
-    this.light.position.z = 3;
-    this.scene.add(this.light);
+
+    // Ambient light: low intensity to ensure base visibility without flattening
+    this.scene.add(this.ambientLight);
+
+    // Hemisphere light: subtle sky/ground fill to enhance contours
+    this.hemiLight = new THREE.HemisphereLight(0xffffee, 0x444455, 0.15);
+    this.hemiLight.position.set(0, 50, 0);
+    this.scene.add(this.hemiLight);
+
+    // Directional light: main light for highlights/shadows
+    this.directionalLight = new THREE.DirectionalLight(0xffffff, 0.9);
+    this.directionalLight.position.set(this.directionalDistance, this.directionalDistance, this.directionalDistance);
+    this.directionalLight.castShadow = true;
+
+    // Shadow quality / softness settings
+    this.directionalLight.shadow.mapSize.width = this.shadowMapSize;
+    this.directionalLight.shadow.mapSize.height = this.shadowMapSize;
+    this.directionalLight.shadow.bias = -0.0005; // helps with peter-panning
+    (this.directionalLight.shadow as THREE.LightShadow).radius = 2; // soft shadow radius when supported
+
+    // Configure orthographic shadow camera volume for directional light
+    const ortSize = 10;
+    const shadowCamera = this.directionalLight.shadow.camera as THREE.OrthographicCamera;
+    shadowCamera.left = -ortSize;
+    shadowCamera.right = ortSize;
+    shadowCamera.top = ortSize;
+    shadowCamera.bottom = -ortSize;
+    shadowCamera.near = 0.5;
+    shadowCamera.far = ortSize * 6;
+    shadowCamera.updateProjectionMatrix();
+
+    // Target at scene center by default (keeps illumination coherent across camera angles)
+    this.directionalLight.target.position.set(0, 0, 0);
+    this.scene.add(this.directionalLight);
+    this.scene.add(this.directionalLight.target);
+
+    // Implement camera change hook so the environment can call this to keep lighting consistent
+    this.onCameraChanged = (camera: THREE.Camera) => {
+      if (!camera) return;
+
+      const camPos = new THREE.Vector3();
+      camera.getWorldPosition(camPos);
+
+      // Place the directional light slightly ahead of the camera so the lit side remains consistent
+      const dir = camPos.clone().normalize();
+      const dist = Math.max(this.directionalDistance, camPos.length(), 5);
+      this.directionalLight.position.copy(dir.multiplyScalar(dist));
+
+      // Update shadow camera frustum to cover area around scene center proportional to camera distance
+      const sc = this.directionalLight.shadow.camera as THREE.OrthographicCamera;
+      const shadowSize = Math.min(Math.max(dist, 5), 50);
+      sc.left = -shadowSize;
+      sc.right = shadowSize;
+      sc.top = shadowSize;
+      sc.bottom = -shadowSize;
+      sc.far = shadowSize * 4;
+      sc.updateProjectionMatrix();
+      (this.directionalLight.shadow as THREE.LightShadow).needsUpdate = true;
+    };
   }
 
   update(delta: number): void {
-    this.light.rotation.y += delta;
+    // Keep lights stable; avoid continuous movement that would hurt interpretation.
+    // Optionally, a very subtle pulsing or slow rotation could be added here for realism.
   }
 
   keyboardEvent(event: KeyboardEvent): void {
@@ -30,6 +93,36 @@ export class AmbientLight implements ThreeObject {
   }
 
   sizeUpdate(newSize: { width: number; height: number }): void {
+    // Adjust shadow map resolution based on canvas size to balance perf/quality
+    const area = newSize.width * newSize.height;
+    let desired = 1024;
+    if (area < 800 * 600) desired = 512;
+    if (area < 400 * 300) desired = 256;
+
+    if (desired !== this.shadowMapSize) {
+      this.shadowMapSize = desired;
+      if (this.directionalLight && this.directionalLight.shadow) {
+        this.directionalLight.shadow.mapSize.width = desired;
+        this.directionalLight.shadow.mapSize.height = desired;
+        // dispose previous shadow map if present so WebGL alloc updates
+        if (this.directionalLight.shadow.map) {
+          this.directionalLight.shadow.map.dispose();
+        }
+      }
+    }
+
+    // Also scale shadow camera frustum proportionally to keep shadows stable across zooms
+    if (this.directionalLight && this.directionalLight.shadow) {
+      const cam = this.directionalLight.shadow.camera as THREE.OrthographicCamera;
+      const base = 10;
+      const scale = Math.max(1, Math.min(4, Math.max(newSize.width, newSize.height) / 800));
+      cam.left = -base * scale;
+      cam.right = base * scale;
+      cam.top = base * scale;
+      cam.bottom = -base * scale;
+      cam.far = base * scale * 6;
+      cam.updateProjectionMatrix();
+    }
   }
 
   mouseDown(event: MouseEvent): void {
