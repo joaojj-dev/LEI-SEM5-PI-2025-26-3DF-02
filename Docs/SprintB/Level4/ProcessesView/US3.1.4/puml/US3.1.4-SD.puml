@@ -1,0 +1,530 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US3.1.4 - Receive clear feedback for actions in SPA (Level 4)
+
+autonumber
+
+actor "System User" as User
+participant "Angular SPA" as SPA
+participant "FormComponent" as Component
+participant "LoadingComponent" as LoadingComp
+participant "LoadingService" as LoadingService
+participant "ValidationService" as ValidationService
+participant "FormGroup" as FormGroup
+participant "FormControl" as FormControl
+participant "Service" as Service
+participant "HttpClient" as HttpClient
+participant "LoadingInterceptor" as LoadingInterceptor
+participant "ErrorInterceptor" as ErrorInterceptor
+participant "FeedbackService" as FeedbackService
+participant "MatSnackBar" as MatSnackBar
+participant "ToastrService" as Toastr
+participant "Backend API" as API
+participant "Controller" as Controller
+participant "Service Layer" as ServiceLayer
+participant "GlobalException\nHandler" as ExceptionHandler
+participant "ErrorResponse" as ErrorResponse
+participant "ValidationProblem\nDetails" as ValidationDetails
+
+activate User
+
+== Success Scenario (Automatic Loading) ==
+
+User -> SPA : initiates action (e.g., save, update, deactivate)
+
+activate SPA
+
+SPA -> Component : trigger action (e.g., onSubmit())
+
+activate Component
+
+Component -> Component : validate form locally
+
+Component -> Service : call action method (e.g., save(data))
+
+activate Service
+
+Service -> HttpClient : HTTP request (POST/PUT/DELETE)
+
+activate HttpClient
+
+HttpClient -> LoadingInterceptor : intercept(request, next)
+
+activate LoadingInterceptor
+
+LoadingInterceptor -> LoadingService : show()
+
+activate LoadingService
+
+LoadingService -> LoadingService : loadingSubject.next(true)
+
+LoadingService -> LoadingComp : loading$.next(true)
+
+activate LoadingComp
+
+LoadingComp -> LoadingComp : display spinner overlay
+
+LoadingComp --> User : loading indicator visible
+deactivate LoadingComp
+
+LoadingService --> LoadingInterceptor : loading shown
+deactivate LoadingService
+
+LoadingInterceptor -> API : HTTP request with headers
+
+activate API
+
+API -> Controller : route to endpoint
+
+activate Controller
+
+Controller -> Controller : validate request model
+
+Controller -> ServiceLayer : execute business logic
+
+activate ServiceLayer
+
+ServiceLayer -> ServiceLayer : process data
+
+ServiceLayer --> Controller : success result
+deactivate ServiceLayer
+
+Controller --> API : 200 OK + response data
+deactivate Controller
+
+API --> LoadingInterceptor : HTTP response
+deactivate API
+
+LoadingInterceptor -> LoadingService : hide()
+
+activate LoadingService
+
+LoadingService -> LoadingService : loadingSubject.next(false)
+
+LoadingService -> LoadingComp : loading$.next(false)
+
+activate LoadingComp
+
+LoadingComp -> LoadingComp : hide spinner overlay
+
+LoadingComp --> User : loading indicator hidden
+deactivate LoadingComp
+
+LoadingService --> LoadingInterceptor : loading hidden
+deactivate LoadingService
+
+LoadingInterceptor --> HttpClient : return response
+deactivate LoadingInterceptor
+
+HttpClient --> Service : response data
+deactivate HttpClient
+
+Service --> Component : success result
+deactivate Service
+
+Component -> FeedbackService : showSuccess(message)
+
+activate FeedbackService
+
+FeedbackService -> FeedbackService : create FeedbackMessage\n(type: SUCCESS)
+
+FeedbackService -> MatSnackBar : open(message, 'X', config)
+
+activate MatSnackBar
+
+MatSnackBar -> MatSnackBar : display snackbar at bottom
+
+MatSnackBar --> User : success message visible
+deactivate MatSnackBar
+
+alt Using Toastr instead
+    FeedbackService -> Toastr : success(message, title, options)
+    activate Toastr
+    Toastr -> Toastr : display toast notification
+    Toastr --> User : success toast visible
+    deactivate Toastr
+end
+
+deactivate FeedbackService
+
+Component -> Component : reset form if needed
+
+Component --> SPA : action completed
+deactivate Component
+
+SPA --> User : shows success feedback
+deactivate SPA
+
+== Validation Error Scenario (Client-side) ==
+
+User -> SPA : submits form with invalid data
+
+activate SPA
+
+SPA -> Component : trigger submit (e.g., onSubmit())
+
+activate Component
+
+Component -> ValidationService : validateForm(form)
+
+activate ValidationService
+
+ValidationService -> FormGroup : get controls
+
+activate FormGroup
+
+FormGroup --> ValidationService : Map<string, FormControl>
+deactivate FormGroup
+
+loop for each control
+    ValidationService -> FormControl : get errors
+    activate FormControl
+    FormControl --> ValidationService : ValidationErrors | null
+    deactivate FormControl
+
+    alt has errors
+        ValidationService -> ValidationService : getErrorMessage(control, fieldName)
+        ValidationService -> ValidationService : add to validationErrors map
+    end
+end
+
+ValidationService --> Component : validationErrors: Map<string, string>
+deactivate ValidationService
+
+Component -> Component : display validation errors near affected fields
+
+loop for each field with error
+    Component -> Component : getFieldError(fieldName)
+    Component -> Component : add error class to field
+    Component -> Component : show error message below field
+end
+
+Component -> FeedbackService : showFieldError(fieldName, message)
+
+activate FeedbackService
+
+FeedbackService --> Component : field error displayed
+deactivate FeedbackService
+
+Component --> SPA : validation failed
+deactivate Component
+
+SPA --> User : shows validation errors in form
+deactivate SPA
+
+User -> SPA : corrects invalid data and resubmits
+
+activate SPA
+
+SPA -> Component : trigger submit again
+
+activate Component
+
+Component -> ValidationService : validateForm(form)
+
+activate ValidationService
+
+ValidationService -> FormGroup : get controls
+
+activate FormGroup
+
+FormGroup --> ValidationService : Map<string, FormControl>
+deactivate FormGroup
+
+ValidationService -> ValidationService : all controls valid
+
+ValidationService --> Component : true (validation passed)
+deactivate ValidationService
+
+Component -> Component : clear previous errors
+
+Component -> Service : call action method with corrected data
+
+activate Service
+
+Service -> HttpClient : HTTP request
+
+activate HttpClient
+
+HttpClient -> LoadingInterceptor : intercept(request, next)
+
+activate LoadingInterceptor
+
+LoadingInterceptor -> LoadingService : show()
+
+activate LoadingService
+
+LoadingService -> LoadingComp : loading$.next(true)
+
+activate LoadingComp
+
+LoadingComp --> User : loading indicator visible
+deactivate LoadingComp
+
+LoadingService --> LoadingInterceptor : loading shown
+deactivate LoadingService
+
+LoadingInterceptor -> API : HTTP request
+
+activate API
+
+API -> Controller : route to endpoint
+
+activate Controller
+
+Controller -> ServiceLayer : execute business logic
+
+activate ServiceLayer
+
+ServiceLayer --> Controller : success result
+deactivate ServiceLayer
+
+Controller --> API : 200 OK + response data
+deactivate Controller
+
+API --> LoadingInterceptor : HTTP response
+deactivate API
+
+LoadingInterceptor -> LoadingService : hide()
+
+activate LoadingService
+
+LoadingService -> LoadingComp : loading$.next(false)
+
+activate LoadingComp
+
+LoadingComp --> User : loading indicator hidden
+deactivate LoadingComp
+
+LoadingService --> LoadingInterceptor : loading hidden
+deactivate LoadingService
+
+LoadingInterceptor --> HttpClient : return response
+deactivate LoadingInterceptor
+
+HttpClient --> Service : response data
+deactivate HttpClient
+
+Service --> Component : success result
+deactivate Service
+
+Component -> FeedbackService : showSuccess(message)
+
+activate FeedbackService
+
+FeedbackService -> MatSnackBar : open(message, 'X', config)
+
+activate MatSnackBar
+
+MatSnackBar --> User : success message visible
+deactivate MatSnackBar
+
+deactivate FeedbackService
+
+Component --> SPA : action completed
+deactivate Component
+
+SPA --> User : shows success feedback
+deactivate SPA
+
+== API Error Scenario (Automatic Loading + Error Handling) ==
+
+User -> SPA : initiates action requiring API call
+
+activate SPA
+
+SPA -> Component : trigger action
+
+activate Component
+
+Component -> Service : call action method
+
+activate Service
+
+Service -> HttpClient : HTTP request
+
+activate HttpClient
+
+HttpClient -> LoadingInterceptor : intercept(request, next)
+
+activate LoadingInterceptor
+
+LoadingInterceptor -> LoadingService : show()
+
+activate LoadingService
+
+LoadingService -> LoadingComp : loading$.next(true)
+
+activate LoadingComp
+
+LoadingComp --> User : loading indicator visible
+deactivate LoadingComp
+
+LoadingService --> LoadingInterceptor : loading shown
+deactivate LoadingService
+
+LoadingInterceptor -> API : HTTP request
+
+activate API
+
+API -> Controller : route to endpoint
+
+activate Controller
+
+Controller -> ServiceLayer : execute business logic
+
+activate ServiceLayer
+
+ServiceLayer -> ServiceLayer : business rule validation fails\nOR database error occurs
+
+ServiceLayer --> Controller : throw exception
+deactivate ServiceLayer
+
+Controller -> ExceptionHandler : unhandled exception
+
+activate ExceptionHandler
+
+ExceptionHandler -> ExceptionHandler : log exception details
+
+alt is ValidationException
+    ExceptionHandler -> ValidationDetails : create ValidationProblemDetails
+    activate ValidationDetails
+    ValidationDetails --> ExceptionHandler : ValidationProblemDetails object
+    deactivate ValidationDetails
+
+    ExceptionHandler --> Controller : 400 Bad Request + ValidationProblemDetails
+else is BusinessRuleException
+    ExceptionHandler -> ErrorResponse : create ErrorResponse(message, 422)
+    activate ErrorResponse
+    ErrorResponse --> ExceptionHandler : ErrorResponse object
+    deactivate ErrorResponse
+
+    ExceptionHandler --> Controller : 422 Unprocessable Entity + ErrorResponse
+else is NotFoundException
+    ExceptionHandler -> ErrorResponse : create ErrorResponse(message, 404)
+    activate ErrorResponse
+    ErrorResponse --> ExceptionHandler : ErrorResponse object
+    deactivate ErrorResponse
+
+    ExceptionHandler --> Controller : 404 Not Found + ErrorResponse
+else is UnauthorizedException
+    ExceptionHandler -> ErrorResponse : create ErrorResponse(message, 401)
+    activate ErrorResponse
+    ErrorResponse --> ExceptionHandler : ErrorResponse object
+    deactivate ErrorResponse
+
+    ExceptionHandler --> Controller : 401 Unauthorized + ErrorResponse
+else other exception
+    ExceptionHandler -> ErrorResponse : create ErrorResponse("Internal server error", 500)
+    activate ErrorResponse
+    ErrorResponse --> ExceptionHandler : ErrorResponse object
+    deactivate ErrorResponse
+
+    ExceptionHandler --> Controller : 500 Internal Server Error + ErrorResponse
+end
+
+deactivate ExceptionHandler
+
+Controller --> API : error response
+deactivate Controller
+
+API --> LoadingInterceptor : HTTP error response (4xx/5xx)
+deactivate API
+
+LoadingInterceptor -> ErrorInterceptor : catchError(error)
+
+activate ErrorInterceptor
+
+ErrorInterceptor -> ErrorInterceptor : handleHttpError(error: HttpErrorResponse)
+
+ErrorInterceptor -> ErrorInterceptor : extract error details from response body
+
+alt has ValidationProblemDetails
+    ErrorInterceptor -> ErrorInterceptor : extract validation errors\n(errors: Dictionary<string, string[]>)
+    ErrorInterceptor -> ErrorInterceptor : format validation messages
+else has ErrorResponse
+    ErrorInterceptor -> ErrorInterceptor : extract message from ErrorResponse
+else no structured error
+    ErrorInterceptor -> ErrorInterceptor : getUserFriendlyMessage(status)
+
+    alt status 400
+        ErrorInterceptor -> ErrorInterceptor : "Invalid request data"
+    else status 401
+        ErrorInterceptor -> ErrorInterceptor : "Authentication required"
+    else status 403
+        ErrorInterceptor -> ErrorInterceptor : "Access forbidden"
+    else status 404
+        ErrorInterceptor -> ErrorInterceptor : "Resource not found"
+    else status 422
+        ErrorInterceptor -> ErrorInterceptor : "Business rule validation failed"
+    else status 500
+        ErrorInterceptor -> ErrorInterceptor : "Server error. Please try again"
+    else other
+        ErrorInterceptor -> ErrorInterceptor : "An unexpected error occurred"
+    end
+end
+
+ErrorInterceptor --> LoadingInterceptor : throwError(userFriendlyMessage)
+deactivate ErrorInterceptor
+
+LoadingInterceptor -> LoadingService : hide()
+
+activate LoadingService
+
+LoadingService -> LoadingComp : loading$.next(false)
+
+activate LoadingComp
+
+LoadingComp --> User : loading indicator hidden
+deactivate LoadingComp
+
+LoadingService --> LoadingInterceptor : loading hidden
+deactivate LoadingService
+
+LoadingInterceptor --> HttpClient : propagate error
+deactivate LoadingInterceptor
+
+HttpClient --> Service : error thrown
+deactivate HttpClient
+
+Service --> Component : error result
+deactivate Service
+
+Component -> Component : catchError in subscription
+
+Component -> FeedbackService : showError(errorMessage)
+
+activate FeedbackService
+
+FeedbackService -> FeedbackService : create FeedbackMessage\n(type: ERROR)
+
+FeedbackService -> MatSnackBar : open(errorMessage, 'X', {panelClass: 'error'})
+
+activate MatSnackBar
+
+MatSnackBar -> MatSnackBar : display error snackbar
+
+MatSnackBar --> User : error message visible
+deactivate MatSnackBar
+
+alt Using Toastr instead
+    FeedbackService -> Toastr : error(errorMessage, title, options)
+    activate Toastr
+    Toastr -> Toastr : display error toast
+    Toastr --> User : error toast visible
+    deactivate Toastr
+end
+
+deactivate FeedbackService
+
+Component --> SPA : action failed
+deactivate Component
+
+SPA --> User : shows error feedback
+deactivate SPA
+
+deactivate User
+@enduml

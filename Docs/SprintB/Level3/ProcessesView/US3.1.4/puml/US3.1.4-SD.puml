@@ -1,0 +1,205 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US3.1.4 - Receive clear feedback for actions in SPA (Level 3 - Corrected)
+
+autonumber
+
+actor "System User" as User
+participant "Angular SPA" as SPA
+participant "FormComponent" as Component
+participant "LoadingService" as LoadingService
+participant "ValidationService" as ValidationService
+participant "Service" as Service
+participant "LoadingInterceptor" as LoadingInterceptor
+participant "ErrorInterceptor" as ErrorInterceptor
+participant "FeedbackService" as FeedbackService
+participant "Backend API" as API
+participant "GlobalException\nHandler" as ExceptionHandler
+participant "MatSnackBar/\nToastr" as Toastr
+
+activate User
+
+== Success Scenario (Automatic Loading) ==
+
+User -> SPA : initiates action (e.g., save, update, deactivate)
+
+activate SPA
+
+SPA -> Component : trigger action (e.g., onSubmit())
+
+activate Component
+
+Component -> Service : call action method (e.g., save(data))
+
+activate Service
+
+Service -> LoadingInterceptor : intercept(request, next)
+
+activate LoadingInterceptor
+
+LoadingInterceptor -> LoadingService : show()
+activate LoadingService
+LoadingService -> LoadingService : loadingSubject.next(true)
+LoadingService --> LoadingInterceptor : loading indicator shown
+deactivate LoadingService
+
+LoadingInterceptor -> API : HTTP request (POST/PUT/DELETE)
+
+activate API
+
+API -> API : process request
+
+API --> LoadingInterceptor : 200 OK with success response
+deactivate API
+
+LoadingInterceptor -> LoadingService : hide()
+activate LoadingService
+LoadingService -> LoadingService : loadingSubject.next(false)
+LoadingService --> LoadingInterceptor : loading indicator hidden
+deactivate LoadingService
+
+LoadingInterceptor --> Service : return response
+deactivate LoadingInterceptor
+
+Service --> Component : return success result
+deactivate Service
+
+Component -> FeedbackService : showSuccess(message)
+
+activate FeedbackService
+
+FeedbackService -> Toastr : open(message, 'success')
+
+activate Toastr
+
+Toastr --> User : display success toast/snackbar
+deactivate Toastr
+
+deactivate FeedbackService
+
+Component --> SPA : action completed
+deactivate Component
+
+SPA --> User : shows success feedback
+deactivate SPA
+
+== Validation Error Scenario (Client-side) ==
+
+User -> SPA : submits form with invalid data
+
+activate SPA
+
+SPA -> Component : trigger submit (e.g., onSubmit())
+
+activate Component
+
+Component -> ValidationService : validateForm(form)
+
+activate ValidationService
+
+ValidationService -> ValidationService : check form controls
+
+ValidationService --> Component : validation errors map
+deactivate ValidationService
+
+Component -> Component : display validation errors near affected fields
+
+Component -> Component : validationErrors.set(fieldName, errorMessage)
+
+Component --> SPA : validation failed
+deactivate Component
+
+SPA --> User : shows validation errors in form
+deactivate SPA
+
+' Note: This part is unchanged as no API call is made.
+
+== API Error Scenario (Automatic Loading) ==
+
+User -> SPA : initiates action requiring API call
+
+activate SPA
+
+SPA -> Component : trigger action
+
+activate Component
+
+Component -> Service : call action method
+
+activate Service
+
+Service -> LoadingInterceptor : intercept(request, next)
+
+activate LoadingInterceptor
+
+LoadingInterceptor -> LoadingService : show()
+activate LoadingService
+LoadingService -> LoadingService : loadingSubject.next(true)
+LoadingService --> LoadingInterceptor : loading indicator shown
+deactivate LoadingService
+
+LoadingInterceptor -> API : HTTP request
+
+activate API
+
+API -> API : process request
+
+API -> ExceptionHandler : exception occurs
+
+activate ExceptionHandler
+
+ExceptionHandler -> ExceptionHandler : CreateErrorResponse(exception)
+
+ExceptionHandler --> API : ErrorResponse/ValidationProblemDetails
+deactivate ExceptionHandler
+
+API --> LoadingInterceptor : 4xx/5xx Error response
+deactivate API
+
+LoadingInterceptor -> ErrorInterceptor : handle error
+
+activate ErrorInterceptor
+
+ErrorInterceptor -> ErrorInterceptor : handleHttpError(error)
+
+ErrorInterceptor -> ErrorInterceptor : getUserFriendlyMessage(status)
+
+ErrorInterceptor --> LoadingInterceptor : throw error
+deactivate ErrorInterceptor
+
+LoadingInterceptor -> LoadingService : hide()
+activate LoadingService
+LoadingService -> LoadingService : loadingSubject.next(false)
+LoadingService --> LoadingGInterceptor : loading indicator hidden
+deactivate LoadingService
+
+LoadingInterceptor --> Service : error propagated
+deactivate LoadingInterceptor
+
+Service --> Component : return error result
+deactivate Service
+
+Component -> FeedbackService : showError(errorMessage)
+
+activate FeedbackService
+
+FeedbackService -> Toastr : open(errorMessage, 'error')
+
+activate Toastr
+
+Toastr --> User : display error toast/snackbar
+deactivate Toastr
+
+deactivate FeedbackService
+
+Component --> SPA : action failed
+deactivate Component
+
+SPA --> User : shows error feedback
+deactivate SPA
+
+deactivate User
+@enduml

@@ -1,0 +1,154 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - US3.1.4 - Receive clear feedback for actions in SPA
+
+autonumber
+
+actor "System User" as User
+participant "Frontend (SPA)" as Frontend
+participant "UI Component" as Component
+participant "Service" as Service
+participant "Backend API" as Backend
+
+activate User
+
+== Success Scenario ==
+
+User -> Frontend : initiates action (e.g., save, update, deactivate)
+
+activate Frontend
+
+Frontend -> Component : trigger action
+
+activate Component
+
+Component -> Component : show loading indicator
+
+Component -> Service : call action method
+
+activate Service
+
+Service -> Backend : HTTP request (POST/PUT/DELETE)
+
+activate Backend
+
+Backend -> Backend : process request
+
+Backend --> Service : 200 OK with success response
+deactivate Backend
+
+Service --> Component : return success result
+deactivate Service
+
+Component -> Component : hide loading indicator
+
+Component -> Component : display success message (toast/snackbar)
+
+Component --> Frontend : action completed
+deactivate Component
+
+Frontend --> User : shows success feedback
+deactivate Frontend
+
+== Validation Error Scenario ==
+
+User -> Frontend : submits form with invalid data
+
+activate Frontend
+
+Frontend -> Component : trigger submit
+
+activate Component
+
+Component -> Component : validate input fields (client-side)
+
+Component -> Component : display validation errors near affected fields
+
+Component --> Frontend : validation failed
+deactivate Component
+
+Frontend --> User : shows validation errors
+deactivate Frontend
+
+User -> Frontend : corrects invalid data and resubmits
+
+activate Frontend
+
+Frontend -> Component : trigger submit again
+
+activate Component
+
+Component -> Component : show loading indicator
+
+Component -> Component : validate input fields
+
+Component -> Service : call action method
+
+activate Service
+
+Service -> Backend : HTTP request with corrected data
+
+activate Backend
+
+Backend -> Backend : process request
+
+Backend --> Service : 200 OK with success response
+deactivate Backend
+
+Service --> Component : return success result
+deactivate Service
+
+Component -> Component : hide loading indicator
+
+Component -> Component : display success message
+
+Component --> Frontend : action completed
+deactivate Component
+
+Frontend --> User : shows success feedback
+deactivate Frontend
+
+== API Error Scenario ==
+
+User -> Frontend : initiates action requiring API call
+
+activate Frontend
+
+Frontend -> Component : trigger action
+
+activate Component
+
+Component -> Component : show loading indicator
+
+Component -> Service : call action method
+
+activate Service
+
+Service -> Backend : HTTP request
+
+activate Backend
+
+Backend -> Backend : process request
+
+Backend --> Service : 4xx/5xx Error response
+deactivate Backend
+
+Service -> Service : handle error
+
+Service --> Component : return error result
+deactivate Service
+
+Component -> Component : hide loading indicator
+
+Component -> Component : display user-friendly error message (toast/alert)
+
+Component --> Frontend : action failed
+deactivate Component
+
+Frontend --> User : shows error feedback
+deactivate Frontend
+
+deactivate User
+@enduml
