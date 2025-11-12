@@ -1,0 +1,36 @@
+<div class="rep-form">
+  <h2>{{ isEditing ? 'Edit Representative' : 'New Representative' }}</h2>
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <label>Name*</label>
+    <input formControlName="name" />
+    <div class="field-error" *ngIf="form.get('name')?.touched && form.get('name')?.invalid">Name is required</div>
+
+    <label>Citizen ID</label>
+    <input formControlName="citizenId" />
+
+    <label>Nationality</label>
+    <input formControlName="nationality" />
+
+    <label>Email</label>
+    <input formControlName="email" />
+
+    <label>Phone</label>
+    <input formControlName="phone" />
+
+    <label>Organization ID*</label>
+    <input type="number" formControlName="organizationId" />
+
+    <div *ngIf="isEditing">
+      <label>Status</label>
+      <div>{{ form.get('isActive')?.value ? 'Active' : 'Inactive' }}</div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" [disabled]="loading">Save</button>
+      <button type="button" (click)="cancel()">Cancel</button>
+    </div>
+
+    <div *ngIf="formError" class="error">{{ formError }}</div>
+  </form>
+</div>
+

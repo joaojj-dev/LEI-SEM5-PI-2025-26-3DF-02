@@ -1,0 +1,104 @@
+:host {
+  display: block;
+  padding: 1rem;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #1f2937;
+}
+
+.vessel-type-form {
+  background: #ffffff;
+  padding: 1rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+label {
+  display: block;
+  margin-top: 0.5rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #cbd5e0;
+  box-sizing: border-box;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+button {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  background: #2b6cb0;
+  color: #fff;
+  font-weight: 600;
+}
+
+button[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.success {
+  background: #f0fff4;
+  border: 1px solid #c6f6d5;
+  padding: 0.5rem;
+  color: #22543d;
+  border-radius: 6px;
+}
+
+.error {
+  background: #fff5f5;
+  border: 1px solid #fed7d7;
+  padding: 0.5rem;
+  color: #9b2c2c;
+  border-radius: 6px;
+}
+
+@media (max-width: 800px) {
+  .row {
+    flex-direction: column;
+  }
+}
+
+.schedule-grid table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.schedule-grid th,
+.schedule-grid td {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid #eef2f7;
+}
+
+.schedule-grid input {
+  width: 100px;
+}
+
+.hint {
+  margin-top: 0.5rem;
+  color: #6b7280;
+}
+
+.multiselect { position: relative; }
+.multiselect-input { padding: 0.45rem; border-radius: 6px; border: 1px solid #cbd5e0; width: 100%; box-sizing: border-box; }
+.multiselect-dropdown { position: absolute; z-index: 50; left: 0; right: 0; max-height: 200px; overflow: auto; background: #fff; border: 1px solid #e6eef6; box-shadow: 0 6px 18px rgba(2,6,23,0.08); border-radius: 6px; margin-top: 0.35rem; padding: 0.5rem; }
+.dropdown-item { padding: 0.35rem 0.25rem; display:flex; justify-content:space-between; align-items:center; }
+.dropdown-item label { display:flex; gap:0.5rem; align-items:center; width:100%; }
+.q-name { font-weight:600; }
+.q-code { color:#6b7280; margin-left:auto; font-size:0.85rem; }
+.chips { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.4rem; }
+.chip { background:#eef2ff; padding:0.25rem 0.5rem; border-radius:999px; display:inline-flex; align-items:center; gap:0.4rem; }
+.chip button { background:transparent; border:none; cursor:pointer; font-weight:700; }
+.no-results { padding:0.5rem; color:#6b7280; }

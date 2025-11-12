@@ -54,16 +54,16 @@
               <input *ngIf="editingModel && editingModel.id === it.id" type="number" [(ngModel)]="editingModel.organizationId" />
             </td>
             <td>
-              <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.isActive ? 'Yes' : 'No'}}</span>
-              <input *ngIf="editingModel && editingModel.id === it.id" type="checkbox" [(ngModel)]="editingModel.isActive" />
+              <span>{{ (editingModel && editingModel.id === it.id ? (editingModel.isActive ? 'Yes' : 'No') : (it.isActive ? 'Yes' : 'No')) }}</span>
             </td>
             <td>
               <button *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">Edit</button>
-              <span *ngIf="editingModel && editingModel.id === it.id">
-                <button (click)="$event.stopPropagation(); applyUpdate()">Save</button>
-                <button (click)="$event.stopPropagation(); cancelEdit()">Cancel</button>
-              </span>
-            </td>
+              <button *ngIf="!editingModel || editingModel.id !== it.id" class="deactivate-btn" (click)="$event.stopPropagation(); deactivate(it)" [disabled]="deactivatingIds.has(it.id!) || !it.isActive">Deactivate</button>
+               <span *ngIf="editingModel && editingModel.id === it.id">
+                 <button (click)="$event.stopPropagation(); applyUpdate()">Save</button>
+                 <button (click)="$event.stopPropagation(); cancelEdit()">Cancel</button>
+               </span>
+             </td>
           </tr>
         </tbody>
       </table>

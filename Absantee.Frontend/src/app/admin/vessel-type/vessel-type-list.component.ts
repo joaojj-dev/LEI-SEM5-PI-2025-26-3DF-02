@@ -24,6 +24,25 @@ export class VesselTypeListComponent implements OnInit {
 
   editingModel: VesselType | null = null;
 
+  // New properties for inline create panel (mirrors Representative pattern)
+  showCreatePanel = false;
+  createModel: Partial<VesselType> = {
+    name: '',
+    description: '',
+    capacity: undefined,
+    maxNumberOfRows: undefined,
+    maxNumberOfBays: undefined,
+    maxNumberOfTiers: undefined,
+    size: undefined,
+    minDockLength: undefined,
+    maxSTSNumber: undefined,
+    volumeOfContainers: undefined,
+    maxTEUCapacity: undefined
+  };
+  createLoading = false;
+  createError: string | null = null;
+  createSuccess: string | null = null;
+
   constructor(private svc: VesselTypeService, public router: Router) {}
 
   ngOnInit(): void {
@@ -143,6 +162,54 @@ export class VesselTypeListComponent implements OnInit {
       } else {
         this.errorMessage = err.message || 'Unknown error';
       }
+    });
+  }
+
+  // New methods for inline creation
+  toggleCreate(): void {
+    this.showCreatePanel = !this.showCreatePanel;
+    this.createError = null;
+    this.createSuccess = null;
+  }
+
+  create(): void {
+    this.createError = null;
+    this.createSuccess = null;
+    // simple validation: require name and capacity
+    if (!this.createModel.name || this.createModel.name.trim() === '' || this.createModel.capacity == null) {
+      this.createError = 'Name and Capacity are required.';
+      return;
+    }
+
+    const round2 = (v: any) => v == null || v === '' ? 0 : Number(Number(v).toFixed(2));
+
+    const dto: any = {
+      Name: this.createModel.name,
+      Description: this.createModel.description || '',
+      Capacity: Number(this.createModel.capacity),
+      MaxNumberOfRows: this.createModel.maxNumberOfRows != null ? Number(this.createModel.maxNumberOfRows) : 0,
+      MaxNumberOfBays: this.createModel.maxNumberOfBays != null ? Number(this.createModel.maxNumberOfBays) : 0,
+      MaxNumberOfTiers: this.createModel.maxNumberOfTiers != null ? Number(this.createModel.maxNumberOfTiers) : 0,
+      Size: round2(this.createModel.size),
+      MinDockLength: round2(this.createModel.minDockLength),
+      MaxSTSNumber: this.createModel.maxSTSNumber != null ? Number(this.createModel.maxSTSNumber) : 0,
+      VolumeOfContainers: round2(this.createModel.volumeOfContainers),
+      MaxTEUCapacity: this.createModel.maxTEUCapacity != null ? Number(this.createModel.maxTEUCapacity) : 0
+    };
+
+    this.createLoading = true;
+    this.svc.create(dto).subscribe(_ => {
+      this.createLoading = false;
+      this.createSuccess = 'Vessel type criado com sucesso.';
+      this.showCreatePanel = false;
+      // reset form
+      this.createModel = { name: '', description: '', capacity: undefined, maxNumberOfRows: undefined, maxNumberOfBays: undefined, maxNumberOfTiers: undefined, size: undefined, minDockLength: undefined, maxSTSNumber: undefined, volumeOfContainers: undefined, maxTEUCapacity: undefined };
+      this.load();
+      setTimeout(() => this.createSuccess = null, 2000);
+    }, err => {
+      console.error('Create vessel type failed', err);
+      this.createLoading = false;
+      this.createError = err?.error || err.message || 'Create failed';
     });
   }
 }

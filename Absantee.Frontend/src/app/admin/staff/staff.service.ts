@@ -1,0 +1,77 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { Staff } from './staff.model';
+
+@Injectable({ providedIn: 'root' })
+export class StaffService {
+  private base = 'http://localhost:5005/api/staff';
+  constructor(private http: HttpClient) {}
+
+  list(filters?: { id?: string; name?: string; status?: string; qualification?: string }): Observable<Staff[]> {
+    console.log('[StaffService] GET', `${this.base}/search`, 'filters=', filters);
+    const params: any = {};
+    if (filters) {
+      if (filters.id) params.id = String(filters.id);
+      if (filters.name) params.name = String(filters.name);
+      if (filters.status) params.status = String(filters.status);
+      if (filters.qualification) params.qualification = String(filters.qualification);
+    }
+    const options = Object.keys(params).length ? { params } : {};
+    return this.http.get<any[]>(`${this.base}/search`, options).pipe(map(arr => arr.map(d => this.mapDto(d))));
+  }
+
+  get(id: number): Observable<Staff> {
+    return this.http.get<any>(`${this.base}/${encodeURIComponent(String(id))}`).pipe(map(d => this.mapDto(d)));
+  }
+
+  create(s: any) {
+    const dto = {
+      MecanographicNumber: s.mecanographicNumber,
+      ShortName: s.shortName,
+      Email: s.email,
+      Phone: s.phone,
+      QualificationIds: (s.qualificationIds !== undefined && s.qualificationIds !== null) ? s.qualificationIds : ((s.qualificationNames || []).map((_: any) => Number(_))),
+      OperationalWindow: s.operationalWindow || null,
+      Status: s.status || null,
+      OrganizationId: s.organizationId
+    };
+    return this.http.post(this.base, dto);
+  }
+
+  update(mecanographicNumber: string | number, s: any) {
+    const dto = {
+      MecanographicNumber: s.mecanographicNumber,
+      ShortName: s.shortName,
+      Email: s.email,
+      Phone: s.phone,
+      QualificationIds: s.qualificationIds ?? ((s.qualificationNames || []).map((_: any) => Number(_))),
+      OperationalWindow: s.operationalWindow || null,
+      Status: s.status || null,
+      OrganizationId: s.organizationId
+    };
+    return this.http.put(`${this.base}/${encodeURIComponent(String(mecanographicNumber))}/update`, dto);
+  }
+
+  // deactivate by mecanographicNumber
+  deactivate(mecanographicNumber: string | number) {
+    return this.http.patch(`${this.base}/${encodeURIComponent(String(mecanographicNumber))}/deactivate`, {});
+  }
+
+  private mapDto(d: any): Staff {
+    if (!d) return {} as Staff;
+    return {
+      id: d.id ?? d.Id,
+      mecanographicNumber: d.mecanographicNumber ?? d.MecanographicNumber,
+      shortName: d.shortName ?? d.ShortName ?? d.Name ?? d.Name,
+      email: d.email ?? d.Email,
+      phone: d.phone ?? d.Phone,
+      qualificationIds: d.qualificationIds ?? d.QualificationIds ?? null,
+      qualificationNames: d.qualificationNames ?? d.QualificationNames ?? [],
+      operationalWindow: d.operationalWindow ?? d.OperationalWindow ?? d.schedule ?? d.Schedule ?? null,
+      status: d.status ?? d.Status,
+      organizationId: d.organizationId ?? d.OrganizationId
+    } as Staff;
+  }
+}

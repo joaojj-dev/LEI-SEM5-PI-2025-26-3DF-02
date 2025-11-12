@@ -17,6 +17,7 @@ export class RepresentativeFormComponent implements OnInit {
   id: string | null = null;
   loading = false;
   formError: string | null = null;
+  isEditing = false;
 
   constructor(
     private fb: FormBuilder,
@@ -37,6 +38,7 @@ export class RepresentativeFormComponent implements OnInit {
       organizationId: [null, Validators.required],
       isActive: [true]
     });
+    this.isEditing = !!this.id;
     if (this.id) {
       this.loading = true;
       this.svc.get(Number(this.id)).subscribe(r => {
@@ -58,7 +60,7 @@ export class RepresentativeFormComponent implements OnInit {
     this.formError = null;
     this.form.markAllAsTouched();
     if (!this.form.valid) { this.formError = 'Please fix form errors'; return; }
-    const raw = this.form.value;
+    const raw = this.form.getRawValue();
     const dto = {
       Name: raw.name,
       CitizenId: raw.citizenId,

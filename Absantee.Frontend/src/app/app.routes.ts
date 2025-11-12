@@ -50,6 +50,7 @@ export const routes: Routes = [
     loadComponent: () => import('./admin/admin-panel.component').then(m => m.AdminPanelComponent),
     title: 'Admin Panel'
   },
+  /* Vessel Types Management */
   {
     path: 'admin/vessel-types',
     loadComponent: () => import('./admin/vessel-type/vessel-type-list.component').then(m => m.VesselTypeListComponent),
@@ -68,6 +69,7 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'Edit Vessel Type'
   },
+  /* Representatives Management */
   {
     path: 'admin/representatives',
     loadComponent: () => import('./admin/representative/representative-list.component').then(m => m.RepresentativeListComponent),
@@ -85,6 +87,25 @@ export const routes: Routes = [
     loadComponent: () => import('./admin/representative/representative-form.component').then(m => m.RepresentativeFormComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'Edit Representative'
+  },
+  /* Staff Management */
+  {
+    path: 'admin/staff',
+    loadComponent: () => import('./admin/staff/staff-list.component').then(m => m.StaffListComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'Staff'
+  },
+  {
+    path: 'admin/staff/new',
+    loadComponent: () => import('./admin/staff/staff-form.component').then(m => m.StaffFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'New Staff'
+  },
+  {
+    path: 'admin/staff/:id/edit',
+    loadComponent: () => import('./admin/staff/staff-form.component').then(m => m.StaffFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'Edit Staff'
   },
 
   {

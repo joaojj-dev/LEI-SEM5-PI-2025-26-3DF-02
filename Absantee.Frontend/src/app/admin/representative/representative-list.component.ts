@@ -32,6 +32,8 @@ export class RepresentativeListComponent implements OnInit {
   createSuccess: string | null = null;
   showCreatePanel = false;
 
+  deactivatingIds: Set<number> = new Set<number>();
+
   constructor(private svc: RepresentativeService) {}
 
   ngOnInit(): void {
@@ -119,5 +121,23 @@ export class RepresentativeListComponent implements OnInit {
     // clear messages when toggling
     this.createError = null;
     this.createSuccess = null;
+  }
+
+  deactivate(item: Representative): void {
+    // guard against missing id (use == null to allow id=0 if ever present)
+    if (item.id == null) return;
+    const id = item.id;
+    const yes = confirm(`Deactivate representative ${item.name || id}?`);
+    if (!yes) return;
+    this.deactivatingIds.add(id);
+    this.svc.deactivate(id).subscribe(() => {
+      // on success, refresh the list
+      this.deactivatingIds.delete(id);
+      this.load();
+    }, err => {
+      console.error('Deactivate failed', err);
+      this.deactivatingIds.delete(id);
+      this.errorMessage = 'Failed to deactivate representative';
+    });
   }
 }

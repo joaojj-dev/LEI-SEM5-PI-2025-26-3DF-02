@@ -58,7 +58,7 @@ export class MenuService {
         },
         {
           label: 'Staff',
-          route: '/staff',
+          route: '/admin/staff',
           requiredPermission: 'VIEW_STAFF'
         },
         {
@@ -71,33 +71,33 @@ export class MenuService {
     },
     {
       label: 'Organizations',
-      route: '/organizations',
+      route: '/admin/organizations',
       requiredPermission: 'VIEW_ORGANIZATIONS'
     },
     {
       label: 'Vessels',
-      route: '/vessels',
+      route: '/admin/vessels',
       requiredPermission: 'VIEW_VESSELS'
     },
     {
       label: 'Docks',
-      route: '/docks',
+      route: '/admin/docks',
       requiredPermission: 'VIEW_DOCKS'
     },
     {
       label: 'Storage Areas',
-      route: '/storage-areas',
+      route: '/admin/storage-areas',
       requiredPermission: 'VIEW_STORAGE'
+    },
+    {
+      label: 'Qualifications',
+      route: '/admin/qualifications',
+      requiredPermission: 'VIEW_QUALIFICATIONS'
     },
     {
       label: 'Reports',
       route: '/reports',
       requiredPermission: 'VIEW_REPORTS'
-    },
-    {
-      label: 'Qualifications',
-      route: '/qualifications',
-      requiredPermission: 'VIEW_QUALIFICATIONS'
     },
     {
       label: 'Settings',
@@ -113,8 +113,6 @@ export class MenuService {
    * Filters menu items to show only those the user has access to
    */
   // Build menu based on user permissions and optional role.
-  // If an item has a requiredRole, it will be included for users with that role even if
-  // they don't have the explicit permission. This allows role-driven menu items for Admins.
   buildMenu(permissions: string[], role?: string): void {
     console.log('[MenuService] buildMenu called. role=', role, 'permissions=', permissions);
     const filteredItems = this.filterMenuByPermissions(this.allMenuItems, permissions, role);
@@ -167,12 +165,5 @@ export class MenuService {
    */
   clearMenu(): void {
     this.menuItemsSubject.next([]);
-  }
-
-  /**
-   * Get current menu items snapshot
-   */
-  getMenuItems(): MenuItem[] {
-    return this.menuItemsSubject.value;
   }
 }

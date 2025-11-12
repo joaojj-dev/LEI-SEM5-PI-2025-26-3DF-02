@@ -121,7 +121,16 @@ button {
   font-weight: 600;
 }
 
-button[disabled] {
+.deactivate-btn {
+  background: linear-gradient(90deg, #ef4444, #dc2626);
+  margin-left: 0.5rem;
+}
+
+.deactivate-btn:hover {
+  opacity: 0.95;
+}
+
+button[disabled], .deactivate-btn[disabled] {
   opacity: 0.6;
   cursor: not-allowed;
 }
