@@ -1,0 +1,65 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - US3.1.4 - Receive clear feedback for actions in SPA
+
+autonumber
+
+actor "System User" as User
+participant ":System" as System
+
+activate User
+
+== Success Scenario ==
+
+User -> System : initiates action (e.g., save, update, deactivate)
+
+activate System
+
+System -> System : displays loading indicator
+
+System -> System : processes action
+
+System --> User : displays success message
+deactivate System
+
+== Validation Error Scenario ==
+
+User -> System : submits form with invalid data
+
+activate System
+
+System -> System : validates input fields
+
+System --> User : displays validation errors near affected fields
+deactivate System
+
+User -> System : corrects invalid data and resubmits
+
+activate System
+
+System -> System : displays loading indicator
+
+System -> System : processes action
+
+System --> User : displays success message
+deactivate System
+
+== API Error Scenario ==
+
+User -> System : initiates action requiring API call
+
+activate System
+
+System -> System : displays loading indicator
+
+System -> System : sends API request
+
+System -> System : API call fails
+
+System --> User : displays user-friendly error message
+deactivate System
+
+deactivate User
+@enduml
