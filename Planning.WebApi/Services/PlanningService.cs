@@ -29,7 +29,12 @@ public class PlanningService : IPlanningService
         {
             _logger.LogInformation("Starting planning computation for period {StartDate} to {EndDate}", 
                 request.StartDate, request.EndDate);
-            
+
+            _logger.LogInformation("Requesting {StaffCount} staff IDs: {StaffIds}",
+                request.StaffIds.Count, string.Join(", ", request.StaffIds));
+            _logger.LogInformation("Requesting {ResourceCount} resource IDs: {ResourceIds}",
+                request.ResourceIds.Count, string.Join(", ", request.ResourceIds));
+
             // Validate request
             if (request.StartDate >= request.EndDate)
             {
@@ -48,6 +53,11 @@ public class PlanningService : IPlanningService
             
             _logger.LogInformation("Retrieved {StaffCount} staff and {ResourceCount} resources", 
                 staff.Count, resources.Count);
+
+            _logger.LogInformation("Retrieved {StaffCount} staff members", staff.Count);
+            _logger.LogInformation("Retrieved {ResourceCount} resources", resources.Count);
+            _logger.LogInformation("Available staff: {AvailableCount}", staff.Count(s => s.IsAvailable));
+            _logger.LogInformation("Available resources: {AvailableCount}", resources.Count(r => r.IsAvailable));
             
             // Executar algoritmo de planeamento (não persiste dados - apenas computa)
             var schedule = _algorithm.Schedule(staff, resources, request);

@@ -2,6 +2,8 @@ using Application.DTO.PhysicalResource;
 using Application.DTO.Staff;
 using Planning.WebApi.Models;
 
+namespace Planning.WebApi.Mappers;
+
 public static class ResourceStaffMapper
 {
     public static ResourceDto MapToResourceDto(PhysicalResourceDto src)
@@ -10,9 +12,9 @@ public static class ResourceStaffMapper
         {
             Id = src.Id.ToString(),
             Name = src.Code,
-            Type = src.Kind, // ou ajusta conforme o filtro do algoritmo
+            Type = src.Kind,
             Location = src.AssignedArea,
-            Capacity = src.OperationalCapacityValue,
+            Capacity = (int)src.OperationalCapacityValue,
             IsAvailable = src.Status == "Active",
             Description = src.Description
         };
@@ -23,12 +25,12 @@ public static class ResourceStaffMapper
         return new StaffDto
         {
             Id = src.Id.ToString(),
-            Name = src.Name,
+            Name = src.ShortName,
             Email = src.Email,
-            PhoneNumber = src.PhoneNumber,
-            Qualifications = src.QualificationIds, // ou ajusta conforme necessário
-            Department = src.Department,
-            IsAvailable = src.Status == "Active"
+            PhoneNumber = src.Phone ?? string.Empty,
+            Qualifications = src.QualificationNames ?? new List<string>(),
+            Department = src.OrganizationId.ToString(),
+            IsAvailable = src.Status == "Available"
         };
     }
 }

@@ -1,6 +1,8 @@
 ﻿using System.Text.Json;
 using Planning.WebApi.Models;
 using Planning.WebApi.Mappers;
+using Application.DTO.Staff;
+using Application.DTO.PhysicalResource;
 
 namespace Planning.WebApi.HttpClients;
 
