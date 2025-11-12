@@ -47,8 +47,26 @@ export const routes: Routes = [
   {
     path: 'admin',
     canActivate: [authGuard, roleGuard(['Admin'])],
-    loadComponent: () => import('./pages/dashboard.component').then(m => m.DashboardComponent),
+    loadComponent: () => import('./admin/admin-panel.component').then(m => m.AdminPanelComponent),
     title: 'Admin Panel'
+  },
+  {
+    path: 'admin/vessel-types',
+    loadComponent: () => import('./admin/vessel-type/vessel-type-list.component').then(m => m.VesselTypeListComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'Vessel Types'
+  },
+  {
+    path: 'admin/vessel-types/new',
+    loadComponent: () => import('./admin/vessel-type/vessel-type-form.component').then(m => m.VesselTypeFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'New Vessel Type'
+  },
+  {
+    path: 'admin/vessel-types/:id/edit',
+    loadComponent: () => import('./admin/vessel-type/vessel-type-form.component').then(m => m.VesselTypeFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'Edit Vessel Type'
   },
 
   // US 3.2.4: Protected employee area - Employee role only

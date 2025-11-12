@@ -115,6 +115,50 @@
   font-weight: 500;
 }
 
+/* Dropdown styles for Management submenu */
+.menu-item-wrapper {
+  position: relative;
+}
+
+.menu-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: white;
+  color: #333;
+  border-radius: 6px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  padding: 0.25rem;
+  min-width: 180px;
+  z-index: 1100;
+}
+
+.menu-item-wrapper:hover .menu-dropdown {
+  display: block;
+}
+
+.submenu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  border: none;
+  padding: 0.5rem 0.75rem;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.submenu-item:hover {
+  background: #f1f5f9;
+}
+
+.chev {
+  margin-left: 6px;
+  opacity: 0.9;
+}
+
 /* Responsive design */
 @media (max-width: 768px) {
   .menu-container {
@@ -139,4 +183,3 @@
     padding: 0.4rem 0.8rem;
   }
 }
-

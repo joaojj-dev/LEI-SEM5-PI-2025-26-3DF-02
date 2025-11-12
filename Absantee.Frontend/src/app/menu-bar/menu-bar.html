@@ -2,19 +2,23 @@
   <div class="menu-container">
     <!-- Home button - always visible -->
     <button class="menu-item home-btn" (click)="goHome()">
-      <span class="menu-icon">🏠</span>
       <span class="menu-label">Home</span>
     </button>
 
     <!-- US 3.1.3: Dynamic menu items based on user permissions -->
-    <button
-      *ngFor="let item of menuItems"
-      class="menu-item"
-      (click)="navigateTo(item)"
-      [title]="item.label">
-      <span class="menu-icon" *ngIf="item.icon">{{ item.icon }}</span>
-      <span class="menu-label">{{ item.label }}</span>
-    </button>
+    <div *ngFor="let item of menuItems" class="menu-item-wrapper" [title]="item.label">
+      <button class="menu-item" (click)="navigateTo(item)">
+        <span class="menu-icon" *ngIf="item.icon">{{ item.icon }}</span>
+        <span class="menu-label">{{ item.label }}</span>
+        <span *ngIf="item.children" class="chev">▾</span>
+      </button>
+      <div *ngIf="item.children" class="menu-dropdown">
+        <button *ngFor="let child of item.children" class="submenu-item" (click)="$event.stopPropagation(); navigateTo(child)">
+          <span *ngIf="child.icon" class="submenu-icon">{{child.icon}}</span>
+          <span class="submenu-label">{{child.label}}</span>
+        </button>
+      </div>
+    </div>
 
     <!-- User info and auth buttons -->
     <div class="menu-right">
@@ -28,7 +32,6 @@
         *ngIf="!isAuthenticated"
         class="menu-item auth-btn login-btn"
         (click)="login()">
-        <span class="menu-icon">🔐</span>
         <span class="menu-label">Login</span>
       </button>
 
@@ -36,7 +39,6 @@
         *ngIf="isAuthenticated"
         class="menu-item auth-btn logout-btn"
         (click)="logout()">
-        <span class="menu-icon">🚪</span>
         <span class="menu-label">Logout</span>
       </button>
     </div>
@@ -44,7 +46,6 @@
 
   <!-- US 3.1.3: Show message when no menu items available -->
   <div class="no-items-message" *ngIf="isAuthenticated && menuItems.length === 0">
-    <p>⚠️ No menu items available for your role</p>
+    <p>No menu items available for your role</p>
   </div>
 </nav>
-

@@ -62,19 +62,19 @@ export class AppComponent implements OnInit {
   private loadUserRoleAndMenu(): void {
     this.userService.getCurrentUserRole().subscribe({
       next: (userRole) => {
-        console.log('✅ [US 3.1.3] User role loaded:', userRole);
+        console.log('[US 3.1.3] User role loaded:', userRole);
 
         // Store role in AuthorizationService for guards and directives
         this.authzService.setUserRole(userRole.role);
 
-        // US 3.1.3: Build menu dynamically based on permissions
-        this.menuService.buildMenu(userRole.permissions);
+        // US 3.1.3: Build menu dynamically based on permissions and role
+        this.menuService.buildMenu(userRole.permissions, userRole.role);
 
-        console.log('✅ [US 3.1.3] Menu built with permissions:', userRole.permissions);
+        console.log('[US 3.1.3] Menu built with permissions:', userRole.permissions, 'role:', userRole.role);
         this.updateMenu();
         },
       error: (error) => {
-        console.error('❌ Error loading user role:', error);
+        console.error('Error loading user role:', error);
 
         if (error.status === 403) {
           // User has no active role

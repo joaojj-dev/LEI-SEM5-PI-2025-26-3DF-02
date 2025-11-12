@@ -1,0 +1,70 @@
+<div class="vessel-type-form">
+  <h2>{{ id ? 'Edit Vessel Type' : 'New Vessel Type' }}</h2>
+
+  <form [formGroup]="form" (ngSubmit)="save()" class="vessel-form">
+    <div class="row">
+      <div class="col">
+        <label>Name*</label>
+        <input formControlName="name" />
+        <div class="field-error" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">Name is required</div>
+
+        <label>Capacity*</label>
+        <input type="number" formControlName="capacity" />
+        <div class="field-error" *ngIf="form.get('capacity')?.invalid && form.get('capacity')?.touched">Capacity is required and must be a non-negative integer.</div>
+
+        <label>Max Rows*</label>
+        <input type="number" formControlName="maxNumberOfRows" />
+        <div class="field-error" *ngIf="form.get('maxNumberOfRows')?.invalid && form.get('maxNumberOfRows')?.touched">Required.</div>
+
+        <label>Max Bays*</label>
+        <input type="number" formControlName="maxNumberOfBays" />
+        <div class="field-error" *ngIf="form.get('maxNumberOfBays')?.invalid && form.get('maxNumberOfBays')?.touched">Required.</div>
+      </div>
+
+      <div class="col">
+        <label>Description</label>
+        <textarea formControlName="description"></textarea>
+
+        <label>Max Tiers*</label>
+        <input type="number" formControlName="maxNumberOfTiers" />
+        <div class="field-error" *ngIf="form.get('maxNumberOfTiers')?.invalid && form.get('maxNumberOfTiers')?.touched">Required.</div>
+
+        <label>Size*</label>
+        <input type="number" step="0.01" formControlName="size" />
+        <div class="field-error" *ngIf="form.get('size')?.invalid && form.get('size')?.touched">Required and must be >= 0.</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label>Min Dock Length*</label>
+        <input type="number" step="0.01" formControlName="minDockLength" />
+        <div class="field-error" *ngIf="form.get('minDockLength')?.invalid && form.get('minDockLength')?.touched">Required and must be >= 0.</div>
+
+        <label>Max STS Number*</label>
+        <input type="number" formControlName="maxSTSNumber" />
+        <div class="field-error" *ngIf="form.get('maxSTSNumber')?.invalid && form.get('maxSTSNumber')?.touched">Required.</div>
+      </div>
+
+      <div class="col">
+        <label>Volume Of Containers*</label>
+        <input type="number" step="0.01" formControlName="volumeOfContainers" />
+        <div class="field-error" *ngIf="form.get('volumeOfContainers')?.invalid && form.get('volumeOfContainers')?.touched">Required and must be >= 0.</div>
+
+        <label>Max TEU Capacity*</label>
+        <input type="number" formControlName="maxTEUCapacity" />
+        <div class="field-error" *ngIf="form.get('maxTEUCapacity')?.invalid && form.get('maxTEUCapacity')?.touched">Required.</div>
+      </div>
+    </div>
+
+    <div class="messages">
+      <div class="success" *ngIf="successMessage">{{ successMessage }}</div>
+      <div class="error" *ngIf="formError">{{ formError }}</div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" [disabled]="form.invalid || loading">Save</button>
+      <button type="button" (click)="cancel()">Cancel</button>
+    </div>
+  </form>
+</div>

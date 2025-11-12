@@ -1,0 +1,94 @@
+:host {
+  display: block;
+  padding: 1rem;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.vessel-type-form h2 {
+  margin: 0 0 1rem 0;
+  color: #2d3748;
+}
+
+.vessel-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.row {
+  display: flex;
+  gap: 1rem;
+}
+
+.col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+input,
+textarea {
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #cbd5e0;
+  font-size: 0.95rem;
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.field-error {
+  color: #b91c1c;
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+button {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  background: #2b6cb0;
+  color: #fff;
+  font-weight: 600;
+}
+
+button[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.success {
+  background: #f0fff4;
+  border: 1px solid #c6f6d5;
+  padding: 0.5rem;
+  color: #22543d;
+  border-radius: 6px;
+}
+
+.error {
+  background: #fff5f5;
+  border: 1px solid #fed7d7;
+  padding: 0.5rem;
+  color: #9b2c2c;
+  border-radius: 6px;
+}
+
+@media (max-width: 800px) {
+  .row {
+    flex-direction: column;
+  }
+}

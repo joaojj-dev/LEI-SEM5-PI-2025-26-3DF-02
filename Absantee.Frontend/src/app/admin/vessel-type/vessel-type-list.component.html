@@ -1,0 +1,99 @@
+<div class="vessel-type-list">
+  <h2>Vessel Types</h2>
+  <div class="controls">
+    <button class="create-btn" (click)="newItem()">Create</button>
+    <input placeholder="Search" [(ngModel)]="search" (ngModelChange)="onSearchChange($event)" />
+  </div>
+
+  <div class="error-message" *ngIf="errorMessage">
+    <p style="color: #b71c1c; font-weight: 600;">{{ errorMessage }}</p>
+    <button (click)="load()">Retry</button>
+    <small>Ver console para detalhes técnicos.</small>
+  </div>
+
+  <div *ngIf="loading">Loading...</div>
+
+  <table *ngIf="!loading && items.length">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Capacity</th>
+        <th>Max Rows</th>
+        <th>Max Bays</th>
+        <th>Max Tiers</th>
+        <th>Size</th>
+        <th>Min Dock Length</th>
+        <th>Max STS</th>
+        <th>Volume</th>
+        <th>Max TEU</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let it of items">
+        <td>{{it.id}}</td>
+        <td (click)="edit(it)">
+          <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.name}}</span>
+          <input *ngIf="editingModel && editingModel.id === it.id" [(ngModel)]="editingModel.name" (click)="$event.stopPropagation()" />
+        </td>
+        <td>
+          <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.description}}</span>
+          <input *ngIf="editingModel && editingModel.id === it.id" [(ngModel)]="editingModel.description" (click)="$event.stopPropagation()" />
+        </td>
+        <td>
+          <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.capacity}}</span>
+          <input *ngIf="editingModel && editingModel.id === it.id" type="number" [(ngModel)]="editingModel.capacity" (click)="$event.stopPropagation()" />
+        </td>
+        <td>
+          <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.maxNumberOfRows}}</span>
+          <input *ngIf="editingModel && editingModel.id === it.id" type="number" [(ngModel)]="editingModel.maxNumberOfRows" (click)="$event.stopPropagation()" />
+        </td>
+        <td>
+          <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.maxNumberOfBays}}</span>
+          <input *ngIf="editingModel && editingModel.id === it.id" type="number" [(ngModel)]="editingModel.maxNumberOfBays" (click)="$event.stopPropagation()" />
+        </td>
+        <td>
+          <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.maxNumberOfTiers}}</span>
+          <input *ngIf="editingModel && editingModel.id === it.id" type="number" [(ngModel)]="editingModel.maxNumberOfTiers" (click)="$event.stopPropagation()" />
+        </td>
+        <td>
+          <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.size | number:'1.2-2'}}</span>
+          <input *ngIf="editingModel && editingModel.id === it.id" type="number" step="0.01" [(ngModel)]="editingModel.size" (click)="$event.stopPropagation()" />
+        </td>
+        <td>
+          <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.minDockLength | number:'1.2-2'}}</span>
+          <input *ngIf="editingModel && editingModel.id === it.id" type="number" step="0.01" [(ngModel)]="editingModel.minDockLength" (click)="$event.stopPropagation()" />
+        </td>
+        <td>
+          <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.maxSTSNumber}}</span>
+          <input *ngIf="editingModel && editingModel.id === it.id" type="number" [(ngModel)]="editingModel.maxSTSNumber" (click)="$event.stopPropagation()" />
+        </td>
+        <td>
+          <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.volumeOfContainers | number:'1.2-2'}}</span>
+          <input *ngIf="editingModel && editingModel.id === it.id" type="number" step="0.01" [(ngModel)]="editingModel.volumeOfContainers" (click)="$event.stopPropagation()" />
+        </td>
+        <td>
+          <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.maxTEUCapacity}}</span>
+          <input *ngIf="editingModel && editingModel.id === it.id" type="number" [(ngModel)]="editingModel.maxTEUCapacity" (click)="$event.stopPropagation()" />
+        </td>
+        <td>
+          <button *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">Edit</button>
+          <span *ngIf="editingModel && editingModel.id === it.id">
+            <button (click)="$event.stopPropagation(); applyUpdate()">Save</button>
+            <button (click)="$event.stopPropagation(); cancelEdit()">Cancel</button>
+          </span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div *ngIf="!loading && !items.length">No vessel types found.</div>
+
+  <div class="pagination" *ngIf="total > pageSize">
+    <button (click)="prevPage()" [disabled]="page === 0">Prev</button>
+    <span>Page {{page + 1}} / {{ totalPages }}</span>
+    <button (click)="nextPage()" [disabled]="(page + 1) * pageSize >= total">Next</button>
+  </div>
+</div>

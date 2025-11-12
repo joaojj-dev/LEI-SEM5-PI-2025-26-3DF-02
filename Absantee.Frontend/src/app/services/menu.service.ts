@@ -28,64 +28,68 @@ export class MenuService {
    */
   private allMenuItems: MenuItem[] = [
     {
-      label: '📊 Dashboard',
+      label: 'Dashboard',
       route: '/dashboard',
-      icon: '📊',
       // No permission required - available to all authenticated users
     },
+    // Management parent menu groups admin resources
     {
-      label: '👥 User Management',
-      route: '/admin/users',
-      icon: '👥',
-      requiredPermission: 'MANAGE_USERS',
-      requiredRole: 'Admin'
+      label: 'Management',
+      route: '/admin',
+      requiredRole: 'Admin',
+      children: [
+        {
+          label: 'User Management',
+          route: '/admin/users',
+          requiredPermission: 'MANAGE_USERS',
+          requiredRole: 'Admin'
+        },
+        {
+          label: 'Vessel Types',
+          route: '/admin/vessel-types',
+          requiredPermission: 'MANAGE_VESSEL_TYPES',
+          requiredRole: 'Admin'
+        },
+        {
+          label: 'Staff',
+          route: '/staff',
+          requiredPermission: 'VIEW_STAFF'
+        }
+      ]
     },
     {
-      label: '🏢 Organizations',
+      label: 'Organizations',
       route: '/organizations',
-      icon: '🏢',
       requiredPermission: 'VIEW_ORGANIZATIONS'
     },
     {
-      label: '🚢 Vessels',
+      label: 'Vessels',
       route: '/vessels',
-      icon: '🚢',
       requiredPermission: 'VIEW_VESSELS'
     },
     {
-      label: '⚓ Docks',
+      label: 'Docks',
       route: '/docks',
-      icon: '⚓',
       requiredPermission: 'VIEW_DOCKS'
     },
     {
-      label: '📦 Storage Areas',
+      label: 'Storage Areas',
       route: '/storage-areas',
-      icon: '📦',
       requiredPermission: 'VIEW_STORAGE'
     },
     {
-      label: '📋 Reports',
+      label: 'Reports',
       route: '/reports',
-      icon: '📋',
       requiredPermission: 'VIEW_REPORTS'
     },
     {
-      label: '👔 Staff',
-      route: '/staff',
-      icon: '👔',
-      requiredPermission: 'VIEW_STAFF'
-    },
-    {
-      label: '🎓 Qualifications',
+      label: 'Qualifications',
       route: '/qualifications',
-      icon: '🎓',
       requiredPermission: 'VIEW_QUALIFICATIONS'
     },
     {
-      label: '⚙️ Settings',
+      label: 'Settings',
       route: '/settings',
-      icon: '⚙️',
       requiredPermission: 'MANAGE_SETTINGS'
     }
   ];
@@ -96,8 +100,13 @@ export class MenuService {
    * US 3.1.3: Build menu based on user permissions
    * Filters menu items to show only those the user has access to
    */
-  buildMenu(permissions: string[]): void {
-    const filteredItems = this.filterMenuByPermissions(this.allMenuItems, permissions);
+  // Build menu based on user permissions and optional role.
+  // If an item has a requiredRole, it will be included for users with that role even if
+  // they don't have the explicit permission. This allows role-driven menu items for Admins.
+  buildMenu(permissions: string[], role?: string): void {
+    console.log('[MenuService] buildMenu called. role=', role, 'permissions=', permissions);
+    const filteredItems = this.filterMenuByPermissions(this.allMenuItems, permissions, role);
+    console.log('[MenuService] filteredItems=', filteredItems.map(i => i.label));
     this.menuItemsSubject.next(filteredItems);
   }
 
@@ -105,22 +114,36 @@ export class MenuService {
    * US 3.1.3: Filter menu items based on user permissions
    * Recursively filters nested menu items
    */
-  private filterMenuByPermissions(items: MenuItem[], permissions: string[]): MenuItem[] {
+  private filterMenuByPermissions(items: MenuItem[], permissions: string[], role?: string): MenuItem[] {
     return items.filter(item => {
-      // If no permission required, item is always visible
-      if (!item.requiredPermission) {
+      // If item requires a role and user has that role, include it
+      if (item.requiredRole && role && item.requiredRole === role) {
+        // If item has children, still filter children by permissions/role
+        if (item.children) {
+          item.children = this.filterMenuByPermissions(item.children, permissions, role);
+        }
         return true;
       }
 
-      // Check if user has required permission
-      const hasPermission = permissions.includes(item.requiredPermission);
-
-      // If item has children, filter them too
-      if (item.children && hasPermission) {
-        item.children = this.filterMenuByPermissions(item.children, permissions);
+      // If no permission required and no role required, item is visible
+      if (!item.requiredPermission && !item.requiredRole) {
+        if (item.children) {
+          item.children = this.filterMenuByPermissions(item.children, permissions, role);
+        }
+        return true;
       }
 
-      return hasPermission;
+      // If permission required, check permissions
+      if (item.requiredPermission) {
+        const hasPermission = permissions.includes(item.requiredPermission);
+        if (item.children && hasPermission) {
+          item.children = this.filterMenuByPermissions(item.children, permissions, role);
+        }
+        return hasPermission;
+      }
+
+      // Default: don't include
+      return false;
     });
   }
 
@@ -145,4 +168,3 @@ export class MenuService {
     return this.menuItemsSubject.value;
   }
 }
-
