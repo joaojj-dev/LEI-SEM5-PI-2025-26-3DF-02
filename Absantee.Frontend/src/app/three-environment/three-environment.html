@@ -2,7 +2,8 @@
   <canvas #rendererCanvas id="renderCanvas"
           style="width: 100%; height: 100%; outline: none;"
           tabindex="0"
-          (click)="this.mouseEvent($event)"
+          (mousedown)="this.mouseDown($event)"
+          (mouseup)="this.mouseUp($event)"
           (mousemove)="this.mouseEvent($event)"
           (focus)="this.onCanvasFocus()"
           (blur)="this.onCanvasBlur()">
