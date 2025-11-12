@@ -1,0 +1,80 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators, FormGroup } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { RepresentativeService } from './representative.service';
+
+@Component({
+  selector: 'app-representative-form',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  templateUrl: './representative-form.component.html',
+  styleUrls: ['./representative-form.component.css']
+})
+export class RepresentativeFormComponent implements OnInit {
+  form: FormGroup;
+
+  id: string | null = null;
+  loading = false;
+  formError: string | null = null;
+
+  constructor(
+    private fb: FormBuilder,
+    private svc: RepresentativeService,
+    private route: ActivatedRoute,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    this.id = this.route.snapshot.paramMap.get('id');
+    // Initialize form after FormBuilder is available
+    this.form = this.fb.group({
+      name: ['', Validators.required],
+      citizenId: [''],
+      nationality: [''],
+      email: ['', [Validators.email]],
+      phone: [''],
+      organizationId: [null, Validators.required],
+      isActive: [true]
+    });
+    if (this.id) {
+      this.loading = true;
+      this.svc.get(Number(this.id)).subscribe(r => {
+        this.form.patchValue({
+          name: r.name,
+          citizenId: r.citizenId,
+          nationality: r.nationality,
+          email: r.email,
+          phone: r.phone,
+          organizationId: r.organizationId,
+          isActive: r.isActive
+        } as any);
+        this.loading = false;
+      }, err => { this.loading = false; console.error(err); this.formError = 'Failed to load representative'; });
+    }
+  }
+
+  save(): void {
+    this.formError = null;
+    this.form.markAllAsTouched();
+    if (!this.form.valid) { this.formError = 'Please fix form errors'; return; }
+    const raw = this.form.value;
+    const dto = {
+      Name: raw.name,
+      CitizenId: raw.citizenId,
+      Nationality: raw.nationality,
+      Email: raw.email,
+      Phone: raw.phone,
+      OrganizationId: Number(raw.organizationId),
+      IsActive: raw.isActive
+    };
+    this.loading = true;
+    if (this.id) {
+      this.svc.update(Number(this.id), dto).subscribe(() => { this.loading = false; this.router.navigate(['/admin/representatives']); }, err => { this.loading = false; this.formError = 'Update failed'; console.error(err); });
+    } else {
+      this.svc.create(dto).subscribe(() => { this.loading = false; this.router.navigate(['/admin/representatives']); }, err => { this.loading = false; this.formError = 'Create failed'; console.error(err); });
+    }
+  }
+
+  cancel(): void { this.router.navigate(['/admin/representatives']); }
+}

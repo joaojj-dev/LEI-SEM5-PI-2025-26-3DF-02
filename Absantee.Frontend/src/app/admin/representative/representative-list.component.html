@@ -1,0 +1,109 @@
+<div class="rep-page">
+  <div class="rep-list-panel">
+    <div class="header">
+      <h2>Representatives</h2>
+      <div class="controls">
+        <input placeholder="Search by name, email, citizenId" [(ngModel)]="search" (ngModelChange)="load()" />
+        <button class="create-toggle" (click)="toggleCreate()">{{ showCreatePanel ? 'Close' : 'Create' }}</button>
+      </div>
+    </div>
+
+    <div *ngIf="errorMessage" class="error">{{errorMessage}}</div>
+    <div *ngIf="loading" class="loading">Loading...</div>
+
+    <div class="table-wrap" *ngIf="!loading && items.length">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Citizen ID</th>
+            <th>Nationality</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Org ID</th>
+            <th>Active</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let it of items" [class.editing]="editingModel && editingModel.id === it.id">
+            <td>{{it.id}}</td>
+            <td>
+              <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.name}}</span>
+              <input *ngIf="editingModel && editingModel.id === it.id" [(ngModel)]="editingModel.name" />
+            </td>
+            <td>
+              <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.citizenId}}</span>
+              <input *ngIf="editingModel && editingModel.id === it.id" [(ngModel)]="editingModel.citizenId" />
+            </td>
+            <td>
+              <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.nationality}}</span>
+              <input *ngIf="editingModel && editingModel.id === it.id" [(ngModel)]="editingModel.nationality" />
+            </td>
+            <td>
+              <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.email}}</span>
+              <input *ngIf="editingModel && editingModel.id === it.id" [(ngModel)]="editingModel.email" />
+            </td>
+            <td>
+              <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.phone}}</span>
+              <input *ngIf="editingModel && editingModel.id === it.id" [(ngModel)]="editingModel.phone" />
+            </td>
+            <td>
+              <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.organizationId}}</span>
+              <input *ngIf="editingModel && editingModel.id === it.id" type="number" [(ngModel)]="editingModel.organizationId" />
+            </td>
+            <td>
+              <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.isActive ? 'Yes' : 'No'}}</span>
+              <input *ngIf="editingModel && editingModel.id === it.id" type="checkbox" [(ngModel)]="editingModel.isActive" />
+            </td>
+            <td>
+              <button *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">Edit</button>
+              <span *ngIf="editingModel && editingModel.id === it.id">
+                <button (click)="$event.stopPropagation(); applyUpdate()">Save</button>
+                <button (click)="$event.stopPropagation(); cancelEdit()">Cancel</button>
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="!loading && !items.length" class="empty">No representatives found.</div>
+  </div>
+
+  <aside *ngIf="showCreatePanel" class="rep-side-panel">
+    <h3>Create Representative</h3>
+    <form (ngSubmit)="create()" class="create-form">
+      <label>Name*</label>
+      <input [(ngModel)]="createModel.name" name="name" required />
+
+      <label>Citizen ID</label>
+      <input [(ngModel)]="createModel.citizenId" name="citizenId" />
+
+      <label>Nationality</label>
+      <input [(ngModel)]="createModel.nationality" name="nationality" />
+
+      <label>Email</label>
+      <input [(ngModel)]="createModel.email" name="email" />
+
+      <label>Phone</label>
+      <input [(ngModel)]="createModel.phone" name="phone" />
+
+      <label>Organization ID*</label>
+      <input type="number" [(ngModel)]="createModel.organizationId" name="organizationId" required />
+
+      <label>
+        <input type="checkbox" [(ngModel)]="createModel.isActive" name="isActive" /> Active
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="createLoading">Create</button>
+        <button type="button" (click)="createModel = { name: '', citizenId:'', nationality:'', email:'', phone:'', organizationId: undefined, isActive: true }">Clear</button>
+      </div>
+
+      <div *ngIf="createError" class="error">{{createError}}</div>
+      <div *ngIf="createSuccess" class="success">{{createSuccess}}</div>
+    </form>
+  </aside>
+</div>

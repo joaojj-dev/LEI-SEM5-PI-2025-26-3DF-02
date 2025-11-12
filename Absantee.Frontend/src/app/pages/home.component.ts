@@ -11,7 +11,7 @@ import { AuthorizationService, UserRole } from '../auth/authorization.service';
   template: `
     <div class="home-container">
       <div class="home-card">
-        <h1>🚢 Absantee System</h1>
+        <h1>Absantee System</h1>
 
         <!-- Not authenticated -->
         <div *ngIf="!isAuthenticated" class="not-authenticated">
@@ -50,15 +50,15 @@ import { AuthorizationService, UserRole } from '../auth/authorization.service';
 
         <!-- Authenticated but no role -->
         <div *ngIf="isAuthenticated && !loading && noRole" class="no-role">
-          <h2>⚠️ No Role Assigned</h2>
+          <h2>No Role Assigned</h2>
           <p>You have successfully authenticated, but you don't have an assigned role in the system.</p>
           <p>Please contact your administrator to assign you a role.</p>
 
           <div class="sub-claim-box" *ngIf="subClaim">
-            <h3>🔑 Your SUB Claim:</h3>
+            <h3>Your SUB Claim:</h3>
             <div class="sub-value">{{ subClaim }}</div>
             <p class="sub-instructions">
-              👉 Copy this value and use it in the SQL INSERT command to create your user in the database.
+              Copy this value and use it in the SQL INSERT command to create your user in the database.
             </p>
           </div>
 

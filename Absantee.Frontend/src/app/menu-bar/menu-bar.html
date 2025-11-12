@@ -7,13 +7,14 @@
 
     <!-- US 3.1.3: Dynamic menu items based on user permissions -->
     <div *ngFor="let item of menuItems" class="menu-item-wrapper" [title]="item.label">
-      <button class="menu-item" (click)="navigateTo(item)">
+      <!-- If item has children, toggle dropdown on click; otherwise navigate -->
+      <button class="menu-item" (click)="$event.stopPropagation(); item.children ? toggleMenu(item, $event) : navigateTo(item)">
         <span class="menu-icon" *ngIf="item.icon">{{ item.icon }}</span>
         <span class="menu-label">{{ item.label }}</span>
         <span *ngIf="item.children" class="chev">▾</span>
       </button>
-      <div *ngIf="item.children" class="menu-dropdown">
-        <button *ngFor="let child of item.children" class="submenu-item" (click)="$event.stopPropagation(); navigateTo(child)">
+      <div *ngIf="item.children && openMenuLabel === item.label" class="menu-dropdown">
+        <button *ngFor="let child of item.children" class="submenu-item" (click)="$event.stopPropagation(); navigateTo(child); openMenuLabel = null">
           <span *ngIf="child.icon" class="submenu-icon">{{child.icon}}</span>
           <span class="submenu-label">{{child.label}}</span>
         </button>

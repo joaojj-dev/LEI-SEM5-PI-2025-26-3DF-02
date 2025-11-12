@@ -22,6 +22,7 @@ export class MenuBar implements OnInit, OnDestroy {
   menuItems: MenuItem[] = [];
   isAuthenticated = false;
   userRole: string | null = null;
+  openMenuLabel: string | null = null; // which parent menu dropdown is open
 
   private subscriptions: Subscription[] = [];
 
@@ -59,12 +60,24 @@ export class MenuBar implements OnInit, OnDestroy {
     this.subscriptions.forEach(sub => sub.unsubscribe());
   }
 
+  toggleMenu(item: MenuItem, event?: MouseEvent): void {
+    if (event) event.stopPropagation();
+    if (!item || !item.children) return;
+    this.openMenuLabel = this.openMenuLabel === item.label ? null : item.label;
+  }
+
   /**
    * US 3.1.3: Navigate to menu item route
    * Only accessible items are shown, so navigation is safe
    */
   navigateTo(item: MenuItem): void {
-    if (item.route) {
+    if (!item || !item.route) return;
+    console.log('[MenuBar] navigateTo', item.route, 'userRole=', this.userRole);
+    try {
+      // Use navigateByUrl for string routes (supports leading slashes) and keeps relative behaviour simple
+      this.router.navigateByUrl(item.route);
+    } catch (e) {
+      // Fallback to array navigation
       this.router.navigate([item.route]);
     }
   }

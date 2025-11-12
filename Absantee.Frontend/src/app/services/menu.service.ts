@@ -51,6 +51,12 @@ export class MenuService {
           requiredRole: 'Admin'
         },
         {
+          label: 'Representatives',
+          route: '/admin/representatives',
+          requiredPermission: 'MANAGE_REPRESENTATIVES',
+          requiredRole: 'Admin'
+        },
+        {
           label: 'Staff',
           route: '/staff',
           requiredPermission: 'VIEW_STAFF'
@@ -116,12 +122,8 @@ export class MenuService {
    */
   private filterMenuByPermissions(items: MenuItem[], permissions: string[], role?: string): MenuItem[] {
     return items.filter(item => {
-      // If item requires a role and user has that role, include it
-      if (item.requiredRole && role && item.requiredRole === role) {
-        // If item has children, still filter children by permissions/role
-        if (item.children) {
-          item.children = this.filterMenuByPermissions(item.children, permissions, role);
-        }
+      // If item requires a role and user has that role (case-insensitive), include it
+      if (item.requiredRole && role && item.requiredRole.toLowerCase() === role.toLowerCase()) {
         return true;
       }
 

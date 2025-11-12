@@ -68,6 +68,24 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'Edit Vessel Type'
   },
+  {
+    path: 'admin/representatives',
+    loadComponent: () => import('./admin/representative/representative-list.component').then(m => m.RepresentativeListComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'Representatives'
+  },
+  {
+    path: 'admin/representatives/new',
+    loadComponent: () => import('./admin/representative/representative-form.component').then(m => m.RepresentativeFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'New Representative'
+  },
+  {
+    path: 'admin/representatives/:id/edit',
+    loadComponent: () => import('./admin/representative/representative-form.component').then(m => m.RepresentativeFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'Edit Representative'
+  },
 
   // US 3.2.4: Protected employee area - Employee role only
   {
