@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using Planning.WebApi.Models;
+using Planning.WebApi.Mappers;
 
 namespace Planning.WebApi.HttpClients;
 
@@ -45,10 +46,10 @@ public class StaffApiClient : IStaffApiClient
                     if (response.IsSuccessStatusCode)
                     {
                         var content = await response.Content.ReadAsStringAsync();
-                        var staff = JsonSerializer.Deserialize<StaffDto>(content, _jsonOptions);
+                        var staff = JsonSerializer.Deserialize<StaffDTO>(content, _jsonOptions);
                         if (staff != null)
                         {
-                            staffList.Add(staff);
+                            staffList.Add(ResourceStaffMapper.MapToStaffDto(staff));
                         }
                     }
                     else
@@ -80,9 +81,8 @@ public class StaffApiClient : IStaffApiClient
             if (response.IsSuccessStatusCode)
             {
                 var content = await response.Content.ReadAsStringAsync();
-                var staffList = JsonSerializer.Deserialize<List<StaffDto>>(content, _jsonOptions);
-                _logger.LogInformation("Successfully fetched {Count} staff members", staffList?.Count ?? 0);
-                return staffList ?? new List<StaffDto>();
+                var staffList = JsonSerializer.Deserialize<List<StaffDTO>>(content, _jsonOptions);
+                return staffList?.Select(ResourceStaffMapper.MapToStaffDto).ToList() ?? new List<StaffDto>();
             }
             else
             {

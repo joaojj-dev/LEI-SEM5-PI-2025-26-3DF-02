@@ -1,72 +1,67 @@
 ﻿using Planning.WebApi.Models;
-
-namespace Planning.WebApi.Algorithms;
+using System.Net.Http;
+using System.Text.Json;
+using System.Text;
 
 public class SchedulingAlgorithm : ISchedulingAlgorithm
 {
-    private readonly ILogger<SchedulingAlgorithm> _logger;
-
-    public SchedulingAlgorithm(ILogger<SchedulingAlgorithm> logger)
-    {
-        _logger = logger;
-    }
-
     public List<ScheduledTask> Schedule(
-        List<StaffDto> staff, 
-        List<ResourceDto> resources, 
+        List<StaffDto> staff,
+        List<ResourceDto> resources,
         PlanningRequest request)
     {
-        _logger.LogInformation("Starting scheduling algorithm");
-        
-        var scheduledTasks = new List<ScheduledTask>();
-        
-        if (!staff.Any() || !resources.Any())
+        // Validação básica
+        if (request.Constraints == null ||
+            !request.Constraints.ContainsKey("vesselVisitNotificationId") ||
+            !request.Constraints.ContainsKey("dockId") ||
+            !request.Constraints.ContainsKey("operationType"))
         {
-            _logger.LogWarning("No staff or resources available for scheduling");
-            return scheduledTasks;
+            return new List<ScheduledTask>();
         }
 
-        // Simple round-robin scheduling algorithm
-        // Este é um algoritmo básico - pode ser expandido com lógica mais complexa
+        // Filtra staff e recursos disponíveis
+        var availableStaff = staff.Where(s => s.IsAvailable).ToList();
+        var availableResources = resources.Where(r => r.IsAvailable && r.Type == "Crane").ToList();
+
+        if (!availableStaff.Any() || !availableResources.Any())
+            return new List<ScheduledTask>(); // Não há staff ou grua disponível
+
+        // Dados do navio e operação
+        var dockId = request.Constraints["dockId"].ToString();
+        var operationType = request.Constraints["operationType"].ToString();
+        var vesselId = request.Constraints["vesselVisitNotificationId"].ToString();
+
+        // Simula agendamento: um navio por doca, uma grua por operação, staff qualificado
+        var tasks = new List<ScheduledTask>();
         var currentTime = request.StartDate;
-        var taskDuration = TimeSpan.FromHours(4); // 4 hours per task by default
-        var staffIndex = 0;
-        var resourceIndex = 0;
+        var endTime = request.EndDate;
 
-        while (currentTime < request.EndDate)
+        // Assume duração fixa por operação (exemplo: 4h)
+        var taskDuration = TimeSpan.FromHours(4);
+
+        int opCount = Math.Min(availableResources.Count, availableStaff.Count);
+
+        for (int i = 0; i < opCount; i++)
         {
-            var currentStaff = staff[staffIndex % staff.Count];
-            var currentResource = resources[resourceIndex % resources.Count];
+            if (currentTime + taskDuration > endTime)
+                break;
 
-            var taskEndTime = currentTime.Add(taskDuration);
-            if (taskEndTime > request.EndDate)
-                taskEndTime = request.EndDate;
-
-            var task = new ScheduledTask
+            tasks.Add(new ScheduledTask
             {
                 TaskId = Guid.NewGuid().ToString(),
-                StaffId = currentStaff.Id,
-                ResourceId = currentResource.Id,
+                ResourceId = availableResources[i].Id,
+                StaffId = availableStaff[i].Id,
                 StartTime = currentTime,
-                EndTime = taskEndTime,
-                Description = $"Task assigned to {currentStaff.Name} using {currentResource.Name}"
-            };
+                EndTime = currentTime + taskDuration,
+                Description = $"Operação {operationType} para navio {vesselId} na doca {dockId}"
+            });
 
-            scheduledTasks.Add(task);
-            
-            currentTime = taskEndTime;
-            staffIndex++;
-            resourceIndex++;
-            
-            // Prevent infinite loop
-            if (scheduledTasks.Count > 1000)
-            {
-                _logger.LogWarning("Maximum task limit reached (1000 tasks)");
-                break;
-            }
+            currentTime += taskDuration;
         }
 
-        _logger.LogInformation("Scheduling completed with {TaskCount} tasks", scheduledTasks.Count);
-        return scheduledTasks;
+        // Se não foi possível agendar todas as operações, pode avisar
+        // (exemplo: tasks.Count < operações necessárias)
+
+        return tasks;
     }
 }

@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using Planning.WebApi.Models;
+using Planning.WebApi.Mappers;
 
 namespace Planning.WebApi.HttpClients;
 
@@ -46,10 +47,10 @@ public class ResourceApiClient : IResourceApiClient
                     if (response.IsSuccessStatusCode)
                     {
                         var content = await response.Content.ReadAsStringAsync();
-                        var resource = JsonSerializer.Deserialize<ResourceDto>(content, _jsonOptions);
+                        var resource = JsonSerializer.Deserialize<PhysicalResourceDto>(content, _jsonOptions);
                         if (resource != null)
                         {
-                            resourceList.Add(resource);
+                            resourceList.Add(ResourceStaffMapper.MapToResourceDto(resource));
                         }
                     }
                     else
@@ -81,9 +82,8 @@ public class ResourceApiClient : IResourceApiClient
             if (response.IsSuccessStatusCode)
             {
                 var content = await response.Content.ReadAsStringAsync();
-                var resourceList = JsonSerializer.Deserialize<List<ResourceDto>>(content, _jsonOptions);
-                _logger.LogInformation("Successfully fetched {Count} resources", resourceList?.Count ?? 0);
-                return resourceList ?? new List<ResourceDto>();
+                var resourceList = JsonSerializer.Deserialize<List<PhysicalResourceDto>>(content, _jsonOptions);
+                return resourceList?.Select(ResourceStaffMapper.MapToResourceDto).ToList() ?? new List<ResourceDto>();
             }
             else
             {
