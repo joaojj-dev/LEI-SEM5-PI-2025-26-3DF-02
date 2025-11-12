@@ -3,6 +3,8 @@ import { ThreeObject } from '../three-environment/threeObject';
 import {ElementRef} from '@angular/core';
 
 export class AmbientLight implements ThreeObject {
+  onFocus: () => void;
+  onBlur: () => void;
   scene: THREE.Scene;
   cameraUpdater : ((camera: THREE.Camera) => void);
   onCameraChanged?: (camera: THREE.Camera) => void;

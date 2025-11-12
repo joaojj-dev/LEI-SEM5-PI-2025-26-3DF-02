@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ThreeObject } from '../three-environment/threeObject';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import {ElementRef} from '@angular/core';
+import {Ports} from './ports';
 
 export class Earth implements ThreeObject {
   scene: THREE.Scene;
@@ -23,19 +24,20 @@ export class Earth implements ThreeObject {
 
   coords: THREE.Vector3;
 
-  controls: { forward: boolean; backward: boolean; left: boolean; right: boolean; flyUp: boolean; flyDown: boolean} = {
+  controls: { forward: boolean; backward: boolean; left: boolean; right: boolean; flyUp: boolean; flyDown: boolean, orbit: boolean} = {
     forward: false,
     backward: false,
     left: false,
     right: false,
     flyUp: false,
-    flyDown: false
+    flyDown: false,
+    orbit: false
   };
 
-  mouseState: {locked:boolean,pitch: number,yaw: number} = {
+  mouseState: {locked:boolean, pitch: number, yaw: number} = {
     locked : false,
     pitch : 0.0,
-    yaw : 0.0
+    yaw : Math.PI
   }
 
   constants: {cameraSpeed: number, mouseSensitivity: number} = {
@@ -46,6 +48,8 @@ export class Earth implements ThreeObject {
   variables: {size: {width: number; height: number}} = {
     size: {width: 0, height: 0}
   }
+
+  ports : Ports[];
 
   constructor(coords : THREE.Vector3) {
     this.coords = coords;
@@ -60,12 +64,6 @@ export class Earth implements ThreeObject {
     });
 
     this.pointer = new PointerLockControls(this.camera, canvas.nativeElement.parentElement);
-    this.pointer.addEventListener( 'lock', () => {
-      this.mouseState.locked = true;
-    } );
-    this.pointer.addEventListener( 'unlock', () => {
-      this.mouseState.locked = false;
-    } );
 
     this.textureLoader = new THREE.TextureLoader();
 
@@ -136,6 +134,8 @@ export class Earth implements ThreeObject {
     this.camera.lookAt(new THREE.Vector3(this.coords.x, this.coords.y, this.coords.z));
 
     this.cameraUpdater(this.camera);
+
+    this.ports = [new Ports(this.scene)];
   }
 
   update(delta: number): void {
@@ -245,29 +245,59 @@ export class Earth implements ThreeObject {
     this.mouseState.yaw += event.movementX * 0.005;
     this.mouseState.pitch += event.movementY * 0.005;
 
-    let pos = this.camera.position.clone();
+    this.mouseState.pitch %= Math.PI * 2;
 
-    pos.x += Math.cos(this.mouseState.yaw) * Math.cos(this.mouseState.pitch);
-    pos.y += -1.0 * Math.sin(this.mouseState.pitch);
-    pos.z += Math.sin(this.mouseState.yaw) * Math.cos(this.mouseState.pitch);
+    if (this.mouseState.pitch >= Math.PI / 2 - 0.01) {
+      this.mouseState.pitch = Math.PI / 2 - 0.01;
+    }
+    if (this.mouseState.pitch <= -1 * Math.PI / 2 - 0.01) {
+      this.mouseState.pitch = -1 * Math.PI / 2 - 0.01;
+    }
 
-    this.camera.lookAt(pos);
+    if (this.controls.orbit) {
+      let pos = this.Earth.position.clone();
 
+      pos.x += 10.0 * Math.cos(this.mouseState.yaw) * Math.cos(this.mouseState.pitch);
+      pos.y += 10.0 * -1.0 * Math.sin(this.mouseState.pitch);
+      pos.z += 10.0 * Math.sin(this.mouseState.yaw) * Math.cos(this.mouseState.pitch);
+
+      this.camera.position.set(pos.x, pos.y, pos.z);
+
+      this.camera.lookAt(this.Earth.position);
+    } else {
+      let pos = this.camera.position.clone();
+
+      pos.x += Math.cos(this.mouseState.yaw) * Math.cos(this.mouseState.pitch);
+      pos.y += -1.0 * Math.sin(this.mouseState.pitch);
+      pos.z += Math.sin(this.mouseState.yaw) * Math.cos(this.mouseState.pitch);
+
+      this.camera.lookAt(pos);
+    }
     this.camera.updateProjectionMatrix();
   }
 
   mouseDown(event: MouseEvent): void {
+    console.log(event.button);
+    switch (event.button) {
+      case 2:
+        this.controls.orbit = true;
+        break
 
+    }
   }
 
   mouseUp(event: MouseEvent): void {
+    switch (event.button) {
+      case 2:
+        this.controls.orbit = false;
+        break
+
+    }
   }
 
-  lockMouse(): void {
-    this.mouseState.locked = true;
+  onFocus(): void {
   }
 
-  unlockMouse(): void {
-    this.mouseState.locked = false;
+  onBlur(): void {
   }
 }

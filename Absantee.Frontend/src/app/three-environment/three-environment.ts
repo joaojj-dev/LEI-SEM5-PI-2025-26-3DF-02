@@ -78,6 +78,8 @@ export class ThreeEnvironment implements OnInit {
   }
 
   public keyboardEvent(event: KeyboardEvent): void {
+    event.stopPropagation();
+    event.preventDefault();
     this.objects.forEach((object) => {
       object.keyboardEvent(event);
     })
@@ -89,14 +91,36 @@ export class ThreeEnvironment implements OnInit {
     })
   }
 
+  public mouseDown(event: MouseEvent): void {
+    this.objects.forEach((object) => {
+      object.mouseDown(event);
+    })
+  }
+
+  public mouseUp(event: MouseEvent): void {
+    this.objects.forEach((object) => {
+      object.mouseUp(event);
+    })
+  }
+
   onCanvasFocus() {
     this.focused = true;
-    console.log('onCanvasFocus');
+
+    this.objects.forEach((object) => {
+      if (object.onFocus) {
+        object.onFocus();
+      }
+    })
   }
 
   onCanvasBlur() {
     this.focused = false;
-    console.log('onCanvasBlur');
+
+    this.objects.forEach((object) => {
+      if (object.onBlur) {
+        object.onBlur();
+      }
+    })
   }
 
   public resize(): void {

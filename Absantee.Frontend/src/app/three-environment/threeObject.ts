@@ -13,6 +13,10 @@ export interface ThreeObject {
   mouseUp : (event: MouseEvent) => void;
   mouseDown : (event: MouseEvent) => void;
 
+  onFocus: () => void;
+
+  onBlur: () => void;
+
   sizeUpdate: (newSize: { width: number; height: number }) => void;
 
   // Optional hook that will be called when the active camera changes in the environment
