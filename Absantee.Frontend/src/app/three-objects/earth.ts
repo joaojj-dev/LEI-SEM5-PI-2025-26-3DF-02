@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { ThreeObject } from '../three-environment/threeObject';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
-import {Camera} from 'three';
 import {ElementRef} from '@angular/core';
 
 export class Earth implements ThreeObject {
@@ -238,13 +237,16 @@ export class Earth implements ThreeObject {
   }
 
   mouseEvent(event: MouseEvent): void {
-    this.mouseState.yaw += event.movementX;
-    this.mouseState.pitch += event.movementY;
+    this.mouseState.yaw += event.movementX * 0.005;
+    this.mouseState.pitch += event.movementY * 0.005;
 
-    this.camera.rotateY(event.movementX / 180.0 * 3.14159);
-    this.camera.rotateX(event.movementY / 180.0 * 3.14159);
+    let pos = this.camera.position.clone();
 
-    this.camera.up.set(0.0, 1.0, 0.0);
+    pos.x += Math.cos(this.mouseState.yaw) * Math.cos(this.mouseState.pitch);
+    pos.y += -1.0 * Math.sin(this.mouseState.pitch);
+    pos.z += Math.sin(this.mouseState.yaw) * Math.cos(this.mouseState.pitch);
+
+    this.camera.lookAt(pos);
 
     this.camera.updateProjectionMatrix();
   }
