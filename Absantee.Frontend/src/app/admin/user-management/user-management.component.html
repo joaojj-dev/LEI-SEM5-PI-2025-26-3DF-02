@@ -1,61 +1,79 @@
-<div class="user-management-container">
-  <h2>User Management</h2>
+<div class="um-page">
+  <div class="um-list-panel">
+    <h2>User Management</h2>
 
-  <!-- Success/Error Messages -->
-  <div *ngIf="successMessage" class="alert alert-success">
-    {{ successMessage }}
-    <button type="button" class="close-btn" (click)="closeSuccess()">×</button>
+    <div class="controls">
+      <input
+        placeholder="Search"
+        [(ngModel)]="search"
+        (ngModelChange)="applyFilter()"
+      />
+    </div>
+
+    <div *ngIf="successMessage" class="alert alert-success">
+      <span>{{ successMessage }}</span>
+      <button type="button" class="close-btn" (click)="closeSuccess()">×</button>
+    </div>
+    <div *ngIf="errorMessage" class="alert alert-danger">
+      <span>{{ errorMessage }}</span>
+      <button type="button" class="close-btn" (click)="closeError()">×</button>
+    </div>
+
+    <div *ngIf="loading" class="loading">Loading...</div>
+
+    <div class="table-wrap" *ngIf="!loading && filteredUsers.length">
+      <table>
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Email</th>
+          <th>Name</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let user of filteredUsers" [class.editing]="editingUser?.userId === user.userId">
+          <td>{{ user.userId }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.name || 'N/A' }}</td>
+          <td>
+            <span *ngIf="editingUser?.userId !== user.userId">{{ user.role }}</span>
+            <select *ngIf="editingUser?.userId === user.userId" [(ngModel)]="editRole.role" class="edit-select">
+              <option *ngFor="let role of availableRoles" [value]="role">{{ role }}</option>
+            </select>
+          </td>
+          <td>
+            <span [class.badge-success]="user.isActive" [class.badge-secondary]="!user.isActive" class="badge">
+              {{ user.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td>
+            <div class="action-buttons" *ngIf="editingUser?.userId !== user.userId">
+              <button
+                (click)="startEditRole(user)"
+                class="edit-btn"
+                [disabled]="!user.isActive">
+                Edit Role
+              </button>
+              <button
+                (click)="toggleUserStatus(user)"
+                [class]="user.isActive ? 'delete-btn' : 'save-btn'">
+                {{ user.isActive ? 'Deactivate' : 'Activate' }}
+              </button>
+            </div>
+
+            <div class="action-buttons" *ngIf="editingUser?.userId === user.userId">
+              <button class="save-btn" (click)="updateRole()">Save</button>
+              <button class="cancel-btn" (click)="cancelEditRole()">Cancel</button>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="!loading && !filteredUsers.length" class="empty">No users found.</div>
   </div>
-  <div *ngIf="errorMessage" class="alert alert-danger">
-    {{ errorMessage }}
-    <button type="button" class="close-btn" (click)="closeError()">×</button>
-  </div>
-
-  <!-- Users Table -->
-  <div *ngIf="loading" class="loading">Loading...</div>
-
-  <table *ngIf="!loading" class="table">
-    <thead>
-    <tr>
-      <th>ID</th>
-      <th>Email</th>
-      <th>Name</th>
-      <th>Role</th>
-      <th>Status</th>
-      <th>Actions</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr *ngFor="let user of users">
-      <td>{{ user.userId }}</td>
-      <td>{{ user.email }}</td>
-      <td>{{ user.name || 'N/A' }}</td>
-      <td>
-        <span *ngIf="editingUser?.userId !== user.userId">{{ user.role }}</span>
-        <select *ngIf="editingUser?.userId === user.userId" [(ngModel)]="editRole.role" class="form-control">
-          <option *ngFor="let role of availableRoles" [value]="role">{{ role }}</option>
-        </select>
-      </td>
-      <td>
-          <span [class.badge-success]="user.isActive" [class.badge-secondary]="!user.isActive" class="badge">
-            {{ user.isActive ? 'Active' : 'Inactive' }}
-          </span>
-      </td>
-      <td>
-        <button
-          *ngIf="editingUser?.userId !== user.userId"
-          (click)="startEditRole(user)"
-          class="btn btn-sm btn-warning"
-          [disabled]="!user.isActive">
-          Edit Role
-        </button>
-        <button *ngIf="editingUser?.userId === user.userId" (click)="updateRole()" class="btn btn-sm btn-success">Save</button>
-        <button *ngIf="editingUser?.userId === user.userId" (click)="cancelEditRole()" class="btn btn-sm btn-secondary">Cancel</button>
-        <button (click)="toggleUserStatus(user)" class="btn btn-sm" [class.btn-danger]="user.isActive" [class.btn-success]="!user.isActive">
-          {{ user.isActive ? 'Deactivate' : 'Activate' }}
-        </button>
-      </td>
-    </tr>
-    </tbody>
-  </table>
 </div>

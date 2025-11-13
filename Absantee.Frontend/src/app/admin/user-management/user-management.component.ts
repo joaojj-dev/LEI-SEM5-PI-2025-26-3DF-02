@@ -12,6 +12,9 @@ import { UserService, User, UpdateRoleDto } from '../../services/user.service';
 })
 export class UserManagementComponent implements OnInit {
   users: User[] = [];
+  filteredUsers: User[] = [];
+  search = '';
+
   loading = false;
   errorMessage = '';
   successMessage = '';
@@ -35,12 +38,28 @@ export class UserManagementComponent implements OnInit {
       next: (users) => {
         this.users = users;
         this.loading = false;
+        this.applyFilter();
       },
       error: (error) => {
         this.errorMessage = 'Failed to load users';
         this.loading = false;
         console.error(error);
       }
+    });
+  }
+
+  // Pesquisa local (role, name, email)
+  applyFilter(): void {
+    const q = (this.search || '').trim().toLowerCase();
+    if (!q) {
+      this.filteredUsers = [...this.users];
+      return;
+    }
+    this.filteredUsers = this.users.filter(u => {
+      const role = (u.role || '').toLowerCase();
+      const name = (u.name || '').toLowerCase();
+      const email = (u.email || '').toLowerCase();
+      return role.includes(q) || name.includes(q) || email.includes(q);
     });
   }
 
@@ -65,7 +84,7 @@ export class UserManagementComponent implements OnInit {
       next: () => {
         this.successMessage = 'Role updated successfully';
         this.editingUser = null;
-        this.loadUsers();
+        this.loadUsers(); // recarrega e re-aplica filtro
       },
       error: (error) => {
         this.errorMessage = error.error?.message || 'Failed to update role';
@@ -87,7 +106,7 @@ export class UserManagementComponent implements OnInit {
     action.subscribe({
       next: () => {
         this.successMessage = user.isActive ? 'User deactivated' : 'User activated';
-        this.loadUsers();
+        this.loadUsers(); // recarrega e re-aplica filtro
       },
       error: (error) => {
         this.errorMessage = error.error?.message || 'Failed to update user status';
