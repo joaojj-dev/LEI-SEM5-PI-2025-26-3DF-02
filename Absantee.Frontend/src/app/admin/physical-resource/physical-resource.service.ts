@@ -1,0 +1,80 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { PhysicalResource } from './physical-resource.model';
+
+@Injectable({ providedIn: 'root' })
+export class PhysicalResourceService {
+  private base = 'http://localhost:5005/api/physicalresource';
+
+  constructor(private http: HttpClient) {}
+
+  list(filters?: { code?: string; description?: string; kind?: string; status?: string }): Observable<PhysicalResource[]> {
+    console.log('[PhysicalResourceService] list called, filters=', filters);
+    const params: any = {};
+    if (filters) {
+      if (filters.code) params.code = String(filters.code);
+      if (filters.description) params.description = String(filters.description);
+      if (filters.kind) params.kind = String(filters.kind);
+      if (filters.status) params.status = String(filters.status);
+    }
+    const hasFilters = Object.keys(params).length > 0;
+    const endpoint = hasFilters ? `${this.base}/search` : this.base;
+    const options = hasFilters ? { params } : {};
+    console.log('[PhysicalResourceService] GET', endpoint, options);
+    return this.http.get<any[]>(endpoint, options).pipe(
+      map(arr => {
+        console.log('[PhysicalResourceService] response:', arr);
+        return arr.map(d => this.mapDto(d));
+      })
+    );
+  }
+
+  get(id: number): Observable<PhysicalResource> {
+    console.log('[PhysicalResourceService] get by id=', id);
+    return this.http.get<any>(`${this.base}/${encodeURIComponent(String(id))}`).pipe(map(d => this.mapDto(d)));
+  }
+
+  create(dto: any) {
+    console.log('[PhysicalResourceService] create', dto);
+    return this.http.post(this.base, dto);
+  }
+
+  update(code: string, dto: any) {
+    console.log('[PhysicalResourceService] update code=', code, dto);
+    return this.http.put(`${this.base}/${encodeURIComponent(code)}`, dto);
+  }
+
+  deactivate(code: string) {
+    console.log('[PhysicalResourceService] deactivate code=', code);
+    return this.http.patch(`${this.base}/${encodeURIComponent(code)}/deactivate`, {});
+  }
+
+  reactivate(code: string) {
+    console.log('[PhysicalResourceService] reactivate code=', code);
+    return this.http.patch(`${this.base}/${encodeURIComponent(code)}/reactivate`, {});
+  }
+
+  setMaintenance(code: string) {
+    console.log('[PhysicalResourceService] setMaintenance code=', code);
+    return this.http.patch(`${this.base}/${encodeURIComponent(code)}/maintenance`, {});
+  }
+
+  private mapDto(d: any): PhysicalResource {
+    if (!d) return {} as PhysicalResource;
+    return {
+      id: d.id ?? d.Id,
+      code: d.code ?? d.Code,
+      description: d.description ?? d.Description,
+      kind: d.kind ?? d.Kind,
+      operationalCapacityValue: d.operationalCapacityValue ?? d.OperationalCapacityValue,
+      operationalCapacityUnit: d.operationalCapacityUnit ?? d.OperationalCapacityUnit,
+      assignedArea: d.assignedArea ?? d.AssignedArea ?? null,
+      status: d.status ?? d.Status,
+      setupTimeMinutes: d.setupTimeMinutes ?? d.SetupTimeMinutes ?? null,
+      qualificationRequirements: d.qualificationRequirements ?? d.QualificationRequirements ?? []
+    } as PhysicalResource;
+  }
+}
+

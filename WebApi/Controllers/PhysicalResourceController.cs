@@ -1,5 +1,6 @@
 ﻿using Application.DTO.PhysicalResource;
 using Application.Services.PhysicalResource;
+using Domain.Model.PhysicalResource;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Controllers;
@@ -75,6 +76,20 @@ public class PhysicalResourceController : ControllerBase
         {
             var resources = _service.Search(code, description, kind, status);
             return Ok(resources);
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, $"Internal server error: {ex.Message}");
+        }
+    }
+
+    [HttpGet("kinds")]
+    public IActionResult GetResourceKinds()
+    {
+        try
+        {
+            var kinds = Enum.GetNames(typeof(ResourceKind)).ToList();
+            return Ok(kinds);
         }
         catch (Exception ex)
         {

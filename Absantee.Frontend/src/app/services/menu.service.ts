@@ -59,7 +59,14 @@ export class MenuService {
         {
           label: 'Staff',
           route: '/admin/staff',
-          requiredPermission: 'VIEW_STAFF'
+          requiredPermission: 'VIEW_STAFF',
+          requiredRole: 'Admin'
+        },
+        {
+          label: 'Physical Resources',
+          route: '/admin/physical-resources',
+          requiredPermission: 'MANAGE_PHYSICAL_RESOURCES',
+          requiredRole: 'Admin'
         },
         {
           label: 'Storage Areas',
@@ -69,41 +76,6 @@ export class MenuService {
         }
       ]
     },
-    {
-      label: 'Organizations',
-      route: '/admin/organizations',
-      requiredPermission: 'VIEW_ORGANIZATIONS'
-    },
-    {
-      label: 'Vessels',
-      route: '/admin/vessels',
-      requiredPermission: 'VIEW_VESSELS'
-    },
-    {
-      label: 'Docks',
-      route: '/admin/docks',
-      requiredPermission: 'VIEW_DOCKS'
-    },
-    {
-      label: 'Storage Areas',
-      route: '/admin/storage-areas',
-      requiredPermission: 'VIEW_STORAGE'
-    },
-    {
-      label: 'Qualifications',
-      route: '/admin/qualifications',
-      requiredPermission: 'VIEW_QUALIFICATIONS'
-    },
-    {
-      label: 'Reports',
-      route: '/reports',
-      requiredPermission: 'VIEW_REPORTS'
-    },
-    {
-      label: 'Settings',
-      route: '/settings',
-      requiredPermission: 'MANAGE_SETTINGS'
-    }
   ];
 
   constructor() {}
@@ -125,7 +97,18 @@ export class MenuService {
    * Recursively filters nested menu items
    */
   private filterMenuByPermissions(items: MenuItem[], permissions: string[], role?: string): MenuItem[] {
+    const isAdmin = !!role && role.toLowerCase() === 'admin';
     return items.filter(item => {
+      // always filter children first so we keep consistent structure
+      if (item.children) {
+        item.children = this.filterMenuByPermissions(item.children, permissions, role);
+      }
+
+      // If user is Admin treat as having all permissions
+      if (isAdmin) {
+        return true;
+      }
+
       // If item requires a role and user has that role (case-insensitive), include it
       if (item.requiredRole && role && item.requiredRole.toLowerCase() === role.toLowerCase()) {
         return true;
@@ -133,19 +116,12 @@ export class MenuService {
 
       // If no permission required and no role required, item is visible
       if (!item.requiredPermission && !item.requiredRole) {
-        if (item.children) {
-          item.children = this.filterMenuByPermissions(item.children, permissions, role);
-        }
         return true;
       }
 
       // If permission required, check permissions
       if (item.requiredPermission) {
-        const hasPermission = permissions.includes(item.requiredPermission);
-        if (item.children && hasPermission) {
-          item.children = this.filterMenuByPermissions(item.children, permissions, role);
-        }
-        return hasPermission;
+        return (permissions || []).includes(item.requiredPermission);
       }
 
       // Default: don't include
@@ -156,7 +132,13 @@ export class MenuService {
   /**
    * Check if user has specific permission
    */
-  hasPermission(permission: string, userPermissions: string[]): boolean {
+  hasPermission(permission: string, userPermissions: string[], role?: string): boolean {
+    // If user has role Admin, grant all permissions
+    if (role && role.toLowerCase() === 'admin') return true;
+
+    // If user permissions are missing, deny
+    if (!userPermissions) return false;
+
     return userPermissions.includes(permission);
   }
 

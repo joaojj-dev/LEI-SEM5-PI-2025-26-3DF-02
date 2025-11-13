@@ -108,6 +108,26 @@ export const routes: Routes = [
     title: 'Edit Staff'
   },
 
+  /* Physical Resources Management */
+  {
+    path: 'admin/physical-resources',
+    loadComponent: () => import('./admin/physical-resource/physical-resource-list.component').then(m => m.PhysicalResourceListComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'Physical Resources'
+  },
+  {
+    path: 'admin/physical-resources/new',
+    loadComponent: () => import('./admin/physical-resource/physical-resource-form.component').then(m => m.PhysicalResourceFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'New Physical Resource'
+  },
+  {
+    path: 'admin/physical-resources/:id/edit',
+    loadComponent: () => import('./admin/physical-resource/physical-resource-form.component').then(m => m.PhysicalResourceFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'Edit Physical Resource'
+  },
+
   {
     path: 'admin/storage-areas',
     loadComponent: () => import('./admin/storageArea/storage-area-list.component').then(m => m.StorageAreaListComponent),

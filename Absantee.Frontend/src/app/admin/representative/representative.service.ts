@@ -10,8 +10,6 @@ export class RepresentativeService {
   constructor(private http: HttpClient) {}
 
   list(search?: string): Observable<Representative[]> {
-    // Backend does not expose a /search endpoint for representatives.
-    // Retrieve all and apply client-side filtering if search parameter provided.
     console.log('[RepresentativeService] GET', this.base, 'search=', search);
     return this.http.get<any[]>(this.base).pipe(
       map(arr => arr.map(d => this.mapDto(d))),
@@ -37,7 +35,6 @@ export class RepresentativeService {
   }
 
   update(id: number, r: any) {
-    // Controller expects PUT api/representative/{id}
     return this.http.put(`${this.base}/${encodeURIComponent(String(id))}`, r);
   }
 

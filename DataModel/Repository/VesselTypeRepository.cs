@@ -34,9 +34,10 @@ namespace DataModel.Repository
             if (string.IsNullOrEmpty(nameOrDescription))
                 return await GetVesselTypes();
 
+            var searchTerm = nameOrDescription.ToLower();
             var vesselTypeDataModels = await _context.VesselTypes
-                .Where(vt => vt.Name.Contains(nameOrDescription) || 
-                            vt.Description.Contains(nameOrDescription))
+                .Where(vt => vt.Name.ToLower().Contains(searchTerm) ||
+                            vt.Description.ToLower().Contains(searchTerm))
                 .ToListAsync();
 
             return vesselTypeDataModels.Select(VesselTypeMapper.ToDomain).ToList();

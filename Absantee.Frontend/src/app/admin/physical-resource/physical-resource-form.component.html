@@ -1,0 +1,55 @@
+<div class="form-panel">
+  <h3>{{route.snapshot.paramMap.get('id') ? 'Edit Physical Resource' : 'New Physical Resource'}}</h3>
+
+  <div *ngIf="error" class="error">{{error}}</div>
+  <div *ngIf="success" class="success">{{success}}</div>
+
+  <div class="row">
+    <div class="col">
+      <label>Code *</label>
+      <input [(ngModel)]="model.code" placeholder="Unique code" />
+    </div>
+    <div class="col">
+      <label>Description *</label>
+      <input [(ngModel)]="model.description" placeholder="Resource description" />
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <label>Kind</label>
+      <input [(ngModel)]="model.kind" placeholder="e.g., Crane, Truck, Forklift" />
+    </div>
+    <div class="col">
+      <label>Operational Capacity Value</label>
+      <input type="number" [(ngModel)]="model.operationalCapacityValue" placeholder="0" />
+    </div>
+    <div class="col">
+      <label>Operational Capacity Unit</label>
+      <input [(ngModel)]="model.operationalCapacityUnit" placeholder="e.g., tons, units/hour" />
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <label>Assigned Area</label>
+      <input [(ngModel)]="model.assignedArea" placeholder="Optional" />
+    </div>
+    <div class="col">
+      <label>Status</label>
+      <input [(ngModel)]="model.status" placeholder="Active, Inactive, Maintenance" />
+    </div>
+    <div class="col">
+      <label>Setup Time (minutes)</label>
+      <input type="number" [(ngModel)]="model.setupTimeMinutes" placeholder="Optional" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button (click)="onSubmit()" [disabled]="loading">
+      {{loading ? 'Saving...' : 'Submit'}}
+    </button>
+    <button (click)="router.navigate(['/admin/physical-resources'])">Cancel</button>
+  </div>
+</div>
+

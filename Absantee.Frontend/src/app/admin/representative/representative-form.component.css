@@ -1,0 +1,134 @@
+:host {
+  display: block;
+  padding: 1rem;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #1a202c;
+}
+
+.rep-form {
+  max-width: 760px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.rep-form h2 {
+  margin: 0 0 1rem 0;
+  color: #2d3748;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+/* Form layout */
+.rep-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rep-form label {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #2d3748;
+  margin-top: 0.25rem;
+}
+
+.rep-form input,
+.rep-form textarea,
+.rep-form select {
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #cbd5e0;
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  background: #fff;
+}
+
+.rep-form input:focus,
+.rep-form textarea:focus,
+.rep-form select:focus {
+  border-color: #3182ce;
+  box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.25);
+}
+
+/* Validation */
+.field-error {
+  color: #b91c1c;
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+
+/* Actions */
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.form-actions button {
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.form-actions button[type="submit"] {
+  background: #2b6cb0;
+  color: #fff;
+}
+
+.form-actions button[type="submit"]:hover {
+  background: #2c5282;
+}
+
+.form-actions button[type="button"] {
+  background: #edf2f7;
+  color: #2d3748;
+}
+
+.form-actions button[type="button"]:hover {
+  background: #e2e8f0;
+}
+
+button[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error {
+  background: #fff5f5;
+  border: 1px solid #fed7d7;
+  color: #9b2c2c;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  margin-top: 0.25rem;
+}
+
+.success {
+  background: #f0fff4;
+  border: 1px solid #c6f6d5;
+  color: #22543d;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 600px) {
+  .rep-form {
+    padding: 1rem;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+}
+

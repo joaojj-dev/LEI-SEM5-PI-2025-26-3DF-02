@@ -136,7 +136,14 @@ export class AuthorizationService {
   /** Check if user has a specific permission */
   public hasPermission(permission: string): boolean {
     const userRole = this.userRoleSubject.value;
-    return !!userRole && userRole.permissions.includes(permission);
+    if (!userRole) return false;
+
+    // If user is Admin, grant all permissions
+    if (userRole.role && userRole.role.toLowerCase() === 'admin') {
+      return true;
+    }
+
+    return userRole.permissions.includes(permission);
   }
 
   /** Set user role manually (used by AppComponent after loading from UserService) */
