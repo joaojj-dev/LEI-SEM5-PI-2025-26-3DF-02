@@ -1,0 +1,94 @@
+<div class="vessel-list">
+  <div class="list-panel">
+    <div class="header">
+      <h2>Vessels</h2>
+      <div class="controls">
+        <input placeholder="Search by IMO, name, type or operator" [(ngModel)]="search" (ngModelChange)="onSearchChange($event)" />
+        <button class="create-toggle" (click)="toggleCreate()">{{ showCreatePanel ? 'Close' : 'Create' }}</button>
+      </div>
+    </div>
+
+    <div class="error-message" *ngIf="errorMessage">
+      <p style="color: #b71c1c; font-weight: 600;">{{ errorMessage }}</p>
+      <button (click)="load()">Retry</button>
+      <small>Ver console para detalhes técnicos.</small>
+    </div>
+
+    <div *ngIf="loading">Loading...</div>
+
+    <div class="table-wrap">
+      <table *ngIf="!loading && items.length">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>IMO Number</th>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Operator</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let it of items">
+            <td>{{it.id}}</td>
+            <td>{{it.imoNumber}}</td>
+            <td (click)="edit(it)">
+              <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.name}}</span>
+              <input *ngIf="editingModel && editingModel.id === it.id" [(ngModel)]="editingModel.name" (click)="$event.stopPropagation()" />
+            </td>
+            <td>
+              <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.type}}</span>
+              <input *ngIf="editingModel && editingModel.id === it.id" [(ngModel)]="editingModel.type" (click)="$event.stopPropagation()" />
+            </td>
+            <td>
+              <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.operator}}</span>
+              <input *ngIf="editingModel && editingModel.id === it.id" [(ngModel)]="editingModel.operator" (click)="$event.stopPropagation()" />
+            </td>
+            <td>
+              <button *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">Edit</button>
+              <span *ngIf="editingModel && editingModel.id === it.id">
+                <button (click)="$event.stopPropagation(); applyUpdate()">Save</button>
+                <button (click)="$event.stopPropagation(); cancelEdit()">Cancel</button>
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="!loading && !items.length">No vessels found.</div>
+
+      <div class="pagination" *ngIf="total > pageSize">
+        <button (click)="prevPage()" [disabled]="page === 0">Prev</button>
+        <span>Page {{page + 1}} / {{ totalPages }}</span>
+        <button (click)="nextPage()" [disabled]="(page + 1) * pageSize >= total">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inline create side panel -->
+  <aside *ngIf="showCreatePanel" class="vessel-side-panel">
+    <h3>Create Vessel</h3>
+    <form (ngSubmit)="create()" class="create-form">
+      <label>IMO Number*</label>
+      <input [(ngModel)]="createModel.imoNumber" name="imoNumber" required />
+
+      <label>Name*</label>
+      <input [(ngModel)]="createModel.name" name="name" required />
+
+      <label>Type*</label>
+      <input [(ngModel)]="createModel.type" name="type" required />
+
+      <label>Operator*</label>
+      <input [(ngModel)]="createModel.operator" name="operator" required />
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="createLoading">Create</button>
+        <button type="button" (click)="createModel = { imoNumber: '', name: '', type: '', operator: '' }">Clear</button>
+      </div>
+
+      <div *ngIf="createError" class="error">{{createError}}</div>
+      <div *ngIf="createSuccess" class="success">{{createSuccess}}</div>
+    </form>
+  </aside>
+</div>
+

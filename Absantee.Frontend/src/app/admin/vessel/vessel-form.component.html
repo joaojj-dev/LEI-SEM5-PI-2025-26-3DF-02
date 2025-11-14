@@ -1,0 +1,75 @@
+<div class="vessel-form-container">
+  <div class="form-card">
+    <h2>{{ id ? 'Edit Vessel' : 'New Vessel' }}</h2>
+
+    <div *ngIf="loading" class="loading-overlay">
+      <p>Loading...</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="save()" *ngIf="!loading">
+      <div class="form-group">
+        <label for="imoNumber">IMO Number*</label>
+        <input
+          id="imoNumber"
+          formControlName="imoNumber"
+          placeholder="e.g., IMO1234567"
+          [class.invalid]="form.get('imoNumber')?.invalid && form.get('imoNumber')?.touched" />
+        <small class="error" *ngIf="form.get('imoNumber')?.invalid && form.get('imoNumber')?.touched">
+          IMO Number is required
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="name">Name*</label>
+        <input
+          id="name"
+          formControlName="name"
+          placeholder="Vessel name"
+          [class.invalid]="form.get('name')?.invalid && form.get('name')?.touched" />
+        <small class="error" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">
+          Name is required
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="type">Type*</label>
+        <input
+          id="type"
+          formControlName="type"
+          placeholder="e.g., Container Ship"
+          [class.invalid]="form.get('type')?.invalid && form.get('type')?.touched" />
+        <small class="error" *ngIf="form.get('type')?.invalid && form.get('type')?.touched">
+          Type is required
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="operator">Operator*</label>
+        <input
+          id="operator"
+          formControlName="operator"
+          placeholder="Operating company"
+          [class.invalid]="form.get('operator')?.invalid && form.get('operator')?.touched" />
+        <small class="error" *ngIf="form.get('operator')?.invalid && form.get('operator')?.touched">
+          Operator is required
+        </small>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="loading || form.invalid">
+          {{ id ? 'Update' : 'Create' }}
+        </button>
+        <button type="button" (click)="cancel()" [disabled]="loading">Cancel</button>
+      </div>
+
+      <div *ngIf="formError" class="alert alert-error">
+        {{ formError }}
+      </div>
+
+      <div *ngIf="successMessage" class="alert alert-success">
+        {{ successMessage }}
+      </div>
+    </form>
+  </div>
+</div>
+

@@ -78,6 +78,25 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'Edit Vessel Type'
   },
+  /* Vessels Management */
+  {
+    path: 'admin/vessels',
+    loadComponent: () => import('./admin/vessel/vessel-list.component').then(m => m.VesselListComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'Vessels'
+  },
+  {
+    path: 'admin/vessels/new',
+    loadComponent: () => import('./admin/vessel/vessel-form.component').then(m => m.VesselFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'New Vessel'
+  },
+  {
+    path: 'admin/vessels/:id/edit',
+    loadComponent: () => import('./admin/vessel/vessel-form.component').then(m => m.VesselFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'Edit Vessel'
+  },
   /* Representatives Management */
   {
     path: 'admin/representatives',

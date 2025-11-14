@@ -44,6 +44,13 @@ export class MenuBar implements OnInit, OnDestroy {
     // US 3.1.3: Subscribe to menu items filtered by permissions
     this.subscriptions.push(
       this.menuService.menuItems$.subscribe(items => {
+        console.log('[MenuBar] Received menu items:', items);
+        items.forEach(item => {
+          console.log('[MenuBar] Item:', item.label, 'children count:', item.children?.length || 0);
+          if (item.children) {
+            item.children.forEach(child => console.log('[MenuBar]   - Child:', child.label));
+          }
+        });
         this.menuItems = items;
       })
     );
