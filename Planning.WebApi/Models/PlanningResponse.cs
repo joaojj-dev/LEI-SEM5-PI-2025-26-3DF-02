@@ -2,7 +2,7 @@
 
 public class PlanningResponse
 {
-    public string PlanId { get; set; } = string.Empty;
+    public Guid PlanId { get; set; }
     public List<ScheduledTask> Tasks { get; set; } = new();
     public DateTime GeneratedAt { get; set; }
     public string Status { get; set; } = "Success";

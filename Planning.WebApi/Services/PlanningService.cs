@@ -40,7 +40,7 @@ public class PlanningService : IPlanningService
             {
                 return new PlanningResponse
                 {
-                    PlanId = Guid.NewGuid().ToString(),
+                    PlanId = Guid.NewGuid(),
                     GeneratedAt = DateTime.UtcNow,
                     Status = "Failed",
                     Message = "Start date must be before end date"
@@ -66,7 +66,7 @@ public class PlanningService : IPlanningService
             
             return new PlanningResponse
             {
-                PlanId = Guid.NewGuid().ToString(),
+                PlanId = Guid.NewGuid(),
                 Tasks = schedule,
                 GeneratedAt = DateTime.UtcNow,
                 Status = "Success",
@@ -78,7 +78,7 @@ public class PlanningService : IPlanningService
             _logger.LogError(ex, "Error computing planning");
             return new PlanningResponse
             {
-                PlanId = Guid.NewGuid().ToString(),
+                PlanId = Guid.NewGuid(),
                 GeneratedAt = DateTime.UtcNow,
                 Status = "Failed",
                 Message = $"Error computing planning: {ex.Message}"
