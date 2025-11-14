@@ -6,6 +6,7 @@ import { AccessDeniedComponent } from './pages/access-denied.component';
 import { DashboardComponent } from './pages/dashboard.component';
 import { UserManagementComponent } from './admin/user-management/user-management.component';
 import { RoleBasedContentDemoComponent } from './pages/role-based-content-demo.component';
+import { PlanningSchedulingComponent } from './planning/planning-scheduling.component';
 
 export const routes: Routes = [
   {
@@ -33,6 +34,14 @@ export const routes: Routes = [
     component: RoleBasedContentDemoComponent,
     canActivate: [authGuard],
     title: 'Role-Based Content Demo'
+  },
+
+  //iarti
+  {
+    path: 'planning',
+    component: PlanningSchedulingComponent,
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'Planning Scheduling'
   },
 
   // US 3.2.4: Protected manager dashboard - Manager role only

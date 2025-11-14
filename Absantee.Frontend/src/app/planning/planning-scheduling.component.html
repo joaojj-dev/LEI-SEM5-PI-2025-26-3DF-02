@@ -1,0 +1,50 @@
+<!-- html
+'Absantee.Frontend/src/app/planning/planning-scheduling.component.html' -->
+<h2>Planning Scheduling</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <div>
+    <label>Data Início</label>
+    <input type="date" formControlName="startDate" required>
+    <input type="time" formControlName="startTime">
+  </div>
+  <div>
+    <label>Data Fim</label>
+    <input type="date" formControlName="endDate" required>
+    <input type="time" formControlName="endTime">
+  </div>
+  <div>
+    <label>Resource IDs (CSV)</label>
+    <input type="text" formControlName="resourceIds" placeholder="ex: 2,3,4,5">
+  </div>
+  <div>
+    <label>Staff IDs (CSV)</label>
+    <input type="text" formControlName="staffIds" placeholder="ex: 7,8,9">
+  </div>
+
+  <fieldset>
+    <legend>Constraints (opcional)</legend>
+    <div *ngFor="let c of constraints.controls; index as i" [formGroup]="getConstraintGroup(i)">
+      <input placeholder="key" formControlName="key">
+      <input placeholder="value" formControlName="value">
+      <button type="button" (click)="removeConstraint(i)">Remover</button>
+    </div>
+    <button type="button" (click)="addConstraint()">Adicionar Constraint</button>
+  </fieldset>
+
+  <button type="submit" [disabled]="loading">Enviar</button>
+</form>
+
+<div *ngIf="loading">A calcular...</div>
+<div *ngIf="error" class="error">{{ error }}</div>
+
+<div *ngIf="result">
+  <h3>Resultado</h3>
+  <p>Status: {{ result.status }} - {{ result.message }}</p>
+  <p>Plan ID: {{ result.planId }}</p>
+  <ul>
+    <li *ngFor="let t of result.tasks; trackBy: trackTask">
+      {{ t.taskId }} | R: {{ t.resourceId }} | S: {{ t.staffId }} | {{ t.startTime }} → {{ t.endTime }} | {{ t.description }}
+    </li>
+  </ul>
+</div>
