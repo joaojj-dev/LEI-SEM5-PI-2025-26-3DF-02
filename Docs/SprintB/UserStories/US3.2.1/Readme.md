@@ -10,7 +10,8 @@ US 3.2.1 - As a (Non-Authenticated) System User, I want to authenticate using th
 
 **From the specifications document:**
 
-* 
+* "User authentication relies on an external Identity and Access Management (IAM) provider (e.g., Google, Microsoft, Facebook), ensuring secure and centralized user verification."
+* "The system must not manage user authentication internally, as user authorization is handled separately according to their profile and assigned permissions."
 
 **From the client clarifications:**
 
