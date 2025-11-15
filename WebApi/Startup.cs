@@ -31,7 +31,8 @@ namespace WebApi
 
 			services.AddDbContext<AbsanteeContext>(options =>
 			{
-				options.UseSqlite(Configuration.GetConnectionString("AbsanteeDatabase"));
+				options.UseNpgsql(Configuration.GetConnectionString("DefaultConnection"));
+
 			});
 
 

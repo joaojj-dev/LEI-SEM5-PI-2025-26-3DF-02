@@ -1,0 +1,76 @@
+﻿name: Build, Push and Deploy
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.vars.outputs.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push backend
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          file: WebApi/Dockerfile
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USER }}/absantee-backend:${{ github.sha }}
+
+      - name: Build and push planning api
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          file: Planning.WebApi/Dockerfile
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USER }}/absantee-planning-api:${{ github.sha }}
+
+      - name: Build and push frontend
+        uses: docker/build-push-action@v4
+        with:
+          context: Absantee.Frontend
+          file: Absantee.Frontend/Dockerfile
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USER }}/absantee-frontend:${{ github.sha }}
+
+      - name: Set output SHA
+        id: vars
+        run: echo "::set-output name=sha::${GITHUB_SHA}"
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to server via SSH
+        uses: appleboy/ssh-action@v0.1.9
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            cd /srv/absantee
+            export DOCKERHUB_USER=${{ secrets.DOCKERHUB_USER }}
+            export BACKEND_TAG=${{ needs.build-and-push.outputs.sha }}
+            export PLANNING_TAG=${{ needs.build-and-push.outputs.sha }}
+            export FRONTEND_TAG=${{ needs.build-and-push.outputs.sha }}
+            docker-compose pull
+            docker-compose up -d
+            # Execute database migrations once
+            docker-compose run --rm backend dotnet ef database update -p DataModel/DataModel.csproj -s WebApi/WebApi.csproj
+

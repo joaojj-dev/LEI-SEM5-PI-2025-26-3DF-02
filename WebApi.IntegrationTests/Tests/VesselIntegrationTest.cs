@@ -1,4 +1,4 @@
-﻿// csharp
+﻿﻿// csharp
 using System.Net;
 using System.Net.Http.Json;
 using Application.DTO.Vessel;
@@ -25,7 +25,7 @@ namespace WebApi.IntegrationTests.Tests
         [Fact]
         public async Task GetAll_WhenCalled_ShouldReturnOkAndJson()
         {
-            var response = await _client.GetAsync("/api/vessel");
+            var response = await _client.GetAsync("/api/vessels");
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             response.Content.Headers.ContentType!.ToString()
@@ -45,13 +45,13 @@ namespace WebApi.IntegrationTests.Tests
 
             // Arrange: criar Vessel
             var createDto = new CreateVesselDto("1234567", "Vessel-GetById", "VT-ForGetById", "Operator A");
-            var postResp = await _client.PostAsJsonAsync("/api/vessel", createDto);
+            var postResp = await _client.PostAsJsonAsync("/api/vessels", createDto);
             postResp.EnsureSuccessStatusCode();
             var created = await postResp.Content.ReadFromJsonAsync<VesselDto>();
             created.Should().NotBeNull();
 
             // Act
-            var getResp = await _client.GetAsync($"/api/vessel/{created!.Id}");
+            var getResp = await _client.GetAsync($"/api/vessels/{created!.Id}");
 
             // Assert
             getResp.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -63,7 +63,7 @@ namespace WebApi.IntegrationTests.Tests
         [Fact]
         public async Task GetById_NonExisting_ShouldReturnNotFound()
         {
-            var response = await _client.GetAsync($"/api/vessel/999999");
+            var response = await _client.GetAsync($"/api/vessels/999999");
             response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         }
 
@@ -80,12 +80,12 @@ namespace WebApi.IntegrationTests.Tests
 
             // Create first vessel
             var dto1 = new CreateVesselDto("1234567", "Vessel-Dup", "VT-DupTest", "Operator X");
-            var first = await _client.PostAsJsonAsync("/api/vessel", dto1);
+            var first = await _client.PostAsJsonAsync("/api/vessels", dto1);
             first.EnsureSuccessStatusCode();
 
             // Create second with same name
             var dto2 = new CreateVesselDto("1234567", "Vessel-Dup", "VT-DupTest", "Operator Y");
-            var second = await _client.PostAsJsonAsync("/api/vessel", dto2);
+            var second = await _client.PostAsJsonAsync("/api/vessels", dto2);
             var body = await second.Content.ReadAsStringAsync();
 
             second.StatusCode.Should().Be(HttpStatusCode.BadRequest, because: body);
@@ -96,7 +96,7 @@ namespace WebApi.IntegrationTests.Tests
         public async Task Create_MissingVesselType_ShouldReturnBadRequest()
         {
             var dto = new CreateVesselDto("1234567", "Vessel-NoType", "NonExistentType", "Operator Z");
-            var response = await _client.PostAsJsonAsync("/api/vessel", dto);
+            var response = await _client.PostAsJsonAsync("/api/vessels", dto);
             var body = await response.Content.ReadAsStringAsync();
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest, because: body);
@@ -107,7 +107,7 @@ namespace WebApi.IntegrationTests.Tests
         public async Task Update_NonExisting_ShouldReturnBadRequest()
         {
             var updateDto = new UpdateVesselDto("Name-DoesntMatter", "SomeType", "Op");
-            var resp = await _client.PutAsJsonAsync("/api/vessel/99999", updateDto);
+            var resp = await _client.PutAsJsonAsync("/api/vessels/99999", updateDto);
             var body = await resp.Content.ReadAsStringAsync();
 
             resp.StatusCode.Should().Be(HttpStatusCode.BadRequest, because: body);
@@ -126,14 +126,14 @@ namespace WebApi.IntegrationTests.Tests
             vtResp.EnsureSuccessStatusCode();
 
             var createDto = new CreateVesselDto("1234567", "Vessel-ToUpdateInvalid", "VT-ForUpdateInvalid", "Operator U");
-            var postResp = await _client.PostAsJsonAsync("/api/vessel", createDto);
+            var postResp = await _client.PostAsJsonAsync("/api/vessels", createDto);
             postResp.EnsureSuccessStatusCode();
             var created = await postResp.Content.ReadFromJsonAsync<VesselDto>();
             created.Should().NotBeNull();
 
             // Attempt update with non-existing type
             var updateDto = new UpdateVesselDto("Vessel-NewName", "Type-DoesNotExist", "Operator New");
-            var putResp = await _client.PutAsJsonAsync($"/api/vessel/{created!.Id}", updateDto);
+            var putResp = await _client.PutAsJsonAsync($"/api/vessels/{created!.Id}", updateDto);
             var body = await putResp.Content.ReadAsStringAsync();
 
             putResp.StatusCode.Should().Be(HttpStatusCode.BadRequest, because: body);

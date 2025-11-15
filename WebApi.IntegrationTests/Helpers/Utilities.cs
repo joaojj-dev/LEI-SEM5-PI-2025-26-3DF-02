@@ -5,6 +5,8 @@ using Domain.Model;
 using Domain.Model.Dock;
 using Domain.Model.Organization;
 using DataModel.Model.Representative;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace WebApi.IntegrationTests.Helpers;
 
@@ -69,11 +71,67 @@ public static class Utilities
     
     public static void ReinitializeDbForTests(AbsanteeContext db)
     {
-        db.Database.EnsureDeleted();
+        // For SQLite in-memory databases used in tests, we need to fully recreate
+        // the schema to reset autoincrement sequences. Simply deleting rows leaves
+        // the sqlite_sequence table with old values, causing UNIQUE constraint failures.
+        
+        // Detach all tracked entities to avoid conflicts
+        db.ChangeTracker.Clear();
+        
+        try
+        {
+            // Delete the database completely (this works for in-memory and file-based SQLite)
+            db.Database.EnsureDeleted();
+        }
+        catch (Exception)
+        {
+            // If EnsureDeleted fails (rare for in-memory SQLite, but possible for file-based),
+            // manually clear all tables and reset sequences
+            try
+            {
+                // Get all table names from the model
+                var entityTypes = db.Model.GetEntityTypes()
+                    .Select(t => t.GetTableName())
+                    .Where(n => !string.IsNullOrEmpty(n))
+                    .Distinct()
+                    .ToList();
+
+                // Delete data from all tables
+                foreach (var table in entityTypes)
+                {
+                    try
+                    {
+                        db.Database.ExecuteSqlRaw($"DELETE FROM \"{table}\";");
+                    }
+                    catch
+                    {
+                        // Ignore errors for individual tables
+                    }
+                }
+                
+                // Reset SQLite autoincrement sequences for all tables
+                try
+                {
+                    db.Database.ExecuteSqlRaw("DELETE FROM sqlite_sequence;");
+                }
+                catch
+                {
+                    // Ignore if sqlite_sequence doesn't exist or can't be cleared
+                }
+            }
+            catch
+            {
+                // If manual cleanup fails, we'll try EnsureCreated anyway
+            }
+        }
+
+        // Recreate the database schema
         db.Database.EnsureCreated();
+        
+        // Seed the test data
         InitializeDbForTests(db);
     }
-    
+
 
     public static List<ColaboratorDataModel> GetSeedingColaboratorsDataModel()
     {
@@ -91,7 +149,6 @@ public static class Utilities
         {
             new DockDataModel
             {
-                Id = 1,
                 Name = "Dock 1",
                 Location = "Zone A",
                 Length = 200.0,
@@ -103,7 +160,6 @@ public static class Utilities
             },
             new DockDataModel
             {
-                Id = 2,
                 Name = "Dock 2",
                 Location = "Zone B",
                 Length = 250.0,
@@ -115,7 +171,6 @@ public static class Utilities
             },
             new DockDataModel
             {
-                Id = 3,
                 Name = "Dock 3",
                 Location = "Zone C",
                 Length = 180.0,
@@ -134,7 +189,6 @@ public static class Utilities
         {
             new VesselTypeDataModel
             {
-                Id = 1,
                 Name = "Container Ship",
                 Description = "Test container vessel type",
                 Capacity = 50000,
@@ -156,7 +210,6 @@ public static class Utilities
         {
             new VesselDataModel
             {
-                Id = 1,
                 Name = "Test Vessel",
                 ImoNumber = "9074729",
                 VesselTypeId = 1,
@@ -167,26 +220,28 @@ public static class Utilities
 
     public static List<OrganizationDataModel> GetSeedingOrganizationsDataModel()
     {
+        // Generate unique TaxNumber to avoid UNIQUE constraint failures
+        // when tests run in parallel or ReinitializeDbForTests is called multiple times
+        var uniqueSuffix = DateTime.UtcNow.Ticks % 1000000000; // Last 9 digits of ticks
+        var taxNumber = $"{uniqueSuffix:D9}"; // Pad to 9 digits
+        
         return new List<OrganizationDataModel>()
         {
             new OrganizationDataModel
             {
-                Id = 1,
                 LegalName = new LegalName("Test Organization"),
                 AlternateName = new AlternateName("Test Org"),
-                TaxNumber = new TaxNumber("123456789"),
+                TaxNumber = new TaxNumber(taxNumber),
                 IdSao = new IdSAO("SAO123"),
                 Representatives = new List<RepresentativeDataModel>
                 {
                     new RepresentativeDataModel
                     {
-                        Id = 1,
                         Name = "Test Representative",
                         CitizenId = "987654321",
                         Nationality = "Portuguese",
                         Email = "test@representative.com",
                         Phone = "912345679",
-                        OrganizationId = 1,
                         IsActive = true
                     }
                 },

@@ -178,7 +178,7 @@ namespace WebApi.IntegrationTests.Tests
                     { "Dock 1", 100.0 },
                     { "Dock 2", 150.0 }
                 },
-                complementaryInfo = ""
+                complementaryInfo = "Initial setup"
             };
 
             var response = await PostStorageAreaAsync(dto);

@@ -23,9 +23,22 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 
-builder.Services.AddDbContext<AbsanteeContext>(opt =>
-    opt.UseSqlite(builder.Configuration.GetConnectionString("AbsanteeDatabase"))
-);
+// Configure DbContext depending on environment
+if (string.Equals(builder.Environment.EnvironmentName, "Testing", StringComparison.OrdinalIgnoreCase))
+{
+    // During integration tests we replace the provider in the test factory, but
+    // make the default here to an in-memory SQLite in case the tests rely on it.
+    builder.Services.AddDbContext<AbsanteeContext>(opt =>
+    {
+        opt.UseSqlite("DataSource=:memory:");
+    });
+}
+else
+{
+    builder.Services.AddDbContext<AbsanteeContext>(opt =>
+        opt.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
+    );
+}
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -33,21 +46,19 @@ builder.Services.AddSwaggerGen();
 // ===============================
 // 🔹 Authentication (Keycloak Integration)
 // ===============================
+var keycloakAuthority = builder.Configuration["Keycloak:Authority"]
+                        ?? builder.Configuration["KEYCLOAK_AUTHORITY"]
+                        ?? "http://localhost:8080/realms/absantee";
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.Authority = "http://localhost:8080/realms/absantee";
+        options.Authority = keycloakAuthority;
         options.RequireHttpsMetadata = false;
         // Valide explicitamente a audience/cliente configurado no Keycloak
         options.TokenValidationParameters = new TokenValidationParameters
         {
-            // NOTE: Keycloak may issue tokens with different aud/azp shapes depending on client settings.
-            // Temporarily disable audience validation so frontend tokens issued to other clients are accepted by the API.
-            // If you prefer strict validation, set this to true and ensure ValidAudiences matches the token's aud/azp
             ValidateAudience = false,
-            //Accept tokens that target either the backend API client or the frontend client
-            //ValidAudiences = new[] { "absantee-backend", "absantee-frontend" },
-            // In development we allow issuer validation to be disabled to accommodate docker/network hostnames
             ValidateIssuer = !builder.Environment.IsDevelopment(),
             NameClaimType = "preferred_username",
             RoleClaimType = ClaimTypes.Role
@@ -137,11 +148,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 // ===============================
 // 🔹 CORS
 // ===============================
+var allowedOrigins = builder.Configuration["CORS:AllowedOrigins"] ?? "http://localhost:4200";
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngularDevClient", policy =>
     {
-        policy.WithOrigins("http://localhost:4200")
+        policy.WithOrigins(allowedOrigins.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();
@@ -228,10 +240,17 @@ var app = builder.Build();
 // ===============================
 // 🔹 DB Migrations (optional in dev)
 // ===============================
-using (var scope = app.Services.CreateScope())
+if (!builder.Environment.IsEnvironment("Testing"))
 {
-    var db = scope.ServiceProvider.GetRequiredService<AbsanteeContext>();
-    db.Database.Migrate();
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<AbsanteeContext>();
+        db.Database.Migrate();
+    }
+}
+else
+{
+    // During tests we rely on the test factory or tests themselves to create the DB schema.
 }
 
 // ===============================

@@ -1,0 +1,6 @@
+﻿# Adicionar ao .gitignore
+.env
+.env.production
+nginx/ssl/*.pem
+nginx/ssl/*.key
+

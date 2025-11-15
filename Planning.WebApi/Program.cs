@@ -34,15 +34,21 @@ builder.Services.AddSwaggerGen(options =>
     }
 });
 
-// Configure HttpClients to consumir endpoints fixos
+// Read external API base URLs from configuration/environment with sensible defaults
+var staffApiBase = builder.Configuration["ExternalApis:StaffApi"] ??
+                   (builder.Environment.IsDevelopment() ? "http://localhost:5005/api/staff/" : "http://backend:80/api/staff/");
+var resourceApiBase = builder.Configuration["ExternalApis:ResourceApi"] ??
+                      (builder.Environment.IsDevelopment() ? "http://localhost:5005/api/physicalresource/" : "http://backend:80/api/physicalresource/");
+
+// Configure HttpClients to consume backend endpoints
 builder.Services.AddHttpClient<IStaffApiClient, StaffApiClient>(client =>
 {
-    client.BaseAddress = new Uri("http://localhost:5005/api/staff/");
+    client.BaseAddress = new Uri(staffApiBase);
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddHttpClient<IResourceApiClient, ResourceApiClient>(client =>
 {
-    client.BaseAddress = new Uri("http://localhost:5005/api/physicalresource/");
+    client.BaseAddress = new Uri(resourceApiBase);
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 

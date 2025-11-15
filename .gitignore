@@ -65,3 +65,17 @@ keycloak-data/
 *.db
 *.db-shm
 *.db-wal
+
+# Docker & Deployment
+.env
+.env.production
+.env.local
+docker-compose.override.yml
+nginx/ssl/*.pem
+nginx/ssl/*.key
+nginx/ssl/*.crt
+
+# SQLite databases (migrados para Postgres)
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

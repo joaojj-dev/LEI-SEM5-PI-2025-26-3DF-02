@@ -32,7 +32,7 @@ public class SomeIntegrationTests
 
     [Theory]
     [InlineData("/WeatherForecast")]
-    [InlineData("/api/colaborator")]
+    [InlineData("/api/collaborator")]
     public async Task Get_EndpointsReturnSuccessAndCorrectContentType(string url)
     {
         // Arrange
@@ -59,7 +59,7 @@ public class SomeIntegrationTests
         }
 
         // Act
-        var response = await _client.GetAsync("/api/colaborator");
+        var response = await _client.GetAsync("/api/collaborator");
 
         // Assert
         var responseBody = await response.Content.ReadAsStringAsync();
@@ -89,7 +89,7 @@ public class SomeIntegrationTests
         var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
         // Act
-        HttpResponseMessage response = await _client.PostAsync("/api/colaborator", content);
+        HttpResponseMessage response = await _client.PostAsync("/api/collaborator", content);
 
         // Assert
         var responseBody = await response.Content.ReadAsStringAsync();

@@ -1,4 +1,4 @@
-﻿using System;
+﻿﻿using System;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -9,12 +9,12 @@ using Xunit;
 
 namespace WebApi.IntegrationTests.Tests
 {
-    public class QualificationsIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
+    public class QualificationsIntegrationTests : IClassFixture<IntegrationTestsWebApplicationFactory<Program>>
     {
         private readonly HttpClient _client;
         private readonly JsonSerializerOptions _jsonOptions = new() { PropertyNameCaseInsensitive = true };
 
-        public QualificationsIntegrationTests(WebApplicationFactory<Program> factory)
+        public QualificationsIntegrationTests(IntegrationTestsWebApplicationFactory<Program> factory)
         {
             _client = factory.CreateClient();
         }

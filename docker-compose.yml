@@ -1,34 +1,77 @@
 ﻿version: '3.8'
 
 services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16
+    container_name: absantee-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-absantee_dev}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - absantee-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
   # Keycloak IAM Server
   keycloak:
     image: quay.io/keycloak/keycloak:26.0.0
     container_name: absantee-keycloak
     command: start-dev --import-realm
     environment:
-      # Admin credentials for Keycloak (loaded from .env file)
-      - KC_BOOTSTRAP_ADMIN_USERNAME=${KEYCLOAK_ADMIN}
-      - KC_BOOTSTRAP_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD}
-      # Database configuration (H2 for development)
-      - KC_DB=dev-file
-      - KC_HEALTH_ENABLED=true
-      - KC_METRICS_ENABLED=true
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_DB: dev-file
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+      KC_HOSTNAME_URL: ${KEYCLOAK_URL:-http://localhost:8080}
+      KC_HOSTNAME_ADMIN_URL: ${KEYCLOAK_ADMIN_URL:-http://localhost:8080}
     ports:
-      - "8080:8080"
+      - "${KEYCLOAK_PORT:-8080}:8080"
     volumes:
-      # Import realm configuration automatically on startup
       - ./keycloak-config/absantee-realm.json:/opt/keycloak/data/import/absantee-realm.json
-      # Persist Keycloak data between restarts
       - keycloak-data:/opt/keycloak/data
     networks:
       - absantee-network
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8080/health/ready || exit 1"]
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && echo -e 'GET /health/ready HTTP/1.1\\r\\nhost: 127.0.0.1:8080\\r\\nConnection: close\\r\\n\\r\\n' >&3 && cat <&3 | grep -q '200 OK'"]
       interval: 30s
       timeout: 10s
       retries: 5
       start_period: 60s
+    restart: unless-stopped
+
+  # Backend API (.NET)
+  backend:
+    build:
+      context: .
+      dockerfile: WebApi/Dockerfile
+    container_name: absantee-backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: http://+:80
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres};Database=${POSTGRES_DB:-absantee_dev}"
+      Keycloak__Authority: ${KEYCLOAK_AUTHORITY:-http://keycloak:8080/realms/absantee}
+      Keycloak__Audience: absantee-backend
+      Keycloak__RequireHttpsMetadata: "false"
+      CORS__AllowedOrigins: ${FRONTEND_URL:-http://localhost:4200}
+    ports:
+      - "${BACKEND_PORT:-5005}:80"
+    depends_on:
+      - postgres
+      - keycloak
+    networks:
+      - absantee-network
+    restart: unless-stopped
 
   # Planning API - Planning and Scheduling Module
   planning-api:
@@ -37,30 +80,42 @@ services:
       dockerfile: Planning.WebApi/Dockerfile
     container_name: absantee-planning-api
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=http://+:80
-      # Configure external API endpoints (adjust to match your WebAPI service)
-      - ExternalApis__StaffApi=http://webapi:80/api
-      - ExternalApis__ResourceApi=http://webapi:80/api
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: http://+:80
+      ExternalApis__StaffApi: http://backend:80/api
+      ExternalApis__ResourceApi: http://backend:80/api
     ports:
-      - "5003:80"
+      - "${PLANNING_PORT:-5003}:80"
+    depends_on:
+      - backend
     networks:
       - absantee-network
-    # Uncomment and adjust if you have a webapi service
-    # depends_on:
-    #   - webapi
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:80/api/planning/health || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
+    restart: unless-stopped
+
+  # Frontend (Angular)
+  frontend:
+    build:
+      context: ./Absantee.Frontend
+      dockerfile: Dockerfile
+      args:
+        API_URL: ${API_URL:-http://backend:80}
+        KEYCLOAK_URL: ${KEYCLOAK_URL:-http://keycloak:8080}
+        PLANNING_API_URL: ${PLANNING_API_URL:-http://planning-api:80}
+    container_name: absantee-frontend
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+    depends_on:
+      - backend
+      - keycloak
+    networks:
+      - absantee-network
+    restart: unless-stopped
 
 volumes:
+  postgres-data:
+    driver: local
   keycloak-data:
     driver: local
-  # postgres-data:
-  #   driver: local
 
 networks:
   absantee-network:

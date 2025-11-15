@@ -8,9 +8,8 @@ public class AbsanteeContextFactory : IDesignTimeDbContextFactory<AbsanteeContex
     public AbsanteeContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<AbsanteeContext>();
-        optionsBuilder.UseSqlite("Data Source=AbsanteeDB.sqlite");
+        optionsBuilder.UseNpgsql("Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=absantee_dev");
 
         return new AbsanteeContext(optionsBuilder.Options);
     }
 }
-

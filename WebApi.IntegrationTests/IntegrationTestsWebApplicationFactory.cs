@@ -23,8 +23,16 @@ public class IntegrationTestsWebApplicationFactory<Program>
     {
 
         // based on https://stackoverflow.com/questions/72679169/override-host-configuration-in-integration-testing-using-asp-net-core-6-minimal
+        // Create a temporary file-based SQLite DB so that multiple connections
+        // (the test host and the test client) can access the same schema.
+        var tempDbPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"absantee_integration_{System.Guid.NewGuid():N}.db");
+
         var configurationValues = new Dictionary<string, string>
         {
+            // Ensure the application runs under the Testing environment during integration tests
+            { "ASPNETCORE_ENVIRONMENT", "Testing" },
+            // Point default connection to the temporary sqlite file
+            { "ConnectionStrings:DefaultConnection", $"DataSource={tempDbPath}" }
         };
 
         var configuration = new ConfigurationBuilder()
@@ -57,10 +65,12 @@ public class IntegrationTestsWebApplicationFactory<Program>
 
             services.Remove(dbConnectionDescriptor);
 
-            // Create open SqliteConnection so EF won't automatically close it.
+            // Create open SqliteConnection pointing to the temp file so EF will
+            // use the same DB across connections.
             services.AddSingleton<DbConnection>(container =>
             {
-                var connection = new SqliteConnection("DataSource=:memory:");
+                var cs = $"Data Source={tempDbPath}";
+                var connection = new SqliteConnection(cs);
                 connection.Open();
 
                 return connection;
@@ -71,8 +81,19 @@ public class IntegrationTestsWebApplicationFactory<Program>
                 var connection = container.GetRequiredService<DbConnection>();
                 options.UseSqlite(connection);
             });
+
+            // Build a temporary provider to create the database schema right away
+            var sp = services.BuildServiceProvider();
+            using (var scope = sp.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<AbsanteeContext>();
+                // Ensure database schema is created for the sqlite connection
+                db.Database.EnsureCreated();
+            }
         });
 
-        builder.UseEnvironment("Development");
+        // Use a dedicated environment name for integration tests so Program can
+        // detect it and configure a test-friendly DB provider if needed.
+        builder.UseEnvironment("Testing");
     }
 }
