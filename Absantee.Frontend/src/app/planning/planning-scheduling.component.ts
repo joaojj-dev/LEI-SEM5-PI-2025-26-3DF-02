@@ -14,91 +14,92 @@ import { ScheduledTask } from '../models/scheduled-task';
 })
 export class PlanningSchedulingComponent implements OnInit {
   form!: FormGroup;
+  vessels: any[] = [];
+  docks: any[] = [];
+  storageAreas: any[] = [];
   loading = false;
   error: string | null = null;
-  result: PlanningResponse | null = null;
+  result: any = null;
 
   constructor(private fb: FormBuilder, private planningService: PlanningService) {}
 
   ngOnInit(): void {
     this.form = this.fb.group({
-      startDate: ['', Validators.required],
-      startTime: ['', Validators.required],
-      endDate: ['', Validators.required],
-      endTime: ['', Validators.required],
-      resourceIds: [''],
-      staffIds: [''],
-      constraints: this.fb.array([])
+      targetDate: ['', Validators.required],
+      vesselArrivals: this.fb.array([])
     });
+
+    this.loadData();
   }
 
-  get constraints(): FormArray {
-    return this.form.get('constraints') as FormArray;
+  get vesselArrivals(): FormArray {
+    return this.form.get('vesselArrivals') as FormArray;
   }
 
-  getConstraintGroup(index: number): FormGroup {
-    return this.constraints.at(index) as FormGroup;
+  getVesselArrivalGroup(index: number): FormGroup {
+    return this.vesselArrivals.at(index) as FormGroup;
   }
 
-  addConstraint(): void {
-    this.constraints.push(this.fb.group({ key: [''], value: [''] }));
+  addVesselArrival(): void {
+    this.vesselArrivals.push(this.fb.group({
+      vesselId: ['', Validators.required],
+      arrivalTime: ['', Validators.required],
+      desiredDepartureTime: ['', Validators.required]
+    }));
   }
 
-  removeConstraint(i: number): void {
-    this.constraints.removeAt(i);
+  removeVesselArrival(i: number): void {
+    this.vesselArrivals.removeAt(i);
   }
 
-  private parseCsv(v: string | null | undefined): string[] {
-    return (v ?? '').split(',').map(s => s.trim()).filter(Boolean);
+  loadData(): void {
+    this.planningService.getVessels().subscribe(v => this.vessels = v);
+    this.planningService.getDocks().subscribe(d => this.docks = d);
+    this.planningService.getStorageAreas().subscribe(s => this.storageAreas = s);
   }
 
   submit(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
+    if (this.form.invalid) return;
+
     this.loading = true;
     this.error = null;
-    this.result = null;
 
-    const val = this.form.value;
-
-    // força janela diária (mesmo dia)
-    const startDateTime = `${val.startDate}T${val.startTime}:00.000Z`;
-    const endDateTime   = `${val.startDate}T${val.endTime}:00.000Z`; // <- usa a MESMA data do início
-
-    const resourceIds = this.parseCsv(val.resourceIds);
-    const staffIds = this.parseCsv(val.staffIds);
-
-    const constraintsObj = (val.constraints || []).reduce((acc: Record<string, any>, c: any) => {
-      const k = (c?.key ?? '').trim();
-      if (k) acc[k] = c?.value;
-      return acc;
-    }, {});
+    const targetDate = new Date(this.form.value.targetDate);
+    const startDate = new Date(Date.UTC(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), 0, 0, 0));
+    const endDate = new Date(Date.UTC(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), 23, 59, 59));
 
     const req = {
-      startDate: startDateTime,
-      endDate: endDateTime,
-      resourceIds,
-      staffIds,
-      constraints: constraintsObj
+      startDate: startDate.toISOString(),
+      endDate: endDate.toISOString(),
+      vesselArrivals: this.form.value.vesselArrivals.map((v: any) => ({
+        vesselId: v.vesselId,
+        arrivalTime: new Date(v.arrivalTime).toISOString(),
+        desiredDepartureTime: new Date(v.desiredDepartureTime).toISOString(),
+        operations: [{ operationType: 'Unloading', estimatedDuration: 120, storageAreaId: this.storageAreas[0]?.id || 1 }]
+      })),
+      dockIds: this.docks.map(d => d.id),
+      craneIds: ['crane1', 'crane2'],
+      storageAreaIds: this.storageAreas.map(s => s.id),
+      staffIds: ['staff1', 'staff2']
     };
 
-    console.log('Sending request:', req);
     this.planningService.computeSchedule(req).subscribe({
       next: (res) => {
         this.result = res;
         this.loading = false;
-        console.log('Response:', res);
       },
       error: (err) => {
-        this.error = err?.message ?? 'Erro ao calcular planeamento';
+        this.error = err.message;
         this.loading = false;
       }
     });
   }
 
-  trackTask(index: number, task: ScheduledTask): string {
-    return task.taskId;
+  getVesselName(id: number): string {
+    return this.vessels.find(v => v.id === id)?.name || `Vessel ${id}`;
+  }
+
+  trackTask(index: number): number {
+    return index;
   }
 }

@@ -1,4 +1,4 @@
 export const environment = {
   production: false,
-  planningApiBaseUrl: 'http://localhost'
+  planningApiBaseUrl: 'http://localhost:5005'
 };
