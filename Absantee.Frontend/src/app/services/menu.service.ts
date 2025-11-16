@@ -79,6 +79,12 @@ export class MenuService {
           route: '/planning',
           requiredRole: 'Admin'
         },
+        {
+          label: 'View Port in 3D',
+          route: '/port-3d-view',
+          requiredRole: 'Admin',
+        }
+
       ]
     },
   ];
