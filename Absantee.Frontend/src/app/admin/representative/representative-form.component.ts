@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -15,6 +15,9 @@ export class RepresentativeFormComponent implements OnInit {
   form: FormGroup;
 
   id: string | null = null;
+  @Input() idOverride?: string | null;
+  @Input() initialModel?: any;
+  @Output() saved = new EventEmitter<void>();
   loading = false;
   formError: string | null = null;
   isEditing = false;
@@ -27,18 +30,29 @@ export class RepresentativeFormComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.id = this.route.snapshot.paramMap.get('id');
-    // Initialize form after FormBuilder is available
+    if (this.idOverride != null) {
+      this.id = this.idOverride;
+    } else {
+      this.id = this.route.snapshot.paramMap.get('id');
+    }
+
     this.form = this.fb.group({
       name: ['', Validators.required],
-      citizenId: [''],
-      nationality: [''],
-      email: ['', [Validators.email]],
-      phone: [''],
+      citizenId: ['', Validators.required],
+      nationality: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+      phone: ['', Validators.required],
       organizationId: [null, Validators.required],
       isActive: [true]
     });
+
     this.isEditing = !!this.id;
+
+    if (this.initialModel) {
+      this.form.patchValue(this.initialModel as any);
+      return;
+    }
+
     if (this.id) {
       this.loading = true;
       this.svc.get(Number(this.id)).subscribe(r => {
@@ -74,7 +88,14 @@ export class RepresentativeFormComponent implements OnInit {
     if (this.id) {
       this.svc.update(Number(this.id), dto).subscribe(() => { this.loading = false; this.router.navigate(['/admin/representatives']); }, err => { this.loading = false; this.formError = 'Update failed'; console.error(err); });
     } else {
-      this.svc.create(dto).subscribe(() => { this.loading = false; this.router.navigate(['/admin/representatives']); }, err => { this.loading = false; this.formError = 'Create failed'; console.error(err); });
+      this.svc.create(dto).subscribe(() => {
+        this.loading = false;
+        if (this.saved.observers && this.saved.observers.length) {
+          this.saved.emit();
+        } else {
+          this.router.navigate(['/admin/representatives']);
+        }
+      }, err => { this.loading = false; this.formError = 'Create failed'; console.error(err); });
     }
   }
 

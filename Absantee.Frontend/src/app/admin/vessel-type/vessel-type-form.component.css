@@ -39,16 +39,17 @@ label {
   display: block;
   margin-top: 0.5rem;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.8rem;
 }
 
 input,
 textarea {
   width: 100%;
-  padding: 0.5rem;
+  padding: 0.4rem 0.5rem;
   border-radius: 6px;
   border: 1px solid #cbd5e0;
   box-sizing: border-box;
+  font-size: 0.8rem;
 }
 
 textarea {

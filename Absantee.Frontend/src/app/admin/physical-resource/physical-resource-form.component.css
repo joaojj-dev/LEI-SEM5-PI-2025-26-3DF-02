@@ -35,15 +35,15 @@
 
 .col label {
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   color: #4a5568;
 }
 
 input {
-  padding: 0.5rem;
+  padding: 0.4rem 0.5rem;
   border-radius: 6px;
   border: 1px solid #cbd5e0;
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   transition: border-color 0.2s;
 }
 

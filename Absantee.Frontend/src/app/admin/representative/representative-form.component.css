@@ -29,23 +29,38 @@
   gap: 0.75rem;
 }
 
+/* Field wrapper for consistent spacing */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* Messages section */
+.messages {
+  margin-top: 0.5rem;
+}
+
 .rep-form label {
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.8rem;
   color: #2d3748;
   margin-top: 0.25rem;
+  display: block;
+  margin-bottom: 0.25rem;
 }
 
 .rep-form input,
 .rep-form textarea,
 .rep-form select {
   width: 100%;
-  padding: 0.625rem 0.75rem;
+  padding: 0.4rem 0.5rem;
   border: 1px solid #cbd5e0;
   border-radius: 8px;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
   background: #fff;
+  font-size: 0.8rem;
 }
 
 .rep-form input:focus,
@@ -63,36 +78,57 @@
 }
 
 /* Actions */
-.form-actions {
+.actions {
   display: flex;
   gap: 0.5rem;
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
 }
 
-.form-actions button {
-  padding: 0.6rem 0.9rem;
-  border-radius: 8px;
+.actions button {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
   border: none;
   cursor: pointer;
   font-weight: 600;
+  font-size: 0.9rem;
 }
 
-.form-actions button[type="submit"] {
-  background: #2b6cb0;
-  color: #fff;
+/* Legacy support for form-actions class */
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
 }
 
-.form-actions button[type="submit"]:hover {
-  background: #2c5282;
+.form-actions button {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
 }
 
-.form-actions button[type="button"] {
-  background: #edf2f7;
-  color: #2d3748;
+/* Specific button styles for consistent branding (green Save, red Cancel) */
+.btn-save {
+  background: #16a34a !important;
+  color: #fff !important;
+}
+.btn-save:hover:not([disabled]) {
+  background: #15803d !important;
 }
 
-.form-actions button[type="button"]:hover {
-  background: #e2e8f0;
+.btn-cancel {
+  background: #dc2626 !important;
+  color: #fff !important;
+}
+.btn-cancel:hover {
+  background: #b91c1c !important;
+}
+
+.btn-save[disabled], .btn-cancel[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 button[disabled] {
@@ -131,4 +167,3 @@ button[disabled] {
     width: 100%;
   }
 }
-
