@@ -78,6 +78,27 @@ button {
   font-weight: 600;
 }
 
+/* specific button styles for Save (green) and Cancel (red) */
+.btn-save {
+  background: #16a34a;
+}
+.btn-save:hover:not([disabled]) {
+  background: #15803d;
+}
+
+.btn-cancel {
+  background: #dc2626;
+}
+.btn-cancel:hover {
+  background: #b91c1c;
+}
+
+/* ensure disabled buttons keep readable background */
+.btn-save[disabled], .btn-cancel[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 button[disabled] {
   opacity: 0.5;
   cursor: not-allowed;

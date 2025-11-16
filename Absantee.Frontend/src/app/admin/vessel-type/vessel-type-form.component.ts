@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators, FormGroup } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -15,6 +15,9 @@ export class VesselTypeFormComponent implements OnInit {
   form: FormGroup;
 
   id: string | null = null;
+  @Input() idOverride?: string | null;
+  @Input() initialModel?: any;
+  @Output() saved = new EventEmitter<void>();
   loading = false;
   formError: string | null = null;
   successMessage: string | null = null;
@@ -30,7 +33,7 @@ export class VesselTypeFormComponent implements OnInit {
     // Initialize form here so FormBuilder is available
     this.form = this.fb.group({
       name: ['', Validators.required],
-      description: [''],
+      description: ['', Validators.required],
       capacity: [null, [Validators.required, Validators.min(0), Validators.pattern('^[0-9]+$')]],
       maxNumberOfRows: [null, [Validators.required, Validators.min(0), Validators.pattern('^[0-9]+$')]],
       maxNumberOfBays: [null, [Validators.required, Validators.min(0), Validators.pattern('^[0-9]+$')]],
@@ -42,12 +45,21 @@ export class VesselTypeFormComponent implements OnInit {
       maxTEUCapacity: [null, [Validators.required, Validators.min(0), Validators.pattern('^[0-9]+$')]]
     });
 
-    this.id = this.route.snapshot.paramMap.get('id');
+    if (this.idOverride != null) {
+      this.id = this.idOverride;
+    } else {
+      this.id = this.route.snapshot.paramMap.get('id');
+    }
+
+    if (this.initialModel) {
+      this.form.patchValue(this.initialModel as any);
+      return;
+    }
+
     if (this.id) {
       const numericId = Number(this.id);
       this.loading = true;
       this.svc.get(String(numericId)).subscribe(v => {
-        // Map model values to form controls (camelCase model already)
         this.form.patchValue({
           name: v.name,
           description: v.description,
@@ -75,7 +87,7 @@ export class VesselTypeFormComponent implements OnInit {
       return;
     }
     const raw = this.form.value;
-    // Map form values to backend DTO (exclude id)
+    // Map form values to backend DTO
     const dto: any = {
       Name: raw.name,
       Description: raw.description,
@@ -95,19 +107,35 @@ export class VesselTypeFormComponent implements OnInit {
       this.svc.update(numericId, dto).subscribe(() => {
         this.loading = false;
         this.successMessage = 'Vessel type updated successfully.';
-        // navigate back after short pause
-        setTimeout(() => this.router.navigate(['/admin/vessel-types']), 700);
+        setTimeout(() => {
+          if (this.saved.observers && this.saved.observers.length) {
+            this.saved.emit();
+          } else {
+            this.router.navigate(['/admin/vessel-types']);
+          }
+        }, 700);
       });
     } else {
       this.svc.create(dto).subscribe(() => {
         this.loading = false;
         this.successMessage = 'Vessel type created successfully.';
-        setTimeout(() => this.router.navigate(['/admin/vessel-types']), 700);
+        // If embedded, notify parent; otherwise navigate as before
+        setTimeout(() => {
+          if (this.saved.observers && this.saved.observers.length) {
+            this.saved.emit();
+          } else {
+            this.router.navigate(['/admin/vessel-types']);
+          }
+        }, 700);
       });
     }
   }
 
   cancel(): void {
-    this.router.navigate(['/admin/vessel-types']);
+    if (this.saved.observers && this.saved.observers.length) {
+      this.saved.emit();
+    } else {
+      this.router.navigate(['/admin/vessel-types']);
+    }
   }
 }

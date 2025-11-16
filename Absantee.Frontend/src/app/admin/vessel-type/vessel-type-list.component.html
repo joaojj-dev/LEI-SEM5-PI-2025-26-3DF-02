@@ -85,8 +85,8 @@
             <td>
               <button *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">Edit</button>
               <span *ngIf="editingModel && editingModel.id === it.id">
-                <button (click)="$event.stopPropagation(); applyUpdate()">Save</button>
-                <button (click)="$event.stopPropagation(); cancelEdit()">Cancel</button>
+                <button class="btn-save" (click)="$event.stopPropagation(); applyUpdate()">Save</button>
+                <button class="btn-cancel" (click)="$event.stopPropagation(); cancelEdit()">Cancel</button>
               </span>
             </td>
           </tr>
@@ -103,50 +103,8 @@
     </div>
   </div>
 
-  <!-- Inline create side panel (mirrors representative) -->
+  <!-- Inline create side panel -->
   <aside *ngIf="showCreatePanel" class="vessel-type-side-panel">
-    <h3>Create Vessel Type</h3>
-    <form (ngSubmit)="create()" class="create-form">
-      <label>Name*</label>
-      <input [(ngModel)]="createModel.name" name="name" required />
-
-      <label>Description</label>
-      <input [(ngModel)]="createModel.description" name="description" />
-
-      <label>Capacity*</label>
-      <input type="number" [(ngModel)]="createModel.capacity" name="capacity" required />
-
-      <label>Max Number Of Rows</label>
-      <input type="number" [(ngModel)]="createModel.maxNumberOfRows" name="maxNumberOfRows" />
-
-      <label>Max Number Of Bays</label>
-      <input type="number" [(ngModel)]="createModel.maxNumberOfBays" name="maxNumberOfBays" />
-
-      <label>Max Number Of Tiers</label>
-      <input type="number" [(ngModel)]="createModel.maxNumberOfTiers" name="maxNumberOfTiers" />
-
-      <label>Size</label>
-      <input type="number" step="0.01" [(ngModel)]="createModel.size" name="size" />
-
-      <label>Min Dock Length</label>
-      <input type="number" step="0.01" [(ngModel)]="createModel.minDockLength" name="minDockLength" />
-
-      <label>Max STS Number</label>
-      <input type="number" [(ngModel)]="createModel.maxSTSNumber" name="maxSTSNumber" />
-
-      <label>Volume Of Containers</label>
-      <input type="number" step="0.01" [(ngModel)]="createModel.volumeOfContainers" name="volumeOfContainers" />
-
-      <label>Max TEU Capacity</label>
-      <input type="number" [(ngModel)]="createModel.maxTEUCapacity" name="maxTEUCapacity" />
-
-      <div class="form-actions">
-        <button type="submit" [disabled]="createLoading">Create</button>
-        <button type="button" (click)="createModel = { name: '', description: '', capacity: undefined, maxNumberOfRows: undefined, maxNumberOfBays: undefined, maxNumberOfTiers: undefined, size: undefined, minDockLength: undefined, maxSTSNumber: undefined, volumeOfContainers: undefined, maxTEUCapacity: undefined }">Clear</button>
-      </div>
-
-      <div *ngIf="createError" class="error">{{createError}}</div>
-      <div *ngIf="createSuccess" class="success">{{createSuccess}}</div>
-    </form>
+    <app-vessel-type-form (saved)="onCreateSaved()"></app-vessel-type-form>
   </aside>
 </div>
