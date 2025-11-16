@@ -15,7 +15,7 @@ export const roleGuard = (allowedRoles: string[]): CanActivateFn => {
     const userRole = authzService.getUserRole();
 
     if (!userRole) {
-      console.warn('🚫 No user role found - access denied to:', state.url);
+      console.warn('No user role found - access denied to:', state.url);
       router.navigate(['/access-denied'], {
         queryParams: { attemptedUrl: state.url }
       });
@@ -23,7 +23,7 @@ export const roleGuard = (allowedRoles: string[]): CanActivateFn => {
     }
 
     if (!userRole.isActive) {
-      console.warn('🚫 User role is inactive - access denied to:', state.url);
+      console.warn('User role is inactive - access denied to:', state.url);
       router.navigate(['/access-denied'], {
         queryParams: { attemptedUrl: state.url, reason: 'inactive' }
       });
@@ -31,10 +31,10 @@ export const roleGuard = (allowedRoles: string[]): CanActivateFn => {
     }
 
     if (allowedRoles.includes(userRole.role)) {
-      console.log('✅ Access granted to:', state.url, '- User role:', userRole.role);
+      console.log('Access granted to:', state.url, '- User role:', userRole.role);
       return true;
     } else {
-      console.warn(`🚫 User role '${userRole.role}' not allowed for: ${state.url} - Required roles:`, allowedRoles);
+      console.warn(`User role '${userRole.role}' not allowed for: ${state.url} - Required roles:`, allowedRoles);
       router.navigate(['/access-denied'], {
         queryParams: {
           attemptedUrl: state.url,
