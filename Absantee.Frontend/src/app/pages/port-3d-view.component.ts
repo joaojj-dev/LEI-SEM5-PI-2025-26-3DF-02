@@ -5,6 +5,7 @@ import { Dock } from '../three-objects/dock';
 import { storageArea } from '../three-objects/storageArea';
 import { AmbientLight } from '../three-objects/ambientLight';
 import { PortLayoutService } from '../services/port-layout.service';
+import { Floor } from '../three-objects/floor';
 import * as THREE from 'three';
 
 @Component({
@@ -35,7 +36,7 @@ import * as THREE from 'three';
   `
 })
 export class Port3DViewComponent implements OnInit {
-  canvasSize = { width: 1200, height: 800 };
+  canvasSize = { width: 0, height: 0 };
   objects: any[] = [];
   loading = true;
   error: string | null = null;
@@ -46,7 +47,26 @@ export class Port3DViewComponent implements OnInit {
   constructor(private portLayoutService: PortLayoutService) {}
 
   ngOnInit(): void {
+    this.updateCanvasSize();
+    window.addEventListener('resize', () => this.updateCanvasSize());
+
+    console.log('[Port3DView] Initializing with canvas size:', this.canvasSize);
     this.loadPortLayout();
+  }
+
+  private updateCanvasSize(): void {
+    const container = document.querySelector('.engine-wrapper') as HTMLElement;
+    if (container) {
+      this.canvasSize = {
+        width: container.clientWidth || window.innerWidth - 100,
+        height: Math.max(600, window.innerHeight - 200)
+      };
+    } else {
+      this.canvasSize = {
+        width: window.innerWidth - 100,
+        height: Math.max(600, window.innerHeight - 200)
+      };
+    }
   }
 
   retryLoad(): void {
@@ -84,51 +104,63 @@ export class Port3DViewComponent implements OnInit {
 
     this.objects = [];
 
-    // ✅ Adicionar luzes
     this.objects.push(new AmbientLight());
 
-    // ✅ Calcular layout automático
     const layout = this.calculateLayout(docks, areas);
 
-    // ✅ Criar docas com posições calculadas
+    this.objects.push(new Floor(150, 150));
+
     docks.forEach((dock, i) => {
       const dockObj = new Dock(dock, i);
       dockObj.position = layout.dockPositions[i];
+
+      if (layout.dockPositions[i].rotation !== undefined) {
+        dockObj.rotation = layout.dockPositions[i].rotation;
+      }
+
       this.objects.push(dockObj);
     });
 
-    // ✅ Criar storage areas com posições calculadas
     areas.forEach((area, i) => {
       const areaObj = new storageArea(area, i);
       areaObj.position = layout.areaPositions[i];
       this.objects.push(areaObj);
     });
 
-    // ✅ Adicionar câmera isométrica
     this.addCamera();
 
     console.log('[Port3DView] Scene built successfully');
   }
 
-  // ✅ ALGORITMO DE LAYOUT SEM COLISÕES
   private calculateLayout(docks: any[], areas: any[]): any {
-    const dockSpacing = 20; // Espaçamento entre docas
-    const areaSpacing = 15; // Espaçamento entre storage areas
-    const dockToAreaDistance = 30; // Distância entre linha de docas e grid de areas
+    const dockSpacing = 15;
+    const areaSpacing = 15;
+    const dockToAreaDistance = 35;
 
-    const dockPositions: { x: number; y: number; z: number }[] = [];
+    const dockPositions: { x: number; y: number; z: number; rotation?: number }[] = [];
     const areaPositions: { x: number; y: number; z: number }[] = [];
 
-    // ✅ Docas em linha horizontal (eixo X)
-    docks.forEach((dock, i) => {
-      dockPositions.push({
-        x: i * dockSpacing - (docks.length * dockSpacing) / 2,
-        y: 0,
-        z: 0
-      });
-    });
+    const leftDocks = Math.ceil(docks.length / 2);
+    const rightDocks = docks.length - leftDocks;
 
-    // ✅ Storage areas em grid atrás das docas (eixo Z negativo)
+    for (let i = 0; i < leftDocks; i++) {
+      dockPositions.push({
+        x: -dockToAreaDistance,
+        y: 0,
+        z: i * dockSpacing - (leftDocks * dockSpacing) / 2,
+        rotation: Math.PI / 2
+      });
+    }
+
+    for (let i = 0; i < rightDocks; i++) {
+      dockPositions.push({
+        x: dockToAreaDistance,
+        y: 0,
+        z: i * dockSpacing - (rightDocks * dockSpacing) / 2,
+        rotation: -Math.PI / 2
+      });
+    }
+
     const areasPerRow = Math.ceil(Math.sqrt(areas.length));
     areas.forEach((area, i) => {
       const row = Math.floor(i / areasPerRow);
@@ -137,25 +169,20 @@ export class Port3DViewComponent implements OnInit {
       areaPositions.push({
         x: col * areaSpacing - (areasPerRow * areaSpacing) / 2,
         y: 0,
-        z: -dockToAreaDistance - row * areaSpacing
+        z: row * areaSpacing - (Math.ceil(areas.length / areasPerRow) * areaSpacing) / 2
       });
     });
 
     return { dockPositions, areaPositions };
   }
 
-  // ✅ Câmara ortográfica isométrica
   private addCamera(): void {
     const camera = {
-      scene: null as any,
-      cameraUpdater: null as any,
       camera: null as THREE.OrthographicCamera | null,
 
       start: (scene: THREE.Scene) => {
-        camera.scene = scene;
-
         const aspect = this.canvasSize.width / this.canvasSize.height;
-        const frustumSize = 50;
+        const frustumSize = 80;
 
         camera.camera = new THREE.OrthographicCamera(
           (-frustumSize * aspect) / 2,
@@ -166,13 +193,16 @@ export class Port3DViewComponent implements OnInit {
           1000
         );
 
-        // ✅ Posição isométrica
-        camera.camera.position.set(40, 40, 40);
+        camera.camera.position.set(70, 70, 70);
         camera.camera.lookAt(0, 0, 0);
 
-        camera.cameraUpdater(camera.camera);
+        if (camera.cameraUpdater) {
+          camera.cameraUpdater(camera.camera);
+        }
       },
 
+      cameraUpdater: null as ((camera: THREE.Camera) => void) | null,
+      scene: null as THREE.Scene | null,
       update: () => {},
       keyboardEvent: () => {},
       mouseEvent: () => {},
@@ -180,11 +210,12 @@ export class Port3DViewComponent implements OnInit {
       mouseUp: () => {},
       onFocus: () => {},
       onBlur: () => {},
+
       sizeUpdate: (newSize: { width: number; height: number }) => {
         if (!camera.camera) return;
 
         const aspect = newSize.width / newSize.height;
-        const frustumSize = 50;
+        const frustumSize = 80;
 
         camera.camera.left = (-frustumSize * aspect) / 2;
         camera.camera.right = (frustumSize * aspect) / 2;
