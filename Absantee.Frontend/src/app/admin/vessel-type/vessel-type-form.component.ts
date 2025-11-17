@@ -22,6 +22,25 @@ export class VesselTypeFormComponent implements OnInit {
   formError: string | null = null;
   successMessage: string | null = null;
 
+  private initialFormState: any = null;
+
+  // Determine if form can be cleared
+  get canClear(): boolean {
+    if (!this.form) return false;
+    const cur = this.form.getRawValue();
+    const init = this.initialFormState || {};
+    // consider keys from both
+    const keys = new Set<string>([...Object.keys(init), ...Object.keys(cur)]);
+    for (const k of keys) {
+      const a = init[k];
+      const b = cur[k];
+      const na = a == null ? '' : String(a).trim();
+      const nb = b == null ? '' : String(b).trim();
+      if (na !== nb) return true;
+    }
+    return false;
+  }
+
   constructor(
     private fb: FormBuilder,
     private svc: VesselTypeService,
@@ -45,15 +64,17 @@ export class VesselTypeFormComponent implements OnInit {
       maxTEUCapacity: [null, [Validators.required, Validators.min(0), Validators.pattern('^[0-9]+$')]]
     });
 
+    if (this.initialModel) {
+      this.form.patchValue(this.initialModel as any);
+      // snapshot
+      this.initialFormState = this.form.getRawValue();
+      return;
+    }
+
     if (this.idOverride != null) {
       this.id = this.idOverride;
     } else {
       this.id = this.route.snapshot.paramMap.get('id');
-    }
-
-    if (this.initialModel) {
-      this.form.patchValue(this.initialModel as any);
-      return;
     }
 
     if (this.id) {
@@ -74,7 +95,12 @@ export class VesselTypeFormComponent implements OnInit {
           maxTEUCapacity: v.maxTEUCapacity
         } as any);
         this.loading = false;
+        // snapshot after load
+        this.initialFormState = this.form.getRawValue();
       });
+    } else {
+      // defaults
+      this.initialFormState = this.form.getRawValue();
     }
   }
 
@@ -137,5 +163,19 @@ export class VesselTypeFormComponent implements OnInit {
     } else {
       this.router.navigate(['/admin/vessel-types']);
     }
+  }
+
+  // Clear form contents back to initial state (used by 'Clear' button)
+  clear(): void {
+    this.formError = null;
+    this.successMessage = null;
+    this.loading = false;
+    if (this.initialFormState) {
+      this.form.reset(this.initialFormState);
+    } else {
+      this.form.reset();
+    }
+    this.form.markAsPristine();
+    this.form.markAsUntouched();
   }
 }

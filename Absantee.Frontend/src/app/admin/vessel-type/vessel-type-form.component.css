@@ -79,7 +79,6 @@ button {
   font-weight: 600;
 }
 
-/* specific button styles for Save (green) and Cancel (red) */
 .btn-save {
   background: #16a34a;
 }
@@ -87,15 +86,16 @@ button {
   background: #15803d;
 }
 
-.btn-cancel {
-  background: #dc2626;
+.btn-clear {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #e6eef6;
 }
-.btn-cancel:hover {
-  background: #b91c1c;
+.btn-clear:hover {
+  background: #f3f4f6;
 }
 
-/* ensure disabled buttons keep readable background */
-.btn-save[disabled], .btn-cancel[disabled] {
+.btn-save[disabled], .btn-clear[disabled] {
   opacity: 0.6;
   cursor: not-allowed;
 }

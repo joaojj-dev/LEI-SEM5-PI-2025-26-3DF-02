@@ -109,6 +109,10 @@ tbody tr.editing {
   background: #fffbea;
 }
 
+.vessel-type-list tbody tr.editing td {
+  background: #fffbea;
+}
+
 button {
   padding: 0.4rem 0.6rem;
   border-radius: 6px;
@@ -126,11 +130,24 @@ button {
 .btn-save:hover:not([disabled]) {
   background: #15803d;
 }
+
+/* Cancel button */
 .btn-cancel {
   background: #dc2626;
+  color: #ffffff;
 }
 .btn-cancel:hover {
   background: #b91c1c;
+}
+
+/* Clear button */
+.btn-clear {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #e6eef6;
+}
+.btn-clear:hover {
+  background: #f3f4f6;
 }
 
 button[disabled] {

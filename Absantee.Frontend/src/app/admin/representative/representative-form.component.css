@@ -53,7 +53,7 @@
 .rep-form input,
 .rep-form textarea,
 .rep-form select {
-  width: 100%;
+  width: 93%;
   padding: 0.4rem 0.5rem;
   border: 1px solid #cbd5e0;
   border-radius: 8px;
@@ -111,22 +111,23 @@
 
 /* Specific button styles for consistent branding (green Save, red Cancel) */
 .btn-save {
-  background: #16a34a !important;
-  color: #fff !important;
+  background: #16a34a;
 }
 .btn-save:hover:not([disabled]) {
-  background: #15803d !important;
+  background: #15803d;
 }
 
-.btn-cancel {
-  background: #dc2626 !important;
-  color: #fff !important;
+/* Clear button: white background, black text, subtle border */
+.rep-form .btn-clear {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #e6eef6;
 }
-.btn-cancel:hover {
-  background: #b91c1c !important;
+.rep-form .btn-clear:hover {
+  background: #f3f4f6;
 }
 
-.btn-save[disabled], .btn-cancel[disabled] {
+.btn-save[disabled], .rep-form .btn-clear[disabled] {
   opacity: 0.6;
   cursor: not-allowed;
 }

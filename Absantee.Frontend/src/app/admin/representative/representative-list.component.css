@@ -115,13 +115,12 @@ button {
   padding: 0.4rem 0.6rem;
   border-radius: 6px;
   border: none;
-  background: #2b6cb0;
+  background: #2b6cb008;
   color: #fff;
   cursor: pointer;
   font-weight: 600;
 }
 
-/* Consistent button styles for Save (green) and Cancel (red) */
 .btn-save {
   background: #16a34a;
 }
@@ -129,14 +128,26 @@ button {
   background: #15803d;
 }
 
+/* Cancel button */
 .btn-cancel {
   background: #dc2626;
+  color: #ffffff;
 }
 .btn-cancel:hover {
   background: #b91c1c;
 }
 
-.btn-save[disabled], .btn-cancel[disabled] {
+/* Clear button */
+.btn-clear {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #e6eef6;
+}
+.btn-clear:hover {
+  background: #f3f4f6;
+}
+
+.btn-save[disabled], .btn-cancel[disabled], .btn-clear[disabled] {
   opacity: 0.6;
   cursor: not-allowed;
 }

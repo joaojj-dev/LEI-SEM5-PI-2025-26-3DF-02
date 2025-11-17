@@ -45,6 +45,7 @@ export class StaffListComponent implements OnInit {
   selectedSchedule: any = null;
   selectedScheduleDisplay: Record<string, string | string[]> | null = null;
   showRawSchedule = false;
+  selectedScheduleOwnerKey: string | null = null;
 
   qualifications: Array<{ id: number; code: string; name: string }> = [];
   filteredQualifications: Array<{ id: number; code: string; name: string }> = [];
@@ -272,7 +273,7 @@ export class StaffListComponent implements OnInit {
     });
   }
 
-  closeSchedule(): void { this.selectedSchedule = null; this.selectedScheduleDisplay = null; }
+  closeSchedule(): void { this.selectedSchedule = null; this.selectedScheduleDisplay = null; this.selectedScheduleOwnerKey = null; }
   toggleRawSchedule(): void { this.showRawSchedule = !this.showRawSchedule; }
 
   toggleInlineSchedule(): void {
@@ -283,6 +284,13 @@ export class StaffListComponent implements OnInit {
   isArray(v: any): boolean { return Array.isArray(v); }
 
   openSchedule(it: Staff): void {
+    // decide a stable owner key for this item (prefer id, fallback to mecanographicNumber)
+    const ownerKey = it && (it.id != null ? String(it.id) : (it.mecanographicNumber != null ? String(it.mecanographicNumber) : null));
+    // if the same item's schedule is already open, toggle it closed
+    if (ownerKey != null && this.selectedScheduleOwnerKey === ownerKey) {
+      this.closeSchedule();
+      return;
+    }
     const process = (rawOp: any) => {
       let op = rawOp;
       if (typeof op === 'string') {
@@ -345,6 +353,8 @@ export class StaffListComponent implements OnInit {
         dd[day] = getDay(found);
       }
       this.selectedScheduleDisplay = dd;
+      // mark which item's schedule is being displayed
+      this.selectedScheduleOwnerKey = ownerKey || null;
     };
     const existing = (it as any).operationalWindow ?? (it as any).OperationalWindow ?? (it as any).schedule ?? (it as any).Schedule ?? null;
     if (existing) {
@@ -360,6 +370,7 @@ export class StaffListComponent implements OnInit {
       process(op);
     }, () => {
       this.selectedSchedule = null; this.selectedScheduleDisplay = null;
+      this.selectedScheduleOwnerKey = null;
     });
   }
 
@@ -384,12 +395,16 @@ export class StaffListComponent implements OnInit {
       shortName: '',
       email: '',
       phone: '',
+      operationalWindow: null,
       status: '',
       organizationId: undefined
-    };
+    } as any;
     this.selectedQualificationIdsForCreate = [];
-    // initialize create schedule as day-off for all days by default
-    for (const d of this.weekdays) this.createScheduleDayOff[d.key] = true;
+    for (const d of this.weekdays) {
+      this.createScheduleDayOff[d.key] = false;
+      (this.createModel as any)[d.key + 'Start'] = '';
+      (this.createModel as any)[d.key + 'End'] = '';
+    }
   }
 
   onCheckboxChange(event: Event, id: number): void {

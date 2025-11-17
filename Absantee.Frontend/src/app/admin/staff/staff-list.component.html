@@ -1,4 +1,5 @@
 <div class="rep-page">
+  <div class="main-content">
   <div class="rep-list-panel">
     <div class="header">
       <h2>Staff</h2>
@@ -108,8 +109,8 @@
             <button class="edit-btn" *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">Edit</button>
             <button *ngIf="!editingModel || editingModel.id !== it.id" class="deactivate-btn" (click)="$event.stopPropagation(); onDeactivate(it)" [disabled]="deactivatingIds.has(it.id!) || ((it.status || '').trim().toLowerCase() === 'unavailable')">Deactivate</button>
             <span *ngIf="editingModel && editingModel.id === it.id">
-                <button (click)="$event.stopPropagation(); applyUpdate()">Save</button>
-                <button (click)="$event.stopPropagation(); cancelEdit()">Cancel</button>
+                <button class="btn-save" (click)="$event.stopPropagation(); applyUpdate()">Save</button>
+                <button class="btn-cancel" (click)="$event.stopPropagation(); cancelEdit()">Cancel</button>
               </span>
           </td>
         </tr>
@@ -120,6 +121,36 @@
     <div *ngIf="!loading && !items.length" class="empty">No staff found.</div>
   </div>
 
+  <!-- Schedule panel (right sidebar) -->
+  <aside *ngIf="selectedScheduleDisplay" class="schedule-side-panel">
+    <h3>Schedule</h3>
+    <div style="display:flex;gap:0.5rem;margin-bottom:0.5rem;align-items:center;">
+      <button (click)="toggleRawSchedule()">{{ showRawSchedule ? 'Hide raw' : 'Show raw' }}</button>
+      <button (click)="closeSchedule()">Close</button>
+      <div *ngIf="showRawSchedule" style="font-size:0.9rem;color:#374151;">(Raw schedule)</div>
+    </div>
+    <table class="schedule-display">
+      <tbody>
+      <tr *ngFor="let d of ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']">
+        <td><strong>{{d}}</strong></td>
+        <td>
+          <ng-container *ngIf="selectedScheduleDisplay && selectedScheduleDisplay[d] as val">
+            <ng-container *ngIf="!isArray(val)">
+              {{ val }}
+            </ng-container>
+            <ng-container *ngIf="isArray(val)">
+              <div *ngFor="let v of $any(val)">{{v}}</div>
+            </ng-container>
+          </ng-container>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+    <pre *ngIf="showRawSchedule" style="margin-top:0.5rem;background:#f8fafc;padding:0.5rem;border-radius:6px;font-size:0.85rem;max-height:200px;overflow:auto;">{{ selectedSchedule | json }}</pre>
+  </aside>
+  </div>
+
+  <!-- Create panel (bottom) -->
   <aside *ngIf="showCreatePanel" class="rep-side-panel">
     <h3>Create Staff</h3>
     <form (ngSubmit)="onCreate()" class="create-form">
@@ -187,35 +218,5 @@
       <div *ngIf="createError" class="error">{{createError}}</div>
       <div *ngIf="createSuccess" class="success">{{createSuccess}}</div>
     </form>
-  </aside>
-
-  <!-- Schedule panel -->
-  <aside *ngIf="selectedScheduleDisplay" class="schedule-panel">
-    <h3>Schedule</h3>
-    <div style="display:flex;gap:0.5rem;margin-bottom:0.5rem;align-items:center;">
-      <button (click)="toggleRawSchedule()">{{ showRawSchedule ? 'Hide raw' : 'Show raw' }}</button>
-      <div *ngIf="showRawSchedule" style="font-size:0.9rem;color:#374151;">(Raw schedule)</div>
-    </div>
-    <table class="schedule-display">
-      <tbody>
-      <tr *ngFor="let d of ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']">
-        <td><strong>{{d}}</strong></td>
-        <td>
-          <ng-container *ngIf="selectedScheduleDisplay && selectedScheduleDisplay[d] as val">
-            <ng-container *ngIf="!isArray(val)">
-              {{ val }}
-            </ng-container>
-            <ng-container *ngIf="isArray(val)">
-              <div *ngFor="let v of $any(val)">{{v}}</div>
-            </ng-container>
-          </ng-container>
-        </td>
-      </tr>
-      </tbody>
-    </table>
-    <pre *ngIf="showRawSchedule" style="margin-top:0.5rem;background:#f8fafc;padding:0.5rem;border-radius:6px;">{{ selectedSchedule | json }}</pre>
-    <div class="form-actions">
-      <button (click)="closeSchedule()">Close</button>
-    </div>
   </aside>
 </div>

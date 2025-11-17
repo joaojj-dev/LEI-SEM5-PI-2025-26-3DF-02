@@ -36,9 +36,9 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let it of items">
+          <tr *ngFor="let it of items" [class.editing]="editingModel && editingModel.id === it.id">
             <td>{{it.id}}</td>
-            <td (click)="edit(it)">
+            <td>
               <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.name}}</span>
               <input *ngIf="editingModel && editingModel.id === it.id" [(ngModel)]="editingModel.name" (click)="$event.stopPropagation()" />
             </td>

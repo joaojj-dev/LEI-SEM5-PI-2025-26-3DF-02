@@ -49,8 +49,7 @@
 
     <div class="actions">
       <button type="submit" class="btn-save" [disabled]="form.invalid || loading">Save</button>
-      <button type="button" class="btn-cancel" (click)="cancel()">Cancel</button>
+      <button type="button" class="btn-clear" (click)="clear()" [disabled]="!canClear || loading">Clear</button>
     </div>
   </form>
 </div>
-

@@ -22,6 +22,24 @@ export class RepresentativeFormComponent implements OnInit {
   formError: string | null = null;
   isEditing = false;
 
+  private initialFormState: any = null;
+
+  // Determine if form can be cleared
+  get canClear(): boolean {
+    if (!this.form) return false;
+    const cur = this.form.getRawValue();
+    const init = this.initialFormState || {};
+    const keys = new Set<string>([...Object.keys(init), ...Object.keys(cur)]);
+    for (const k of keys) {
+      const a = init[k];
+      const b = cur[k];
+      const na = a == null ? '' : String(a).trim();
+      const nb = b == null ? '' : String(b).trim();
+      if (na !== nb) return true;
+    }
+    return false;
+  }
+
   constructor(
     private fb: FormBuilder,
     private svc: RepresentativeService,
@@ -50,6 +68,8 @@ export class RepresentativeFormComponent implements OnInit {
 
     if (this.initialModel) {
       this.form.patchValue(this.initialModel as any);
+      // store snapshot
+      this.initialFormState = this.form.getRawValue();
       return;
     }
 
@@ -66,7 +86,12 @@ export class RepresentativeFormComponent implements OnInit {
           isActive: r.isActive
         } as any);
         this.loading = false;
+        // snapshot after load
+        this.initialFormState = this.form.getRawValue();
       }, err => { this.loading = false; console.error(err); this.formError = 'Failed to load representative'; });
+    } else {
+      // not editing and no initialModel -> snapshot defaults
+      this.initialFormState = this.form.getRawValue();
     }
   }
 
@@ -100,4 +125,18 @@ export class RepresentativeFormComponent implements OnInit {
   }
 
   cancel(): void { this.router.navigate(['/admin/representatives']); }
+
+  // Clear form contents back to initial state (used by 'Clear' button)
+  clear(): void {
+    this.formError = null;
+    this.loading = false;
+    if (this.initialFormState) {
+      this.form.reset(this.initialFormState);
+    } else {
+      this.form.reset();
+    }
+    // mark untouched/pristine
+    this.form.markAsPristine();
+    this.form.markAsUntouched();
+  }
 }
