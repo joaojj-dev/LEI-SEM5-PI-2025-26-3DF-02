@@ -209,4 +209,33 @@ button[disabled] {
     width: 100%;
     max-width: none;
   }
+
+  .table-wrap { overflow-x: auto; }
+  .table-wrap table { min-width: 900px; }
+}
+
+@media (max-width: 600px) {
+  .vessel-type-list { flex-direction: column; }
+  .vessel-type-side-panel, .vessel-type-list .list-panel { width: 100%; }
+  .controls input { width: 100%; box-sizing: border-box; }
+
+  .table-wrap {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    max-height: 60vh;
+  }
+  .table-wrap table {
+    min-width: 900px;
+    width: auto;
+  }
+
+  .table-wrap td:last-child button {
+    padding: 0.5rem 0.75rem;
+    min-width: 64px;
+    border-radius: 8px;
+  }
+
+  thead { position: sticky; top: 0; z-index: 3; }
+  th, td { padding: 0.65rem; font-size: 0.95rem; }
+  th, td { white-space: nowrap; }
 }

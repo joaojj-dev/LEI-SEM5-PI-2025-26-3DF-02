@@ -1,14 +1,18 @@
 <div class="sa-page">
   <div class="sa-list-panel">
-    <h2>Storage Areas</h2>
-
-    <div class="controls">
-      <button class="create-btn" (click)="toggleCreate()">Create</button>
-      <input
-        placeholder="Search"
-        [(ngModel)]="search"
-        (ngModelChange)="load()"
-      />
+    <div class="sa-header">
+      <h2>Storage Areas</h2>
+      <div class="controls">
+        <button class="filter-toggle" (click)="toggleFilters()" [attr.aria-expanded]="showFilters">☰ Filter</button>
+        <div class="search-fields" [class.open]="showFilters">
+          <input placeholder="Search" [(ngModel)]="search" (ngModelChange)="load()" />
+          <div class="search-actions">
+            <button class="search-btn" (click)="load()">Search</button>
+            <button class="btn-clear" (click)="clearFilters()">Clear</button>
+          </div>
+        </div>
+        <button class="create-btn" (click)="toggleCreate()">Create</button>
+      </div>
     </div>
 
     <div *ngIf="errorMessage" class="alert alert-error">

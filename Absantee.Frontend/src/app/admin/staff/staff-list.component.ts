@@ -12,8 +12,8 @@ import { FormsModule } from '@angular/forms';
   styleUrls: ['./staff-list.component.css']
 })
 export class StaffListComponent implements OnInit {
+  showFilters = false;
   items: Staff[] = [];
-  // weekday keys used for inline schedule editing
   readonly weekdays = [
     { key: 'monday', label: 'Monday' },
     { key: 'tuesday', label: 'Tuesday' },
@@ -569,5 +569,17 @@ export class StaffListComponent implements OnInit {
     const idx = this.selectedQualificationIdsForCreate.indexOf(id);
     if (checked && idx === -1) this.selectedQualificationIdsForCreate.push(id);
     else if (!checked && idx !== -1) this.selectedQualificationIdsForCreate.splice(idx, 1);
+  }
+
+  toggleFilters(): void {
+    this.showFilters = !this.showFilters;
+  }
+
+  clearFilters(): void {
+    this.searchId = '';
+    this.searchName = '';
+    this.searchStatus = '';
+    this.searchQualification = '';
+    this.load();
   }
 }

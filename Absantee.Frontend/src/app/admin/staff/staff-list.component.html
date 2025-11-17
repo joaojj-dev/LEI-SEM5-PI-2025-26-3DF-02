@@ -4,10 +4,16 @@
     <div class="header">
       <h2>Staff</h2>
       <div class="controls search-controls">
-        <input placeholder="Mecanographic number" [(ngModel)]="searchId" (keyup.enter)="load()" />
-        <input placeholder="Name" [(ngModel)]="searchName" (keyup.enter)="load()" />
-        <input placeholder="Qualification" [(ngModel)]="searchQualification" (keyup.enter)="load()" />
-        <button class="search-btn" (click)="load()">Search</button>
+        <button class="filter-toggle" (click)="toggleFilters()" [attr.aria-expanded]="showFilters">☰ Filter</button>
+        <div class="search-fields" [class.open]="showFilters">
+          <input placeholder="Mecanographic number" [(ngModel)]="searchId" (keyup.enter)="load()" />
+          <input placeholder="Name" [(ngModel)]="searchName" (keyup.enter)="load()" />
+          <input placeholder="Qualification" [(ngModel)]="searchQualification" (keyup.enter)="load()" />
+          <div class="search-actions">
+            <button class="search-btn" (click)="load()">Search</button>
+            <button class="btn-clear" (click)="clearFilters()">Clear</button>
+          </div>
+        </div>
         <button class="create-toggle" (click)="onToggleCreate()">{{ showCreatePanel ? 'Close' : 'Create' }}</button>
       </div>
     </div>

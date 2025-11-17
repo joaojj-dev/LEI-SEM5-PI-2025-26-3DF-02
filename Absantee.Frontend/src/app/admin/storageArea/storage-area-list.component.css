@@ -40,16 +40,16 @@ h2 {
   opacity: 0;
 }
 
-/* ✅ ESTILO VESSEL TYPES */
 .controls {
   display: flex;
   gap: 0.5rem;
   align-items: center;
   margin-bottom: 0.75rem;
+  justify-content: flex-end;
 }
 
 .controls input {
-  flex: 1 1 auto;
+  flex: 0 0 340px;
   padding: 0.5rem;
   border-radius: 6px;
   border: 1px solid #ccc;
@@ -57,23 +57,43 @@ h2 {
 }
 
 .create-btn {
-  background: #2b6cb0;
+  background: linear-gradient(90deg,#16a34a,#059669);
   color: #fff;
   border: none;
   padding: 0.5rem 0.75rem;
   border-radius: 6px;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
 }
 
 .create-btn:hover {
-  opacity: 0.9;
+  filter: brightness(0.95);
 }
 
 .table-wrap {
   overflow: auto;
   max-height: 60vh;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  -ms-overflow-style: -ms-autohiding-scrollbar;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 900px) {
+  .table-wrap { overflow-x: auto; }
+  .table-wrap table { min-width: 900px; }
+}
+
+@media (max-width: 600px) {
+  .table-wrap {
+    overflow: auto; /* enable both x and y */
+    -webkit-overflow-scrolling: touch;
+    max-height: 60vh;
+  }
+  .table-wrap table { min-width: 900px; width: auto; }
+  thead { position: sticky; top: 0; z-index: 3; }
+  th, td { padding: 0.75rem 0.5rem; font-size: 0.95rem; white-space: nowrap; }
 }
 
 table {
@@ -172,21 +192,21 @@ button {
 }
 
 .save-btn {
-  background: #2b6cb0;
+  background: linear-gradient(90deg,#16a34a,#059669);
   color: #fff;
 }
 
 .save-btn:hover {
-  background: #059669;
+  filter: brightness(0.95);
 }
 
 .cancel-btn {
-  background: #6b7280;
+  background: linear-gradient(90deg,#ef4444,#dc2626); /* red */
   color: #fff;
 }
 
 .cancel-btn:hover {
-  background: #4b5563;
+  filter: brightness(0.95);
 }
 
 button[disabled] {
@@ -280,11 +300,63 @@ button[disabled] {
   .controls {
     flex-direction: column-reverse;
     width: 100%;
+    align-items: stretch;
   }
   .controls input {
     width: 100%;
     max-width: none;
+    flex: 1 1 auto;
   }
+}
+
+/* Filter toggle + search fields (mobile behavior) */
+.filter-toggle {
+  display: none;
+  background: linear-gradient(90deg,#06b6d4,#0891b2);
+  color: white;
+  border: none;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.search-fields {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.search-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.btn-clear {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #e6eef6;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.btn-clear:hover {
+  background: #f3f4f6;
+}
+
+@media (max-width: 900px) {
+  .filter-toggle { display: inline-flex; margin-right: 0.5rem; }
+  .search-fields { display: none; }
+  .search-fields.open { display: flex; flex-direction: column; gap: 0.5rem; width: 100%; margin-top: 0.5rem; }
+  .search-fields input { width: 100%; }
+}
+
+@media (min-width: 901px) {
+  .filter-toggle { display: none; }
+  .search-fields { display: flex !important; }
 }
 
 .distances-section {

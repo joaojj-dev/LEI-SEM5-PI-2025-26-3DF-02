@@ -23,6 +23,8 @@ export class MenuBar implements OnInit, OnDestroy {
   isAuthenticated = false;
   userRole: string | null = null;
   openMenuLabel: string | null = null; // which parent menu dropdown is open
+  // mobile menu state
+  showMobileMenu = false;
 
   private subscriptions: Subscription[] = [];
 
@@ -80,6 +82,8 @@ export class MenuBar implements OnInit, OnDestroy {
       // Fallback to array navigation
       this.router.navigate([item.route]);
     }
+    // Close mobile menu after navigation
+    this.showMobileMenu = false;
   }
 
   /**
@@ -101,5 +105,11 @@ export class MenuBar implements OnInit, OnDestroy {
    */
   goHome(): void {
     this.router.navigate(['/']);
+  }
+
+  toggleMobileMenu(): void {
+    this.showMobileMenu = !this.showMobileMenu;
+    // close any open dropdowns when toggling mobile menu
+    if (!this.showMobileMenu) this.openMenuLabel = null;
   }
 }

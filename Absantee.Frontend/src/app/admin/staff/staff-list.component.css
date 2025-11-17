@@ -222,6 +222,38 @@ button[disabled], .deactivate-btn[disabled] {
   color: #6b7280;
 }
 
+.filter-toggle {
+  display: none;
+  background: linear-gradient(90deg,#06b6d4,#0891b2);
+  color: white;
+  border: none;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.search-fields {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.search-actions { display: flex; gap: 0.5rem; align-items: center; }
+
+@media (max-width: 900px) {
+  .filter-toggle { display: inline-flex; margin-right: 0.5rem; }
+  .search-fields { display: none; }
+  .search-fields.open { display: flex; flex-direction: column; gap: 0.5rem; width: 100%; margin-top: 0.5rem; }
+  .search-fields input { width: 100%; }
+  .search-actions { justify-content: flex-start; }
+}
+
+@media (min-width: 901px) {
+  .filter-toggle { display: none; }
+  .search-fields { display: flex !important; }
+}
+
 @media (max-width: 900px) {
   .main-content {
     flex-direction: column;
@@ -283,23 +315,24 @@ button[disabled], .deactivate-btn[disabled] {
   .controls input { width: 100%; max-width: none; }
   .create-toggle { width: 100%; padding: 0.6rem; font-size: 0.95rem; }
 
-  table, thead, tbody, th, td, tr { display: block; }
-  thead { display: none; }
-  tbody tr {
-    display: block;
-    margin-bottom: 0.75rem;
-    background: #ffffff;
-    border-radius: 10px;
-    box-shadow: 0 6px 18px rgba(2,6,23,0.04);
-    padding: 0.6rem;
+  .table-wrap {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    max-height: 60vh;
   }
-  tbody tr.editing { background: #fff9e6; }
-  td { display: flex; justify-content: space-between; padding: 0.5rem 0.4rem; border: 0; }
-  td:first-child { display:none; } /* hide ID column on mobile */
-  td input[type="number"], td input[type="email"], td input[type="text"] { max-width: 50%; }
+  .table-wrap table {
+    min-width: 900px;
+    width: auto;
+  }
 
-  td:last-child { display: flex; gap: 0.4rem; justify-content: flex-end; align-items: center; }
-  button { padding: 0.5rem 0.6rem; font-size: 0.9rem; }
+  .table-wrap td:last-child button {
+    padding: 0.5rem 0.75rem;
+    min-width: 64px;
+    border-radius: 8px;
+  }
+
+  thead { position: sticky; top: 0; z-index: 3; }
+  th, td { padding: 0.65rem; font-size: 0.95rem; white-space: nowrap; }
 
   .rep-side-panel { position: relative; width: 100%; box-shadow: none; margin-top: 0.75rem; }
 

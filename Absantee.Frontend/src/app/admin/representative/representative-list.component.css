@@ -115,7 +115,7 @@ button {
   padding: 0.4rem 0.6rem;
   border-radius: 6px;
   border: none;
-  background: #2b6cb008;
+  background: #2b6cb0;
   color: #fff;
   cursor: pointer;
   font-weight: 600;
@@ -220,4 +220,33 @@ button[disabled], .deactivate-btn[disabled] {
     width: 100%;
     max-width: none;
   }
+
+  .table-wrap { overflow-x: auto; }
+  .table-wrap table { min-width: 900px; }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .rep-page { flex-direction: column; }
+  .rep-side-panel, .rep-list-panel { width: 100%; }
+  .controls input { width: 100%; box-sizing: border-box; }
+
+  .table-wrap {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    max-height: 60vh;
+  }
+  .table-wrap table {
+    min-width: 900px;
+    width: auto;
+  }
+
+  .table-wrap td:last-child button {
+    padding: 0.5rem 0.75rem;
+    min-width: 64px;
+    border-radius: 8px;
+  }
+
+  thead { position: sticky; top: 0; z-index: 3; }
+  th, td { padding: 0.65rem; font-size: 0.95rem; white-space: nowrap; }
 }
