@@ -1,0 +1,38 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Assign (or update) the internal role(s) of a given user (Level 2)
+
+autonumber
+
+actor "Administrator" as Admin
+participant ":System" as System
+participant "DataBase" as Data
+
+Admin -> System : asks to update the internal role of a user
+activate Admin
+activate System
+System -> Admin : requests to select one user
+deactivate System
+Admin -> System : selects one user
+activate System
+
+System -> System : check user status
+alt user is activated
+  System -> Admin : displays all available roles in the system
+  deactivate System
+  Admin -> System : selects one role
+  activate System
+  System -> Data : validate and update role in repository
+    activate Data
+    Data -> Data : update user role
+    Data --> System : updatedUser
+    deactivate Data
+    System --> Admin : displays operation success
+else user is deactivated
+  System --> Admin : error message
+end
+
+deactivate System
+@enduml
