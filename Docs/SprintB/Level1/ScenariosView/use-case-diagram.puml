@@ -9,8 +9,10 @@ left to right direction
     actor "Port Authority Officer" as PAO
     actor "Shipping Agent Representative" as SAR
     actor "Logistics Operator" as LOP
+    actor "System User" as SUS
 
 rectangle System {
+    'Sprint A
     usecase "UC2.1.1: Set up tools and infrastructure for the project." as UC01
     PMG --> UC01
     usecase "UC2.2.1: Create and update vessel types." as UC02
@@ -38,5 +40,28 @@ rectangle System {
     LOP --> UC12
     usecase "UC2.2.13: Register and manage qualifications." as UC13
     LOP --> UC13
+    'Sprint B
+    usecase "UC3.1.1: Set up the SPA using a modern framework" as UC14
+    PMG --> UC14
+    usecase "UC3.1.2. - Provide a unified layout" as UC15
+    SUS --> UC15
+    usecase "UC3.1.3. - Show only the menus relevant to my permissions" as UC16
+    SUS --> UC16
+    usecase "UC3.1.4. - Receive clear feedback when actions succeed or fail in the SPA" as UC17
+    SUS --> UC17
+    usecase "UC3.1.5. - Provide suitable pages/forms to perform the actions I am authorized to" as UC18
+    SUS --> UC18
+    usecase "UC3.2.1. - Authenticate using the external IAM provider" as UC19
+    SUS --> UC19
+    usecase "UC3.2.2. - Load Internal Authorization Role" as UC20
+    SUS --> UC20
+    usecase "UC3.2.3. - Authenticated session to be maintained securely" as UC21
+    SUS --> UC21
+    usecase "UC3.2.4. - Restrict access to actions and features based on my role" as UC22
+    SUS --> UC22
+    usecase "UC3.2.5. - Assign (or update) the internal role(s) of a given user" as UC23
+    SUS --> UC23
+    usecase "UC3.2.6. - Complete my first access securely through authentication" as UC24
+    SUS --> UC24
 }
 @enduml
