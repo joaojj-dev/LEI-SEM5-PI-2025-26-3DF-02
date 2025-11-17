@@ -4,37 +4,43 @@
 
     <div class="field">
       <label>Name*</label>
-      <input formControlName="name" />
+      <input formControlName="name"
+             [class.invalid]="form.get('name')?.invalid && form.get('name')?.touched" />
       <div class="field-error" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">Name is required.</div>
     </div>
 
     <div class="field">
       <label>Citizen ID*</label>
-      <input formControlName="citizenId" />
+      <input formControlName="citizenId"
+             [class.invalid]="form.get('citizenId')?.invalid && form.get('citizenId')?.touched" />
       <div class="field-error" *ngIf="form.get('citizenId')?.invalid && form.get('citizenId')?.touched">Citizen ID is required.</div>
     </div>
 
     <div class="field">
       <label>Nationality*</label>
-      <input formControlName="nationality" />
+      <input formControlName="nationality"
+             [class.invalid]="form.get('nationality')?.invalid && form.get('nationality')?.touched" />
       <div class="field-error" *ngIf="form.get('nationality')?.invalid && form.get('nationality')?.touched">Nationality is required.</div>
     </div>
 
     <div class="field">
       <label>Email*</label>
-      <input formControlName="email" />
+      <input formControlName="email"
+             [class.invalid]="form.get('email')?.invalid && form.get('email')?.touched" />
       <div class="field-error" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">Email is required and must be valid.</div>
     </div>
 
     <div class="field">
       <label>Phone*</label>
-      <input formControlName="phone" />
+      <input formControlName="phone"
+             [class.invalid]="form.get('phone')?.invalid && form.get('phone')?.touched" />
       <div class="field-error" *ngIf="form.get('phone')?.invalid && form.get('phone')?.touched">Phone is required.</div>
     </div>
 
     <div class="field">
       <label>Organization ID*</label>
-      <input type="number" formControlName="organizationId" />
+      <input type="number" formControlName="organizationId"
+             [class.invalid]="form.get('organizationId')?.invalid && form.get('organizationId')?.touched" />
       <div class="field-error" *ngIf="form.get('organizationId')?.invalid && form.get('organizationId')?.touched">Organization ID is required.</div>
     </div>
 

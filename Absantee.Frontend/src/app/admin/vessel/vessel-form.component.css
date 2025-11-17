@@ -73,15 +73,28 @@ textarea:focus {
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
+/* US 3.1.4: Style for invalid input fields */
 input.invalid,
 select.invalid,
 textarea.invalid {
   border-color: #ef4444;
+  background-color: #fff5f5;
 }
 
 input:disabled {
   background-color: #f3f4f6;
   cursor: not-allowed;
+}
+
+/* US 3.1.4: Style for field error messages */
+.field-error {
+  display: block;
+  color: #c53030;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  min-height: 1rem;
 }
 
 small.error {

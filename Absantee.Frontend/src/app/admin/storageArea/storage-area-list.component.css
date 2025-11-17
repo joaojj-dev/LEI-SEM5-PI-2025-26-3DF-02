@@ -232,6 +232,22 @@ button[disabled] {
   box-sizing: border-box;
 }
 
+/* US 3.1.4: Style for invalid input fields */
+.sa-side-panel input.invalid,
+.sa-side-panel select.invalid,
+.sa-side-panel textarea.invalid {
+  border-color: #fc8181;
+  background-color: #fff5f5;
+}
+
+/* US 3.1.4: Style for field error messages */
+.field-error {
+  color: #c53030;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  font-weight: 500;
+}
+
 .form-actions {
   margin-top: 0.75rem;
   display: flex;

@@ -149,25 +149,37 @@
     <form (ngSubmit)="create()" class="create-form">
 
       <label>ID* <small>(must be unique)</small></label>
-      <input type="number" [(ngModel)]="createId" name="id" required placeholder="e.g. 1" />
+      <input type="number" [(ngModel)]="createId" name="id" required placeholder="e.g. 1"
+             [class.invalid]="createSubmitted && (!createId || isNaN(Number(createId)))" />
+      <div class="field-error" *ngIf="createSubmitted && (!createId || isNaN(Number(createId)))">ID is required and must be a number.</div>
 
       <label>Name*</label>
-      <input [(ngModel)]="createModel.name" name="name" required placeholder="e.g. Warehouse A" />
+      <input [(ngModel)]="createModel.name" name="name" required placeholder="e.g. Warehouse A"
+             [class.invalid]="createSubmitted && !createModel.name?.trim()" />
+      <div class="field-error" *ngIf="createSubmitted && !createModel.name?.trim()">Name is required.</div>
 
       <label>Type*</label>
-      <select [(ngModel)]="createModel.type" name="type" required>
+      <select [(ngModel)]="createModel.type" name="type" required
+              [class.invalid]="createSubmitted && !createModel.type">
         <option value="Warehouse">Warehouse</option>
         <option value="Yard">Yard</option>
       </select>
+      <div class="field-error" *ngIf="createSubmitted && !createModel.type">Type is required.</div>
 
       <label>Location*</label>
-      <input [(ngModel)]="createModel.location" name="location" required placeholder="e.g. Sector A1 B1" />
+      <input [(ngModel)]="createModel.location" name="location" required placeholder="e.g. Sector A1 B1"
+             [class.invalid]="createSubmitted && !createModel.location?.trim()" />
+      <div class="field-error" *ngIf="createSubmitted && !createModel.location?.trim()">Location is required.</div>
 
       <label>Max Capacity*</label>
-      <input type="number" [(ngModel)]="createModel.maxCapacity" name="maxCapacity" required placeholder="e.g. 100" />
+      <input type="number" [(ngModel)]="createModel.maxCapacity" name="maxCapacity" required placeholder="e.g. 100"
+             [class.invalid]="createSubmitted && (createModel.maxCapacity == null || createModel.maxCapacity < 0)" />
+      <div class="field-error" *ngIf="createSubmitted && (createModel.maxCapacity == null || createModel.maxCapacity < 0)">Max Capacity must be >= 0.</div>
 
       <label>Current Occupancy*</label>
-      <input type="number" [(ngModel)]="createModel.currentOccupancy" name="currentOccupancy" required placeholder="e.g. 30" />
+      <input type="number" [(ngModel)]="createModel.currentOccupancy" name="currentOccupancy" required placeholder="e.g. 30"
+             [class.invalid]="createSubmitted && (createModel.currentOccupancy == null || createModel.currentOccupancy < 0)" />
+      <div class="field-error" *ngIf="createSubmitted && (createModel.currentOccupancy == null || createModel.currentOccupancy < 0)">Current Occupancy must be >= 0.</div>
 
       <label>Served Docks* <small>(comma-separated, e.g. "1,2,3")</small></label>
       <input
@@ -175,7 +187,9 @@
         name="servedDocks"
         required
         placeholder="e.g. 1,2,3"
+        [class.invalid]="createSubmitted && !servedDocksInput.trim()"
       />
+      <div class="field-error" *ngIf="createSubmitted && !servedDocksInput.trim()">Served Docks is required.</div>
 
       <label>Distances to Docks* <small>(semicolon-separated, e.g. "12.5;13.3;11")</small></label>
       <input
@@ -183,7 +197,9 @@
         name="distances"
         required
         placeholder="e.g. 12.5;13.3;11"
+        [class.invalid]="createSubmitted && !distancesInput.trim()"
       />
+      <div class="field-error" *ngIf="createSubmitted && !distancesInput.trim()">Distances to Docks is required.</div>
 
       <label>Complementary Info</label>
       <textarea [(ngModel)]="createModel.complementaryInfo" name="complementaryInfo" placeholder="Optional notes"></textarea>

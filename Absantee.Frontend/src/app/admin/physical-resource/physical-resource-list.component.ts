@@ -50,6 +50,7 @@ export class PhysicalResourceListComponent implements OnInit {
   createValidationErrors: string[] = [];
   codeExists = false;
   codeCheckInFlight = false;
+  createSubmitted = false;
 
   editingValidationErrors: string[] = [];
 
@@ -57,6 +58,11 @@ export class PhysicalResourceListComponent implements OnInit {
     private svc: PhysicalResourceService,
     private feedbackService: FeedbackService
   ) {}
+
+  // Helper methods for template validation
+  isInvalidNumber(value: any): boolean {
+    return value === undefined || value === null || isNaN(Number(value));
+  }
 
   ngOnInit(): void {
     console.log('[PhysicalResourceList] ngOnInit');
@@ -210,6 +216,7 @@ export class PhysicalResourceListComponent implements OnInit {
     console.log('[US 3.1.4 Physical Resource List] onCreate() called');
     this.createError = null;
     this.createSuccess = null;
+    this.createSubmitted = true;
 
     // US 3.1.4: Recompute validation and block if needed
     this.createValidationErrors = this.validateCreate();
@@ -217,7 +224,7 @@ export class PhysicalResourceListComponent implements OnInit {
       this.createError = this.createValidationErrors.join(' ');
       // US 3.1.4: Show validation error feedback
       console.log('[US 3.1.4 Physical Resource List] Validation failed:', this.createValidationErrors);
-      this.feedbackService.showError('Please correct the validation errors: ' + this.createValidationErrors.join(', '));
+      this.feedbackService.showError('Please correct the validation errors in the form');
       return;
     }
 
@@ -284,6 +291,7 @@ export class PhysicalResourceListComponent implements OnInit {
     this.selectedQualificationIds = [];
     this.createValidationErrors = [];
     this.codeExists = false;
+    this.createSubmitted = false;
   }
 
   onQualificationToggle(id: number, event: any): void {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators, FormGroup, FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -27,7 +27,8 @@ export class StaffFormComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private feedbackService: FeedbackService,
-    private validationService: ValidationService
+    private validationService: ValidationService,
+    private cdr: ChangeDetectorRef
   ) {
   }
 
@@ -119,12 +120,32 @@ export class StaffFormComponent implements OnInit {
     this.formError = null;
     this.successMessage = null;
 
-    // US 3.1.4: Validate form using ValidationService
-    if (!this.validationService.validateForm(this.form)) {
+    // Mark all fields as touched to show validation errors
+    Object.keys(this.form.controls).forEach(key => {
+      this.form.get(key)?.markAsTouched();
+    });
+
+    // US 3.1.4: Validate form
+    if (this.form.invalid) {
       console.log('[US 3.1.4] Form validation failed');
+      console.log('[DEBUG] shortName touched:', this.form.get('shortName')?.touched);
+      console.log('[DEBUG] shortName invalid:', this.form.get('shortName')?.invalid);
+      console.log('[DEBUG] shortName errors:', this.form.get('shortName')?.errors);
+      console.log('[DEBUG] organizationId touched:', this.form.get('organizationId')?.touched);
+      console.log('[DEBUG] organizationId invalid:', this.form.get('organizationId')?.invalid);
+      console.log('[DEBUG] organizationId errors:', this.form.get('organizationId')?.errors);
+
       this.formError = 'Please fix the errors in the form';
       // US 3.1.4: Show validation error feedback
       this.feedbackService.showError('Please correct the validation errors in the form');
+
+      // Force change detection to show field errors immediately
+      setTimeout(() => {
+        this.cdr.detectChanges();
+        console.log('[DEBUG AFTER detectChanges] shortName touched:', this.form.get('shortName')?.touched);
+        console.log('[DEBUG AFTER detectChanges] organizationId touched:', this.form.get('organizationId')?.touched);
+      }, 0);
+
       return;
     }
     console.log('[US 3.1.4] Form validation passed');

@@ -29,6 +29,22 @@ textarea {
   font-size: 0.8rem;
 }
 
+/* US 3.1.4: Style for invalid input fields */
+input.invalid,
+textarea.invalid,
+select.invalid {
+  border-color: #fc8181;
+  background-color: #fff5f5;
+}
+
+/* US 3.1.4: Style for field error messages */
+.field-error {
+  color: #c53030;
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  font-weight: 500;
+}
+
 .actions {
   display: flex;
   gap: 0.5rem;

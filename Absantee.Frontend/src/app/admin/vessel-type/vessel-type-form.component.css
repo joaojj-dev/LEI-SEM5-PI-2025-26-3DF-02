@@ -48,15 +48,25 @@ textarea {
   font-size: 0.78rem;
 }
 
+/* US 3.1.4: Style for invalid input fields */
+input.invalid,
+textarea.invalid,
+select.invalid {
+  border-color: #fc8181;
+  background-color: #fff5f5;
+}
+
 textarea {
   min-height: 90px;
   resize: vertical;
 }
 
+/* US 3.1.4: Style for field error messages */
 .field-error {
   color: #b91c1c;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   margin-top: 0.25rem;
+  font-weight: 500;
 }
 
 .actions {

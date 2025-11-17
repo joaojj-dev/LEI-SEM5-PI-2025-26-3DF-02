@@ -42,6 +42,9 @@ export class StaffListComponent implements OnInit {
   createSuccess: string | null = null;
   createScheduleDayOff: Record<string, boolean> = {};
 
+  // US 3.1.4: Field validation errors
+  createFieldErrors: { shortName?: string; organizationId?: string; email?: string } = {};
+
   deactivatingIds: Set<number> = new Set<number>();
   selectedSchedule: any = null;
   selectedScheduleDisplay: Record<string, string | string[]> | null = null;
@@ -251,13 +254,35 @@ export class StaffListComponent implements OnInit {
     console.log('[US 3.1.4] onCreate called in staff-list');
     this.createError = null;
     this.createSuccess = null;
+    this.createFieldErrors = {}; // Reset field errors
 
-    // US 3.1.4: Validate required fields
-    if (!this.createModel.shortName || !this.createModel.organizationId) {
-      this.createError = 'ShortName and OrganizationId are required.';
+    // US 3.1.4: Validate required fields and populate field-specific errors
+    let hasError = false;
+
+    if (!this.createModel.shortName || this.createModel.shortName.trim() === '') {
+      this.createFieldErrors.shortName = 'Short name is required';
+      hasError = true;
+    }
+
+    if (!this.createModel.organizationId) {
+      this.createFieldErrors.organizationId = 'Organization ID is required';
+      hasError = true;
+    }
+
+    // Validate email format if provided
+    if (this.createModel.email && this.createModel.email.trim() !== '') {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(this.createModel.email)) {
+        this.createFieldErrors.email = 'Email must be a valid email address';
+        hasError = true;
+      }
+    }
+
+    if (hasError) {
+      this.createError = 'Please fix the errors in the form';
       // US 3.1.4: Show error feedback
       console.log('[US 3.1.4] Validation failed, showing error');
-      this.feedbackService.showError('Please fill in all required fields: Short Name and Organization ID');
+      this.feedbackService.showError('Please correct the validation errors in the form');
       return;
     }
 
@@ -421,6 +446,7 @@ export class StaffListComponent implements OnInit {
       organizationId: undefined
     } as any;
     this.selectedQualificationIdsForCreate = [];
+    this.createFieldErrors = {}; // US 3.1.4: Clear field errors
     for (const d of this.weekdays) {
       this.createScheduleDayOff[d.key] = false;
       (this.createModel as any)[d.key + 'Start'] = '';

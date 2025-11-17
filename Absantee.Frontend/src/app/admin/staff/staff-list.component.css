@@ -605,3 +605,18 @@ input[type="checkbox"] { width: 20px; height: 20px; }
   font-size: 1.25rem;
   font-weight: 700;
 }
+
+/* US 3.1.4: Field validation styles */
+input.invalid,
+textarea.invalid,
+select.invalid {
+  border-color: #fc8181 !important;
+  background-color: #fff5f5 !important;
+}
+
+.field-error {
+  color: #c53030;
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  font-weight: 500;
+}

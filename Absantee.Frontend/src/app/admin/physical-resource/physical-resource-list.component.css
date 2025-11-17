@@ -77,6 +77,23 @@ select:focus {
   box-shadow: 0 0 0 4px rgba(96,165,250,0.10);
 }
 
+/* US 3.1.4: Style for invalid input fields */
+input.invalid,
+select.invalid,
+textarea.invalid,
+.qualifications-grid.invalid {
+  border-color: #fc8181;
+  background-color: #fff5f5;
+}
+
+/* US 3.1.4: Style for field error messages */
+.field-error {
+  color: #c53030;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  font-weight: 500;
+}
+
 button {
   padding: 0.4rem 0.6rem;
   border-radius: 6px;

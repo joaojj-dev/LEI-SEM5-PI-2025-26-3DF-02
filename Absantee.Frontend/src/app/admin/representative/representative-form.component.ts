@@ -102,6 +102,11 @@ export class RepresentativeFormComponent implements OnInit {
   save(): void {
     this.formError = null;
 
+    // Mark all fields as touched to show validation errors
+    Object.keys(this.form.controls).forEach(key => {
+      this.form.get(key)?.markAsTouched();
+    });
+
     // US 3.1.4: Validate form
     if (!this.validationService.validateForm(this.form)) {
       this.formError = 'Please fix the form errors before saving.';

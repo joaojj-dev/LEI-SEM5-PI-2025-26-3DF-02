@@ -238,3 +238,22 @@ input:focus {
   border: 1px solid #cfc;
 }
 
+
+input.invalid,
+textarea.invalid,
+select.invalid {
+  border-color: #fc8181;
+  background-color: #fff5f5;
+}
+
+
+.field-error {
+  display: block;
+  color: #c53030;
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  min-height: 1rem;
+}
+

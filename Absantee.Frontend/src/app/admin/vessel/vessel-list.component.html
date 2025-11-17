@@ -70,16 +70,32 @@
     <h3>Create Vessel</h3>
     <form (ngSubmit)="create()" class="create-form">
       <label>IMO Number*</label>
-      <input [(ngModel)]="createModel.imoNumber" name="imoNumber" required />
+      <input [(ngModel)]="createModel.imoNumber" name="imoNumber" required
+             [class.invalid]="createSubmitted && (!createModel.imoNumber || createModel.imoNumber.trim() === '')" />
+      <div class="field-error" *ngIf="createSubmitted && (!createModel.imoNumber || createModel.imoNumber.trim() === '')">
+        IMO Number is required
+      </div>
 
       <label>Name*</label>
-      <input [(ngModel)]="createModel.name" name="name" required />
+      <input [(ngModel)]="createModel.name" name="name" required
+             [class.invalid]="createSubmitted && (!createModel.name || createModel.name.trim() === '')" />
+      <div class="field-error" *ngIf="createSubmitted && (!createModel.name || createModel.name.trim() === '')">
+        Name is required
+      </div>
 
       <label>Type*</label>
-      <input [(ngModel)]="createModel.type" name="type" required />
+      <input [(ngModel)]="createModel.type" name="type" required
+             [class.invalid]="createSubmitted && (!createModel.type || createModel.type.trim() === '')" />
+      <div class="field-error" *ngIf="createSubmitted && (!createModel.type || createModel.type.trim() === '')">
+        Type is required
+      </div>
 
       <label>Operator*</label>
-      <input [(ngModel)]="createModel.operator" name="operator" required />
+      <input [(ngModel)]="createModel.operator" name="operator" required
+             [class.invalid]="createSubmitted && (!createModel.operator || createModel.operator.trim() === '')" />
+      <div class="field-error" *ngIf="createSubmitted && (!createModel.operator || createModel.operator.trim() === '')">
+        Operator is required
+      </div>
 
       <div class="form-actions">
         <button type="submit" [disabled]="createLoading">Create</button>

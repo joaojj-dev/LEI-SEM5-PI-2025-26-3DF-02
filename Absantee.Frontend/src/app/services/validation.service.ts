@@ -73,6 +73,10 @@ export class ValidationService {
       return `${fieldName} must not exceed ${max}`;
     }
     if (errors['pattern']) {
+      // Provide specific message for phone field
+      if (fieldName.toLowerCase().includes('phone')) {
+        return `${fieldName} must be a valid phone number`;
+      }
       return `${fieldName} format is invalid`;
     }
 

@@ -164,10 +164,14 @@
       <input [(ngModel)]="createModel.mecanographicNumber" name="mecanographicNumber" />
 
       <label>Short Name*</label>
-      <input [(ngModel)]="createModel.shortName" name="shortName" required />
+      <input [(ngModel)]="createModel.shortName" name="shortName" required
+             [class.invalid]="createFieldErrors.shortName" />
+      <div class="field-error" *ngIf="createFieldErrors.shortName">{{createFieldErrors.shortName}}</div>
 
       <label>Email</label>
-      <input [(ngModel)]="createModel.email" name="email" type="email" />
+      <input [(ngModel)]="createModel.email" name="email" type="email"
+             [class.invalid]="createFieldErrors.email" />
+      <div class="field-error" *ngIf="createFieldErrors.email">{{createFieldErrors.email}}</div>
 
       <label>Phone</label>
       <input [(ngModel)]="createModel.phone" name="phone" />
@@ -214,7 +218,9 @@
       </select>
 
       <label>Organization ID*</label>
-      <input type="number" [(ngModel)]="createModel.organizationId" name="organizationId" required />
+      <input type="number" [(ngModel)]="createModel.organizationId" name="organizationId" required
+             [class.invalid]="createFieldErrors.organizationId" />
+      <div class="field-error" *ngIf="createFieldErrors.organizationId">{{createFieldErrors.organizationId}}</div>
 
       <div class="form-actions">
         <button type="submit" [disabled]="createLoading">Create</button>

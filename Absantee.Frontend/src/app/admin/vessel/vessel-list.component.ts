@@ -36,6 +36,7 @@ export class VesselListComponent implements OnInit {
   createLoading = false;
   createError: string | null = null;
   createSuccess: string | null = null;
+  createSubmitted = false; // US 3.1.4: Track if form was submitted for validation
 
   constructor(
     private svc: VesselService,
@@ -159,12 +160,14 @@ export class VesselListComponent implements OnInit {
     this.showCreatePanel = !this.showCreatePanel;
     this.createError = null;
     this.createSuccess = null;
+    this.createSubmitted = false; // US 3.1.4: Reset validation state when toggling panel
   }
 
   create(): void {
     console.log('[US 3.1.4 Vessel List] create() called');
     this.createError = null;
     this.createSuccess = null;
+    this.createSubmitted = true; // US 3.1.4: Mark form as submitted to show validation errors
 
     // US 3.1.4: Validate all fields
     const model = this.createModel as any;
@@ -172,10 +175,10 @@ export class VesselListComponent implements OnInit {
         !model.name || model.name.trim() === '' ||
         !model.type || model.type.trim() === '' ||
         !model.operator || model.operator.trim() === '') {
-      this.createError = 'All fields are required.';
+      this.createError = 'Please fix the errors in the form';
       // US 3.1.4: Show validation error feedback
       console.log('[US 3.1.4 Vessel List] Validation failed, showing error');
-      this.feedbackService.showError('Please fill in all required fields: IMO Number, Name, Type, and Operator');
+      this.feedbackService.showError('Please correct the validation errors in the form');
       return;
     }
 
@@ -197,6 +200,7 @@ export class VesselListComponent implements OnInit {
       this.showCreatePanel = false;
       // reset form
       this.createModel = { imoNumber: '', name: '', type: '', operator: '' };
+      this.createSubmitted = false; // US 3.1.4: Reset validation state after successful creation
       this.load();
       setTimeout(() => this.createSuccess = null, 2000);
     }, err => {

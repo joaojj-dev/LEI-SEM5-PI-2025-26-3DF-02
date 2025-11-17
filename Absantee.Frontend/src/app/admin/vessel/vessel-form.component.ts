@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators, FormGroup } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -20,6 +20,7 @@ export class VesselFormComponent implements OnInit {
   loading = false;
   formError: string | null = null;
   successMessage: string | null = null;
+  isEditing = false;
 
   constructor(
     private fb: FormBuilder,
@@ -27,7 +28,8 @@ export class VesselFormComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private feedbackService: FeedbackService,
-    private validationService: ValidationService
+    private validationService: ValidationService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -44,6 +46,7 @@ export class VesselFormComponent implements OnInit {
     });
 
     this.id = this.route.snapshot.paramMap.get('id');
+    this.isEditing = !!this.id;
     if (this.id) {
       const numericId = Number(this.id);
       this.loading = true;
@@ -59,6 +62,10 @@ export class VesselFormComponent implements OnInit {
         // Disable IMO number in edit mode (typically not editable)
         this.form.get('imoNumber')?.disable();
         this.loading = false;
+      }, err => {
+        this.loading = false;
+        console.error(err);
+        this.formError = 'Failed to load vessel';
       });
     }
   }
@@ -68,11 +75,28 @@ export class VesselFormComponent implements OnInit {
     this.formError = null;
     this.successMessage = null;
 
+    // Mark all fields as touched to show validation errors
+    Object.keys(this.form.controls).forEach(key => {
+      this.form.get(key)?.markAsTouched();
+    });
+
     // US 3.1.4: Validate form
-    if (!this.validationService.validateForm(this.form)) {
+    if (this.form.invalid) {
       console.log('[US 3.1.4 Vessel] Form validation FAILED');
-      this.formError = 'Please fix the form errors before saving.';
+      console.log('[DEBUG] imoNumber touched:', this.form.get('imoNumber')?.touched);
+      console.log('[DEBUG] imoNumber invalid:', this.form.get('imoNumber')?.invalid);
+      console.log('[DEBUG] imoNumber errors:', this.form.get('imoNumber')?.errors);
+
+      this.formError = 'Please fix the errors in the form';
+      // US 3.1.4: Show validation error feedback
       this.feedbackService.showError('Please correct the validation errors in the form');
+
+      // Force change detection to show field errors immediately
+      setTimeout(() => {
+        this.cdr.detectChanges();
+        console.log('[DEBUG AFTER detectChanges] imoNumber touched:', this.form.get('imoNumber')?.touched);
+      }, 0);
+
       return;
     }
     console.log('[US 3.1.4 Vessel] Form validation PASSED');
@@ -155,6 +179,25 @@ export class VesselFormComponent implements OnInit {
   testError(): void {
     console.log('[US 3.1.4 Vessel] Test button clicked - calling showError');
     this.feedbackService.showError('🧪 TEST: Error popup is working!');
+  }
+
+  testValidation(): void {
+    console.log('[US 3.1.4 Vessel] Test validation button clicked');
+    console.log('[DEBUG] Form value:', this.form.value);
+    console.log('[DEBUG] Form valid:', this.form.valid);
+    console.log('[DEBUG] Form invalid:', this.form.invalid);
+
+    // Force all fields to be touched
+    Object.keys(this.form.controls).forEach(key => {
+      const control = this.form.get(key);
+      control?.markAsTouched();
+      control?.markAsDirty();
+      console.log(`[DEBUG] ${key} - touched: ${control?.touched}, invalid: ${control?.invalid}, errors:`, control?.errors);
+    });
+
+    // Force change detection
+    this.cdr.detectChanges();
+    console.log('[DEBUG] Change detection triggered');
   }
 
   // US 3.1.4: Helper methods for validation

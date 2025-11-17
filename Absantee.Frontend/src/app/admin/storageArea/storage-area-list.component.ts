@@ -45,8 +45,13 @@ export class StorageAreaListComponent implements OnInit {
   createError: string | null = null;
   createSuccess: string | null = null;
   showCreatePanel = false;
+  createSubmitted = false;
 
   availableDocks: number[] = [];
+
+  // Helper methods to access global functions in template
+  isNaN = isNaN;
+  Number = Number;
 
   constructor(
     private svc: StorageAreaService,
@@ -91,6 +96,7 @@ export class StorageAreaListComponent implements OnInit {
   create(): void {
     this.createError = null;
     this.createSuccess = null;
+    this.createSubmitted = true;
 
     // US 3.1.4: Validate required fields
     if (!this.createId || isNaN(Number(this.createId))) {
@@ -202,6 +208,7 @@ export class StorageAreaListComponent implements OnInit {
     this.createId = '';
     this.servedDocksInput = '';
     this.distancesInput = '';
+    this.createSubmitted = false;
     this.showCreatePanel = false;
   }
 

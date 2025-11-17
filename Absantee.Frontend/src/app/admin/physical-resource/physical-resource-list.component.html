@@ -99,59 +99,77 @@
     <div *ngIf="createValidationErrors.length" class="error">{{createValidationErrors.join(' ')}}</div>
     <div class="row">
       <div class="col">
-        <label>Code</label>
-        <input [(ngModel)]="createModel.code" placeholder="Resource code" (ngModelChange)="onCreateModelChange()" (blur)="checkCodeExists()" />
-        <div *ngIf="codeExists" class="error">A resource with that code already exists.</div>
+        <label>Code*</label>
+        <input [(ngModel)]="createModel.code" placeholder="Resource code" (ngModelChange)="onCreateModelChange()" (blur)="checkCodeExists()"
+               [class.invalid]="createSubmitted && (!createModel.code || !createModel.code.trim())" />
+        <div class="field-error" *ngIf="createSubmitted && (!createModel.code || !createModel.code.trim())">Code is required.</div>
+        <div class="field-error" *ngIf="codeExists">A resource with that code already exists.</div>
       </div>
       <div class="col">
-        <label>Description</label>
-        <input [(ngModel)]="createModel.description" placeholder="Description" (ngModelChange)="onCreateModelChange()" />
+        <label>Description*</label>
+        <input [(ngModel)]="createModel.description" placeholder="Description" (ngModelChange)="onCreateModelChange()"
+               [class.invalid]="createSubmitted && (!createModel.description || !createModel.description.trim())" />
+        <div class="field-error" *ngIf="createSubmitted && (!createModel.description || !createModel.description.trim())">Description is required.</div>
       </div>
     </div>
     <div class="row">
       <div class="col">
-        <label>Kind</label>
-        <select [(ngModel)]="createModel.kind" (ngModelChange)="onCreateModelChange()">
+        <label>Kind*</label>
+        <select [(ngModel)]="createModel.kind" (ngModelChange)="onCreateModelChange()"
+                [class.invalid]="createSubmitted && (!createModel.kind || !createModel.kind.trim())">
           <option *ngFor="let k of availableKinds" [value]="k">{{k}}</option>
         </select>
+        <div class="field-error" *ngIf="createSubmitted && (!createModel.kind || !createModel.kind.trim())">Kind is required.</div>
       </div>
       <div class="col">
-        <label>Operational Capacity Value</label>
-        <input type="number" step="0.01" [(ngModel)]="createModel.operationalCapacityValue" placeholder="0" (ngModelChange)="onCreateModelChange()" />
+        <label>Operational Capacity Value*</label>
+        <input type="number" step="0.01" [(ngModel)]="createModel.operationalCapacityValue" placeholder="0" (ngModelChange)="onCreateModelChange()"
+               [class.invalid]="createSubmitted && isInvalidNumber(createModel.operationalCapacityValue)" />
+        <div class="field-error" *ngIf="createSubmitted && isInvalidNumber(createModel.operationalCapacityValue)">Operational capacity value is required and must be a number.</div>
       </div>
       <div class="col">
-        <label>Operational Capacity Unit</label>
-        <input [(ngModel)]="createModel.operationalCapacityUnit" placeholder="e.g., tons, units" (ngModelChange)="onCreateModelChange()" />
+        <label>Operational Capacity Unit*</label>
+        <input [(ngModel)]="createModel.operationalCapacityUnit" placeholder="e.g., tons, units" (ngModelChange)="onCreateModelChange()"
+               [class.invalid]="createSubmitted && (!createModel.operationalCapacityUnit || !createModel.operationalCapacityUnit.trim())" />
+        <div class="field-error" *ngIf="createSubmitted && (!createModel.operationalCapacityUnit || !createModel.operationalCapacityUnit.trim())">Operational capacity unit is required.</div>
       </div>
     </div>
     <div class="row">
       <div class="col">
-        <label>Assigned Area</label>
-        <input [(ngModel)]="createModel.assignedArea" placeholder="e.g., Warehouse A" (ngModelChange)="onCreateModelChange()" />
+        <label>Assigned Area*</label>
+        <input [(ngModel)]="createModel.assignedArea" placeholder="e.g., Warehouse A" (ngModelChange)="onCreateModelChange()"
+               [class.invalid]="createSubmitted && (!createModel.assignedArea || !createModel.assignedArea.trim())" />
+        <div class="field-error" *ngIf="createSubmitted && (!createModel.assignedArea || !createModel.assignedArea.trim())">Assigned area is required.</div>
       </div>
       <div class="col">
-        <label>Status</label>
-        <select [(ngModel)]="createModel.status" (ngModelChange)="onCreateModelChange()">
+        <label>Status*</label>
+        <select [(ngModel)]="createModel.status" (ngModelChange)="onCreateModelChange()"
+                [class.invalid]="createSubmitted && (!createModel.status || !createModel.status.trim())">
           <option [ngValue]="undefined">(none)</option>
           <option value="Active">Active</option>
           <option value="Inactive">Inactive</option>
           <option value="Maintenance">Maintenance</option>
         </select>
+        <div class="field-error" *ngIf="createSubmitted && (!createModel.status || !createModel.status.trim())">Status is required.</div>
       </div>
       <div class="col">
-        <label>Setup Time (minutes)</label>
-        <input type="number" [(ngModel)]="createModel.setupTimeMinutes" placeholder="0" (ngModelChange)="onCreateModelChange()" />
+        <label>Setup Time (minutes)*</label>
+        <input type="number" [(ngModel)]="createModel.setupTimeMinutes" placeholder="0" (ngModelChange)="onCreateModelChange()"
+               [class.invalid]="createSubmitted && isInvalidNumber(createModel.setupTimeMinutes)" />
+        <div class="field-error" *ngIf="createSubmitted && isInvalidNumber(createModel.setupTimeMinutes)">Setup time (minutes) is required and must be an integer.</div>
       </div>
     </div>
     <div class="row">
       <div class="col">
-        <label>Qualifications</label>
-        <div class="qualifications-grid">
+        <label>Qualifications*</label>
+        <div class="qualifications-grid"
+             [class.invalid]="createSubmitted && (!selectedQualificationIds || selectedQualificationIds.length === 0)">
           <label *ngFor="let q of qualifications" class="qual-checkbox">
             <input type="checkbox" [value]="q.id" (change)="onQualificationToggle(q.id, $event)" [checked]="isQualificationSelected(q.id)" />
             <span>{{q.name}} ({{q.code}})</span>
           </label>
         </div>
+        <div class="field-error" *ngIf="createSubmitted && (!selectedQualificationIds || selectedQualificationIds.length === 0)">At least one qualification must be selected.</div>
       </div>
     </div>
     <div class="actions">

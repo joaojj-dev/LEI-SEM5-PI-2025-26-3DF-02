@@ -14,8 +14,9 @@
           formControlName="imoNumber"
           placeholder="e.g., IMO1234567"
           [class.invalid]="form.get('imoNumber')?.invalid && form.get('imoNumber')?.touched" />
-        <div class="field-error" *ngIf="hasFieldError('imoNumber')">
-          {{ getFieldError('imoNumber') }}
+        <!-- US 3.1.4: Display validation errors near affected fields -->
+        <div class="field-error" *ngIf="form.get('imoNumber')?.invalid && form.get('imoNumber')?.touched">
+          <span *ngIf="form.get('imoNumber')?.errors?.['required']">IMO Number is required</span>
         </div>
       </div>
 
@@ -27,8 +28,8 @@
           placeholder="Vessel name"
           [class.invalid]="form.get('name')?.invalid && form.get('name')?.touched" />
         <!-- US 3.1.4: Display validation errors near affected fields -->
-        <div class="field-error" *ngIf="hasFieldError('name')">
-          {{ getFieldError('name') }}
+        <div class="field-error" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">
+          <span *ngIf="form.get('name')?.errors?.['required']">Name is required</span>
         </div>
       </div>
 
@@ -40,8 +41,8 @@
           placeholder="e.g., Container Ship"
           [class.invalid]="form.get('type')?.invalid && form.get('type')?.touched" />
         <!-- US 3.1.4: Display validation errors near affected fields -->
-        <div class="field-error" *ngIf="hasFieldError('type')">
-          {{ getFieldError('type') }}
+        <div class="field-error" *ngIf="form.get('type')?.invalid && form.get('type')?.touched">
+          <span *ngIf="form.get('type')?.errors?.['required']">Type is required</span>
         </div>
       </div>
 
@@ -53,13 +54,13 @@
           placeholder="Operating company"
           [class.invalid]="form.get('operator')?.invalid && form.get('operator')?.touched" />
         <!-- US 3.1.4: Display validation errors near affected fields -->
-        <div class="field-error" *ngIf="hasFieldError('operator')">
-          {{ getFieldError('operator') }}
+        <div class="field-error" *ngIf="form.get('operator')?.invalid && form.get('operator')?.touched">
+          <span *ngIf="form.get('operator')?.errors?.['required']">Operator is required</span>
         </div>
       </div>
 
       <div class="form-actions">
-        <button type="submit" [disabled]="loading || form.invalid">
+        <button type="submit" [disabled]="loading">
           {{ id ? 'Update' : 'Create' }}
         </button>
         <button type="button" (click)="onCancel()" [disabled]="loading">Cancel</button>
@@ -73,6 +74,9 @@
         </button>
         <button type="button" (click)="testError()" style="padding: 0.5rem 1rem; background: #ef4444; color: white; border: none; border-radius: 4px; cursor: pointer;">
           Test Error Popup
+        </button>
+        <button type="button" (click)="testValidation()" style="margin-left: 0.5rem; padding: 0.5rem 1rem; background: #f59e0b; color: white; border: none; border-radius: 4px; cursor: pointer;">
+          Test Validation Display
         </button>
       </div>
 

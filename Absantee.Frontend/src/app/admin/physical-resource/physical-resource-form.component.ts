@@ -25,6 +25,7 @@ export class PhysicalResourceFormComponent {
   success: string | null = null;
   isEdit = false;
   id: string | null = null;
+  submitted = false;
 
   constructor(
     private svc: PhysicalResourceService,
@@ -60,15 +61,22 @@ export class PhysicalResourceFormComponent {
   }
 
   save(): void {
+    console.log('[US 3.1.4 PhysicalResource] save() called');
     this.error = null;
     this.success = null;
+    this.submitted = true;
 
     // US 3.1.4: Basic validation
-    if (!this.model.code || !this.model.kind) {
-      this.error = 'Code and Kind are required';
-      this.feedbackService.showError('Please fill in all required fields: Code and Kind');
+    if (!this.model.code || !this.model.description) {
+      console.log('[US 3.1.4 PhysicalResource] Validation FAILED');
+      console.log('[DEBUG] code:', this.model.code);
+      console.log('[DEBUG] description:', this.model.description);
+      this.error = 'Please fix the errors in the form';
+      // US 3.1.4: Show validation error feedback
+      this.feedbackService.showError('Please correct the validation errors in the form');
       return;
     }
+    console.log('[US 3.1.4 PhysicalResource] Validation PASSED');
 
     const dto = {
       Code: this.model.code,
@@ -85,25 +93,35 @@ export class PhysicalResourceFormComponent {
     this.loading = true;
     if (this.isEdit && this.id !== null) {
       this.svc.update(this.id, dto).subscribe(() => {
+        console.log('[US 3.1.4 PhysicalResource] Update SUCCESS');
         this.loading = false;
-        this.success = 'Physical resource updated successfully';
+        this.success = 'Physical resource updated successfully.';
         // US 3.1.4: Show success feedback
+        console.log('[US 3.1.4 PhysicalResource] Calling showSuccess...');
         this.feedbackService.showSuccess('Physical resource updated successfully!');
         setTimeout(() => this.router.navigate(['/admin/physical-resources']), 1500);
       }, err => {
+        console.log('[US 3.1.4 PhysicalResource] Update FAILED:', err);
         this.loading = false;
+        console.error('Update physical resource failed', err);
         this.error = err?.error || err?.message || 'Update failed';
+        // US 3.1.4: Error is already shown by ErrorInterceptor, but we keep the inline message too
       });
     } else {
       this.svc.create(dto).subscribe(() => {
+        console.log('[US 3.1.4 PhysicalResource] Create SUCCESS');
         this.loading = false;
-        this.success = 'Physical resource created successfully';
+        this.success = 'Physical resource created successfully.';
         // US 3.1.4: Show success feedback
+        console.log('[US 3.1.4 PhysicalResource] Calling showSuccess...');
         this.feedbackService.showSuccess('Physical resource created successfully!');
         setTimeout(() => this.router.navigate(['/admin/physical-resources']), 1500);
       }, err => {
+        console.log('[US 3.1.4 PhysicalResource] Create FAILED:', err);
         this.loading = false;
+        console.error('Create physical resource failed', err);
         this.error = err?.error || err?.message || 'Create failed';
+        // US 3.1.4: Error is already shown by ErrorInterceptor, but we keep the inline message too
       });
     }
   }

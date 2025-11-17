@@ -54,5 +54,8 @@
   },
   "optionalDependencies": {
     "@rollup/rollup-win32-x64-msvc": "^4.53.2"
+  },
+  "overrides": {
+    "glob": "^11.0.4"
   }
 }

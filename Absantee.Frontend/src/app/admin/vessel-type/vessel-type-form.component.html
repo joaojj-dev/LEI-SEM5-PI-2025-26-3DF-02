@@ -5,67 +5,78 @@
 
     <div class="field">
       <label>Name*</label>
-      <input formControlName="name" />
+      <input formControlName="name"
+             [class.invalid]="form.get('name')?.invalid && form.get('name')?.touched" />
       <div class="field-error" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">Name is required.</div>
     </div>
 
     <div class="field">
       <label>Description*</label>
-      <textarea formControlName="description"></textarea>
+      <textarea formControlName="description"
+                [class.invalid]="form.get('description')?.invalid && form.get('description')?.touched"></textarea>
       <div class="field-error" *ngIf="form.get('description')?.invalid && form.get('description')?.touched">Description is required.</div>
     </div>
 
     <div class="field">
       <label>Capacity*</label>
-      <input type="number" formControlName="capacity" />
+      <input type="number" formControlName="capacity"
+             [class.invalid]="form.get('capacity')?.invalid && form.get('capacity')?.touched" />
       <div class="field-error" *ngIf="form.get('capacity')?.invalid && form.get('capacity')?.touched">Required and must be > 0.</div>
     </div>
 
     <div class="field">
       <label>Max Rows*</label>
-      <input type="number" formControlName="maxNumberOfRows" />
+      <input type="number" formControlName="maxNumberOfRows"
+             [class.invalid]="form.get('maxNumberOfRows')?.invalid && form.get('maxNumberOfRows')?.touched" />
       <div class="field-error" *ngIf="form.get('maxNumberOfRows')?.invalid && form.get('maxNumberOfRows')?.touched">Required and must be > 0.</div>
     </div>
 
     <div class="field">
       <label>Max Bays*</label>
-      <input type="number" formControlName="maxNumberOfBays" />
+      <input type="number" formControlName="maxNumberOfBays"
+             [class.invalid]="form.get('maxNumberOfBays')?.invalid && form.get('maxNumberOfBays')?.touched" />
       <div class="field-error" *ngIf="form.get('maxNumberOfBays')?.invalid && form.get('maxNumberOfBays')?.touched">Required and must be > 0.</div>
     </div>
 
     <div class="field">
       <label>Max Tiers*</label>
-      <input type="number" formControlName="maxNumberOfTiers" />
+      <input type="number" formControlName="maxNumberOfTiers"
+             [class.invalid]="form.get('maxNumberOfTiers')?.invalid && form.get('maxNumberOfTiers')?.touched" />
       <div class="field-error" *ngIf="form.get('maxNumberOfTiers')?.invalid && form.get('maxNumberOfTiers')?.touched">Required and must be > 0.</div>
     </div>
 
     <div class="field">
       <label>Size*</label>
-      <input type="number" step="0.01" formControlName="size" />
+      <input type="number" step="0.01" formControlName="size"
+             [class.invalid]="form.get('size')?.invalid && form.get('size')?.touched" />
       <div class="field-error" *ngIf="form.get('size')?.invalid && form.get('size')?.touched">Required and must be > 0.</div>
     </div>
 
     <div class="field">
       <label>Min Dock Length*</label>
-      <input type="number" step="0.01" formControlName="minDockLength" />
+      <input type="number" step="0.01" formControlName="minDockLength"
+             [class.invalid]="form.get('minDockLength')?.invalid && form.get('minDockLength')?.touched" />
       <div class="field-error" *ngIf="form.get('minDockLength')?.invalid && form.get('minDockLength')?.touched">Required and must be > 0.</div>
     </div>
 
     <div class="field">
       <label>Max STS Number*</label>
-      <input type="number" formControlName="maxSTSNumber" />
+      <input type="number" formControlName="maxSTSNumber"
+             [class.invalid]="form.get('maxSTSNumber')?.invalid && form.get('maxSTSNumber')?.touched" />
       <div class="field-error" *ngIf="form.get('maxSTSNumber')?.invalid && form.get('maxSTSNumber')?.touched">Required and must be > 0.</div>
     </div>
 
     <div class="field">
       <label>Volume Of Containers*</label>
-      <input type="number" step="0.01" formControlName="volumeOfContainers" />
+      <input type="number" step="0.01" formControlName="volumeOfContainers"
+             [class.invalid]="form.get('volumeOfContainers')?.invalid && form.get('volumeOfContainers')?.touched" />
       <div class="field-error" *ngIf="form.get('volumeOfContainers')?.invalid && form.get('volumeOfContainers')?.touched">Required and must be > 0.</div>
     </div>
 
     <div class="field">
       <label>Max TEU Capacity*</label>
-      <input type="number" formControlName="maxTEUCapacity" />
+      <input type="number" formControlName="maxTEUCapacity"
+             [class.invalid]="form.get('maxTEUCapacity')?.invalid && form.get('maxTEUCapacity')?.touched" />
       <div class="field-error" *ngIf="form.get('maxTEUCapacity')?.invalid && form.get('maxTEUCapacity')?.touched">Required and must be > 0.</div>
     </div>
 
