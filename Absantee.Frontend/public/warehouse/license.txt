@@ -1,0 +1,11 @@
+Model Information:
+* title:	Small Warehouse 2
+* source:	https://sketchfab.com/3d-models/small-warehouse-2-1420588322d34ec3b25423bf055398da
+* author:	Wardster (https://sketchfab.com/WardsterSAW)
+
+Model License:
+* license type:	CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+* requirements:	Author must be credited. No commercial use.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Small Warehouse 2" (https://sketchfab.com/3d-models/small-warehouse-2-1420588322d34ec3b25423bf055398da) by Wardster (https://sketchfab.com/WardsterSAW) licensed under CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
