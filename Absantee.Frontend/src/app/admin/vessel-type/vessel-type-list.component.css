@@ -123,7 +123,6 @@ button {
   font-weight: 600;
 }
 
-/* keep inline edit buttons consistent with form component */
 .btn-save {
   background: #16a34a;
 }
@@ -140,16 +139,6 @@ button {
   background: #b91c1c;
 }
 
-/* Clear button */
-.btn-clear {
-  background: #ffffff;
-  color: #000000;
-  border: 1px solid #e6eef6;
-}
-.btn-clear:hover {
-  background: #f3f4f6;
-}
-
 button[disabled] {
   opacity: 0.6;
   cursor: not-allowed;
@@ -159,43 +148,15 @@ button[disabled] {
   display: block;
   margin-top: 0.5rem;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.85rem;
 }
 
 .vessel-type-side-panel input {
   width: 100%;
-  padding: 0.5rem;
+  padding: 0.45rem;
   border-radius: 6px;
   border: 1px solid #cbd5e0;
   box-sizing: border-box;
-}
-
-.form-actions {
-  margin-top: 0.75rem;
-  display: flex;
-  gap: 0.5rem;
-}
-
-.error {
-  color: #b91c1c;
-  padding: 0.4rem;
-  margin-top: 0.5rem;
-  background: #fff5f5;
-  border-radius: 6px;
-}
-
-.success {
-  color: #22543d;
-  padding: 0.4rem;
-  margin-top: 0.5rem;
-  background: #f0fff4;
-  border-radius: 6px;
-}
-
-.empty {
-  text-align: center;
-  padding: 1rem;
-  color: #6b7280;
 }
 
 @media (max-width: 900px) {
@@ -211,7 +172,8 @@ button[disabled] {
   }
 
   .table-wrap { overflow-x: auto; }
-  .table-wrap table { min-width: 900px; }
+  /* reduce min-width so the table better fits small screens */
+  .table-wrap table { min-width: 720px; }
 }
 
 @media (max-width: 600px) {
@@ -225,7 +187,7 @@ button[disabled] {
     max-height: 60vh;
   }
   .table-wrap table {
-    min-width: 900px;
+    min-width: 600px;
     width: auto;
   }
 
@@ -236,6 +198,6 @@ button[disabled] {
   }
 
   thead { position: sticky; top: 0; z-index: 3; }
-  th, td { padding: 0.65rem; font-size: 0.95rem; }
+  th, td { padding: 0.65rem; font-size: 0.9rem; }
   th, td { white-space: nowrap; }
 }
