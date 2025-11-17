@@ -11,7 +11,7 @@
             <button class="btn-clear" (click)="clearFilters()">Clear</button>
           </div>
         </div>
-        <button class="create-btn" (click)="toggleCreate()">Create</button>
+        <button class="create-btn" (click)="toggleCreate()">{{ showCreatePanel ? 'Close' : 'Create' }}</button>
       </div>
     </div>
 
@@ -145,70 +145,99 @@
 
   <!-- Form lateral mantém-se igual -->
   <aside *ngIf="showCreatePanel" class="sa-side-panel">
-    <h3>Create Storage Area</h3>
+    <h3>{{ editingModel ? 'Edit Storage Area' : 'Create Storage Area' }}</h3>
     <form (ngSubmit)="create()" class="create-form">
 
-      <label>ID* <small>(must be unique)</small></label>
-      <input type="number" [(ngModel)]="createId" name="id" required placeholder="e.g. 1"
-             [class.invalid]="createSubmitted && (!createId || isNaN(Number(createId)))" />
-      <div class="field-error" *ngIf="createSubmitted && (!createId || isNaN(Number(createId)))">ID is required and must be a number.</div>
+      <div class="row">
+        <div class="col">
+          <label>ID*</label>
+          <input type="number" [(ngModel)]="createId" name="id" required placeholder="e.g. 1"
+                 [class.invalid]="createSubmitted && (!createId || isNaN(Number(createId)))" />
+          <div class="field-error" *ngIf="createSubmitted && (!createId || isNaN(Number(createId)))">ID is required and must be a number.</div>
+        </div>
+      </div>
 
-      <label>Name*</label>
-      <input [(ngModel)]="createModel.name" name="name" required placeholder="e.g. Warehouse A"
-             [class.invalid]="createSubmitted && !createModel.name?.trim()" />
-      <div class="field-error" *ngIf="createSubmitted && !createModel.name?.trim()">Name is required.</div>
+      <div class="row">
+        <div class="col">
+          <label>Name*</label>
+          <input [(ngModel)]="createModel.name" name="name" required placeholder="e.g. Warehouse A"
+                 [class.invalid]="createSubmitted && !createModel.name?.trim()" />
+          <div class="field-error" *ngIf="createSubmitted && !createModel.name?.trim()">Name is required.</div>
+        </div>
+      </div>
 
-      <label>Type*</label>
-      <select [(ngModel)]="createModel.type" name="type" required
-              [class.invalid]="createSubmitted && !createModel.type">
-        <option value="Warehouse">Warehouse</option>
-        <option value="Yard">Yard</option>
-      </select>
-      <div class="field-error" *ngIf="createSubmitted && !createModel.type">Type is required.</div>
+      <div class="row">
+        <div class="col">
+          <label>Type*</label>
+          <div class="custom-select">
+            <select [(ngModel)]="createModel.type" name="type" required>
+              <option value="Warehouse">Warehouse</option>
+              <option value="Yard">Yard</option>
+            </select>
+            <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" stroke="#374151" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="field-error" *ngIf="createSubmitted && !createModel.type">Type is required.</div>
+        </div>
+      </div>
 
-      <label>Location*</label>
-      <input [(ngModel)]="createModel.location" name="location" required placeholder="e.g. Sector A1 B1"
-             [class.invalid]="createSubmitted && !createModel.location?.trim()" />
-      <div class="field-error" *ngIf="createSubmitted && !createModel.location?.trim()">Location is required.</div>
+      <div class="row">
+        <div class="col">
+          <label>Location*</label>
+          <input [(ngModel)]="createModel.location" name="location" required placeholder="e.g. Sector A1 B1"
+                 [class.invalid]="createSubmitted && !createModel.location?.trim()" />
+          <div class="field-error" *ngIf="createSubmitted && !createModel.location?.trim()">Location is required.</div>
+        </div>
+      </div>
 
-      <label>Max Capacity*</label>
-      <input type="number" [(ngModel)]="createModel.maxCapacity" name="maxCapacity" required placeholder="e.g. 100"
-             [class.invalid]="createSubmitted && (createModel.maxCapacity == null || createModel.maxCapacity < 0)" />
-      <div class="field-error" *ngIf="createSubmitted && (createModel.maxCapacity == null || createModel.maxCapacity < 0)">Max Capacity must be >= 0.</div>
+      <div class="row">
+        <div class="col">
+          <label>Max Capacity*</label>
+          <input type="number" [(ngModel)]="createModel.maxCapacity" name="maxCapacity" required placeholder="e.g. 100"
+                 [class.invalid]="createSubmitted && (createModel.maxCapacity == null || createModel.maxCapacity < 0)" />
+          <div class="field-error" *ngIf="createSubmitted && (createModel.maxCapacity == null || createModel.maxCapacity < 0)">Max Capacity must be >= 0.</div>
+        </div>
+      </div>
 
-      <label>Current Occupancy*</label>
-      <input type="number" [(ngModel)]="createModel.currentOccupancy" name="currentOccupancy" required placeholder="e.g. 30"
-             [class.invalid]="createSubmitted && (createModel.currentOccupancy == null || createModel.currentOccupancy < 0)" />
-      <div class="field-error" *ngIf="createSubmitted && (createModel.currentOccupancy == null || createModel.currentOccupancy < 0)">Current Occupancy must be >= 0.</div>
+      <div class="row">
+        <div class="col">
+          <label>Current Occupancy*</label>
+          <input type="number" [(ngModel)]="createModel.currentOccupancy" name="currentOccupancy" required placeholder="e.g. 30"
+                 [class.invalid]="createSubmitted && (createModel.currentOccupancy == null || createModel.currentOccupancy < 0)" />
+          <div class="field-error" *ngIf="createSubmitted && (createModel.currentOccupancy == null || createModel.currentOccupancy < 0)">Current Occupancy must be >= 0.</div>
+        </div>
+      </div>
 
-      <label>Served Docks* <small>(comma-separated, e.g. "1,2,3")</small></label>
-      <input
-        [(ngModel)]="servedDocksInput"
-        name="servedDocks"
-        required
-        placeholder="e.g. 1,2,3"
-        [class.invalid]="createSubmitted && !servedDocksInput.trim()"
-      />
-      <div class="field-error" *ngIf="createSubmitted && !servedDocksInput.trim()">Served Docks is required.</div>
+      <div class="row">
+        <div class="col">
+          <label>Served Docks*</label>
+          <input [(ngModel)]="servedDocksInput" name="servedDocks" required placeholder="e.g. 1,2,3"
+                 [class.invalid]="createSubmitted && !servedDocksInput.trim()" />
+          <div class="field-error" *ngIf="createSubmitted && !servedDocksInput.trim()">Served Docks is required.</div>
+        </div>
+      </div>
 
-      <label>Distances to Docks* <small>(semicolon-separated, e.g. "12.5;13.3;11")</small></label>
-      <input
-        [(ngModel)]="distancesInput"
-        name="distances"
-        required
-        placeholder="e.g. 12.5;13.3;11"
-        [class.invalid]="createSubmitted && !distancesInput.trim()"
-      />
-      <div class="field-error" *ngIf="createSubmitted && !distancesInput.trim()">Distances to Docks is required.</div>
+      <div class="row">
+        <div class="col">
+          <label>Distances to Docks*</label>
+          <input [(ngModel)]="distancesInput" name="distances" required placeholder="e.g. 12.5;13.3;11"
+                 [class.invalid]="createSubmitted && !distancesInput.trim()" />
+          <div class="field-error" *ngIf="createSubmitted && !distancesInput.trim()">Distances to Docks is required.</div>
+        </div>
+      </div>
 
-      <label>Complementary Info</label>
-      <textarea [(ngModel)]="createModel.complementaryInfo" name="complementaryInfo" placeholder="Optional notes"></textarea>
+      <div class="row">
+        <div class="col">
+          <label>Complementary Info</label>
+          <textarea [(ngModel)]="createModel.complementaryInfo" name="complementaryInfo" placeholder="Optional info"></textarea>
+        </div>
+      </div>
 
       <div class="form-actions">
-        <button type="submit" [disabled]="createLoading">
-          {{ createLoading ? 'Creating...' : 'Create' }}
-        </button>
-        <button type="button" class="cancel-btn" (click)="resetForm()">Clear</button>
+        <button type="submit" class="btn-save" [disabled]="createLoading">{{ createLoading ? 'Creating...' : 'Create' }}</button>
+        <button type="button" class="btn-clear" (click)="resetForm()">Clear</button>
+        <button type="button" class="cancel-btn btn-cancel" (click)="toggleCreate()">Cancel</button>
       </div>
 
       <div *ngIf="createError" class="alert alert-error">
