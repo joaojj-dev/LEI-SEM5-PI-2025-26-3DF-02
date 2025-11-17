@@ -304,6 +304,9 @@ export class StorageAreaListComponent implements OnInit {
     console.log('[applyUpdate] PUT', `http://localhost:5005/api/StorageArea/${id}`, dto);
 
     this.svc.update(id, dto).subscribe(() => {
+      console.log('[US 3.1.4 Storage Area List] Storage area updated successfully');
+      // US 3.1.4: Show success feedback
+      this.feedbackService.showSuccess('Storage area updated successfully!');
       this.cancelEdit();
       this.load();
       this.errorMessage = '';

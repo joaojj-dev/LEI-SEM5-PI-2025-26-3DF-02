@@ -195,6 +195,9 @@ export class StaffListComponent implements OnInit {
       organizationId: this.editingModel.organizationId
     };
     this.svc.update(id ?? '', dto).subscribe(() => {
+      console.log('[US 3.1.4 Staff List] Staff updated successfully');
+      // US 3.1.4: Show success feedback
+      this.feedbackService.showSuccess('Staff updated successfully!');
       const numericId = Number(this.editingModel?.id ?? id);
       this.svc.get(numericId).subscribe((full: any) => {
         this.editingModel = { ...full } as any;

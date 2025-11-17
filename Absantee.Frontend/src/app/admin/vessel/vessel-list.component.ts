@@ -125,6 +125,9 @@ export class VesselListComponent implements OnInit {
     };
 
     this.svc.update(id, dtoBody).subscribe(() => {
+      console.log('[US 3.1.4 Vessel List] Vessel updated successfully');
+      // US 3.1.4: Show success feedback
+      this.feedbackService.showSuccess('Vessel updated successfully!');
       this.cancelEdit();
       this.load();
     }, err => {

@@ -381,6 +381,9 @@ export class PhysicalResourceListComponent implements OnInit {
 
     this.svc.update(code, dto).subscribe({
       next: () => {
+        console.log('[US 3.1.4 Physical Resource List] Physical resource updated successfully');
+        // US 3.1.4: Show success feedback
+        this.feedbackService.showSuccess('Physical resource updated successfully!');
         this.load();
         this.editingModel = null;
         this.editingQualificationsCsv = '';
