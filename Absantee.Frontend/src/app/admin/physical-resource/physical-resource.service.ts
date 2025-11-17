@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, of, throwError } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
 import { PhysicalResource } from './physical-resource.model';
 
 @Injectable({ providedIn: 'root' })
@@ -61,6 +61,25 @@ export class PhysicalResourceService {
     return this.http.patch(`${this.base}/${encodeURIComponent(code)}/maintenance`, {});
   }
 
+  getQualifications() {
+    const qualBase = 'http://localhost:5005/api/qualifications';
+    return this.http.get<any[]>(qualBase).pipe(map((data: any[]) => (data || []).map(d => ({ id: Number(d.id ?? d.Id), code: ((d.code ?? d.Code) || '').toString(), name: ((d.name ?? d.Name) || '').toString() }))));
+  }
+
+  // check if resource code exists — returns Observable<boolean>
+  checkCodeExists(code: string) {
+    if (!code) return of(false);
+    const url = `http://localhost:5005/api/physicalresource/code/${encodeURIComponent(String(code))}`;
+    return this.http.get(url, { observe: 'response' as const }).pipe(
+      map(resp => resp.status === 200),
+      catchError(err => {
+        if (err && err.status === 404) return of(false);
+        // propagate other errors
+        return throwError(err);
+      })
+    );
+  }
+
   private mapDto(d: any): PhysicalResource {
     if (!d) return {} as PhysicalResource;
     return {
@@ -77,4 +96,3 @@ export class PhysicalResourceService {
     } as PhysicalResource;
   }
 }
-

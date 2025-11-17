@@ -79,13 +79,37 @@
             <input *ngIf="editingModel?.id === it.id" [(ngModel)]="editingQualificationsCsv" placeholder="1,2,3,..." />
           </td>
           <td>
-            <ng-container *ngIf="editingModel?.id === it.id; else editBtn">
+            <ng-container *ngIf="editingModel?.id === it.id; else actionButtons">
               <button class="btn-save" (click)="applyUpdate()" [disabled]="editingValidationErrors.length || createLoading">Save</button>
               <button class="btn-cancel" (click)="cancelEdit()">Cancel</button>
               <div *ngIf="editingValidationErrors.length" class="error" style="margin-top:0.5rem">{{editingValidationErrors.join(' ')}}</div>
             </ng-container>
-            <ng-template #editBtn>
+            <ng-template #actionButtons>
               <button class="edit-btn" (click)="edit(it)">Edit</button>
+
+              <!-- Deactivate (visible when Active) -->
+              <button *ngIf="isActive(it)"
+                      class="deactivate-btn"
+                      (click)="onDeactivate(it)"
+                      [disabled]="actionInProgress.has(it.code || '')">
+                {{ actionInProgress.has(it.code || '') ? 'Working...' : 'Deactivate' }}
+              </button>
+
+              <!-- Under maintenance (visible when Active) -->
+              <button *ngIf="isActive(it)"
+                      class="maintenance-btn"
+                      (click)="onSetMaintenance(it)"
+                      [disabled]="actionInProgress.has(it.code || '')">
+                {{ actionInProgress.has(it.code || '') ? 'Working...' : 'Under maintenance' }}
+              </button>
+
+              <!-- Reactivate (visible when Inactive or Maintenance) -->
+              <button *ngIf="isInactive(it) || isMaintenance(it)"
+                      class="btn-save"
+                      (click)="onReactivate(it)"
+                      [disabled]="actionInProgress.has(it.code || '')">
+                {{ actionInProgress.has(it.code || '') ? 'Working...' : 'Reactivate' }}
+              </button>
             </ng-template>
           </td>
         </tr>
@@ -93,88 +117,7 @@
     </table>
   </div>
 
-  <!-- Create panel moved under the list -->
-  <div *ngIf="showCreatePanel" class="create-panel">
-    <h4>New Physical Resource</h4>
-    <div *ngIf="createValidationErrors.length" class="error">{{createValidationErrors.join(' ')}}</div>
-    <div class="row">
-      <div class="col">
-        <label>Code*</label>
-        <input [(ngModel)]="createModel.code" placeholder="Resource code" (ngModelChange)="onCreateModelChange()" (blur)="checkCodeExists()"
-               [class.invalid]="createSubmitted && (!createModel.code || !createModel.code.trim())" />
-        <div class="field-error" *ngIf="createSubmitted && (!createModel.code || !createModel.code.trim())">Code is required.</div>
-        <div class="field-error" *ngIf="codeExists">A resource with that code already exists.</div>
-      </div>
-      <div class="col">
-        <label>Description*</label>
-        <input [(ngModel)]="createModel.description" placeholder="Description" (ngModelChange)="onCreateModelChange()"
-               [class.invalid]="createSubmitted && (!createModel.description || !createModel.description.trim())" />
-        <div class="field-error" *ngIf="createSubmitted && (!createModel.description || !createModel.description.trim())">Description is required.</div>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col">
-        <label>Kind*</label>
-        <select [(ngModel)]="createModel.kind" (ngModelChange)="onCreateModelChange()"
-                [class.invalid]="createSubmitted && (!createModel.kind || !createModel.kind.trim())">
-          <option *ngFor="let k of availableKinds" [value]="k">{{k}}</option>
-        </select>
-        <div class="field-error" *ngIf="createSubmitted && (!createModel.kind || !createModel.kind.trim())">Kind is required.</div>
-      </div>
-      <div class="col">
-        <label>Operational Capacity Value*</label>
-        <input type="number" step="0.01" [(ngModel)]="createModel.operationalCapacityValue" placeholder="0" (ngModelChange)="onCreateModelChange()"
-               [class.invalid]="createSubmitted && isInvalidNumber(createModel.operationalCapacityValue)" />
-        <div class="field-error" *ngIf="createSubmitted && isInvalidNumber(createModel.operationalCapacityValue)">Operational capacity value is required and must be a number.</div>
-      </div>
-      <div class="col">
-        <label>Operational Capacity Unit*</label>
-        <input [(ngModel)]="createModel.operationalCapacityUnit" placeholder="e.g., tons, units" (ngModelChange)="onCreateModelChange()"
-               [class.invalid]="createSubmitted && (!createModel.operationalCapacityUnit || !createModel.operationalCapacityUnit.trim())" />
-        <div class="field-error" *ngIf="createSubmitted && (!createModel.operationalCapacityUnit || !createModel.operationalCapacityUnit.trim())">Operational capacity unit is required.</div>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col">
-        <label>Assigned Area*</label>
-        <input [(ngModel)]="createModel.assignedArea" placeholder="e.g., Warehouse A" (ngModelChange)="onCreateModelChange()"
-               [class.invalid]="createSubmitted && (!createModel.assignedArea || !createModel.assignedArea.trim())" />
-        <div class="field-error" *ngIf="createSubmitted && (!createModel.assignedArea || !createModel.assignedArea.trim())">Assigned area is required.</div>
-      </div>
-      <div class="col">
-        <label>Status*</label>
-        <select [(ngModel)]="createModel.status" (ngModelChange)="onCreateModelChange()"
-                [class.invalid]="createSubmitted && (!createModel.status || !createModel.status.trim())">
-          <option [ngValue]="undefined">(none)</option>
-          <option value="Active">Active</option>
-          <option value="Inactive">Inactive</option>
-          <option value="Maintenance">Maintenance</option>
-        </select>
-        <div class="field-error" *ngIf="createSubmitted && (!createModel.status || !createModel.status.trim())">Status is required.</div>
-      </div>
-      <div class="col">
-        <label>Setup Time (minutes)*</label>
-        <input type="number" [(ngModel)]="createModel.setupTimeMinutes" placeholder="0" (ngModelChange)="onCreateModelChange()"
-               [class.invalid]="createSubmitted && isInvalidNumber(createModel.setupTimeMinutes)" />
-        <div class="field-error" *ngIf="createSubmitted && isInvalidNumber(createModel.setupTimeMinutes)">Setup time (minutes) is required and must be an integer.</div>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col">
-        <label>Qualifications*</label>
-        <div class="qualifications-grid"
-             [class.invalid]="createSubmitted && (!selectedQualificationIds || selectedQualificationIds.length === 0)">
-          <label *ngFor="let q of qualifications" class="qual-checkbox">
-            <input type="checkbox" [value]="q.id" (change)="onQualificationToggle(q.id, $event)" [checked]="isQualificationSelected(q.id)" />
-            <span>{{q.name}} ({{q.code}})</span>
-          </label>
-        </div>
-        <div class="field-error" *ngIf="createSubmitted && (!selectedQualificationIds || selectedQualificationIds.length === 0)">At least one qualification must be selected.</div>
-      </div>
-    </div>
-    <div class="actions">
-      <button class="btn-save" (click)="onCreate()" [disabled]="createLoading || createValidationErrors.length || codeExists">{{createLoading ? 'Creating...' : 'Create'}}</button>
-      <button class="btn-clear" (click)="resetCreate()">Clear</button>
-    </div>
-  </div>
+  <aside *ngIf="showCreatePanel" class="create-panel">
+    <app-physical-resource-form [initialModel]="createModel" (saved)="onCreateSaved()"></app-physical-resource-form>
+  </aside>
 </div>

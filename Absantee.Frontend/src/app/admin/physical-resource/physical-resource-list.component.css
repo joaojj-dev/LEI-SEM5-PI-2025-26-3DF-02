@@ -18,12 +18,23 @@
   align-items: center;
   gap: 1rem;
   margin-bottom: 1rem;
+  min-height: 60px;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
 }
 
 .panel-heading h3 {
   margin: 0;
-  color: #2d3748;
+  color: #1e293b;
   font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.panel-heading .actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
 }
 
 .actions {
@@ -261,6 +272,16 @@ button[disabled],
   filter: none;
 }
 
+.maintenance-btn {
+  background: linear-gradient(90deg,#f59e0b,#d97706); /* amber gradient */
+  color: #fff;
+  border: none;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.maintenance-btn:hover { filter: brightness(0.95); }
+
 .btn-save {
   background: linear-gradient(90deg, #16a34a, #059669) !important;
   color: white !important;
@@ -418,6 +439,20 @@ button[disabled],
   border: 1px solid #e6eef6 !important;
   color: #0f172a !important;
 }
+
+.create-panel .form-actions .btn-cancel {
+  background: linear-gradient(90deg,#ef4444,#dc2626) !important;
+  color: #fff !important;
+  border: none !important;
+}
+.create-panel .form-actions .btn-cancel:hover { background: #b91c1c !important; }
+
+.create-panel .btn-cancel {
+  background: linear-gradient(90deg,#ef4444,#dc2626);
+  color: #fff;
+  border: none;
+}
+.create-panel .btn-cancel:hover { background: #b91c1c; }
 
 .create-panel .row {
   margin-top: 0.5rem;

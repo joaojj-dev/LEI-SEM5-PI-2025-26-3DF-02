@@ -1,59 +1,111 @@
 <div class="form-panel">
-  <h3>{{route.snapshot.paramMap.get('id') ? 'Edit Physical Resource' : 'New Physical Resource'}}</h3>
+  <h3>{{initialModel?.id || id ? 'Edit Physical Resource' : 'Create Physical Resource'}}</h3>
 
   <div *ngIf="error" class="error">{{error}}</div>
   <div *ngIf="success" class="success">{{success}}</div>
+  <div *ngIf="submitted && validate().length" class="error">{{ validate().join(' ') }}</div>
 
   <div class="row">
     <div class="col">
       <label>Code *</label>
-      <input [(ngModel)]="model.code" placeholder="Unique code"
-             [class.invalid]="submitted && !model.code" />
+      <input [(ngModel)]="model.code" placeholder="Unique code" (blur)="checkCodeExists()" [class.invalid]="submitted && !model.code" />
       <div class="field-error" *ngIf="submitted && !model.code">Code is required.</div>
+      <div class="field-error" *ngIf="codeExists">A resource with that code already exists.</div>
     </div>
+  </div>
+
+  <div class="row">
     <div class="col">
       <label>Description *</label>
-      <input [(ngModel)]="model.description" placeholder="Resource description"
-             [class.invalid]="submitted && !model.description" />
+      <input [(ngModel)]="model.description" placeholder="Resource description" [class.invalid]="submitted && !model.description" />
       <div class="field-error" *ngIf="submitted && !model.description">Description is required.</div>
     </div>
   </div>
 
   <div class="row">
     <div class="col">
-      <label>Kind</label>
-      <input [(ngModel)]="model.kind" placeholder="e.g., Crane, Truck, Forklift" />
-    </div>
-    <div class="col">
-      <label>Operational Capacity Value</label>
-      <input type="number" [(ngModel)]="model.operationalCapacityValue" placeholder="0" />
-    </div>
-    <div class="col">
-      <label>Operational Capacity Unit</label>
-      <input [(ngModel)]="model.operationalCapacityUnit" placeholder="e.g., tons, units/hour" />
+      <label>Kind *</label>
+      <ng-container *ngIf="availableKinds && availableKinds.length; else kindInput">
+        <div class="custom-select">
+          <select [(ngModel)]="model.kind" aria-label="Kind">
+            <option *ngFor="let k of availableKinds" [value]="k">{{k}}</option>
+          </select>
+          <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" stroke="#374151" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </ng-container>
+      <ng-template #kindInput>
+        <input [(ngModel)]="model.kind" placeholder="e.g., Crane, Truck, Forklift" />
+      </ng-template>
+      <div class="field-error" *ngIf="submitted && (!model.kind || !model.kind.trim())">Kind is required.</div>
     </div>
   </div>
 
   <div class="row">
     <div class="col">
-      <label>Assigned Area</label>
-      <input [(ngModel)]="model.assignedArea" placeholder="e.g., Warehouse A" />
-    </div>
-    <div class="col">
-      <label>Status</label>
-      <input [(ngModel)]="model.status" placeholder="Active, Inactive, Maintenance" />
-    </div>
-    <div class="col">
-      <label>Setup Time (minutes)</label>
-      <input type="number" [(ngModel)]="model.setupTimeMinutes" placeholder="0" />
+      <label>Operational Capacity Value *</label>
+      <input type="number" [(ngModel)]="model.operationalCapacityValue" placeholder="0" />
+      <div class="field-error" *ngIf="submitted && isInvalidNumber(model.operationalCapacityValue)">Operational capacity value is required and must be a number.</div>
     </div>
   </div>
 
-  <div class="actions">
-    <button (click)="onSubmit()" [disabled]="loading">
-      {{loading ? 'Saving...' : 'Submit'}}
-    </button>
-    <button (click)="router.navigate(['/admin/physical-resources'])">Cancel</button>
+  <div class="row">
+    <div class="col">
+      <label>Operational Capacity Unit *</label>
+      <input [(ngModel)]="model.operationalCapacityUnit" placeholder="e.g., tons, units/hour" />
+      <div class="field-error" *ngIf="submitted && (!model.operationalCapacityUnit || !model.operationalCapacityUnit.trim())">Operational capacity unit is required.</div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <label>Assigned Area *</label>
+      <input [(ngModel)]="model.assignedArea" placeholder="e.g., Warehouse A" />
+      <div class="field-error" *ngIf="submitted && (!model.assignedArea || !model.assignedArea.trim())">Assigned area is required.</div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <label>Status *</label>
+      <div class="custom-select">
+        <select [(ngModel)]="model.status" aria-label="Status">
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+          <option value="Maintenance">Under Maintenance</option>
+        </select>
+        <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" stroke="#374151" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="field-error" *ngIf="submitted && (!model.status || !model.status.trim())">Status is required.</div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <label>Setup Time (minutes) *</label>
+      <input type="number" [(ngModel)]="model.setupTimeMinutes" placeholder="0" />
+      <div class="field-error" *ngIf="submitted && isInvalidNumber(model.setupTimeMinutes)">Setup time (minutes) is required and must be an integer.</div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <label>Qualifications</label>
+      <div class="create-qual-list">
+        <label *ngFor="let q of qualifications" class="create-qual-item">
+          <input type="checkbox" [checked]="selectedQualificationIds.includes(q.id)" (change)="toggleQualification(q.id, $any($event).target.checked)" />
+          <span>{{q.name}} ({{q.code}})</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions form-actions">
+    <button class="btn-save" (click)="onSubmit()" [disabled]="loading || hasValidationErrors || codeExists">{{ loading ? 'Saving...' : (isEdit ? 'Save' : 'Create') }}</button>
+    <button class="btn-cancel" (click)="onCancel()" type="button">Cancel</button>
+    <button class="btn-clear" (click)="onReset()" type="button">Clear</button>
   </div>
 </div>
-
