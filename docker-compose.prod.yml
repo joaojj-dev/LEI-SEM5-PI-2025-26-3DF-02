@@ -94,8 +94,8 @@ services:
     container_name: absantee-planning-api
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      ExternalApis__StaffApi: http://${BACKEND_HOST}/api/staff/
-      ExternalApis__ResourceApi: http://${BACKEND_HOST}/api/physicalresource/
+      ExternalApis__StaffApi: http://backend:80/api/staff/
+      ExternalApis__ResourceApi: http://backend:80/api/physicalresource/
     depends_on:
       - backend
     restart: unless-stopped
@@ -127,4 +127,3 @@ volumes:
 networks:
   absantee-network:
     driver: bridge
-
