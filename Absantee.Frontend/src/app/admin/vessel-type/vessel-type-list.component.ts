@@ -4,11 +4,12 @@ import { Router } from '@angular/router';
 import { VesselTypeService } from './vessel-type.service';
 import { VesselType } from './vessel-type.model';
 import { FormsModule } from '@angular/forms';
+import { VesselTypeFormComponent } from './vessel-type-form.component';
 
 @Component({
   selector: 'app-vessel-type-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, VesselTypeFormComponent],
   templateUrl: './vessel-type-list.component.html',
   styleUrls: ['./vessel-type-list.component.css']
 })
@@ -49,6 +50,16 @@ export class VesselTypeListComponent implements OnInit {
     this.load();
   }
 
+  // Handler when embedded form emits saved
+  onCreateSaved(): void {
+    // Close panel and reload list
+    this.showCreatePanel = false;
+    this.load();
+    // clear any messages
+    this.createSuccess = null;
+    this.createError = null;
+  }
+
   load(): void {
     this.loading = true;
     this.errorMessage = '';
@@ -79,10 +90,6 @@ export class VesselTypeListComponent implements OnInit {
       }
       this.loading = false;
     });
-  }
-
-  newItem(): void {
-    this.router.navigate(['/admin/vessel-types/new']);
   }
 
   edit(item: VesselType): void {
@@ -165,7 +172,6 @@ export class VesselTypeListComponent implements OnInit {
     });
   }
 
-  // New methods for inline creation
   toggleCreate(): void {
     this.showCreatePanel = !this.showCreatePanel;
     this.createError = null;
@@ -175,9 +181,20 @@ export class VesselTypeListComponent implements OnInit {
   create(): void {
     this.createError = null;
     this.createSuccess = null;
-    // simple validation: require name and capacity
-    if (!this.createModel.name || this.createModel.name.trim() === '' || this.createModel.capacity == null) {
-      this.createError = 'Name and Capacity are required.';
+
+    // Validate ALL fields are required
+    if (!this.createModel.name || this.createModel.name.trim() === '' ||
+        !this.createModel.description || this.createModel.description.trim() === '' ||
+        this.createModel.capacity == null ||
+        this.createModel.maxNumberOfRows == null ||
+        this.createModel.maxNumberOfBays == null ||
+        this.createModel.maxNumberOfTiers == null ||
+        this.createModel.size == null ||
+        this.createModel.minDockLength == null ||
+        this.createModel.maxSTSNumber == null ||
+        this.createModel.volumeOfContainers == null ||
+        this.createModel.maxTEUCapacity == null) {
+      this.createError = 'All fields are required.';
       return;
     }
 
@@ -185,16 +202,16 @@ export class VesselTypeListComponent implements OnInit {
 
     const dto: any = {
       Name: this.createModel.name,
-      Description: this.createModel.description || '',
+      Description: this.createModel.description,
       Capacity: Number(this.createModel.capacity),
-      MaxNumberOfRows: this.createModel.maxNumberOfRows != null ? Number(this.createModel.maxNumberOfRows) : 0,
-      MaxNumberOfBays: this.createModel.maxNumberOfBays != null ? Number(this.createModel.maxNumberOfBays) : 0,
-      MaxNumberOfTiers: this.createModel.maxNumberOfTiers != null ? Number(this.createModel.maxNumberOfTiers) : 0,
+      MaxNumberOfRows: Number(this.createModel.maxNumberOfRows),
+      MaxNumberOfBays: Number(this.createModel.maxNumberOfBays),
+      MaxNumberOfTiers: Number(this.createModel.maxNumberOfTiers),
       Size: round2(this.createModel.size),
       MinDockLength: round2(this.createModel.minDockLength),
-      MaxSTSNumber: this.createModel.maxSTSNumber != null ? Number(this.createModel.maxSTSNumber) : 0,
+      MaxSTSNumber: Number(this.createModel.maxSTSNumber),
       VolumeOfContainers: round2(this.createModel.volumeOfContainers),
-      MaxTEUCapacity: this.createModel.maxTEUCapacity != null ? Number(this.createModel.maxTEUCapacity) : 0
+      MaxTEUCapacity: Number(this.createModel.maxTEUCapacity)
     };
 
     this.createLoading = true;
@@ -202,8 +219,19 @@ export class VesselTypeListComponent implements OnInit {
       this.createLoading = false;
       this.createSuccess = 'Vessel type criado com sucesso.';
       this.showCreatePanel = false;
-      // reset form
-      this.createModel = { name: '', description: '', capacity: undefined, maxNumberOfRows: undefined, maxNumberOfBays: undefined, maxNumberOfTiers: undefined, size: undefined, minDockLength: undefined, maxSTSNumber: undefined, volumeOfContainers: undefined, maxTEUCapacity: undefined };
+      this.createModel = {
+        name: '',
+        description: '',
+        capacity: undefined,
+        maxNumberOfRows: undefined,
+        maxNumberOfBays: undefined,
+        maxNumberOfTiers: undefined,
+        size: undefined,
+        minDockLength: undefined,
+        maxSTSNumber: undefined,
+        volumeOfContainers: undefined,
+        maxTEUCapacity: undefined
+      };
       this.load();
       setTimeout(() => this.createSuccess = null, 2000);
     }, err => {

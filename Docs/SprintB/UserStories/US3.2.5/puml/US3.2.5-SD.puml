@@ -1,0 +1,312 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - US3.1.3 - Show only the menus relevant to my permissions (Level 4)
+
+autonumber
+
+actor "System User" as User
+participant ":AppComponent" as App
+participant "authService:\nAuthService" as AuthSvc
+participant "userService:\nUserService" as UserSvc
+participant "authzService:\nAuthorizationService" as AuthzSvc
+participant "menuService:\nMenuService" as MenuSvc
+participant ":MenuBar" as MenuBar
+participant ":Router" as Router
+participant "roleGuard:\nCanActivateFn" as RoleGuard
+participant "authGuard:\nCanActivateFn" as AuthGuard
+participant ":UserManagementComponent" as Feature
+participant "http:\nHttpClient" as Http
+participant "Backend API\nUserController\nlocalhost:5005" as Backend
+
+activate User
+
+User -> App : <<HTTP>> GET / (browser loads SPA)
+activate App
+
+note over App
+**ngOnInit()**
+subscribes to authService.isAuthenticated
+end note
+
+App -> AuthSvc : isAuthenticated()
+activate AuthSvc
+note right: checks hasValidAccessToken()
+AuthSvc --> App : false
+deactivate AuthSvc
+
+App -> MenuSvc : clearMenu()
+activate MenuSvc
+note right
+menuItemsSubject
+end note
+MenuSvc --> App : void
+deactivate MenuSvc
+
+App -> App : updateMenu()
+note right: builds menuButtons
+
+App -> MenuBar : render template with menuButtons
+activate MenuBar
+note right
+displays menu items
+end note
+MenuBar --> User : <<HTML>> display guest menu
+deactivate MenuBar
+
+deactivate App
+
+... user authenticates (external flow) ...
+
+note over App
+**Alternative scenario: user authenticated**
+authService.isAuthenticated emits true
+subscription callback fires
+end note
+
+App -> App : loadUserRoleAndMenu()
+activate App
+
+App -> UserSvc : getCurrentUserRole()
+activate UserSvc
+
+UserSvc -> UserSvc : getHeaders()
+UserSvc -> AuthSvc : getAccessToken()
+activate AuthSvc
+note right: returns token from OAuthService
+AuthSvc --> UserSvc : "eyJhbGc..." (JWT token)
+deactivate AuthSvc
+
+note over UserSvc
+creates HttpHeaders:
+{ 'Authorization': 'Bearer eyJhbGc...',
+  'Content-Type': 'application/json' }
+end note
+
+UserSvc -> Http : get<User>('http://localhost:5005/api/user/role', { headers })
+activate Http
+
+Http -> Backend : <<HTTP>> GET /api/user/role\nAuthorization: Bearer eyJhbGc...\nContent-Type: application/json
+activate Backend
+
+note over Backend
+UserController.GetCurrentUserRole()
+validates JWT token
+queries database for user role
+maps to UserRoleDTO
+end note
+
+Backend --> Http : <<HTTP>> 200 OK\nContent-Type: application/json\n{...}
+deactivate Backend
+Http --> UserSvc : emits data
+deactivate Http
+
+UserSvc --> App : (subscribed)
+deactivate UserSvc
+
+note over App
+**example:**
+.subscribe({ next: (userRole) => { ... } })
+userRole: User = {
+  userId: 1,
+  role: "Admin",
+  permissions: ["MANAGE_USERS", ...]
+}
+end note
+
+App -> AuthzSvc : setUserRole("Admin")
+activate AuthzSvc
+note right
+updates currentRole in userRoleSubject
+userRoleSubject.value.role = "Admin"
+end note
+AuthzSvc --> App : void
+deactivate AuthzSvc
+
+App -> MenuSvc : buildMenu(["MANAGE_USERS", ...], "Admin")
+activate MenuSvc
+
+
+MenuSvc -> MenuSvc : filterMenuByPermissions(...)
+
+note over MenuSvc
+isAdmin = (role.toLowerCase() === 'admin') // true
+iterates allMenuItems
+filters children recursively
+checks:
+- isAdmin → return true
+- requiredRole matches → return true
+- no requiredPermission/Role → return true
+- permissions.includes(requiredPermission) → return true
+end note
+
+MenuSvc -> MenuSvc : menuItemsSubject.next(filteredItems)
+note right
+**menuItemsSubject: BehaviorSubject<MenuItem[]>**
+emits filtered menu array via menuItems observable
+end note
+
+MenuSvc --> App : void
+deactivate MenuSvc
+
+App -> MenuBar : menuItems emits
+activate MenuBar
+
+note over MenuBar
+**template subscribes: menuItems**
+renders MenuItem.label, MenuItem.route
+end note
+
+MenuBar --> User : <<HTML>> render dynamic menu\n(Dashboard, Management, ...)
+deactivate MenuBar
+
+App -> App : updateMenu()
+note right: updates menuButtons with 'Logout'
+
+deactivate App
+
+... user clicks menu or enters URL ...
+
+User -> Router : navigate(['/admin/users']) or <<URL>> /admin/users
+activate Router
+
+note over Router
+**Route configuration:**
+path: 'admin/users'
+canActivate: [authGuard, roleGuard(['Admin'])]
+component: UserManagementComponent
+end note
+
+Router -> AuthGuard : canActivate(route: ActivatedRouteSnapshot,\nstate: RouterStateSnapshot): boolean
+activate AuthGuard
+
+AuthGuard -> AuthSvc : isAuthenticated()
+activate AuthSvc
+note right: checks hasValidAccessToken()
+alt not authenticated
+    AuthSvc --> AuthGuard : false
+    deactivate AuthSvc
+
+    note over AuthGuard
+    console.warn('Unauthorized access...')
+    sessionStorage.setItem('redirectUrl', '/admin/users')
+    end note
+
+    AuthGuard -> AuthSvc : login()
+    activate AuthSvc
+
+    AuthGuard --> Router : false
+    deactivate AuthGuard
+
+    Router --> User : redirect to IAM login page
+
+else authenticated
+    AuthSvc --> AuthGuard : true
+    deactivate AuthSvc
+    AuthGuard --> Router : true
+    deactivate AuthGuard
+
+    Router -> RoleGuard : canActivate(route: ActivatedRouteSnapshot,\nstate: RouterStateSnapshot)
+    activate RoleGuard
+
+    note over RoleGuard
+    **roleGuard factory function:**
+    allowedRoles: string[] = ['Admin']
+    inject(AuthorizationService)
+    inject(Router)
+    end note
+
+    RoleGuard -> AuthzSvc : getUserRole()
+    activate AuthzSvc
+    note right
+    returns userRoleSubject.value
+    UserRole { userId, role, permissions, isActive }
+    end note
+    AuthzSvc --> RoleGuard : UserRole { role: "Admin", isActive: true, permissions: [...] }
+    deactivate AuthzSvc
+
+    alt userRole is null
+        note over RoleGuard
+        console.warn('No user role found...')
+        end note
+        RoleGuard -> Router : navigate(['/access-denied'],\n{ queryParams: { attemptedUrl: '/admin/users' } })
+        RoleGuard --> Router : false
+        deactivate RoleGuard
+        Router --> User : <<redirect>> /access-denied
+
+    else userRole.isActive === false
+        note over RoleGuard
+        console.warn('User role is inactive...')
+        end note
+        RoleGuard -> Router : navigate(['/access-denied'],\n{ queryParams: { attemptedUrl: '/admin/users', reason: 'inactive' } })
+        RoleGuard --> Router : false
+        deactivate RoleGuard
+        Router --> User : <<redirect>> /access-denied
+
+    else allowedRoles.includes(userRole.role) === false
+        note over RoleGuard
+        console.warn("User role 'Guest' not allowed...")
+        end note
+        RoleGuard -> Router : navigate(['/access-denied'],\n{ queryParams: {\n  attemptedUrl: '/admin/users',\n  requiredRoles: 'Admin',\n  userRole: 'Guest'\n}})
+        RoleGuard --> Router : false (UrlTree)
+        deactivate RoleGuard
+        Router --> User : <<redirect>> /access-denied?attemptedUrl=...
+
+    else role allowed and active
+        note over RoleGuard
+        console.log('Access granted to: /admin/users')
+        allowedRoles=['Admin'], userRole.role='Admin'
+        end note
+        RoleGuard --> Router : true
+        deactivate RoleGuard
+
+        Router -> Feature : create new UserManagementComponent()
+        activate Feature
+
+        note over Feature
+        **ngOnInit(): void**
+        calls loadUsers()
+        end note
+
+        Feature -> UserSvc : getAllUsers(): Observable<User[]>
+        activate UserSvc
+
+        UserSvc -> UserSvc : getHeaders(): HttpHeaders
+        UserSvc -> AuthSvc : getAccessToken(): string
+        activate AuthSvc
+
+        AuthSvc --> UserSvc : "eyJhbGc..." (JWT token)
+        deactivate AuthSvc
+
+        UserSvc -> Http : get<User[]>('http://localhost:5005/api/user', { headers })
+        activate Http
+
+        Http -> Backend : <<HTTP>> GET /api/user\nAuthorization: Bearer eyJhbGc...\nContent-Type: application/json
+        activate Backend
+
+        note over Backend
+        UserController.GetAllUsers()
+        validates JWT + checks Admin role
+        queries all users from DB
+        returns List<UserRoleDTO>
+        end note
+
+        Backend --> Http : <<HTTP>> 200 OK\nContent-Type: application/json\n[\n  { ... }\n]
+        deactivate Backend
+        Http --> UserSvc : emits array
+        deactivate Http
+
+        UserSvc --> Feature : subscribed
+        deactivate UserSvc
+
+
+        Feature --> User : <<HTML>> render User Management page\nwith table of users
+        deactivate Feature
+    end
+
+end
+
+deactivate Router
+deactivate User
+@enduml

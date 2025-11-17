@@ -109,6 +109,10 @@ tbody tr.editing {
   background: #fffbea;
 }
 
+.vessel-type-list tbody tr.editing td {
+  background: #fffbea;
+}
+
 button {
   padding: 0.4rem 0.6rem;
   border-radius: 6px;
@@ -117,6 +121,33 @@ button {
   color: #fff;
   cursor: pointer;
   font-weight: 600;
+}
+
+/* keep inline edit buttons consistent with form component */
+.btn-save {
+  background: #16a34a;
+}
+.btn-save:hover:not([disabled]) {
+  background: #15803d;
+}
+
+/* Cancel button */
+.btn-cancel {
+  background: #dc2626;
+  color: #ffffff;
+}
+.btn-cancel:hover {
+  background: #b91c1c;
+}
+
+/* Clear button */
+.btn-clear {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #e6eef6;
+}
+.btn-clear:hover {
+  background: #f3f4f6;
 }
 
 button[disabled] {
@@ -178,4 +209,33 @@ button[disabled] {
     width: 100%;
     max-width: none;
   }
+
+  .table-wrap { overflow-x: auto; }
+  .table-wrap table { min-width: 900px; }
+}
+
+@media (max-width: 600px) {
+  .vessel-type-list { flex-direction: column; }
+  .vessel-type-side-panel, .vessel-type-list .list-panel { width: 100%; }
+  .controls input { width: 100%; box-sizing: border-box; }
+
+  .table-wrap {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    max-height: 60vh;
+  }
+  .table-wrap table {
+    min-width: 900px;
+    width: auto;
+  }
+
+  .table-wrap td:last-child button {
+    padding: 0.5rem 0.75rem;
+    min-width: 64px;
+    border-radius: 8px;
+  }
+
+  thead { position: sticky; top: 0; z-index: 3; }
+  th, td { padding: 0.65rem; font-size: 0.95rem; }
+  th, td { white-space: nowrap; }
 }

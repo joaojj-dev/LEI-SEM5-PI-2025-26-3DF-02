@@ -39,16 +39,17 @@ label {
   display: block;
   margin-top: 0.5rem;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.8rem;
 }
 
 input,
 textarea {
   width: 100%;
-  padding: 0.5rem;
+  padding: 0.4rem 0.5rem;
   border-radius: 6px;
   border: 1px solid #cbd5e0;
   box-sizing: border-box;
+  font-size: 0.8rem;
 }
 
 textarea {
@@ -76,6 +77,27 @@ button {
   background: #2b6cb0;
   color: #fff;
   font-weight: 600;
+}
+
+.btn-save {
+  background: #16a34a;
+}
+.btn-save:hover:not([disabled]) {
+  background: #15803d;
+}
+
+.btn-clear {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #e6eef6;
+}
+.btn-clear:hover {
+  background: #f3f4f6;
+}
+
+.btn-save[disabled], .btn-clear[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 button[disabled] {

@@ -13,6 +13,8 @@ import { FormsModule } from '@angular/forms';
   styleUrls: ['./storage-area-list.component.css']
 })
 export class StorageAreaListComponent implements OnInit {
+  // UI: mobile filter toggle
+  showFilters = false;
   items: StorageArea[] = [];
   loading = false;
   errorMessage = '';
@@ -318,6 +320,16 @@ export class StorageAreaListComponent implements OnInit {
     this.createError = null;
     this.createSuccess = null;
     if (!this.showCreatePanel) this.resetForm();
+  }
+
+  toggleFilters(): void {
+    this.showFilters = !this.showFilters;
+  }
+
+  clearFilters(): void {
+    this.search = '';
+    this.load();
+    this.showFilters = false;
   }
 
   // ✅ NOVO: helper para mostrar distâncias na tabela

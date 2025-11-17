@@ -10,7 +10,7 @@ import { AuthorizationService } from '../auth/authorization.service';
   template: `
     <div class="access-denied-container">
       <div class="access-denied-card">
-        <h1>🚫 Access Denied</h1>
+        <h1>Access Denied</h1>
         <p>You do not have permission to access this resource.</p>
 
         <div class="info-box" *ngIf="attemptedUrl">

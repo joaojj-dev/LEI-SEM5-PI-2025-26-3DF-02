@@ -1,0 +1,51 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - US3.1.3 - Show only the menus relevant to my permissions (Level 2)
+
+autonumber
+
+actor "System User" as User
+participant "Frontend (SPA)" as Frontend
+participant "Backend API" as Backend
+
+activate User
+
+User -> Frontend : open SPA / navigate to application
+note over Frontend: no external IAM/auth available
+
+activate Frontend
+    Frontend -> Frontend : determine whether to load role/permissions
+    alt load from backend
+        Frontend -> Backend : GET /api/user/role
+        activate Backend
+
+        Backend --> Frontend : 200 OK { role, permissions }
+        deactivate Backend
+    else load default/mocked role
+        Frontend -> Frontend : load mocked/default role and permissions
+    end
+
+    Frontend -> Frontend : compute menu model based on permissions
+    Frontend --> User : render menus (only allowed items)
+deactivate Frontend
+
+User -> Frontend : attempt navigation (click menu or enter URL)
+activate Frontend
+    Frontend -> Frontend : route-guard checks required permission for route
+    alt permission granted
+        Frontend -> Backend : request feature data (no external auth)
+        activate Backend
+
+        Backend --> Frontend : 200 OK { data }
+        deactivate Backend
+
+        Frontend --> User : render requested page / feature
+    else permission denied
+        Frontend --> User : redirect /access-denied (show error message)
+    end
+deactivate Frontend
+
+deactivate User
+@enduml

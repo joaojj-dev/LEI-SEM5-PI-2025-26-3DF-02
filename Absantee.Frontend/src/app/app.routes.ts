@@ -44,6 +44,14 @@ export const routes: Routes = [
     title: 'Planning Scheduling'
   },
 
+  //sgrai - US3.3.2 (PORT 3D VIEW)
+  {
+    path: 'port-3d-view',
+    loadComponent: () => import('./pages/port-3d-view.component').then(m => m.Port3DViewComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'Porto 3D'
+  },
+
   // US 3.2.4: Protected manager dashboard - Manager role only
   {
     path: 'manager',

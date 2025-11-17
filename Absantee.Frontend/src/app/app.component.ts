@@ -19,7 +19,7 @@ import {AmbientLight} from './three-objects/ambientLight';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, MenuBar, ThreeEnvironment],
+  imports: [RouterOutlet, MenuBar], //imports: [RouterOutlet, MenuBar, ThreeEnvironment],
   templateUrl: './app.html',
   styleUrls: ['./app.css']
 })
@@ -115,9 +115,9 @@ export class AppComponent implements OnInit {
     }
   }
 
-  canvasSize: {width: number, height: number} = {width: 800, height: 600};
-  objects: ThreeObject[] = [
-    new Earth(new THREE.Vector3(0, 0, 0)),
+  //canvasSize: {width: number, height: number} = {width: 800, height: 600};
+  /*objects: ThreeObject[] = [
+    //new Earth(new THREE.Vector3(0, 0, 0)),
     new AmbientLight()
-  ];
+  ];*/
 }

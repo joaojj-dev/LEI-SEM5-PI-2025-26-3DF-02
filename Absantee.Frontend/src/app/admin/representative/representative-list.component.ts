@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { RepresentativeService } from './representative.service';
 import { Representative } from './representative.model';
 import { FormsModule } from '@angular/forms';
+import { RepresentativeFormComponent } from './representative-form.component';
 
 @Component({
   selector: 'app-representative-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RepresentativeFormComponent],
   templateUrl: './representative-list.component.html',
   styleUrls: ['./representative-list.component.css']
 })
@@ -38,6 +39,14 @@ export class RepresentativeListComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  // Handler for embedded form saved event
+  onCreateSaved(): void {
+    this.showCreatePanel = false;
+    this.load();
+    this.createError = null;
+    this.createSuccess = null;
   }
 
   load(): void {

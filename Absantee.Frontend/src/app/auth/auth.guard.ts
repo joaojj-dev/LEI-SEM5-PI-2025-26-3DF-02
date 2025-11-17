@@ -14,7 +14,7 @@ export const authGuard: CanActivateFn = (route, state) => {
     return true;
   } else {
     // US 3.2.4: Log unauthorized access attempt
-    console.warn('🔒 Unauthorized access attempt to:', state.url);
+    console.warn('Unauthorized access attempt to:', state.url);
     console.log('User not authenticated, redirecting to login');
 
     // Store the attempted URL to redirect after login

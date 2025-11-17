@@ -26,7 +26,7 @@ public class RoleAuthorizationHandler : AuthorizationHandler<RoleRequirement>
 
         if (roleClaim == null)
         {
-            _logger.LogWarning("⚠️ User has no role claim, access denied");
+            _logger.LogWarning("User has no role claim, access denied");
             context.Fail();
             return Task.CompletedTask;
         }
@@ -36,12 +36,12 @@ public class RoleAuthorizationHandler : AuthorizationHandler<RoleRequirement>
         // Check if user's role is in the allowed roles
         if (requirement.Roles.Contains(userRole, StringComparer.OrdinalIgnoreCase))
         {
-            _logger.LogInformation("✅ User with role '{Role}' authorized", userRole);
+            _logger.LogInformation("User with role '{Role}' authorized", userRole);
             context.Succeed(requirement);
         }
         else
         {
-            _logger.LogWarning("❌ User with role '{Role}' not authorized. Required: {RequiredRoles}",
+            _logger.LogWarning("User with role '{Role}' not authorized. Required: {RequiredRoles}",
                 userRole, string.Join(", ", requirement.Roles));
             context.Fail();
         }

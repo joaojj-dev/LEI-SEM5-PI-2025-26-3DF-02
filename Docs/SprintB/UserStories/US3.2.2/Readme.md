@@ -10,7 +10,8 @@ US 3.2.2 - As a System User, I want the system to automatically load my internal
 
 **From the specifications document:**
 
-* 
+* "User authorization is managed internally by the system according to their profile and assigned permissions, enforcing role-based access control across all modules."
+* "Each user profile interacts with the system through a Single Page Application (SPA), with access and features adapted to their responsibilities."
 
 **From the client clarifications:**
 
