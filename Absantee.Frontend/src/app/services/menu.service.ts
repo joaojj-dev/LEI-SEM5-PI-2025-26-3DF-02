@@ -73,7 +73,12 @@ export class MenuService {
           route: '/admin/storage-areas',
           requiredPermission: 'MANAGE_STORAGE_AREAS',
           requiredRole: 'Admin'
-        }
+        },
+        {
+          label: 'Planning Scheduling',
+          route: '/planning',
+          requiredRole: 'Admin'
+        },
       ]
     },
   ];

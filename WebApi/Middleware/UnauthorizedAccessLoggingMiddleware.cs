@@ -51,7 +51,7 @@ public class UnauthorizedAccessLoggingMiddleware
             var ipAddress = context.Connection.RemoteIpAddress?.ToString() ?? "Unknown";
 
             _logger.LogWarning(
-                "🔒 UNAUTHENTICATED ACCESS ATTEMPT - Path: {Method} {Path}, IP: {IpAddress}, Time: {Time}",
+                "UNAUTHENTICATED ACCESS ATTEMPT - Path: {Method} {Path}, IP: {IpAddress}, Time: {Time}",
                 method, path, ipAddress, DateTime.UtcNow);
         }
     }

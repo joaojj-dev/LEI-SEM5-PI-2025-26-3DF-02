@@ -52,8 +52,13 @@ builder.Services.AddHttpClient<IResourceApiClient, ResourceApiClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 
+// Configure HttpClient for PlanningService
+builder.Services.AddHttpClient<IPlanningService, PlanningService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(60);
+});
+
 // Register application services
-builder.Services.AddScoped<IPlanningService, PlanningService>();
 builder.Services.AddScoped<ISchedulingAlgorithm, SchedulingAlgorithm>();
 
 // Add CORS if needed
@@ -69,7 +74,8 @@ builder.Services.AddCors(options =>
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenAnyIP(80);
+    //options.ListenLocalhost(5005);
+    options.ListenLocalhost(80);
 });
 
 var app = builder.Build();

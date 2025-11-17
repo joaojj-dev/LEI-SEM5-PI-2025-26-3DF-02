@@ -1,0 +1,56 @@
+<h2>Vessel Scheduling</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <div>
+    <label>Target Date</label>
+    <input type="date" formControlName="targetDate" required>
+  </div>
+
+  <fieldset>
+    <legend>Vessel Arrivals</legend>
+    <div *ngFor="let v of vesselArrivals.controls; index as i" [formGroup]="getVesselArrivalGroup(i)">
+      <select formControlName="vesselId">
+        <option *ngFor="let vessel of vessels" [value]="vessel.id">{{vessel.name}}</option>
+      </select>
+      <input type="datetime-local" formControlName="arrivalTime" required>
+      <input type="datetime-local" formControlName="desiredDepartureTime" required>
+      <button type="button" (click)="removeVesselArrival(i)">Remove</button>
+    </div>
+    <button type="button" (click)="addVesselArrival()">Add Vessel</button>
+  </fieldset>
+
+  <button type="submit" [disabled]="loading">Compute Schedule</button>
+</form>
+
+<div *ngIf="loading">Computing schedule...</div>
+<div *ngIf="error" class="error">{{error}}</div>
+
+<div *ngIf="result">
+  <h3>Scheduling Results</h3>
+  <p>Total Delay: {{result.totalDelay | number:'1.2-2'}} minutes</p>
+
+  <table>
+    <thead>
+    <tr>
+      <th>Vessel</th>
+      <th>Dock</th>
+      <th>Crane</th>
+      <th>Staff</th>
+      <th>Start Time</th>
+      <th>End Time</th>
+      <th>Operation</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let task of result.schedule">
+      <td>{{getVesselName(task.vesselId)}}</td>
+      <td>Dock {{task.dockId}}</td>
+      <td>{{task.craneId}}</td>
+      <td>{{task.staffId}}</td>
+      <td>{{task.startTime | date:'short'}}</td>
+      <td>{{task.endTime | date:'short'}}</td>
+      <td>{{task.operationType}}</td>
+    </tr>
+    </tbody>
+  </table>
+</div>
