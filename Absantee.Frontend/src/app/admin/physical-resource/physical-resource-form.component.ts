@@ -127,7 +127,7 @@ export class PhysicalResourceFormComponent {
       return;
     }
     this.codeCheckInFlight = true;
-    this.svc.checkCodeExists(code).subscribe({ next: (exists) => { this.codeCheckInFlight = false; this.codeExists = !!exists; }, error: (err) => { this.codeCheckInFlight = false; console.error('[PhysicalResourceForm] code existence check failed', err); this.codeExists = false; } });
+    this.svc.checkCodeExists(code).subscribe({ next: (exists) => { this.codeCheckInFlight = false; this.codeExists = exists; }, error: (err) => { this.codeCheckInFlight = false; console.error('[PhysicalResourceForm] code existence check failed', err); this.codeExists = false; } });
   }
 
   isInvalidNumber(value: any): boolean {
@@ -150,25 +150,21 @@ export class PhysicalResourceFormComponent {
     return errs;
   }
 
-  // used by template to disable create button
-  get hasValidationErrors(): boolean {
-    const errs = this.validate();
-    return errs.length > 0;
-  }
-
   save(): void {
     console.log('[US 3.1.4 PhysicalResource] save() called');
     this.error = null;
     this.success = null;
     this.submitted = true;
 
-    // US 3.1.4: Basic validation
-    if (!this.model.code || !this.model.description) {
-      console.log('[US 3.1.4 PhysicalResource] Validation FAILED');
-      this.error = 'Please fix the errors in the form';
+    // Use validate() to gather all validation errors and show field-level messages
+    const errs = this.validate();
+    if (errs.length) {
+      console.log('[US 3.1.4 PhysicalResource] Validation FAILED', errs);
+      // show concise popup only
       this.feedbackService.showError('Please correct the validation errors in the form');
       return;
     }
+
     console.log('[US 3.1.4 PhysicalResource] Validation PASSED');
 
     const dto = {
