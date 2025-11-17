@@ -124,9 +124,16 @@ export class RepresentativeFormComponent implements OnInit {
     }
   }
 
-  cancel(): void { this.router.navigate(['/admin/representatives']); }
+  // Handle cancel action
+  cancel(): void {
+    if (this.saved.observers && this.saved.observers.length) {
+      this.saved.emit();
+    } else {
+      this.router.navigate(['/admin/representatives']);
+    }
+  }
 
-  // Clear form contents back to initial state (used by 'Clear' button)
+  // Handle clear action
   clear(): void {
     this.formError = null;
     this.loading = false;
@@ -135,7 +142,6 @@ export class RepresentativeFormComponent implements OnInit {
     } else {
       this.form.reset();
     }
-    // mark untouched/pristine
     this.form.markAsPristine();
     this.form.markAsUntouched();
   }

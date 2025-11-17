@@ -4,109 +4,92 @@
   <form [formGroup]="form" (ngSubmit)="onSubmit()">
     <div class="row" style="display:flex; gap:1rem;">
       <div style="flex:1;">
-        <label>Mecanographic Number</label>
+        <label>Mecanographic Number*</label>
         <input formControlName="mecanographicNumber" [readonly]="isEditing" />
+        <div class="field-error" *ngIf="form.get('mecanographicNumber')?.touched && form.get('mecanographicNumber')?.invalid">Mecanographic Number is required</div>
 
         <label>Short Name*</label>
         <input formControlName="shortName" />
-        <div class="field-error" *ngIf="form.get('shortName')?.touched && form.get('shortName')?.invalid">
-          Short name is required
+        <div class="field-error" *ngIf="form.get('shortName')?.touched && form.get('shortName')?.invalid">Short name is required</div>
+
+        <label>Email*</label>
+        <input formControlName="email" type="email" />
+        <div class="field-error" *ngIf="form.get('email')?.touched && form.get('email')?.invalid">
+          <span *ngIf="form.get('email')?.errors?.['required']">Email is required</span>
+          <span *ngIf="form.get('email')?.errors?.['email']">Email must be valid</span>
         </div>
 
-        <label>Email</label>
-        <input formControlName="email" type="email" />
-
-        <label>Phone</label>
+        <label>Phone*</label>
         <input formControlName="phone" />
+        <div class="field-error" *ngIf="form.get('phone')?.touched && form.get('phone')?.invalid">Phone is required</div>
 
         <label>Qualifications</label>
-        <div>
-          <select formControlName="qualificationIds" multiple size="6" style="width:100%; padding:0.5rem;">
-            <option *ngFor="let q of qualifications" [ngValue]="q.id">
-              {{ q.name }}{{ q.code ? ' (' + q.code + ')' : '' }}
-            </option>
-          </select>
-          <div class="hint" style="margin-top:0.25rem; font-size:0.85rem; color:#6b7280;">
-            Select one or more qualifications (IDs are submitted).
-          </div>
+        <div class="create-qual-list">
+          <label *ngFor="let q of qualifications" class="create-qual-item">
+            <input type="checkbox" [checked]="(form.get('qualificationIds')?.value || []).includes(q.id)" (change)="onQualificationCheckboxChange($event, q.id)" />
+            <span>{{ q.name }}{{ q.code ? ' (' + q.code + ')' : '' }}</span>
+          </label>
         </div>
 
         <label>Organization ID*</label>
         <input type="number" formControlName="organizationId" />
-        <div class="field-error" *ngIf="form.get('organizationId')?.touched && form.get('organizationId')?.invalid">
-          Organization is required
-        </div>
+        <div class="field-error" *ngIf="form.get('organizationId')?.touched && form.get('organizationId')?.invalid">Organization is required</div>
 
-        <div style="margin-top:0.75rem;">
-          <button type="submit" [disabled]="loading">{{ isEditing ? 'Save changes' : 'Create staff' }}</button>
-          <button type="button" (click)="onCancel()">Cancel</button>
-        </div>
-
-        <div *ngIf="formError" class="error" style="margin-top:0.5rem">{{ formError }}</div>
-        <div *ngIf="successMessage" class="success" style="margin-top:0.5rem">{{ successMessage }}</div>
+        <label>Status*</label>
+        <div *ngIf="isEditing">{{ form.get('status')?.value || '—' }}</div>
+        <select *ngIf="!isEditing" formControlName="status">
+          <option value="">Select...</option>
+          <option value="available">Available</option>
+          <option value="unavailable">Unavailable</option>
+        </select>
+        <div class="field-error" *ngIf="form.get('status')?.touched && form.get('status')?.invalid">Status is required</div>
       </div>
 
       <div style="flex:1;">
-        <label>Operational Window (Schedule)</label>
+        <label>Schedule</label>
 
         <div class="schedule-grid">
           <table>
             <thead>
               <tr>
                 <th>Day</th>
+                <th>Day off</th>
                 <th>Start</th>
                 <th>End</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>Monday</td>
-                <td><input formControlName="mondayStart" placeholder="HH:mm" /></td>
-                <td><input formControlName="mondayEnd" placeholder="HH:mm" /></td>
-              </tr>
-              <tr>
-                <td>Tuesday</td>
-                <td><input formControlName="tuesdayStart" placeholder="HH:mm" /></td>
-                <td><input formControlName="tuesdayEnd" placeholder="HH:mm" /></td>
-              </tr>
-              <tr>
-                <td>Wednesday</td>
-                <td><input formControlName="wednesdayStart" placeholder="HH:mm" /></td>
-                <td><input formControlName="wednesdayEnd" placeholder="HH:mm" /></td>
-              </tr>
-              <tr>
-                <td>Thursday</td>
-                <td><input formControlName="thursdayStart" placeholder="HH:mm" /></td>
-                <td><input formControlName="thursdayEnd" placeholder="HH:mm" /></td>
-              </tr>
-              <tr>
-                <td>Friday</td>
-                <td><input formControlName="fridayStart" placeholder="HH:mm" /></td>
-                <td><input formControlName="fridayEnd" placeholder="HH:mm" /></td>
-              </tr>
-              <tr>
-                <td>Saturday</td>
-                <td><input formControlName="saturdayStart" placeholder="HH:mm" /></td>
-                <td><input formControlName="saturdayEnd" placeholder="HH:mm" /></td>
-              </tr>
-              <tr>
-                <td>Sunday</td>
-                <td><input formControlName="sundayStart" placeholder="HH:mm" /></td>
-                <td><input formControlName="sundayEnd" placeholder="HH:mm" /></td>
+              <tr *ngFor="let d of [{key:'monday',label:'Monday'},{key:'tuesday',label:'Tuesday'},{key:'wednesday',label:'Wednesday'},{key:'thursday',label:'Thursday'},{key:'friday',label:'Friday'},{key:'saturday',label:'Saturday'},{key:'sunday',label:'Sunday'}]">
+                <td>{{d.label}}</td>
+                <td>
+                  <label class="day-off-label"><input type="checkbox" [checked]="dayOffFlags[d.key]" (change)="onToggleDayOffForm($event, d.key)" /> </label>
+                </td>
+                <td>
+                  <ng-container *ngIf="!dayOffFlags[d.key]; else startDayOff">
+                    <input [formControlName]="d.key + 'Start'" placeholder="HH:mm" />
+                  </ng-container>
+                  <ng-template #startDayOff><span class="day-off">day off</span></ng-template>
+                </td>
+                <td>
+                  <ng-container *ngIf="!dayOffFlags[d.key]; else endDayOff">
+                    <input [formControlName]="d.key + 'End'" placeholder="HH:mm" />
+                  </ng-container>
+                  <ng-template #endDayOff><span class="day-off">day off</span></ng-template>
+                </td>
               </tr>
             </tbody>
           </table>
-          <div class="hint">Leave both Start and End blank for a day off.</div>
         </div>
-
-        <label>Status</label>
-        <div *ngIf="isEditing">{{ form.get('status')?.value || '—' }}</div>
-        <select *ngIf="!isEditing" formControlName="status">
-          <option value="">Select...</option>
-          <option value="Available">Available</option>
-          <option value="Unavailable">Unavailable</option>
-        </select>
       </div>
     </div>
+
+    <div style="margin-top:0.75rem;" class="form-actions">
+      <button type="submit" class="btn-save" [disabled]="loading">{{ isEditing ? 'Save changes' : 'Create' }}</button>
+      <button type="button" class="btn-clear" (click)="resetForm()">Clear</button>
+      <button type="button" class="btn-cancel" (click)="onCancel()">Cancel</button>
+    </div>
+
+    <div *ngIf="formError" class="error" style="margin-top:0.5rem">{{ formError }}</div>
+    <div *ngIf="successMessage" class="success" style="margin-top:0.5rem">{{ successMessage }}</div>
   </form>
 </div>
