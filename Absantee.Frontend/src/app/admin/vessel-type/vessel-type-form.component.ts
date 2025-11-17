@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators, FormGroup } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { VesselTypeService } from './vessel-type.service';
+import { FeedbackService } from '../../services/feedback.service';
+import { ValidationService } from '../../services/validation.service';
 
 @Component({
   selector: 'app-vessel-type-form',
@@ -45,7 +47,9 @@ export class VesselTypeFormComponent implements OnInit {
     private fb: FormBuilder,
     private svc: VesselTypeService,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private feedbackService: FeedbackService,
+    private validationService: ValidationService
   ) {}
 
   ngOnInit(): void {
@@ -107,9 +111,11 @@ export class VesselTypeFormComponent implements OnInit {
   save(): void {
     this.formError = null;
     this.successMessage = null;
-    this.form.markAllAsTouched();
-    if (!this.form.valid) {
+
+    // US 3.1.4: Validate form
+    if (!this.validationService.validateForm(this.form)) {
       this.formError = 'Please fix the form errors before saving.';
+      this.feedbackService.showError('Please correct the validation errors in the form');
       return;
     }
     const raw = this.form.value;
@@ -133,18 +139,22 @@ export class VesselTypeFormComponent implements OnInit {
       this.svc.update(numericId, dto).subscribe(() => {
         this.loading = false;
         this.successMessage = 'Vessel type updated successfully.';
+        // US 3.1.4: Show success feedback
+        this.feedbackService.showSuccess('Vessel type updated successfully!');
         setTimeout(() => {
           if (this.saved.observers && this.saved.observers.length) {
             this.saved.emit();
           } else {
             this.router.navigate(['/admin/vessel-types']);
           }
-        }, 700);
+        }, 1500);
       });
     } else {
       this.svc.create(dto).subscribe(() => {
         this.loading = false;
         this.successMessage = 'Vessel type created successfully.';
+        // US 3.1.4: Show success feedback
+        this.feedbackService.showSuccess('Vessel type created successfully!');
         // If embedded, notify parent; otherwise navigate as before
         setTimeout(() => {
           if (this.saved.observers && this.saved.observers.length) {
@@ -165,7 +175,17 @@ export class VesselTypeFormComponent implements OnInit {
     }
   }
 
-  // Clear form contents back to initial state (used by 'Clear' button)
+  // US 3.1.4: Helper methods for validation
+  getFieldError(fieldName: string): string {
+    const control = this.form.get(fieldName);
+    return this.validationService.getErrorMessage(control, fieldName);
+  }
+
+  hasFieldError(fieldName: string): boolean {
+    const control = this.form.get(fieldName);
+    return this.validationService.hasError(control);
+  }
+
   clear(): void {
     this.formError = null;
     this.successMessage = null;

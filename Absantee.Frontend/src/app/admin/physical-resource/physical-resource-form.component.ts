@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PhysicalResourceService } from './physical-resource.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { FeedbackService } from '../../services/feedback.service';
 
 @Component({
   selector: 'app-physical-resource-form',
@@ -22,21 +23,26 @@ export class PhysicalResourceFormComponent {
   loading = false;
   error: string | null = null;
   success: string | null = null;
+  isEdit = false;
+  id: string | null = null;
 
   constructor(
     private svc: PhysicalResourceService,
     public route: ActivatedRoute,
-    public router: Router
+    public router: Router,
+    private feedbackService: FeedbackService
   ) {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
-      this.load(Number(id));
+      this.isEdit = true;
+      this.id = id;
+      this.load(this.id);
     }
   }
 
-  load(id: number): void {
+  load(id: string): void {
     this.loading = true;
-    this.svc.get(id).subscribe({
+    this.svc.get(Number(id)).subscribe({ // get() expects number, convert here
       next: (res) => {
         this.model = res;
         this.loading = false;
@@ -50,9 +56,19 @@ export class PhysicalResourceFormComponent {
   }
 
   onSubmit(): void {
+    this.save();
+  }
+
+  save(): void {
     this.error = null;
     this.success = null;
-    this.loading = true;
+
+    // US 3.1.4: Basic validation
+    if (!this.model.code || !this.model.kind) {
+      this.error = 'Code and Kind are required';
+      this.feedbackService.showError('Please fill in all required fields: Code and Kind');
+      return;
+    }
 
     const dto = {
       Code: this.model.code,
@@ -66,34 +82,29 @@ export class PhysicalResourceFormComponent {
       QualificationRequirements: this.model.qualificationRequirements || []
     };
 
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.svc.update(this.model.code, dto).subscribe({
-        next: () => {
-          this.success = 'Updated successfully';
-          this.loading = false;
-          setTimeout(() => this.router.navigate(['/admin/physical-resources']), 500);
-        },
-        error: (err) => {
-          this.loading = false;
-          this.error = 'Update failed';
-          console.error('[PhysicalResourceForm] Update error', err);
-        }
+    this.loading = true;
+    if (this.isEdit && this.id !== null) {
+      this.svc.update(this.id, dto).subscribe(() => {
+        this.loading = false;
+        this.success = 'Physical resource updated successfully';
+        // US 3.1.4: Show success feedback
+        this.feedbackService.showSuccess('Physical resource updated successfully!');
+        setTimeout(() => this.router.navigate(['/admin/physical-resources']), 1500);
+      }, err => {
+        this.loading = false;
+        this.error = err?.error || err?.message || 'Update failed';
       });
     } else {
-      this.svc.create(dto).subscribe({
-        next: () => {
-          this.success = 'Created successfully';
-          this.loading = false;
-          setTimeout(() => this.router.navigate(['/admin/physical-resources']), 500);
-        },
-        error: (err) => {
-          this.loading = false;
-          this.error = 'Create failed';
-          console.error('[PhysicalResourceForm] Create error', err);
-        }
+      this.svc.create(dto).subscribe(() => {
+        this.loading = false;
+        this.success = 'Physical resource created successfully';
+        // US 3.1.4: Show success feedback
+        this.feedbackService.showSuccess('Physical resource created successfully!');
+        setTimeout(() => this.router.navigate(['/admin/physical-resources']), 1500);
+      }, err => {
+        this.loading = false;
+        this.error = err?.error || err?.message || 'Create failed';
       });
     }
   }
 }
-

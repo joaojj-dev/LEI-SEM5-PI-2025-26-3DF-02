@@ -1,1 +1,115 @@
 /* You can add global styles to this file, and also import other style files */
+
+/* US 3.1.4: Custom styles for Material Snackbar notifications */
+.success-snackbar {
+  background-color: #4caf50 !important;
+  color: white !important;
+}
+
+.success-snackbar .mat-mdc-button {
+  color: white !important;
+}
+
+.error-snackbar {
+  background-color: #f44336 !important;
+  color: white !important;
+}
+
+.error-snackbar .mat-mdc-button {
+  color: white !important;
+}
+
+.warning-snackbar {
+  background-color: #ff9800 !important;
+  color: white !important;
+}
+
+.warning-snackbar .mat-mdc-button {
+  color: white !important;
+}
+
+.info-snackbar {
+  background-color: #2196f3 !important;
+  color: white !important;
+}
+
+.info-snackbar .mat-mdc-button {
+  color: white !important;
+}
+
+/* US 3.1.4: Garantir que texto seja sempre visível */
+.mat-mdc-snack-bar-container .mat-mdc-snack-bar-label,
+.mat-snack-bar-container .mat-simple-snackbar {
+  color: white !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+}
+
+.mat-mdc-snack-bar-container .mat-mdc-button,
+.mat-snack-bar-container .mat-simple-snackbar-action {
+  color: white !important;
+  font-weight: 600 !important;
+}
+
+/* US 3.1.4: Animações para CustomToastService (fallback) */
+@keyframes slideInRight {
+  from {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+}
+
+/* US 3.1.4: Garantir que snackbar apareça sempre no topo */
+.mat-mdc-snack-bar-container,
+.mat-snack-bar-container {
+  z-index: 999999 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  display: flex !important;
+  position: fixed !important;
+  pointer-events: auto !important;
+}
+
+.mdc-snackbar,
+.mat-mdc-snackbar {
+  z-index: 999999 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  display: block !important;
+}
+
+.mat-mdc-snack-bar-container .mdc-snackbar__surface,
+.mat-snack-bar-container .mat-simple-snackbar {
+  min-width: 300px !important;
+  max-width: 568px !important;
+  background-color: inherit !important;
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Garantir que o overlay não esconda o snackbar */
+.cdk-overlay-container {
+  z-index: 999998 !important;
+  pointer-events: none !important;
+}
+
+.cdk-overlay-pane {
+  pointer-events: auto !important;
+}
+

@@ -19,6 +19,12 @@ export const routes: Routes = [
     component: AccessDeniedComponent,
     title: 'Access Denied'
   },
+  // US 3.1.4: Snackbar test page
+  {
+    path: 'snackbar-test',
+    loadComponent: () => import('./components/snackbar-test.component').then(m => m.SnackbarTestComponent),
+    title: 'Snackbar Test - US 3.1.4'
+  },
 
   // US 3.2.4: Protected dashboard - all authenticated users
   {

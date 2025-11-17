@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { PhysicalResourceService } from './physical-resource.service';
 import { PhysicalResource } from './physical-resource.model';
 import { FormsModule } from '@angular/forms';
+import { FeedbackService } from '../../services/feedback.service';
 
 @Component({
   selector: 'app-physical-resource-list',
@@ -52,7 +53,10 @@ export class PhysicalResourceListComponent implements OnInit {
 
   editingValidationErrors: string[] = [];
 
-  constructor(private svc: PhysicalResourceService) {}
+  constructor(
+    private svc: PhysicalResourceService,
+    private feedbackService: FeedbackService
+  ) {}
 
   ngOnInit(): void {
     console.log('[PhysicalResourceList] ngOnInit');
@@ -203,18 +207,24 @@ export class PhysicalResourceListComponent implements OnInit {
   }
 
   onCreate(): void {
+    console.log('[US 3.1.4 Physical Resource List] onCreate() called');
     this.createError = null;
     this.createSuccess = null;
 
-    // recompute validation and block if needed
+    // US 3.1.4: Recompute validation and block if needed
     this.createValidationErrors = this.validateCreate();
     if (this.createValidationErrors.length) {
       this.createError = this.createValidationErrors.join(' ');
+      // US 3.1.4: Show validation error feedback
+      console.log('[US 3.1.4 Physical Resource List] Validation failed:', this.createValidationErrors);
+      this.feedbackService.showError('Please correct the validation errors: ' + this.createValidationErrors.join(', '));
       return;
     }
 
     if (this.codeExists) {
       this.createError = 'A resource with that code already exists.';
+      // US 3.1.4: Show error feedback
+      this.feedbackService.showError('A resource with that code already exists');
       return;
     }
 
@@ -234,21 +244,26 @@ export class PhysicalResourceListComponent implements OnInit {
       QualificationRequirements: qualIds.length ? qualIds : null
     };
 
-    console.log('[PhysicalResourceList] onCreate dto:', dto);
+    console.log('[US 3.1.4 Physical Resource List] Creating with dto:', dto);
 
     this.svc.create(dto).subscribe({
       next: (_) => {
+        console.log('[US 3.1.4 Physical Resource List] Physical resource created successfully');
         this.createLoading = false;
         this.createSuccess = 'Physical resource created successfully.';
+        // US 3.1.4: Show success feedback
+        this.feedbackService.showSuccess('Physical resource created successfully!');
         this.showCreatePanel = false;
         this.resetCreate();
         this.load();
         setTimeout(() => this.createSuccess = null, 2000);
       },
       error: (err) => {
+        console.log('[US 3.1.4 Physical Resource List] Create failed:', err);
         this.createLoading = false;
         const serverErr = err?.error;
         this.createError = typeof serverErr === 'string' ? serverErr : (serverErr ? JSON.stringify(serverErr) : err?.message || 'Create failed');
+        // US 3.1.4: Error is already shown by ErrorInterceptor, but we keep the inline message too
         console.error('[PhysicalResourceList] Create error', err);
       }
     });

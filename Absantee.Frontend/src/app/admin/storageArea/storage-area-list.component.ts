@@ -4,6 +4,7 @@ import { StorageAreaService } from './storage-area.service';
 import { DockService } from '../dock/dock.service';
 import { StorageArea } from './storage-area.model';
 import { FormsModule } from '@angular/forms';
+import { FeedbackService } from '../../services/feedback.service';
 
 @Component({
   selector: 'app-storage-area-list',
@@ -49,7 +50,8 @@ export class StorageAreaListComponent implements OnInit {
 
   constructor(
     private svc: StorageAreaService,
-    private dockSvc: DockService
+    private dockSvc: DockService,
+    private feedbackService: FeedbackService
   ) {}
 
   ngOnInit(): void {
@@ -90,20 +92,25 @@ export class StorageAreaListComponent implements OnInit {
     this.createError = null;
     this.createSuccess = null;
 
+    // US 3.1.4: Validate required fields
     if (!this.createId || isNaN(Number(this.createId))) {
       this.createError = 'ID is required and must be a number.';
+      this.feedbackService.showError('ID is required and must be a number');
       return;
     }
     if (!this.createModel.name || !this.createModel.name.trim()) {
       this.createError = 'Name is required.';
+      this.feedbackService.showError('Name is required');
       return;
     }
     if (!this.createModel.type) {
       this.createError = 'Type is required.';
+      this.feedbackService.showError('Type is required');
       return;
     }
     if (!this.createModel.location || !this.createModel.location.trim()) {
       this.createError = 'Location is required.';
+      this.feedbackService.showError('Location is required');
       return;
     }
     if (this.createModel.maxCapacity == null || this.createModel.maxCapacity < 0) {
@@ -167,16 +174,17 @@ export class StorageAreaListComponent implements OnInit {
     };
 
     this.createLoading = true;
-    this.svc.create(dto).subscribe(_res => {
+    this.svc.create(dto).subscribe(() => {
       this.createLoading = false;
       this.createSuccess = 'Storage area created successfully.';
+      // US 3.1.4: Show success feedback
+      this.feedbackService.showSuccess('Storage area created successfully!');
       this.resetForm();
       this.load();
-      setTimeout(() => this.createSuccess = null, 3000);
+      setTimeout(() => this.createSuccess = null, 2000);
     }, err => {
-      console.error('Create failed', err);
       this.createLoading = false;
-      this.createError = err?.error?.message || err?.error || err.message || 'Create failed';
+      this.createError = err?.error || err?.message || 'Create failed';
     });
   }
 

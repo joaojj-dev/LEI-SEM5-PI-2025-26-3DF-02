@@ -1,128 +1,105 @@
 :host {
   display: block;
   padding: 1rem;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
-  color: #0f172a;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #1f2937;
 }
 
 .vessel-type-form {
-  max-width: 980px;
-  margin: 0 auto;
   background: #ffffff;
-  border: 1px solid #e6eef6;
-  border-radius: 12px;
-  padding: 1.25rem;
-  box-shadow: 0 12px 30px rgba(2,6,23,0.06);
+  padding: 1rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
 }
 
-.vessel-type-form h2 {
-  margin: 0 0 0.75rem 0;
-  color: #0f172a;
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-.vessel-type-form .field { margin-bottom: 0.6rem; }
-.vessel-type-form label {
+label {
   display: block;
-  margin-bottom: 0.35rem;
+  margin-top: 0.5rem;
   font-weight: 600;
-  font-size: 0.78rem;
-  color: #374151;
+  font-size: 0.8rem;
 }
 
-/* Inputs / selects / textareas */
-input, select, textarea {
+input,
+textarea {
   width: 100%;
-  padding: 0.5rem 0.6rem;
-  border: 1px solid #e6eef6;
-  border-radius: 10px;
+  padding: 0.4rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #cbd5e0;
   box-sizing: border-box;
-  font-size: 0.95rem;
-  color: #0f172a;
-  background: #fff;
-  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+  font-size: 0.8rem;
 }
 
-input:focus, select:focus, textarea:focus {
-  outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 8px 24px rgba(37,99,235,0.08);
-  transform: translateY(-1px);
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
 }
 
-/* Disabled inputs (day off) look muted */
-input[disabled], select[disabled], textarea[disabled] {
-  background: #f8fafc;
-  color: #94a3b8;
-  border-style: dashed;
+button {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  background: #2b6cb0;
+  color: #fff;
+  font-weight: 600;
 }
 
-.field-error { color: #b91c1c; font-size: 0.85rem; margin-top: 0.25rem; }
+button[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
-/* Qualifications checkbox grid */
-.create-qual-list {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.5rem 0.75rem;
+.success {
+  background: #f0fff4;
+  border: 1px solid #c6f6d5;
   padding: 0.5rem;
-  border: 1px solid #f1f5f9;
-  border-radius: 10px;
-  background: #ffffff;
-  max-height: 220px;
-  overflow: auto;
-}
-.create-qual-item {
-  display:flex;
-  align-items:center;
-  gap:0.85rem;
-  font-size:0.95rem;
-}
-.create-qual-item input[type="checkbox"] {
-  width:18px; height:18px; accent-color:#2563eb; cursor:pointer; margin:0;
-}
-.create-qual-item span { display:inline-block; }
-
-/* Schedule table styling */
-.schedule-grid { margin-top:0.35rem; }
-.schedule-grid table { width:100%; border-collapse: collapse; font-size:0.95rem; }
-.schedule-grid th, .schedule-grid td { padding: 0.5rem 0.6rem; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-.schedule-grid th { text-align:left; font-weight:700; color:#334155; font-size:0.85rem; }
-.schedule-grid input { width:100px; padding:0.45rem; border-radius:8px; }
-
-/* Day-off badge */
-.day-off { display:inline-block; padding:0.25rem 0.45rem; background:#fff7ed; color:#92400e; border-radius:8px; font-weight:700; font-size:0.85rem; }
-.day-off-label { display:flex; align-items:center; gap:0.5rem; }
-
-/* Actions / buttons */
-.form-actions { display:flex; gap:0.75rem; margin-top:1rem; justify-content:flex-end; align-items:center; }
-
-button { padding:0.55rem 0.85rem; border-radius:10px; border:none; cursor:pointer; font-weight:700; font-size:0.95rem; }
-.btn-save { background: linear-gradient(90deg,#16a34a,#059669); color:#fff; box-shadow: 0 8px 24px rgba(16,185,129,0.08); }
-.btn-save:hover:not([disabled]) { transform: translateY(-2px); }
-.btn-clear { background:#ffffff; color:#0f172a; border:1px solid #e6eef6; }
-.btn-clear:hover { background:#f8fafc; }
-.btn-cancel { background: linear-gradient(90deg,#ef4444,#dc2626); color:#fff; }
-
-button[disabled] { opacity:0.6; cursor:not-allowed; transform:none; }
-
-.success { margin-top:0.6rem; background:#f0fff4; border:1px solid #c6f6d5; padding:0.7rem; color:#22543d; border-radius:10px; }
-.error { margin-top:0.6rem; background:#fff5f5; border:1px solid #fed7d7; padding:0.7rem; color:#9b2c2c; border-radius:10px; }
-
-/* Responsive tweaks */
-@media (max-width: 880px) {
-  .vessel-type-form { padding:0.9rem; }
-  .row { flex-direction: column; gap:1rem; }
-  .form-actions { flex-direction: column-reverse; }
-  .form-actions button { width:100%; }
-  .schedule-grid input { width:84px; }
+  color: #22543d;
+  border-radius: 6px;
 }
 
-@media (max-width: 480px) {
-  .create-qual-list { grid-template-columns: 1fr; }
-  .schedule-grid th, .schedule-grid td { padding:0.35rem 0.45rem; }
+.error {
+  background: #fff5f5;
+  border: 1px solid #fed7d7;
+  padding: 0.5rem;
+  color: #9b2c2c;
+  border-radius: 6px;
 }
 
-/* End of staff form CSS */
+@media (max-width: 800px) {
+  .row {
+    flex-direction: column;
+  }
+}
+
+.schedule-grid table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.schedule-grid th,
+.schedule-grid td {
+  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid #eef2f7;
+}
+
+.schedule-grid input {
+  width: 100px;
+}
+
+.hint {
+  margin-top: 0.5rem;
+  color: #6b7280;
+}
+
+.multiselect { position: relative; }
+.multiselect-input { padding: 0.45rem; border-radius: 6px; border: 1px solid #cbd5e0; width: 100%; box-sizing: border-box; }
+.multiselect-dropdown { position: absolute; z-index: 50; left: 0; right: 0; max-height: 200px; overflow: auto; background: #fff; border: 1px solid #e6eef6; box-shadow: 0 6px 18px rgba(2,6,23,0.08); border-radius: 6px; margin-top: 0.35rem; padding: 0.5rem; }
+.dropdown-item { padding: 0.35rem 0.25rem; display:flex; justify-content:space-between; align-items:center; }
+.dropdown-item label { display:flex; gap:0.5rem; align-items:center; width:100%; }
+.q-name { font-weight:600; }
+.q-code { color:#6b7280; margin-left:auto; font-size:0.85rem; }
+.chips { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.4rem; }
+.chip { background:#eef2ff; padding:0.25rem 0.5rem; border-radius:999px; display:inline-flex; align-items:center; gap:0.4rem; }
+.chip button { background:transparent; border:none; cursor:pointer; font-weight:700; }
+.no-results { padding:0.5rem; color:#6b7280; }

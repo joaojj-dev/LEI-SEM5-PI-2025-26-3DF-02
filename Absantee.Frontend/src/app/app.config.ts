@@ -1,12 +1,15 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection, APP_INITIALIZER } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideHttpClient, withInterceptors, HTTP_INTERCEPTORS } from '@angular/common/http';
-import { OAuthService, provideOAuthClient } from 'angular-oauth2-oidc';
+import { provideHttpClient, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { provideOAuthClient } from 'angular-oauth2-oidc';
+import { provideAnimations } from '@angular/platform-browser/animations';
 
 import { routes } from './app.routes';
 import { AuthService } from './auth/auth.service';
 import { AuthorizationService } from './auth/authorization.service';
 import { AuthInterceptor } from './auth/auth.interceptor';
+import { LoadingInterceptor } from './interceptors/loading.interceptor';
+import { ErrorInterceptor } from './interceptors/error.interceptor';
 
 /**
  * Initialize authentication on app startup
@@ -36,13 +39,29 @@ export const appConfig: ApplicationConfig = {
     // US 3.2.1: Provide HTTP client with interceptor
     provideHttpClient(),
 
+    // US 3.1.4: Provide animations for Angular Material
+    provideAnimations(),
+
+
     // US 3.2.1: Provide OAuth client for Keycloak integration
     provideOAuthClient(),
 
-    // Register HTTP Interceptor
+    // Register HTTP Interceptors
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthInterceptor,
+      multi: true
+    },
+    // US 3.1.4: Loading interceptor to show loading indicator
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: LoadingInterceptor,
+      multi: true
+    },
+    // US 3.1.4: Error interceptor to handle API errors
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: ErrorInterceptor,
       multi: true
     },
 

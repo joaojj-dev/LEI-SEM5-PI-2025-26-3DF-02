@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { VesselService } from './vessel.service';
 import { Vessel } from './vessel.model';
 import { FormsModule } from '@angular/forms';
+import { FeedbackService } from '../../services/feedback.service';
 
 @Component({
   selector: 'app-vessel-list',
@@ -36,7 +37,11 @@ export class VesselListComponent implements OnInit {
   createError: string | null = null;
   createSuccess: string | null = null;
 
-  constructor(private svc: VesselService, public router: Router) {}
+  constructor(
+    private svc: VesselService,
+    public router: Router,
+    private feedbackService: FeedbackService
+  ) {}
 
   ngOnInit(): void {
     this.load();
@@ -154,15 +159,20 @@ export class VesselListComponent implements OnInit {
   }
 
   create(): void {
+    console.log('[US 3.1.4 Vessel List] create() called');
     this.createError = null;
     this.createSuccess = null;
-    // simple validation: require all fields
+
+    // US 3.1.4: Validate all fields
     const model = this.createModel as any;
     if (!model.imoNumber || model.imoNumber.trim() === '' ||
         !model.name || model.name.trim() === '' ||
         !model.type || model.type.trim() === '' ||
         !model.operator || model.operator.trim() === '') {
       this.createError = 'All fields are required.';
+      // US 3.1.4: Show validation error feedback
+      console.log('[US 3.1.4 Vessel List] Validation failed, showing error');
+      this.feedbackService.showError('Please fill in all required fields: IMO Number, Name, Type, and Operator');
       return;
     }
 
@@ -173,18 +183,24 @@ export class VesselListComponent implements OnInit {
       Operator: model.operator
     };
 
+    console.log('[US 3.1.4 Vessel List] Creating vessel with data:', dto);
     this.createLoading = true;
     this.svc.create(dto).subscribe(_ => {
+      console.log('[US 3.1.4 Vessel List] Vessel created successfully');
       this.createLoading = false;
       this.createSuccess = 'Vessel criado com sucesso.';
+      // US 3.1.4: Show success feedback
+      this.feedbackService.showSuccess('Vessel created successfully!');
       this.showCreatePanel = false;
       // reset form
       this.createModel = { imoNumber: '', name: '', type: '', operator: '' };
       this.load();
       setTimeout(() => this.createSuccess = null, 2000);
     }, err => {
+      console.log('[US 3.1.4 Vessel List] Create failed:', err);
       console.error('Create vessel failed', err);
       this.createLoading = false;
+      // US 3.1.4: Error is already shown by ErrorInterceptor, but we keep the inline message too
       if (err?.error) {
         if (Array.isArray(err.error)) {
           this.createError = err.error.join('; ');
