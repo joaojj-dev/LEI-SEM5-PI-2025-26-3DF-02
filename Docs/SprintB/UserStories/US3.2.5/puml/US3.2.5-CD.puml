@@ -1,107 +1,64 @@
 @startuml
-' Level 4 Class Diagram - implementation details
 skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam linetype polyline
-
-title Class Diagram (CD) - US3.1.3 - Show only the menus relevant to my permissions (Level 4)
+title Class Diagram (CD) - Assign (or update) the internal role(s) of a given user (Level 4)
 
 package "Angular Frontend (Implementation)" {
-
-  class AppComponent <<component>> {
-    -menuButtons: string[]
-    -menuItems: MenuItem[]
-    -canvasSize: {width: number, height: number}
+  class UserManagementComponent <<component>> {
+    -users: User[]
+    -filteredUsers: User[]
+    -search: string
+    -loading: boolean
+    -errorMessage: string
+    -successMessage: string
+    -editingUser: User | null
+    -editRole: UpdateRoleDto
+    -availableRoles: string[]
     +ngOnInit(): void
-    +loadUserRoleAndMenu(): void
-    +updateMenu(): void
-    +handleMenuClick(button: string): void
-  }
-
-  class MenuBar <<component>> {
-    -menuItems: MenuItem[]
-    -isAuthenticated: boolean
-    -userRole: string | null
-    -openMenuLabel: string | null
-    -subscriptions: Subscription[]
-    +ngOnInit(): void
-    +ngOnDestroy(): void
-    +toggleMenu(item: MenuItem, event?: MouseEvent): void
-    +navigateTo(item: MenuItem): void
-    +login(): void
-    +logout(): void
-    +goHome(): void
-  }
-
-  class MenuService <<service>> {
-    -menuItemsSubject: BehaviorSubject<MenuItem[]>
-    +menuItems$: Observable<MenuItem[]>
-    -allMenuItems: MenuItem[]
-    +buildMenu(permissions: string[], role?: string): void
-    -filterMenuByPermissions(items: MenuItem[], permissions: string[], role?: string): MenuItem[]
-    +hasPermission(permission: string, userPermissions: string[], role?: string): boolean
-    +clearMenu(): void
-  }
-
-  class AuthorizationService <<service>> {
-    -apiUrl: string = "http://localhost:5005/api/user"
-    -userRoleSubject: BehaviorSubject<UserRole | null>
-    +userRole$: Observable<UserRole | null>
-    +loadUserRole(): Observable<UserRole | null>
-    +getUserRole(): UserRole | null
-    +hasRole(role: string): boolean
-    +hasAnyRole(roles: string[]): boolean
-    +hasPermission(permission: string): boolean
-    +setUserRole(role: string): void
-    +clearUserRole(): void
-  }
-
-  class AuthService <<service, wrapper>> {
-    -oauthService: OAuthService (injected)
-    -isAuthenticatedSubject: BehaviorSubject<boolean>
-    +isAuthenticated$: Observable<boolean>
-    +initAuth(): Promise<boolean>
-    +login(): void
-    +logout(): void
-    +isAuthenticated(): boolean
-    +tryRefresh(): Promise<boolean>
-    +getAccessToken(): string
-    +getIdToken(): string
-    +getUserClaims(): any
-    +getUserExternalId(): string | null
-    +getUserEmail(): string | null
-    +getUserName(): string | null
+    +loadUsers(): void
+    +applyFilter(): void
+    +startEditRole(user: User): void
+    +cancelEditRole(): void
+    +updateRole(): void
+    +toggleUserStatus(user: User): void
+    +closeSuccess(): void
+    +closeError(): void
   }
 
   class UserService <<service>> {
-    -apiUrl: string = "http://localhost:5005/api/user"
-    -authService: AuthService (injected)
-    +getCurrentUserRole(): Observable<User>
-    +getAllUsers(): Observable<User[]>
-    +createUser(dto: CreateUserDto): Observable<User>
-    +getUserById(externalId: string): Observable<User>
-    +updateUserRole(externalId: string, dto: UpdateRoleDto): Observable<User>
-    +deactivateUser(externalId: string): Observable<void>
-    +activateUser(externalId: string): Observable<void>
+    -apiUrl: string
+    -authService: AuthService
+    -http: HttpClient
+    +getCurrentUserRole(): Observable\<User\>
+    +getAllUsers(): Observable\<User[]\>
+    +getUserById(externalId: string): Observable\<User\>
+    +createUser(dto: CreateUserDto): Observable\<User\>
+    +updateUserRole(externalId: string, dto: UpdateRoleDto): Observable\<User\>
+    +deactivateUser(externalId: string): Observable\<void\>
+    +activateUser(externalId: string): Observable\<void\>
     -getHeaders(): HttpHeaders
   }
 
-  class Router <<angular-router>> {
-    +navigate(commands: any[], extras?: any): Promise<boolean>
-    +navigateByUrl(url: string | UrlTree, extras?: any): Promise<boolean>
+  class AuthService <<service, wrapper>> {
+    -oauthService: OAuthService
+    -isAuthenticatedSubject: BehaviorSubject\<boolean\>
+    +isAuthenticated(): boolean
+    +getAccessToken(): string
+    +login(): void
+    +logout(): void
   }
 
-  class AuthGuard <<guard>> {
-    +canActivate(route, state): boolean | UrlTree
+  class AuthorizationService <<service>> {
+    -userRoleSubject: BehaviorSubject\<User\|null\>
+    +loadUserRole(): Observable\<User\>
+    +setUserRole(user: User): void
+    +getUserRole(): User | null
+    +hasPermission(permission: string): boolean
   }
 
-  class RoleGuardFactory <<guard-factory>> {
-    +roleGuard(allowedRoles: string[]): CanActivateFn
-    ' Implementation: returns a CanActivateFn that injects AuthorizationService and Router
-  }
-
-  ' DTO / Model details used at implementation level
-  class UserRole {
+  ' DTOs / Models (frontend)
+  class User {
     +userId: number
     +externalId: string
     +email: string
@@ -111,96 +68,124 @@ package "Angular Frontend (Implementation)" {
     +permissions: string[]
   }
 
-  class MenuItem {
-    +label: string
-    +route: string
-    +icon?: string
-    +requiredPermission?: string
-    +requiredRole?: string
-    +children?: MenuItem[]
-  }
-
   class CreateUserDto {
     +externalId: string
     +email: string
-    +name: string
+    +name?: string
     +role: string
     +isActive: boolean
   }
+
   class UpdateRoleDto {
     +role: string
   }
 
+  UserManagementComponent --> UserService : uses
+  UserService --> AuthService : getAccessToken()
+  UserService ..> User : returns / maps
+  AuthorizationService --> AuthService : may read tokens
+  UserManagementComponent --> AuthorizationService : reads role (optional)
 }
 
-package "External IAM (Integration)" {
+package "External IAM / OAuth (Integration)" {
   class OAuthService <<integration>> {
-    +configure(config): void
-    +initCodeFlow(): void
-    +loadDiscoveryDocumentAndTryLogin(): Promise<void>
-    +setupAutomaticSilentRefresh(): void
     +hasValidAccessToken(): boolean
     +getAccessToken(): string
-    +getIdToken(): string
-    +getIdentityClaims(): any
-    +refreshToken(): Promise<any>
-    +logOut(): void
+    +init(): Promise\<void\>
   }
 }
 
-package "Backend API (ASP.NET Core) (Integration)" {
-  class UserController <<integration>> {
-    +GET /api/user/role : UserRoleDTO
-    +GET /api/user : UserRoleDTO[]
-    +PUT /api/user/{externalId}/role : UserRoleDTO
-    +PATCH /api/user/{externalId}/deactivate : void
-    +PATCH /api/user/{externalId}/activate : void
+package "Backend API .NET Core" {
+  class UserController <<controller>> {
+    +GET /api/user/role : ActionResult\<UserDto\>
+    +GET /api/user : ActionResult\<IEnumerable\<UserDto\>\>
+    +GET /api/user/{externalId} : ActionResult\<UserDto\>
+    +PUT /api/user/{externalId}/role : ActionResult\<UserDto\>
+    +PATCH /api/user/{externalId}/deactivate : IActionResult
+    +PATCH /api/user/{externalId}/activate : IActionResult
   }
 
-  class UserRoleDTO {
+  class UserAppService <<service>> {
+    -userRepository: IUserRepository
+    -logger: ILogger
+    +GetAllUsersAsync(): Task\<IEnumerable\<UserDto\>\>
+    +GetUserByExternalIdAsync(string externalId): Task\<UserDto\>
+    +UpdateUserRoleAsync(string externalId, UpdateRoleDto dto): Task\<UserDto\>
+    +DeactivateUserAsync(string externalId): Task
+    +ActivateUserAsync(string externalId): Task
+  }
+
+  interface IUserRepository {
+    +GetAllAsync(): Task\<IEnumerable\<UserEntity\>\>
+    +GetByExternalIdAsync(string externalId): Task\<UserEntity\>
+    +UpdateAsync(UserEntity user): Task
+    +SaveChangesAsync(): Task
+  }
+
+  class UserRepository <<repository>> {
+    -db: DbContext
+    +GetAllAsync(): Task\<IEnumerable\<UserEntity\>\>
+    +GetByExternalIdAsync(string externalId): Task\<UserEntity\>
+    +UpdateAsync(UserEntity user): Task
+    +SaveChangesAsync(): Task
+  }
+
+  class UserEntity {
+    +Id: int
+    +ExternalId: string
+    +Email: string
+    +Name: string
+    +Role: string
+    +IsActive: bool
+    +Permissions: List\<string\>
+    +UpdatedAt: DateTime
+  }
+
+  class UserDto {
     +userId: int
     +externalId: string
     +email: string
+    +name: string
     +role: string
     +isActive: bool
     +permissions: string[]
   }
+
+  class UpdateRoleDto {
+    +role: string
+  }
+
+  UserController --> UserAppService : delegates
+  UserAppService --> IUserRepository : uses
+  UserAppService ..> UserDto : returns
+  UserRepository ..> UserEntity : persists
+  UserAppService --> UserRepository : depends on (concrete)
+  UserController ..> UserDto : maps HTTP bodies/responses
 }
 
-' Implementation relationships and details
-AppComponent --> AuthService : checks isAuthenticated() / subscribes isAuthenticated$
-AppComponent --> UserService : calls getCurrentUserRole()
-AppComponent --> AuthorizationService : setUserRole(role)
-AppComponent --> MenuService : buildMenu(permissions, role)
-AppComponent --> Router : navigate(...) (on menu clicks)
+package "Data Layer / DB" {
+  class DbContext <<persistence>> {
+    +Users: DbSet\<UserEntity\>
+    +SaveChangesAsync(): Task\<int\>
+  }
 
-MenuBar --> MenuService : subscribes menuItems$ (BehaviorSubject -> Observable)
-MenuBar --> AuthService : reads isAuthenticated$ / isAuthenticated()
-MenuBar --> AuthorizationService : subscribes userRole$
-MenuBar ..> Router : navigateByUrl(route)
+  UserRepository --> DbContext : uses
+  UserEntity --> DbContext : stored in
+}
 
-MenuService --> MenuItem : contains allMenuItems (static list defined in code)
-
-AuthorizationService --> AuthService : calls getAccessToken() to build headers
-AuthorizationService --> UserController : "GET /api/user/role" : receives UserRoleDTO
-UserService --> AuthService : calls getAccessToken() for headers
-UserService --> UserController : "GET /api/user" / others
-
-AuthService --> OAuthService : uses to init login, refresh, tokens
-
-AuthGuard --> AuthService : isAuthenticated() : boolean
-RoleGuardFactory --> AuthorizationService : getUserRole() : UserRole | null
-RoleGuardFactory --> Router : navigate('/access-denied', { queryParams })
-
-UserService --> UserRoleDTO : maps JSON response -> User model
-UserRole .. UserRoleDTO : "mirrors shape / mapped via HTTP"
-
-' HTTP details for integration
-note left of UserService
-getHeaders() -> Authorization: Bearer { token }
-UserService.getCurrentUserRole() -> GET http://localhost:5005/api/user/role
-AuthorizationService.loadUserRole() -> GET http://localhost:5005/api/user/role
+' Security / Cross-cutting
+note top of UserController
+  Authorization attributes applied:
+  - [Authorize(Roles = "Admin")] on GET/PUT/PATCH as required
+  - Validate JWT and scopes
 end note
 
+' HTTP / Integration note
+note left
+  HTTP mapping examples:
+  - GET  http://localhost:5005/api/user
+  - PUT  http://localhost:5005/api/user/{externalId}/role  Body: { role: "Manager" }
+  - PATCH http://localhost:5005/api/user/{externalId}/deactivate
+end note
 
 @enduml

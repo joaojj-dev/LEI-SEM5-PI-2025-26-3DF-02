@@ -51,7 +51,7 @@ package "Angular Frontend" {
   }
 }
 
-package "ASP.NET Core Backend" {
+package ".NET Core Backend" {
   class Program {
     +Main(args): void
     +CreateHostBuilder(): IHostBuilder

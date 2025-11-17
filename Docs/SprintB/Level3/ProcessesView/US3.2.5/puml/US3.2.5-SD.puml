@@ -1,0 +1,53 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Assign (or update) the internal role(s) of a given user (Level 3)
+
+autonumber
+
+actor "Administrator" as Admin
+participant ":UserManagementComponent" as UMComp
+participant "UserService" as UserSvc
+participant "Backend API\nUserController" as Backend
+
+activate Admin
+Admin -> UMComp : asks to update the internal role of a user
+activate UMComp
+UMComp -> UserSvc : getAllUsers()
+activate UserSvc
+UserSvc -> Backend : request users
+activate Backend
+Backend --> UserSvc : list of users
+deactivate Backend
+UserSvc --> UMComp : list of users
+deactivate UserSvc
+
+UMComp --> Admin : requests to select one user
+deactivate UMComp
+
+Admin -> UMComp : selects one user
+activate UMComp
+
+alt user is activated
+  UMComp --> Admin : displays all available roles in the system
+  deactivate UMComp
+  Admin -> UMComp : selects one role
+  activate UMComp
+  UMComp -> UserSvc : updateUserRole(externalId, role)
+  activate UserSvc
+
+  UserSvc -> Backend : update user role
+  activate Backend
+    Backend --> UserSvc : updatedUser
+    deactivate Backend
+    UserSvc --> UMComp : updatedUser
+    deactivate UserSvc
+    UMComp -> UMComp : success message
+    UMComp --> Admin : displays operation success
+else user is deactivated
+  UMComp --> Admin : mostrar erro "cannot edit role of a deactivated user"
+end
+
+deactivate UMComp
+@enduml
