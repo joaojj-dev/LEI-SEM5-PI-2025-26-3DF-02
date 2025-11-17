@@ -2,7 +2,7 @@
 
 on:
   push:
-    branches: [ Main ]
+    branches: [ main, TestBranch ]
   workflow_dispatch:
   schedule:
     - cron: '0 2 * * *' # nightly at 02:00 UTC (configurável)
