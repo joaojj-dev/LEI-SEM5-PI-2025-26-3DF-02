@@ -1,10 +1,8 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators, FormGroup, FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { StaffService } from './staff.service';
-import { FeedbackService } from '../../services/feedback.service';
-import { ValidationService } from '../../services/validation.service';
 
 @Component({
   selector: 'app-staff-form',
@@ -14,31 +12,29 @@ import { ValidationService } from '../../services/validation.service';
   styleUrls: ['./staff-form.component.css']
 })
 export class StaffFormComponent implements OnInit {
+  private readonly scheduleDays = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+
+  dayOffFlags: Record<string, boolean> = {};
   form: FormGroup;
   id: string | null = null;
+  @Input() idOverride?: string | null;
+  @Input() initialModel?: any;
+  @Output() saved = new EventEmitter<void>();
   loading = false;
   formError: string | null = null;
   successMessage: string | null = null;
   isEditing = false;
+  private initialFormState: any = null;
 
-  constructor(
-    private fb: FormBuilder,
-    private svc: StaffService,
-    private router: Router,
-    private route: ActivatedRoute,
-    private feedbackService: FeedbackService,
-    private validationService: ValidationService,
-    private cdr: ChangeDetectorRef
-  ) {
+  constructor(private fb: FormBuilder, private svc: StaffService, private router: Router, private route: ActivatedRoute) {
   }
 
   ngOnInit(): void {
     this.form = this.fb.group({
-      mecanographicNumber: [''],
+      mecanographicNumber: ['', Validators.required],
       shortName: ['', Validators.required],
-      email: ['', [Validators.email]],
-      phone: [''],
-      // qualificationIds will contain numeric IDs only
+      email: ['', [Validators.required, Validators.email]],
+      phone: ['', Validators.required],
       qualificationIds: [[]],
       // operational window
       mondayStart: [''], mondayEnd: [''],
@@ -48,12 +44,26 @@ export class StaffFormComponent implements OnInit {
       fridayStart: [''], fridayEnd: [''],
       saturdayStart: [''], saturdayEnd: [''],
       sundayStart: [''], sundayEnd: [''],
-      status: [''],
+      status: ['', Validators.required],
       organizationId: [null, Validators.required]
     });
 
-    this.id = this.route.snapshot.paramMap.get('id');
-    this.isEditing = !!this.id;
+    // Determine id: prefer idOverride, otherwise route param. If initialModel provided, treat as create/edit based on it
+    if (this.initialModel) {
+      // apply initial model values into the form and treat as not editing unless an id is present
+      this.form.patchValue(this.initialModel as any);
+      this.isEditing = !!(this.initialModel && (this.initialModel.id != null));
+      // store snapshot
+      this.initialFormState = this.form.getRawValue();
+    }
+
+    if (this.idOverride != null) {
+      this.id = this.idOverride;
+    } else if (!this.initialModel) {
+      this.id = this.route.snapshot.paramMap.get('id');
+    }
+    this.isEditing = this.isEditing || !!this.id;
+
     if (this.id) {
       this.loading = true;
       this.svc.get(Number(this.id)).subscribe(s => {
@@ -96,59 +106,43 @@ export class StaffFormComponent implements OnInit {
       });
     }
     // load qualifications list for selection
-    this.loadQualifications();
+    this.svc.getQualifications().subscribe({ next: (data) => { this.qualifications = data || []; }, error: (err) => { console.error('Failed to load qualifications', err); } });
+
+    if (!this.initialFormState) {
+      this.initialFormState = this.form.getRawValue();
+    }
+
+    // initialize dayOffFlags based on current form values (all false by default)
+    this.initializeDayOffFlagsFromForm();
   }
 
   qualifications: Array<{ id: number; code: string; name: string; }> = [];
 
-  loadQualifications(): void {
-    fetch('http://localhost:5005/api/qualifications')
-      .then(r => r.json())
-      .then((data: any[]) => {
-        this.qualifications = (data || []).map(d => ({
-          id: Number(d.id ?? d.Id),
-          code: ((d.code ?? d.Code) || '').toString(),
-          name: ((d.name ?? d.Name) || '').toString()
-        }));
-      })
-      .catch(err => console.error('Failed to load qualifications', err));
+  // toggle qualification id in the reactive form array
+  onQualificationCheckboxChange(event: Event, id: number): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    this.toggleQualification(id, checked);
+  }
+
+  toggleQualification(id: number, checked: boolean): void {
+    const cur = Array.isArray(this.form.get('qualificationIds')?.value) ? [...this.form.get('qualificationIds')?.value] : [];
+    const idx = cur.indexOf(id);
+    if (checked && idx === -1) cur.push(id);
+    if (!checked && idx !== -1) cur.splice(idx, 1);
+    // ensure numbers
+    const normalized = cur.map((x:any) => Number(x)).filter((n:number) => !isNaN(n));
+    this.form.patchValue({ qualificationIds: normalized });
   }
 
   // save/create staff
   onSubmit(): void {
-    console.log('[US 3.1.4] onSubmit called');
     this.formError = null;
     this.successMessage = null;
-
-    // Mark all fields as touched to show validation errors
-    Object.keys(this.form.controls).forEach(key => {
-      this.form.get(key)?.markAsTouched();
-    });
-
-    // US 3.1.4: Validate form
+    this.form.markAllAsTouched();
     if (this.form.invalid) {
-      console.log('[US 3.1.4] Form validation failed');
-      console.log('[DEBUG] shortName touched:', this.form.get('shortName')?.touched);
-      console.log('[DEBUG] shortName invalid:', this.form.get('shortName')?.invalid);
-      console.log('[DEBUG] shortName errors:', this.form.get('shortName')?.errors);
-      console.log('[DEBUG] organizationId touched:', this.form.get('organizationId')?.touched);
-      console.log('[DEBUG] organizationId invalid:', this.form.get('organizationId')?.invalid);
-      console.log('[DEBUG] organizationId errors:', this.form.get('organizationId')?.errors);
-
       this.formError = 'Please fix the errors in the form';
-      // US 3.1.4: Show validation error feedback
-      this.feedbackService.showError('Please correct the validation errors in the form');
-
-      // Force change detection to show field errors immediately
-      setTimeout(() => {
-        this.cdr.detectChanges();
-        console.log('[DEBUG AFTER detectChanges] shortName touched:', this.form.get('shortName')?.touched);
-        console.log('[DEBUG AFTER detectChanges] organizationId touched:', this.form.get('organizationId')?.touched);
-      }, 0);
-
       return;
     }
-    console.log('[US 3.1.4] Form validation passed');
     this.loading = true;
 
     const raw = this.form.get('qualificationIds')?.value || [];
@@ -186,46 +180,122 @@ export class StaffFormComponent implements OnInit {
     const req$ = this.isEditing ? this.svc.update(this.id ?? '', dto) : this.svc.create(dto);
     req$.subscribe({
       next: () => {
-        console.log('[US 3.1.4] Staff created/updated successfully');
         this.loading = false;
-        const message = this.isEditing ? 'Staff updated successfully.' : 'Staff created successfully.';
-        this.successMessage = message;
-        // US 3.1.4: Show success feedback
-        console.log('[US 3.1.4] Calling feedbackService.showSuccess with message:', message);
-        this.feedbackService.showSuccess(message);
-        setTimeout(() => this.router.navigate(['/admin/staff']), 1500);
+        this.successMessage = this.isEditing ? 'Staff updated successfully.' : 'Staff created successfully.';
+        setTimeout(() => {
+          // If embedded (parent listening), emit saved; otherwise navigate as before
+          if (this.saved.observers && this.saved.observers.length) {
+            this.saved.emit();
+          } else {
+            this.router.navigate(['/admin/staff']);
+          }
+        }, 700);
       },
       error: (err: any) => {
-        console.log('[US 3.1.4] Create/update failed:', err);
         this.loading = false;
         console.error(err);
-        this.formError = err?.error || err?.message || 'Save failed';
-        // US 3.1.4: Error is already shown by ErrorInterceptor, but we keep the inline message too
+        const server = err?.error;
+        if (err?.status === 400 && server && typeof server === 'object' && server.errors && typeof server.errors === 'object') {
+          Object.keys(this.form.controls).forEach(k => this.form.get(k)?.setErrors(null));
+          const allMsgs: string[] = [];
+          for (const key of Object.keys(server.errors)) {
+            const msgs = server.errors[key] || [];
+            const joined = Array.isArray(msgs) ? msgs.join(' ') : String(msgs || '');
+            allMsgs.push(joined);
+            const tryKeys = [key, key.charAt(0).toLowerCase() + key.slice(1), key.toLowerCase()];
+            let applied = false;
+            for (const tk of tryKeys) {
+              const ctrl = this.form.get(tk);
+              if (ctrl) {
+                ctrl.setErrors({ server: joined });
+                ctrl.markAsTouched();
+                applied = true;
+                break;
+              }
+            }
+            if (!applied) {
+            }
+          }
+          this.formError = allMsgs.join(' ');
+          return;
+        }
+        this.formError = typeof server === 'string' ? server : (err?.message || 'Save failed');
       }
     });
   }
 
-  onCancel(): void { this.router.navigate(['/admin/staff']); }
-
-  /**
-   * US 3.1.4: Get error message for a specific field
-   */
-  getFieldError(fieldName: string): string {
-    const control = this.form.get(fieldName);
-    const errorMsg = this.validationService.getErrorMessage(control, fieldName);
-    if (errorMsg) {
-      console.log(`[US 3.1.4] Field error for ${fieldName}:`, errorMsg);
+  // cancel: when embedded, emit saved to let parent close panel; otherwise navigate
+  onCancel(): void {
+    if (this.saved.observers && this.saved.observers.length) {
+      this.saved.emit();
+    } else {
+      this.router.navigate(['/admin/staff']);
     }
-    return errorMsg;
   }
 
-  /**
-   * US 3.1.4: Check if a field has an error
-   */
-  hasFieldError(fieldName: string): boolean {
-    const control = this.form.get(fieldName);
-    const hasError = this.validationService.hasError(control);
-    console.log(`[US 3.1.4] hasFieldError(${fieldName}):`, hasError, 'touched:', control?.touched, 'dirty:', control?.dirty, 'invalid:', control?.invalid);
-    return hasError;
+  // Reset the form back to the initial state (used by Clear button in embedded mode)
+  resetForm(): void {
+    this.formError = null;
+    this.successMessage = null;
+    this.loading = false;
+    if (this.initialFormState) {
+      this.form.reset(this.initialFormState);
+    } else {
+      this.form.reset();
+    }
+    // reset dayOff flags and ensure controls are enabled/disabled accordingly
+    this.initializeDayOffFlagsFromForm();
+    this.form.markAsPristine();
+    this.form.markAsUntouched();
+  }
+
+  private initializeDayOffFlagsFromForm(): void {
+    for (const key of this.scheduleDays) {
+      const startCtrl = this.form.get(key + 'Start');
+      const endCtrl = this.form.get(key + 'End');
+      if (!this.isEditing) {
+        this.dayOffFlags[key] = false;
+        startCtrl?.enable({emitEvent:false});
+        endCtrl?.enable({emitEvent:false});
+        continue;
+      }
+      const start = (startCtrl?.value || '').toString().trim();
+      const end = (endCtrl?.value || '').toString().trim();
+      const isOff = !start && !end;
+      this.dayOffFlags[key] = isOff;
+      if (isOff) {
+        startCtrl?.disable({emitEvent:false});
+        endCtrl?.disable({emitEvent:false});
+      } else {
+        startCtrl?.enable({emitEvent:false});
+        endCtrl?.enable({emitEvent:false});
+      }
+    }
+  }
+
+  // Toggle day-off for a day from the template checkbox
+  onToggleDayOffForm(event: Event, dayKey: string): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    this.setDayOffState(dayKey, checked);
+  }
+
+  // Set the day-off state programmatically: patch form and disable/enable controls
+  private setDayOffState(dayKey: string, isOff: boolean): void {
+    this.dayOffFlags[dayKey] = !!isOff;
+    const startKey = dayKey + 'Start';
+    const endKey = dayKey + 'End';
+    const startCtrl = this.form.get(startKey);
+    const endCtrl = this.form.get(endKey);
+    if (isOff) {
+      // clear values and disable
+      startCtrl?.setValue('');
+      endCtrl?.setValue('');
+      startCtrl?.disable({emitEvent:false});
+      endCtrl?.disable({emitEvent:false});
+    } else {
+      // enable controls so user can provide values
+      startCtrl?.enable({emitEvent:false});
+      endCtrl?.enable({emitEvent:false});
+    }
   }
 }
