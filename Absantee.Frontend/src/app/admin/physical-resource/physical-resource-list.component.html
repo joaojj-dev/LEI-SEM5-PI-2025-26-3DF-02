@@ -6,8 +6,8 @@
       <input placeholder="Description" [(ngModel)]="searchDescription" />
       <input placeholder="Kind" [(ngModel)]="searchKind" />
       <input placeholder="Status" [(ngModel)]="searchStatus" />
-      <button (click)="load()">Search</button>
-      <button (click)="toggleCreate()">{{ showCreatePanel ? 'Close' : 'Create' }}</button>
+      <button class="search-btn" (click)="load()">Search</button>
+      <button class="create-toggle" (click)="toggleCreate()">{{ showCreatePanel ? 'Close' : 'Create' }}</button>
     </div>
   </div>
 
@@ -46,45 +46,46 @@
           </td>
           <td>
             <span *ngIf="editingModel?.id !== it.id">{{it.description}}</span>
-            <input *ngIf="editingModel?.id === it.id" [(ngModel)]="editingModel!.description" />
+            <input *ngIf="editingModel?.id === it.id" [(ngModel)]="editingModel!.description" (ngModelChange)="editingValidationErrors = validateEditingModel()" />
           </td>
           <td>
             <span *ngIf="editingModel?.id !== it.id">{{it.kind}}</span>
-            <select *ngIf="editingModel?.id === it.id" [(ngModel)]="editingModel!.kind">
+            <select *ngIf="editingModel?.id === it.id" [(ngModel)]="editingModel!.kind" (ngModelChange)="editingValidationErrors = validateEditingModel()">
               <option *ngFor="let k of availableKinds" [value]="k">{{k}}</option>
             </select>
           </td>
           <td>
             <span *ngIf="editingModel?.id !== it.id">{{it.operationalCapacityValue | number:'1.0-2'}}</span>
-            <input *ngIf="editingModel?.id === it.id" type="number" step="0.01" [(ngModel)]="editingModel!.operationalCapacityValue" />
+            <input *ngIf="editingModel?.id === it.id" type="number" step="0.01" [(ngModel)]="editingModel!.operationalCapacityValue" (ngModelChange)="editingValidationErrors = validateEditingModel()" />
           </td>
           <td>
             <span *ngIf="editingModel?.id !== it.id">{{it.operationalCapacityUnit}}</span>
-            <input *ngIf="editingModel?.id === it.id" [(ngModel)]="editingModel!.operationalCapacityUnit" />
+            <input *ngIf="editingModel?.id === it.id" [(ngModel)]="editingModel!.operationalCapacityUnit" (ngModelChange)="editingValidationErrors = validateEditingModel()" />
           </td>
           <td>
             <span *ngIf="editingModel?.id !== it.id">{{it.assignedArea || 'N/A'}}</span>
-            <input *ngIf="editingModel?.id === it.id" [(ngModel)]="editingModel!.assignedArea" placeholder="Optional" />
+            <input *ngIf="editingModel?.id === it.id" [(ngModel)]="editingModel!.assignedArea" placeholder="e.g, Warehouse A" (ngModelChange)="editingValidationErrors = validateEditingModel()" />
           </td>
           <td>
             <span *ngIf="editingModel?.id !== it.id">{{it.status || 'Active'}} </span>
-            <input *ngIf="editingModel?.id === it.id" [(ngModel)]="editingModel!.status" placeholder="Active / Inactive" />
+            <input *ngIf="editingModel?.id === it.id" [(ngModel)]="editingModel!.status" placeholder="Active / Inactive" (ngModelChange)="editingValidationErrors = validateEditingModel()" />
           </td>
           <td>
             <span *ngIf="editingModel?.id !== it.id">{{it.setupTimeMinutes || 'N/A'}}</span>
-            <input *ngIf="editingModel?.id === it.id" type="number" [(ngModel)]="editingModel!.setupTimeMinutes" placeholder="Optional" />
+            <input *ngIf="editingModel?.id === it.id" type="number" [(ngModel)]="editingModel!.setupTimeMinutes" placeholder="0" (ngModelChange)="editingValidationErrors = validateEditingModel()" />
           </td>
           <td>
             <span *ngIf="editingModel?.id !== it.id">{{it.qualificationRequirements?.join(', ') || 'None'}}</span>
-            <input *ngIf="editingModel?.id === it.id" [(ngModel)]="editingQualificationsCsv" placeholder="name1, name2" />
+            <input *ngIf="editingModel?.id === it.id" [(ngModel)]="editingQualificationsCsv" placeholder="1,2,3,..." />
           </td>
           <td>
             <ng-container *ngIf="editingModel?.id === it.id; else editBtn">
-              <button (click)="applyUpdate()">Save</button>
-              <button (click)="cancelEdit()">Cancel</button>
+              <button class="btn-save" (click)="applyUpdate()" [disabled]="editingValidationErrors.length || createLoading">Save</button>
+              <button class="btn-cancel" (click)="cancelEdit()">Cancel</button>
+              <div *ngIf="editingValidationErrors.length" class="error" style="margin-top:0.5rem">{{editingValidationErrors.join(' ')}}</div>
             </ng-container>
             <ng-template #editBtn>
-              <button (click)="edit(it)">Edit</button>
+              <button class="edit-btn" (click)="edit(it)">Edit</button>
             </ng-template>
           </td>
         </tr>
@@ -95,40 +96,42 @@
   <!-- Create panel moved under the list -->
   <div *ngIf="showCreatePanel" class="create-panel">
     <h4>New Physical Resource</h4>
+    <div *ngIf="createValidationErrors.length" class="error">{{createValidationErrors.join(' ')}}</div>
     <div class="row">
       <div class="col">
         <label>Code</label>
-        <input [(ngModel)]="createModel.code" placeholder="Resource code" />
+        <input [(ngModel)]="createModel.code" placeholder="Resource code" (ngModelChange)="onCreateModelChange()" (blur)="checkCodeExists()" />
+        <div *ngIf="codeExists" class="error">A resource with that code already exists.</div>
       </div>
       <div class="col">
         <label>Description</label>
-        <input [(ngModel)]="createModel.description" placeholder="Description" />
+        <input [(ngModel)]="createModel.description" placeholder="Description" (ngModelChange)="onCreateModelChange()" />
       </div>
     </div>
     <div class="row">
       <div class="col">
         <label>Kind</label>
-        <select [(ngModel)]="createModel.kind">
+        <select [(ngModel)]="createModel.kind" (ngModelChange)="onCreateModelChange()">
           <option *ngFor="let k of availableKinds" [value]="k">{{k}}</option>
         </select>
       </div>
       <div class="col">
         <label>Operational Capacity Value</label>
-        <input type="number" step="0.01" [(ngModel)]="createModel.operationalCapacityValue" placeholder="0" />
+        <input type="number" step="0.01" [(ngModel)]="createModel.operationalCapacityValue" placeholder="0" (ngModelChange)="onCreateModelChange()" />
       </div>
       <div class="col">
         <label>Operational Capacity Unit</label>
-        <input [(ngModel)]="createModel.operationalCapacityUnit" placeholder="e.g., tons, units" />
+        <input [(ngModel)]="createModel.operationalCapacityUnit" placeholder="e.g., tons, units" (ngModelChange)="onCreateModelChange()" />
       </div>
     </div>
     <div class="row">
       <div class="col">
         <label>Assigned Area</label>
-        <input [(ngModel)]="createModel.assignedArea" placeholder="Optional" />
+        <input [(ngModel)]="createModel.assignedArea" placeholder="e.g., Warehouse A" (ngModelChange)="onCreateModelChange()" />
       </div>
       <div class="col">
         <label>Status</label>
-        <select [(ngModel)]="createModel.status">
+        <select [(ngModel)]="createModel.status" (ngModelChange)="onCreateModelChange()">
           <option [ngValue]="undefined">(none)</option>
           <option value="Active">Active</option>
           <option value="Inactive">Inactive</option>
@@ -137,7 +140,7 @@
       </div>
       <div class="col">
         <label>Setup Time (minutes)</label>
-        <input type="number" [(ngModel)]="createModel.setupTimeMinutes" placeholder="Optional" />
+        <input type="number" [(ngModel)]="createModel.setupTimeMinutes" placeholder="0" (ngModelChange)="onCreateModelChange()" />
       </div>
     </div>
     <div class="row">
@@ -152,8 +155,8 @@
       </div>
     </div>
     <div class="actions">
-      <button (click)="onCreate()" [disabled]="createLoading">{{createLoading ? 'Creating...' : 'Create'}}</button>
-      <button (click)="toggleCreate()">Cancel</button>
+      <button class="btn-save" (click)="onCreate()" [disabled]="createLoading || createValidationErrors.length || codeExists">{{createLoading ? 'Creating...' : 'Create'}}</button>
+      <button class="btn-clear" (click)="resetCreate()">Clear</button>
     </div>
   </div>
 </div>

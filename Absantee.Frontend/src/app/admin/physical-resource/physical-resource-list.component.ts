@@ -46,6 +46,12 @@ export class PhysicalResourceListComponent implements OnInit {
   createError: string | null = null;
   createSuccess: string | null = null;
 
+  createValidationErrors: string[] = [];
+  codeExists = false;
+  codeCheckInFlight = false;
+
+  editingValidationErrors: string[] = [];
+
   constructor(private svc: PhysicalResourceService) {}
 
   ngOnInit(): void {
@@ -124,12 +130,91 @@ export class PhysicalResourceListComponent implements OnInit {
     }
   }
 
+  // validation: require all fields (as requested)
+  private validateCreate(): string[] {
+    const errors: string[] = [];
+    const m = this.createModel as any;
+
+    if (!m.code || !String(m.code).trim()) errors.push('Code is required.');
+    if (!m.description || !String(m.description).trim()) errors.push('Description is required.');
+    if (!m.kind || !String(m.kind).trim()) errors.push('Kind is required.');
+
+    // operationalCapacityValue must be a number
+    if (m.operationalCapacityValue === undefined || m.operationalCapacityValue === null || isNaN(Number(m.operationalCapacityValue))) {
+      errors.push('Operational capacity value is required and must be a number.');
+    }
+
+    if (!m.operationalCapacityUnit || !String(m.operationalCapacityUnit).trim()) errors.push('Operational capacity unit is required.');
+    if (!m.assignedArea || !String(m.assignedArea).trim()) errors.push('Assigned area is required.');
+    if (!m.status || !String(m.status).trim()) errors.push('Status is required.');
+
+    // setup time must be a number (can be zero)
+    if (m.setupTimeMinutes === undefined || m.setupTimeMinutes === null || isNaN(Number(m.setupTimeMinutes))) {
+      errors.push('Setup time (minutes) is required and must be an integer.');
+    }
+
+    // qualifications: selectedQualificationIds must be set and must exist in loaded qualifications
+    const sel = this.selectedQualificationIds || [];
+    if (!sel.length) {
+      errors.push('At least one qualification must be selected.');
+    } else {
+      const validIds = (this.qualifications || []).map(q => q.id);
+      const invalid = sel.filter(id => !validIds.includes(id));
+      if (invalid.length) errors.push(`Invalid qualification IDs selected: ${invalid.join(', ')}.`);
+    }
+
+    return errors;
+  }
+
+  onCreateModelChange(): void {
+    // recompute validation errors
+    this.createValidationErrors = this.validateCreate();
+  }
+
+  // check if code already exists (backend) — called on blur
+  checkCodeExists(): void {
+    const code = (this.createModel.code ?? '').toString().trim();
+    if (!code) {
+      this.codeExists = false;
+      return;
+    }
+    this.codeCheckInFlight = true;
+    fetch(`http://localhost:5005/api/physicalresource/code/${encodeURIComponent(code)}`)
+      .then(r => {
+        this.codeCheckInFlight = false;
+        if (r.status === 200) {
+          // exists
+          this.codeExists = true;
+          this.createValidationErrors = this.validateCreate();
+        } else if (r.status === 404) {
+          this.codeExists = false;
+        } else {
+          // other status: treat as not existing but log
+          this.codeExists = false;
+          console.warn('[PhysicalResourceList] unexpected response from code check', r.status);
+        }
+      })
+      .catch(err => {
+        this.codeCheckInFlight = false;
+        console.error('[PhysicalResourceList] Failed to check code existence', err);
+        // do not block create if check fails; backend will report later
+        this.codeExists = false;
+      });
+  }
+
   onCreate(): void {
     this.createError = null;
     this.createSuccess = null;
 
-    if (!this.createModel.code || !this.createModel.description) {
-      this.createError = 'Code and Description are required.';
+    // recompute validation and block if needed
+    this.createValidationErrors = this.validateCreate();
+    if (this.createValidationErrors.length) {
+      this.createError = this.createValidationErrors.join(' ');
+      return;
+    }
+
+    if (this.codeExists) {
+      this.createError = 'A resource with that code already exists.';
       return;
     }
 
@@ -141,8 +226,8 @@ export class PhysicalResourceListComponent implements OnInit {
       Code: this.createModel.code,
       Description: this.createModel.description,
       Kind: this.createModel.kind || 'OtherEquipment',
-      OperationalCapacityValue: this.createModel.operationalCapacityValue || 0,
-      OperationalCapacityUnit: this.createModel.operationalCapacityUnit || 'units',
+      OperationalCapacityValue: Number(this.createModel.operationalCapacityValue) || 0,
+      OperationalCapacityUnit: this.createModel.operationalCapacityUnit,
       AssignedArea: this.createModel.assignedArea ?? null,
       Status: this.createModel.status ?? null,
       SetupTimeMinutes: this.createModel.setupTimeMinutes ?? null,
@@ -176,12 +261,14 @@ export class PhysicalResourceListComponent implements OnInit {
       kind: this.availableKinds?.[0] || 'OtherEquipment',
       operationalCapacityValue: 0,
       operationalCapacityUnit: '',
-      assignedArea: undefined,
-      status: undefined,
-      setupTimeMinutes: undefined
+      assignedArea: '',
+      status: '',
+      setupTimeMinutes: 0
     };
     this.createQualificationsCsv = '';
     this.selectedQualificationIds = [];
+    this.createValidationErrors = [];
+    this.codeExists = false;
   }
 
   onQualificationToggle(id: number, event: any): void {
@@ -196,6 +283,8 @@ export class PhysicalResourceListComponent implements OnInit {
         this.selectedQualificationIds.splice(index, 1);
       }
     }
+    // revalidate
+    this.createValidationErrors = this.validateCreate();
   }
 
   isQualificationSelected(id: number): boolean {
@@ -212,11 +301,13 @@ export class PhysicalResourceListComponent implements OnInit {
         this.editingModel = { ...full };
         const names = this.editingModel?.qualificationRequirements || [];
         this.editingQualificationsCsv = Array.isArray(names) ? names.join(', ') : '';
+        this.editingValidationErrors = this.validateEditingModel();
       },
       error: () => {
         this.editingModel = { ...item };
         const names = this.editingModel?.qualificationRequirements || [];
         this.editingQualificationsCsv = Array.isArray(names) ? names.join(', ') : '';
+        this.editingValidationErrors = this.validateEditingModel();
       }
     });
   }
@@ -224,10 +315,34 @@ export class PhysicalResourceListComponent implements OnInit {
   cancelEdit(): void {
     this.editingModel = null;
     this.editingQualificationsCsv = '';
+    this.editingValidationErrors = [];
+  }
+
+  validateEditingModel(): string[] {
+    const errors: string[] = [];
+    const m = this.editingModel as any;
+    if (!m) return errors;
+    if (!m.description || !String(m.description).trim()) errors.push('Description is required.');
+    if (!m.kind || !String(m.kind).trim()) errors.push('Kind is required.');
+    if (m.operationalCapacityValue === undefined || m.operationalCapacityValue === null || isNaN(Number(m.operationalCapacityValue))) {
+      errors.push('Operational capacity value is required and must be a number.');
+    }
+    if (!m.operationalCapacityUnit || !String(m.operationalCapacityUnit).trim()) errors.push('Operational capacity unit is required.');
+    // setup time required
+    if (m.setupTimeMinutes === undefined || m.setupTimeMinutes === null || isNaN(Number(m.setupTimeMinutes))) {
+      errors.push('Setup time (minutes) is required and must be an integer.');
+    }
+    return errors;
   }
 
   applyUpdate(): void {
     if (!this.editingModel || !this.editingModel.code) return;
+
+    this.editingValidationErrors = this.validateEditingModel();
+    if (this.editingValidationErrors.length) {
+      this.errorMessage = this.editingValidationErrors.join(' ');
+      return;
+    }
 
     const code = this.editingModel.code;
     // parse CSV qualifications into array of trimmed names
