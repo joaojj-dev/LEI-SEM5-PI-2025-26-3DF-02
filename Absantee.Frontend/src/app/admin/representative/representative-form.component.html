@@ -1,36 +1,61 @@
 <div class="rep-form">
-  <h2>{{ isEditing ? 'Edit Representative' : 'New Representative' }}</h2>
+  <h2>{{ isEditing ? 'Edit Representative' : 'Create Representative' }}</h2>
   <form [formGroup]="form" (ngSubmit)="save()">
-    <label>Name*</label>
-    <input formControlName="name" />
-    <div class="field-error" *ngIf="form.get('name')?.touched && form.get('name')?.invalid">Name is required</div>
 
-    <label>Citizen ID</label>
-    <input formControlName="citizenId" />
+    <div class="field">
+      <label>Name*</label>
+      <input formControlName="name"
+             [class.invalid]="form.get('name')?.invalid && form.get('name')?.touched" />
+      <div class="field-error" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">Name is required.</div>
+    </div>
 
-    <label>Nationality</label>
-    <input formControlName="nationality" />
+    <div class="field">
+      <label>Citizen ID*</label>
+      <input formControlName="citizenId"
+             [class.invalid]="form.get('citizenId')?.invalid && form.get('citizenId')?.touched" />
+      <div class="field-error" *ngIf="form.get('citizenId')?.invalid && form.get('citizenId')?.touched">Citizen ID is required.</div>
+    </div>
 
-    <label>Email</label>
-    <input formControlName="email" />
+    <div class="field">
+      <label>Nationality*</label>
+      <input formControlName="nationality"
+             [class.invalid]="form.get('nationality')?.invalid && form.get('nationality')?.touched" />
+      <div class="field-error" *ngIf="form.get('nationality')?.invalid && form.get('nationality')?.touched">Nationality is required.</div>
+    </div>
 
-    <label>Phone</label>
-    <input formControlName="phone" />
+    <div class="field">
+      <label>Email*</label>
+      <input formControlName="email"
+             [class.invalid]="form.get('email')?.invalid && form.get('email')?.touched" />
+      <div class="field-error" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">Email is required and must be valid.</div>
+    </div>
 
-    <label>Organization ID*</label>
-    <input type="number" formControlName="organizationId" />
+    <div class="field">
+      <label>Phone*</label>
+      <input formControlName="phone"
+             [class.invalid]="form.get('phone')?.invalid && form.get('phone')?.touched" />
+      <div class="field-error" *ngIf="form.get('phone')?.invalid && form.get('phone')?.touched">Phone is required.</div>
+    </div>
 
-    <div *ngIf="isEditing">
+    <div class="field">
+      <label>Organization ID*</label>
+      <input type="number" formControlName="organizationId"
+             [class.invalid]="form.get('organizationId')?.invalid && form.get('organizationId')?.touched" />
+      <div class="field-error" *ngIf="form.get('organizationId')?.invalid && form.get('organizationId')?.touched">Organization ID is required.</div>
+    </div>
+
+    <div class="field" *ngIf="isEditing">
       <label>Status</label>
       <div>{{ form.get('isActive')?.value ? 'Active' : 'Inactive' }}</div>
     </div>
 
-    <div class="form-actions">
-      <button type="submit" [disabled]="loading">Save</button>
-      <button type="button" (click)="cancel()">Cancel</button>
+    <div class="messages">
+      <div *ngIf="formError" class="error">{{ formError }}</div>
     </div>
 
-    <div *ngIf="formError" class="error">{{ formError }}</div>
+    <div class="actions">
+      <button type="submit" class="btn-save" [disabled]="form.invalid || loading">Save</button>
+      <button type="button" class="btn-clear" (click)="clear()" [disabled]="!canClear || loading">Clear</button>
+    </div>
   </form>
 </div>
-

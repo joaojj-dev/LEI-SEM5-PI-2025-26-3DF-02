@@ -1,0 +1,88 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Class Diagram (CD) - Assign (or update) the internal role(s) of a given user (Level 3)
+
+package "Frontend (Angular)" {
+  class UserManagementComponent {
+    +loadUsers(): void
+    +startEditRole(user: User): void
+    +updateRole(): void
+    +toggleUserStatus(user: User): void
+  }
+
+  class UserService {
+    +getAllUsers(): Observable\<User[]\>
+    +updateUserRole(externalId: string, dto: UpdateRoleDto): Observable\<User\>
+    +activateUser(externalId: string): Observable\<void\>
+    +deactivateUser(externalId: string): Observable\<void\>
+  }
+
+  class User {
+    +userId: int
+    +externalId: string
+    +email: string
+    +name?: string
+    +role: string
+    +isActive: boolean
+  }
+
+  class UpdateRoleDto {
+    +role: string
+  }
+
+  UserManagementComponent --> UserService : usa
+  UserService ..> User : retorna / mapeia
+}
+
+package "Backend API (.NET Core)" {
+  class UserController {
+    +GetAllUsers(): ActionResult\<IEnumerable\<UserDto\>\>
+    +UpdateUserRole(externalId: string, dto: UpdateRoleDto): ActionResult\<UserDto\>
+    +ActivateUser(externalId: string): IActionResult
+    +DeactivateUser(externalId: string): IActionResult
+  }
+
+  class UserAppService {
+    +GetAllUsersAsync(): Task\<IEnumerable\<UserDto\>\>
+    +UpdateUserRoleAsync(externalId: string, dto: UpdateRoleDto): Task\<UserDto\>
+    +ActivateUserAsync(externalId: string): Task
+    +DeactivateUserAsync(externalId: string): Task
+  }
+
+  interface IUserRepository {
+    +GetAllAsync(): Task\<IEnumerable\<UserEntity\>\>
+    +GetByExternalIdAsync(externalId: string): Task\<UserEntity\>
+    +UpdateAsync(user: UserEntity): Task
+  }
+
+  class UserDto {
+    +externalId: string
+    +email: string
+    +name?: string
+    +role: string
+    +isActive: bool
+  }
+
+  class UpdateRoleDto {
+    +role: string
+  }
+
+  UserController --> UserAppService : delega
+  UserAppService --> IUserRepository : usa
+  UserAppService ..> UserDto : mapeia/retorna
+}
+
+package "Data / Domain" {
+  class UserEntity {
+    +Id: int
+    +ExternalId: string
+    +Email: string
+    +Name: string
+    +Role: string
+    +IsActive: bool
+  }
+
+  IUserRepository ..> UserEntity : persiste
+}
+@enduml

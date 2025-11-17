@@ -1,0 +1,259 @@
+:host {
+  display: block;
+  padding: 1rem;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #1f2937;
+}
+
+.vessel-list {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.vessel-list .list-panel {
+  flex: 1;
+  background: #ffffff;
+  padding: 1rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  min-width: 0;
+}
+
+.vessel-side-panel {
+  width: 320px;
+  background: #f8fafc;
+  padding: 1rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  flex-shrink: 0;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.vessel-side-panel[hidden] {
+  transform: translateX(10px);
+  opacity: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.controls {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.controls input {
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #cbd5e0;
+  width: 320px;
+  max-width: 40vw;
+}
+
+.create-toggle,
+.create-btn {
+  background: linear-gradient(90deg, #16a34a, #059669);
+  border: none;
+  color: white;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.create-btn {
+  background: #2b6cb0;
+  font-weight: 600;
+}
+
+.create-toggle:hover,
+.create-btn:hover {
+  opacity: 0.95;
+}
+
+.table-wrap {
+  overflow: auto;
+  max-height: 60vh;
+  margin-top: 0.5rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: transparent;
+}
+
+thead {
+  background: #f7fafc;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+th,
+td {
+  padding: 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  color: #4a5568;
+  letter-spacing: 0.05em;
+}
+
+tbody tr {
+  transition: background 120ms ease;
+}
+
+tbody tr:hover {
+  background: #f7fafc;
+}
+
+tbody td {
+  color: #1a202c;
+}
+
+button {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  padding: 0.4rem 0.6rem;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background 150ms ease;
+}
+
+button:hover {
+  background: #2563eb;
+}
+
+button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  justify-content: center;
+}
+
+.pagination button {
+  padding: 0.4rem 0.75rem;
+}
+
+.error-message {
+  background: #fee;
+  padding: 0.75rem;
+  border-radius: 6px;
+  margin: 0.75rem 0;
+  border: 1px solid #fcc;
+}
+
+.error-message button {
+  margin-top: 0.5rem;
+  background: #b71c1c;
+}
+
+input {
+  padding: 0.5rem;
+  border: 1px solid #cbd5e0;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+
+input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+}
+
+/* Create form styles */
+.create-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.create-form label {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #374151;
+  margin-bottom: -0.5rem;
+}
+
+.create-form input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.form-actions button {
+  flex: 1;
+}
+
+.form-actions button[type="button"] {
+  background: #6b7280;
+}
+
+.form-actions button[type="button"]:hover {
+  background: #4b5563;
+}
+
+.error {
+  background: #fee;
+  color: #b71c1c;
+  padding: 0.5rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  border: 1px solid #fcc;
+}
+
+.success {
+  background: #efe;
+  color: #166534;
+  padding: 0.5rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  border: 1px solid #cfc;
+}
+
+
+input.invalid,
+textarea.invalid,
+select.invalid {
+  border-color: #fc8181;
+  background-color: #fff5f5;
+}
+
+
+.field-error {
+  display: block;
+  color: #c53030;
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  min-height: 1rem;
+}
+

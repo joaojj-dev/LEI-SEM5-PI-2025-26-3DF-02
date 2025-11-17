@@ -30,11 +30,6 @@
   transition: transform 180ms ease, opacity 180ms ease;
 }
 
-.rep-side-panel[hidden] {
-  transform: translateX(10px);
-  opacity: 0;
-}
-
 .header {
   display: flex;
   align-items: center;
@@ -121,6 +116,37 @@ button {
   font-weight: 600;
 }
 
+.btn-save {
+  background: #16a34a;
+}
+.btn-save:hover:not([disabled]) {
+  background: #15803d;
+}
+
+/* Cancel button */
+.btn-cancel {
+  background: #dc2626;
+  color: #ffffff;
+}
+.btn-cancel:hover {
+  background: #b91c1c;
+}
+
+/* Clear button */
+.btn-clear {
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #e6eef6;
+}
+.btn-clear:hover {
+  background: #f3f4f6;
+}
+
+.btn-save[disabled], .btn-cancel[disabled], .btn-clear[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .deactivate-btn {
   background: linear-gradient(90deg, #ef4444, #dc2626);
   margin-left: 0.5rem;
@@ -189,4 +215,33 @@ button[disabled], .deactivate-btn[disabled] {
     width: 100%;
     max-width: none;
   }
+
+  .table-wrap { overflow-x: auto; }
+  .table-wrap table { min-width: 720px; }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .rep-page { flex-direction: column; }
+  .rep-side-panel, .rep-list-panel { width: 100%; }
+  .controls input { width: 100%; box-sizing: border-box; }
+
+  .table-wrap {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    max-height: 60vh;
+  }
+  .table-wrap table {
+    min-width: 600px;
+    width: auto;
+  }
+
+  .table-wrap td:last-child button {
+    padding: 0.5rem 0.75rem;
+    min-width: 64px;
+    border-radius: 8px;
+  }
+
+  thead { position: sticky; top: 0; z-index: 3; }
+  th, td { padding: 0.65rem; font-size: 0.9rem; white-space: nowrap; }
 }

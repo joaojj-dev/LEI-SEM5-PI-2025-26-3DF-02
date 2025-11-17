@@ -61,11 +61,11 @@ export class AuthorizationService {
     // Call backend (GET /api/user/role)
     return this.http.get<UserRole>(`${this.apiUrl}/role`, { headers }).pipe(
       tap(role => {
-        console.log('\u2705 User role loaded from backend:', role);
+        console.log('User role loaded from backend:', role);
         this.userRoleSubject.next(role);
       }),
       catchError(error => {
-        console.error('\u274c Error loading user role:', error);
+        console.error('Error loading user role:', error);
 
         // If 401, attempt a single refresh and retry the request using Observable flow
         if (error && error.status === 401) {
@@ -78,11 +78,11 @@ export class AuthorizationService {
                   const newHeaders = new HttpHeaders({ 'Authorization': `Bearer ${newToken}` });
                   return this.http.get<UserRole>(`${this.apiUrl}/role`, { headers: newHeaders }).pipe(
                     tap(role => {
-                      console.log('\u2705 User role loaded after refresh:', role);
+                      console.log('User role loaded after refresh:', role);
                       this.userRoleSubject.next(role);
                     }),
                     catchError(innerErr => {
-                      console.error('\u274c Error loading user role after refresh:', innerErr);
+                      console.error('Error loading user role after refresh:', innerErr);
                       this.userRoleSubject.next(null);
                       return of(null);
                     })

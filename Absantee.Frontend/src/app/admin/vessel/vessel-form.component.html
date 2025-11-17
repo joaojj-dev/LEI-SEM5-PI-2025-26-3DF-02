@@ -1,0 +1,93 @@
+<div class="vessel-form-container">
+  <div class="form-card">
+    <h2>{{ id ? 'Edit Vessel' : 'New Vessel' }}</h2>
+
+    <div *ngIf="loading" class="loading-overlay">
+      <p>Loading...</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="save()" *ngIf="!loading">
+      <div class="form-group">
+        <label for="imoNumber">IMO Number*</label>
+        <input
+          id="imoNumber"
+          formControlName="imoNumber"
+          placeholder="e.g., IMO1234567"
+          [class.invalid]="form.get('imoNumber')?.invalid && form.get('imoNumber')?.touched" />
+        <!-- US 3.1.4: Display validation errors near affected fields -->
+        <div class="field-error" *ngIf="form.get('imoNumber')?.invalid && form.get('imoNumber')?.touched">
+          <span *ngIf="form.get('imoNumber')?.errors?.['required']">IMO Number is required</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="name">Name*</label>
+        <input
+          id="name"
+          formControlName="name"
+          placeholder="Vessel name"
+          [class.invalid]="form.get('name')?.invalid && form.get('name')?.touched" />
+        <!-- US 3.1.4: Display validation errors near affected fields -->
+        <div class="field-error" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">
+          <span *ngIf="form.get('name')?.errors?.['required']">Name is required</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="type">Type*</label>
+        <input
+          id="type"
+          formControlName="type"
+          placeholder="e.g., Container Ship"
+          [class.invalid]="form.get('type')?.invalid && form.get('type')?.touched" />
+        <!-- US 3.1.4: Display validation errors near affected fields -->
+        <div class="field-error" *ngIf="form.get('type')?.invalid && form.get('type')?.touched">
+          <span *ngIf="form.get('type')?.errors?.['required']">Type is required</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="operator">Operator*</label>
+        <input
+          id="operator"
+          formControlName="operator"
+          placeholder="Operating company"
+          [class.invalid]="form.get('operator')?.invalid && form.get('operator')?.touched" />
+        <!-- US 3.1.4: Display validation errors near affected fields -->
+        <div class="field-error" *ngIf="form.get('operator')?.invalid && form.get('operator')?.touched">
+          <span *ngIf="form.get('operator')?.errors?.['required']">Operator is required</span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="loading">
+          {{ id ? 'Update' : 'Create' }}
+        </button>
+        <button type="button" (click)="onCancel()" [disabled]="loading">Cancel</button>
+      </div>
+
+      <!-- US 3.1.4: Botão de teste temporário para debug -->
+      <div style="margin-top: 1rem; padding: 1rem; background: #fffbea; border: 2px dashed #f59e0b;">
+        <p style="margin: 0 0 0.5rem 0; font-weight: bold; color: #92400e;">🔧 DEBUG - US 3.1.4 (remover depois)</p>
+        <button type="button" (click)="testFeedback()" style="margin-right: 0.5rem; padding: 0.5rem 1rem; background: #10b981; color: white; border: none; border-radius: 4px; cursor: pointer;">
+          Test Success Popup
+        </button>
+        <button type="button" (click)="testError()" style="padding: 0.5rem 1rem; background: #ef4444; color: white; border: none; border-radius: 4px; cursor: pointer;">
+          Test Error Popup
+        </button>
+        <button type="button" (click)="testValidation()" style="margin-left: 0.5rem; padding: 0.5rem 1rem; background: #f59e0b; color: white; border: none; border-radius: 4px; cursor: pointer;">
+          Test Validation Display
+        </button>
+      </div>
+
+      <div *ngIf="formError" class="alert alert-error">
+        {{ formError }}
+      </div>
+
+      <div *ngIf="successMessage" class="alert alert-success">
+        {{ successMessage }}
+      </div>
+    </form>
+  </div>
+</div>
+

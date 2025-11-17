@@ -4,6 +4,7 @@ import { StorageAreaService } from './storage-area.service';
 import { DockService } from '../dock/dock.service';
 import { StorageArea } from './storage-area.model';
 import { FormsModule } from '@angular/forms';
+import { FeedbackService } from '../../services/feedback.service';
 
 @Component({
   selector: 'app-storage-area-list',
@@ -13,6 +14,8 @@ import { FormsModule } from '@angular/forms';
   styleUrls: ['./storage-area-list.component.css']
 })
 export class StorageAreaListComponent implements OnInit {
+  // UI: mobile filter toggle
+  showFilters = false;
   items: StorageArea[] = [];
   loading = false;
   errorMessage = '';
@@ -42,12 +45,18 @@ export class StorageAreaListComponent implements OnInit {
   createError: string | null = null;
   createSuccess: string | null = null;
   showCreatePanel = false;
+  createSubmitted = false;
 
   availableDocks: number[] = [];
 
+  // Helper methods to access global functions in template
+  isNaN = isNaN;
+  Number = Number;
+
   constructor(
     private svc: StorageAreaService,
-    private dockSvc: DockService
+    private dockSvc: DockService,
+    private feedbackService: FeedbackService
   ) {}
 
   ngOnInit(): void {
@@ -87,21 +96,27 @@ export class StorageAreaListComponent implements OnInit {
   create(): void {
     this.createError = null;
     this.createSuccess = null;
+    this.createSubmitted = true;
 
+    // US 3.1.4: Validate required fields
     if (!this.createId || isNaN(Number(this.createId))) {
       this.createError = 'ID is required and must be a number.';
+      this.feedbackService.showError('ID is required and must be a number');
       return;
     }
     if (!this.createModel.name || !this.createModel.name.trim()) {
       this.createError = 'Name is required.';
+      this.feedbackService.showError('Name is required');
       return;
     }
     if (!this.createModel.type) {
       this.createError = 'Type is required.';
+      this.feedbackService.showError('Type is required');
       return;
     }
     if (!this.createModel.location || !this.createModel.location.trim()) {
       this.createError = 'Location is required.';
+      this.feedbackService.showError('Location is required');
       return;
     }
     if (this.createModel.maxCapacity == null || this.createModel.maxCapacity < 0) {
@@ -165,16 +180,17 @@ export class StorageAreaListComponent implements OnInit {
     };
 
     this.createLoading = true;
-    this.svc.create(dto).subscribe(_res => {
+    this.svc.create(dto).subscribe(() => {
       this.createLoading = false;
       this.createSuccess = 'Storage area created successfully.';
+      // US 3.1.4: Show success feedback
+      this.feedbackService.showSuccess('Storage area created successfully!');
       this.resetForm();
       this.load();
-      setTimeout(() => this.createSuccess = null, 3000);
+      setTimeout(() => this.createSuccess = null, 2000);
     }, err => {
-      console.error('Create failed', err);
       this.createLoading = false;
-      this.createError = err?.error?.message || err?.error || err.message || 'Create failed';
+      this.createError = err?.error || err?.message || 'Create failed';
     });
   }
 
@@ -192,6 +208,7 @@ export class StorageAreaListComponent implements OnInit {
     this.createId = '';
     this.servedDocksInput = '';
     this.distancesInput = '';
+    this.createSubmitted = false;
     this.showCreatePanel = false;
   }
 
@@ -294,6 +311,9 @@ export class StorageAreaListComponent implements OnInit {
     console.log('[applyUpdate] PUT', `http://localhost:5005/api/StorageArea/${id}`, dto);
 
     this.svc.update(id, dto).subscribe(() => {
+      console.log('[US 3.1.4 Storage Area List] Storage area updated successfully');
+      // US 3.1.4: Show success feedback
+      this.feedbackService.showSuccess('Storage area updated successfully!');
       this.cancelEdit();
       this.load();
       this.errorMessage = '';
@@ -318,6 +338,16 @@ export class StorageAreaListComponent implements OnInit {
     this.createError = null;
     this.createSuccess = null;
     if (!this.showCreatePanel) this.resetForm();
+  }
+
+  toggleFilters(): void {
+    this.showFilters = !this.showFilters;
+  }
+
+  clearFilters(): void {
+    this.search = '';
+    this.load();
+    this.showFilters = false;
   }
 
   // ✅ NOVO: helper para mostrar distâncias na tabela

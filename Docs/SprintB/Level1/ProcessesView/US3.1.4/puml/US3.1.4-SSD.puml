@@ -7,7 +7,7 @@ title System Sequence Diagram (SSD) - US3.1.4 - Receive clear feedback for actio
 autonumber
 
 actor "System User" as User
-participant ":System" as System
+participant ":SPA System" as System
 
 activate User
 
@@ -17,33 +17,39 @@ User -> System : initiates action (e.g., save, update, deactivate)
 
 activate System
 
-System -> System : displays loading indicator
+System --> User : displays loading overlay
 
-System -> System : processes action
+System -> System : processes action via API
 
-System --> User : displays success message
+System --> User : hides loading overlay
+
+System --> User : displays success toast notification
 deactivate System
 
-== Validation Error Scenario ==
+== Validation Error Scenario (Client-side) ==
 
 User -> System : submits form with invalid data
 
 activate System
 
-System -> System : validates input fields
+System -> System : validates input fields (client-side)
 
-System --> User : displays validation errors near affected fields
+System --> User : displays validation errors\n(red border + message below each field)
 deactivate System
 
 User -> System : corrects invalid data and resubmits
 
 activate System
 
-System -> System : displays loading indicator
+System -> System : validates input fields
 
-System -> System : processes action
+System --> User : displays loading overlay
 
-System --> User : displays success message
+System -> System : processes action via API
+
+System --> User : hides loading overlay
+
+System --> User : displays success toast notification
 deactivate System
 
 == API Error Scenario ==
@@ -52,13 +58,15 @@ User -> System : initiates action requiring API call
 
 activate System
 
-System -> System : displays loading indicator
+System --> User : displays loading overlay
 
 System -> System : sends API request
 
-System -> System : API call fails
+System -> System : API call fails (e.g., 400, 500 error)
 
-System --> User : displays user-friendly error message
+System --> User : hides loading overlay
+
+System --> User : displays error toast notification\n(user-friendly message)
 deactivate System
 
 deactivate User

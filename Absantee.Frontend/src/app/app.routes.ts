@@ -19,6 +19,12 @@ export const routes: Routes = [
     component: AccessDeniedComponent,
     title: 'Access Denied'
   },
+  // US 3.1.4: Snackbar test page
+  {
+    path: 'snackbar-test',
+    loadComponent: () => import('./components/snackbar-test.component').then(m => m.SnackbarTestComponent),
+    title: 'Snackbar Test - US 3.1.4'
+  },
 
   // US 3.2.4: Protected dashboard - all authenticated users
   {
@@ -42,6 +48,14 @@ export const routes: Routes = [
     component: PlanningSchedulingComponent,
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'Planning Scheduling'
+  },
+
+  //sgrai - US3.3.2 (PORT 3D VIEW)
+  {
+    path: 'port-3d-view',
+    loadComponent: () => import('./pages/port-3d-view.component').then(m => m.Port3DViewComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'Porto 3D'
   },
 
   // US 3.2.4: Protected manager dashboard - Manager role only
@@ -77,6 +91,25 @@ export const routes: Routes = [
     loadComponent: () => import('./admin/vessel-type/vessel-type-form.component').then(m => m.VesselTypeFormComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'Edit Vessel Type'
+  },
+  /* Vessels Management */
+  {
+    path: 'admin/vessels',
+    loadComponent: () => import('./admin/vessel/vessel-list.component').then(m => m.VesselListComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'Vessels'
+  },
+  {
+    path: 'admin/vessels/new',
+    loadComponent: () => import('./admin/vessel/vessel-form.component').then(m => m.VesselFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'New Vessel'
+  },
+  {
+    path: 'admin/vessels/:id/edit',
+    loadComponent: () => import('./admin/vessel/vessel-form.component').then(m => m.VesselFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'Edit Vessel'
   },
   /* Representatives Management */
   {

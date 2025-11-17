@@ -7,6 +7,7 @@ import { Staff } from './staff.model';
 @Injectable({ providedIn: 'root' })
 export class StaffService {
   private base = 'http://localhost:5005/api/staff';
+  private qualBase = 'http://localhost:5005/api/qualifications';
   constructor(private http: HttpClient) {}
 
   list(filters?: { id?: string; name?: string; status?: string; qualification?: string }): Observable<Staff[]> {
@@ -57,6 +58,10 @@ export class StaffService {
   // deactivate by mecanographicNumber
   deactivate(mecanographicNumber: string | number) {
     return this.http.patch(`${this.base}/${encodeURIComponent(String(mecanographicNumber))}/deactivate`, {});
+  }
+
+  getQualifications(): Observable<Array<{ id: number; code: string; name: string }>> {
+    return this.http.get<any[]>(this.qualBase).pipe(map((data: any[]) => (data || []).map(d => ({ id: Number(d.id ?? d.Id), code: ((d.code ?? d.Code) || '').toString(), name: ((d.name ?? d.Name) || '').toString() }))));
   }
 
   private mapDto(d: any): Staff {

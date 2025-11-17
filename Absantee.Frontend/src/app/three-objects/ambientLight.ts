@@ -22,6 +22,7 @@ export class AmbientLight implements ThreeObject {
     this.scene = scene;
 
     // Ambient light: low intensity to ensure base visibility without flattening
+    this.ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
     this.scene.add(this.ambientLight);
 
     // Hemisphere light: subtle sky/ground fill to enhance contours

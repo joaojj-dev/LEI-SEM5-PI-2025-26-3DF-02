@@ -8,13 +8,18 @@
         <input formControlName="mecanographicNumber" [readonly]="isEditing" />
 
         <label>Short Name*</label>
-        <input formControlName="shortName" />
-        <div class="field-error" *ngIf="form.get('shortName')?.touched && form.get('shortName')?.invalid">
-          Short name is required
+        <input formControlName="shortName"
+               [class.invalid]="form.get('shortName')?.invalid && form.get('shortName')?.touched" />
+        <div class="field-error" *ngIf="form.get('shortName')?.invalid && form.get('shortName')?.touched">
+          <span *ngIf="form.get('shortName')?.errors?.['required']">Short name is required</span>
         </div>
 
         <label>Email</label>
-        <input formControlName="email" type="email" />
+        <input formControlName="email" type="email"
+               [class.invalid]="form.get('email')?.invalid && form.get('email')?.touched" />
+        <div class="field-error" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">
+          <span *ngIf="form.get('email')?.errors?.['email']">Email must be a valid email address</span>
+        </div>
 
         <label>Phone</label>
         <input formControlName="phone" />
@@ -32,9 +37,10 @@
         </div>
 
         <label>Organization ID*</label>
-        <input type="number" formControlName="organizationId" />
-        <div class="field-error" *ngIf="form.get('organizationId')?.touched && form.get('organizationId')?.invalid">
-          Organization is required
+        <input type="number" formControlName="organizationId"
+               [class.invalid]="form.get('organizationId')?.invalid && form.get('organizationId')?.touched" />
+        <div class="field-error" *ngIf="form.get('organizationId')?.invalid && form.get('organizationId')?.touched">
+          <span *ngIf="form.get('organizationId')?.errors?.['required']">Organization ID is required</span>
         </div>
 
         <div style="margin-top:0.75rem;">

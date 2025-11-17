@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { StaffService } from './staff.service';
 import { Staff } from './staff.model';
 import { FormsModule } from '@angular/forms';
+import { FeedbackService } from '../../services/feedback.service';
 
 @Component({
   selector: 'app-staff-list',
@@ -12,8 +13,8 @@ import { FormsModule } from '@angular/forms';
   styleUrls: ['./staff-list.component.css']
 })
 export class StaffListComponent implements OnInit {
+  showFilters = false;
   items: Staff[] = [];
-  // weekday keys used for inline schedule editing
   readonly weekdays = [
     { key: 'monday', label: 'Monday' },
     { key: 'tuesday', label: 'Tuesday' },
@@ -41,10 +42,14 @@ export class StaffListComponent implements OnInit {
   createSuccess: string | null = null;
   createScheduleDayOff: Record<string, boolean> = {};
 
+  // US 3.1.4: Field validation errors
+  createFieldErrors: { shortName?: string; organizationId?: string; email?: string } = {};
+
   deactivatingIds: Set<number> = new Set<number>();
   selectedSchedule: any = null;
   selectedScheduleDisplay: Record<string, string | string[]> | null = null;
   showRawSchedule = false;
+  selectedScheduleOwnerKey: string | null = null;
 
   qualifications: Array<{ id: number; code: string; name: string }> = [];
   filteredQualifications: Array<{ id: number; code: string; name: string }> = [];
@@ -105,7 +110,10 @@ export class StaffListComponent implements OnInit {
     return Array.from(new Set(out));
   }
 
-  constructor(private svc: StaffService) {}
+  constructor(
+    private svc: StaffService,
+    private feedbackService: FeedbackService
+  ) {}
 
   ngOnInit(): void {
     this.load();
@@ -190,6 +198,9 @@ export class StaffListComponent implements OnInit {
       organizationId: this.editingModel.organizationId
     };
     this.svc.update(id ?? '', dto).subscribe(() => {
+      console.log('[US 3.1.4 Staff List] Staff updated successfully');
+      // US 3.1.4: Show success feedback
+      this.feedbackService.showSuccess('Staff updated successfully!');
       const numericId = Number(this.editingModel?.id ?? id);
       this.svc.get(numericId).subscribe((full: any) => {
         this.editingModel = { ...full } as any;
@@ -240,12 +251,41 @@ export class StaffListComponent implements OnInit {
   onToggleCreate(): void { this.showCreatePanel = !this.showCreatePanel; this.createError = null; this.createSuccess = null; }
 
   onCreate(): void {
+    console.log('[US 3.1.4] onCreate called in staff-list');
     this.createError = null;
     this.createSuccess = null;
-    if (!this.createModel.shortName || !this.createModel.organizationId) {
-      this.createError = 'ShortName and OrganizationId are required.';
+    this.createFieldErrors = {}; // Reset field errors
+
+    // US 3.1.4: Validate required fields and populate field-specific errors
+    let hasError = false;
+
+    if (!this.createModel.shortName || this.createModel.shortName.trim() === '') {
+      this.createFieldErrors.shortName = 'Short name is required';
+      hasError = true;
+    }
+
+    if (!this.createModel.organizationId) {
+      this.createFieldErrors.organizationId = 'Organization ID is required';
+      hasError = true;
+    }
+
+    // Validate email format if provided
+    if (this.createModel.email && this.createModel.email.trim() !== '') {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(this.createModel.email)) {
+        this.createFieldErrors.email = 'Email must be a valid email address';
+        hasError = true;
+      }
+    }
+
+    if (hasError) {
+      this.createError = 'Please fix the errors in the form';
+      // US 3.1.4: Show error feedback
+      console.log('[US 3.1.4] Validation failed, showing error');
+      this.feedbackService.showError('Please correct the validation errors in the form');
       return;
     }
+
     const dto: any = {
       mecanographicNumber: this.createModel.mecanographicNumber,
       shortName: this.createModel.shortName,
@@ -256,23 +296,30 @@ export class StaffListComponent implements OnInit {
       status: this.createModel.status || null,
       organizationId: Number(this.createModel.organizationId)
     };
+
+    console.log('[US 3.1.4] Creating staff with data:', dto);
     this.createLoading = true;
     this.svc.create(dto).subscribe(_ => {
+      console.log('[US 3.1.4] Staff created successfully');
       this.createLoading = false;
       this.createSuccess = 'Staff created successfully.';
+      // US 3.1.4: Show success feedback
+      this.feedbackService.showSuccess('Staff created successfully!');
       this.showCreatePanel = false;
       this.resetCreate();
       this.load();
       setTimeout(() => this.createSuccess = null, 2000);
     }, err => {
+      console.log('[US 3.1.4] Create failed:', err);
       this.createLoading = false;
       const serverErr = err?.error;
       this.createError = typeof serverErr === 'string' ? serverErr : (serverErr ? JSON.stringify(serverErr) : err?.message || 'Create failed');
+      // US 3.1.4: Error is already shown by ErrorInterceptor, but we keep the inline message too
       console.error('Create error', err);
     });
   }
 
-  closeSchedule(): void { this.selectedSchedule = null; this.selectedScheduleDisplay = null; }
+  closeSchedule(): void { this.selectedSchedule = null; this.selectedScheduleDisplay = null; this.selectedScheduleOwnerKey = null; }
   toggleRawSchedule(): void { this.showRawSchedule = !this.showRawSchedule; }
 
   toggleInlineSchedule(): void {
@@ -283,6 +330,13 @@ export class StaffListComponent implements OnInit {
   isArray(v: any): boolean { return Array.isArray(v); }
 
   openSchedule(it: Staff): void {
+    // decide a stable owner key for this item (prefer id, fallback to mecanographicNumber)
+    const ownerKey = it && (it.id != null ? String(it.id) : (it.mecanographicNumber != null ? String(it.mecanographicNumber) : null));
+    // if the same item's schedule is already open, toggle it closed
+    if (ownerKey != null && this.selectedScheduleOwnerKey === ownerKey) {
+      this.closeSchedule();
+      return;
+    }
     const process = (rawOp: any) => {
       let op = rawOp;
       if (typeof op === 'string') {
@@ -345,6 +399,8 @@ export class StaffListComponent implements OnInit {
         dd[day] = getDay(found);
       }
       this.selectedScheduleDisplay = dd;
+      // mark which item's schedule is being displayed
+      this.selectedScheduleOwnerKey = ownerKey || null;
     };
     const existing = (it as any).operationalWindow ?? (it as any).OperationalWindow ?? (it as any).schedule ?? (it as any).Schedule ?? null;
     if (existing) {
@@ -360,6 +416,7 @@ export class StaffListComponent implements OnInit {
       process(op);
     }, () => {
       this.selectedSchedule = null; this.selectedScheduleDisplay = null;
+      this.selectedScheduleOwnerKey = null;
     });
   }
 
@@ -384,12 +441,17 @@ export class StaffListComponent implements OnInit {
       shortName: '',
       email: '',
       phone: '',
+      operationalWindow: null,
       status: '',
       organizationId: undefined
-    };
+    } as any;
     this.selectedQualificationIdsForCreate = [];
-    // initialize create schedule as day-off for all days by default
-    for (const d of this.weekdays) this.createScheduleDayOff[d.key] = true;
+    this.createFieldErrors = {}; // US 3.1.4: Clear field errors
+    for (const d of this.weekdays) {
+      this.createScheduleDayOff[d.key] = false;
+      (this.createModel as any)[d.key + 'Start'] = '';
+      (this.createModel as any)[d.key + 'End'] = '';
+    }
   }
 
   onCheckboxChange(event: Event, id: number): void {
@@ -554,5 +616,17 @@ export class StaffListComponent implements OnInit {
     const idx = this.selectedQualificationIdsForCreate.indexOf(id);
     if (checked && idx === -1) this.selectedQualificationIdsForCreate.push(id);
     else if (!checked && idx !== -1) this.selectedQualificationIdsForCreate.splice(idx, 1);
+  }
+
+  toggleFilters(): void {
+    this.showFilters = !this.showFilters;
+  }
+
+  clearFilters(): void {
+    this.searchId = '';
+    this.searchName = '';
+    this.searchStatus = '';
+    this.searchQualification = '';
+    this.load();
   }
 }

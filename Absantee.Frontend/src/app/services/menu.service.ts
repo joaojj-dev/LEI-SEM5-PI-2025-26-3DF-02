@@ -51,6 +51,12 @@ export class MenuService {
           requiredRole: 'Admin'
         },
         {
+          label: 'Vessels',
+          route: '/admin/vessels',
+          requiredPermission: 'MANAGE_VESSELS',
+          requiredRole: 'Admin'
+        },
+        {
           label: 'Representatives',
           route: '/admin/representatives',
           requiredPermission: 'MANAGE_REPRESENTATIVES',
@@ -79,6 +85,12 @@ export class MenuService {
           route: '/planning',
           requiredRole: 'Admin'
         },
+        {
+          label: 'View Port in 3D',
+          route: '/port-3d-view',
+          requiredRole: 'Admin',
+        }
+
       ]
     },
   ];
@@ -92,8 +104,10 @@ export class MenuService {
   // Build menu based on user permissions and optional role.
   buildMenu(permissions: string[], role?: string): void {
     console.log('[MenuService] buildMenu called. role=', role, 'permissions=', permissions);
+    console.log('[MenuService] allMenuItems BEFORE filter:', JSON.stringify(this.allMenuItems, null, 2));
     const filteredItems = this.filterMenuByPermissions(this.allMenuItems, permissions, role);
     console.log('[MenuService] filteredItems=', filteredItems.map(i => i.label));
+    console.log('[MenuService] filteredItems with children:', JSON.stringify(filteredItems, null, 2));
     this.menuItemsSubject.next(filteredItems);
   }
 
@@ -103,14 +117,27 @@ export class MenuService {
    */
   private filterMenuByPermissions(items: MenuItem[], permissions: string[], role?: string): MenuItem[] {
     const isAdmin = !!role && role.toLowerCase() === 'admin';
-    return items.filter(item => {
-      // always filter children first so we keep consistent structure
-      if (item.children) {
-        item.children = this.filterMenuByPermissions(item.children, permissions, role);
+    console.log('[MenuService] filterMenuByPermissions - isAdmin:', isAdmin, 'role:', role, 'items count:', items.length);
+
+    const result = items.map(item => {
+      // Create a proper deep clone including children array
+      const clonedItem: MenuItem = {
+        ...item,
+        children: item.children ? [...item.children] : undefined
+      };
+
+      // Filter children first if they exist
+      if (clonedItem.children) {
+        const originalCount = clonedItem.children.length;
+        clonedItem.children = this.filterMenuByPermissions(clonedItem.children, permissions, role);
+        console.log('[MenuService] Item:', clonedItem.label, 'had', originalCount, 'children, now has', clonedItem.children.length, 'children after filter');
       }
 
+      return clonedItem;
+    }).filter(item => {
       // If user is Admin treat as having all permissions
       if (isAdmin) {
+        console.log('[MenuService] Admin user - including item:', item.label);
         return true;
       }
 
@@ -132,6 +159,9 @@ export class MenuService {
       // Default: don't include
       return false;
     });
+
+    console.log('[MenuService] filterMenuByPermissions result count:', result.length);
+    return result;
   }
 
   /**

@@ -7,93 +7,87 @@ title Class Diagram (CD) - US3.1.4 - Receive clear feedback for actions in SPA (
 
 package "Angular Frontend" {
 
-  abstract class BaseComponent {
-    #feedbackService: FeedbackService
-    #loadingService: LoadingService
-    #loading: boolean
-    #destroyed$: Subject<void>
-    +ngOnInit(): void
-    +ngOnDestroy(): void
-    #showLoading(): void
-    #hideLoading(): void
-    #showSuccess(message: string): void
-    #showError(message: string): void
-    #handleError(error: any): void
-  }
-
   class FormComponent {
     -form: FormGroup
     -formBuilder: FormBuilder
-    -validationErrors: Map<string, string>
-    -validationService: ValidationService
+    -loading: boolean
+    -formError: string | null
+    -successMessage: string | null
+    -submitted: boolean
+    #feedbackService: FeedbackService
+    #validationService: ValidationService
+    #service: Service
     +ngOnInit(): void
     +onSubmit(): void
-    +validateField(fieldName: string): boolean
     +getFieldError(fieldName: string): string
     +hasFieldError(fieldName: string): boolean
-    +clearFieldError(fieldName: string): void
     -buildForm(): void
-    -showFieldErrors(): void
-    -clearAllErrors(): void
   }
 
   class LoadingComponent {
     -loadingService: LoadingService
     +loading$: Observable<boolean>
-    +ngOnInit(): void
-    +ngOnDestroy(): void
+    +constructor(loadingService: LoadingService)
   }
 
   class FeedbackService {
     -snackBar: MatSnackBar
-    -toastr: ToastrService
-    -defaultDuration: number
-    -defaultErrorDuration: number
+    -customToast: CustomToastService
+    -defaultDuration: number = 5000
+    +constructor(snackBar: MatSnackBar, customToast: CustomToastService)
     +showSuccess(message: string, duration?: number): void
     +showError(message: string, duration?: number): void
     +showWarning(message: string, duration?: number): void
     +showInfo(message: string, duration?: number): void
     +showFieldError(fieldName: string, message: string): void
-    +dismissAll(): void
-    -createFeedbackMessage(message: string, type: FeedbackType): FeedbackMessage
-    -getSnackBarConfig(type: FeedbackType, duration: number): MatSnackBarConfig
+  }
+
+  class CustomToastService {
+    -renderer: Renderer2
+    -toastContainer: HTMLElement | null
+    +constructor(rendererFactory: RendererFactory2)
+    +showSuccess(message: string, duration: number): void
+    +showError(message: string, duration: number): void
+    +showWarning(message: string, duration: number): void
+    +showInfo(message: string, duration: number): void
+    -createToast(message: string, type: 'success' | 'error' | 'warning' | 'info', duration: number): void
+    -removeToast(toast: HTMLElement): void
+    -ensureContainer(): HTMLElement
+    -getBackgroundColor(type: string): string
+    -getIcon(type: string): string
   }
 
   class LoadingService {
     -loadingSubject: BehaviorSubject<boolean>
-    -requestCount: number
+    -requestCount: number = 0
     +loading$: Observable<boolean>
     +show(): void
     +hide(): void
-    +reset(): void
     +isLoading(): Observable<boolean>
+    +isLoadingValue(): boolean
+    +reset(): void
   }
 
   class LoadingInterceptor {
     -loadingService: LoadingService
-    -excludedUrls: string[]
+    +constructor(loadingService: LoadingService)
     +intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>>
-    -shouldShowLoading(url: string): boolean
   }
 
   class ErrorInterceptor {
     -feedbackService: FeedbackService
-    -router: Router
+    +constructor(feedbackService: FeedbackService)
     +intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>>
     -handleHttpError(error: HttpErrorResponse): Observable<never>
-    -getUserFriendlyMessage(status: number, errorBody: any): string
-    -extractValidationErrors(errorBody: any): string
-    -shouldShowErrorToUser(status: number): boolean
+    -getUserFriendlyMessage(status: number): string
   }
 
   class ValidationService {
-    -errorMessages: Map<string, Function>
     +validateForm(form: FormGroup): boolean
-    +getErrorMessage(control: AbstractControl, fieldName: string): string
-    +validateField(control: AbstractControl): boolean
-    +markFormGroupTouched(formGroup: FormGroup): void
-    +getValidationErrors(form: FormGroup): Map<string, string>
-    -getErrorMessageForKey(errorKey: string, errorValue: any, fieldName: string): string
+    +validateField(control: AbstractControl | null): boolean
+    +getErrorMessage(control: AbstractControl | null, fieldName: string): string
+    +hasError(control: AbstractControl | null): boolean
+    +getAllErrors(form: FormGroup): Map<string, string>
   }
 
   interface HttpInterceptor {
@@ -118,7 +112,7 @@ package "Angular Frontend" {
     +invalid: boolean
     +touched: boolean
     +dirty: boolean
-    +get(path: string): AbstractControl
+    +get(path: string): AbstractControl | null
     +setValue(value: Object): void
     +patchValue(value: Object): void
     +reset(): void
@@ -146,24 +140,17 @@ package "Angular Frontend" {
     +dirty: boolean
   }
 
-  class FeedbackMessage {
+  interface FeedbackMessage {
     +message: string
     +type: FeedbackType
-    +duration: number
-    +timestamp: Date
+    +duration?: number
   }
 
   enum FeedbackType {
-    SUCCESS
-    ERROR
-    WARNING
-    INFO
-  }
-
-  class AppModule {
-    +providers: Provider[]
-    +imports: any[]
-    +declarations: any[]
+    SUCCESS = 'success'
+    ERROR = 'error'
+    WARNING = 'warning'
+    INFO = 'info'
   }
 }
 
@@ -171,7 +158,6 @@ package "Angular Material" {
   class MatSnackBar {
     +open(message: string, action?: string, config?: MatSnackBarConfig): MatSnackBarRef<any>
     +dismiss(): void
-    +openFromComponent(component: ComponentType<any>, config?: MatSnackBarConfig): MatSnackBarRef<any>
   }
 
   class MatSnackBarConfig {
@@ -187,128 +173,42 @@ package "Angular Material" {
   }
 }
 
-package "Third-party (Toastr)" {
-  class ToastrService {
-    +success(message?: string, title?: string, override?: Partial<IndividualConfig>): ActiveToast<any>
-    +error(message?: string, title?: string, override?: Partial<IndividualConfig>): ActiveToast<any>
-    +warning(message?: string, title?: string, override?: Partial<IndividualConfig>): ActiveToast<any>
-    +info(message?: string, title?: string, override?: Partial<IndividualConfig>): ActiveToast<any>
-    +clear(toastId?: number): void
+package "Angular Core" {
+  class Renderer2 {
+    +createElement(name: string): any
+    +appendChild(parent: any, newChild: any): void
+    +removeChild(parent: any, oldChild: any): void
+    +setStyle(el: any, style: string, value: any): void
+    +setProperty(el: any, name: string, value: any): void
+    +listen(target: any, eventName: string, callback: Function): Function
+  }
+
+  class RendererFactory2 {
+    +createRenderer(hostElement: any, type: RendererType2 | null): Renderer2
   }
 }
 
 package "ASP.NET Core Backend" {
-  class Program {
-    +Main(args: string[]): void
-    +CreateHostBuilder(args: string[]): IHostBuilder
-    +ConfigureServices(services: IServiceCollection): void
-    +Configure(app: IApplicationBuilder): void
-  }
-
-  class Controller {
-    #logger: ILogger
-    #service: IService
-    +Post(dto: RequestDto): Task<IActionResult>
-    +Put(id: Guid, dto: RequestDto): Task<IActionResult>
-    +Delete(id: Guid): Task<IActionResult>
-    #Ok(result: any): OkObjectResult
-    #BadRequest(error: any): BadRequestObjectResult
-    #NotFound(message: string): NotFoundObjectResult
-  }
-
-  interface IService {
-    +ExecuteOperationAsync(data: any): Task<ResultDto>
-    +ValidateBusinessRulesAsync(data: any): Task<bool>
-  }
-
-  class ServiceImpl {
-    -repository: IRepository
-    -logger: ILogger
-    +ExecuteOperationAsync(data: any): Task<ResultDto>
-    +ValidateBusinessRulesAsync(data: any): Task<bool>
-  }
-
-  class GlobalExceptionHandler {
-    -logger: ILogger<GlobalExceptionHandler>
-    -hostEnvironment: IHostEnvironment
-    +TryHandleAsync(httpContext: HttpContext, exception: Exception, cancellationToken: CancellationToken): ValueTask<bool>
-    -CreateErrorResponse(exception: Exception, statusCode: int): ErrorResponse
-    -CreateValidationProblemDetails(exception: ValidationException): ValidationProblemDetails
-    -LogException(exception: Exception, httpContext: HttpContext): void
-    -GetStatusCode(exception: Exception): int
-  }
-
-  class ErrorResponse {
+  interface ErrorResponse {
     +message: string
-    +statusCode: int
-    +errors: Dictionary<string, string[]>
-    +timestamp: DateTime
-    +traceId: string
-    +path: string
+    +statusCode: number
+    +errors?: Dictionary<string, string[]>
+    +timestamp?: string
   }
 
-  class ValidationProblemDetails {
+  interface ValidationProblemDetails {
     +type: string
     +title: string
-    +status: int
-    +detail: string
-    +instance: string
+    +status: number
     +errors: Dictionary<string, string[]>
-    +traceId: string
-  }
-
-  class HttpContext {
-    +Request: HttpRequest
-    +Response: HttpResponse
-    +User: ClaimsPrincipal
-    +TraceIdentifier: string
-  }
-
-  class HttpRequest {
-    +Path: string
-    +Method: string
-    +Headers: IHeaderDictionary
-  }
-
-  class HttpResponse {
-    +StatusCode: int
-    +ContentType: string
-    +Body: Stream
-  }
-
-  class "appsettings.json" as Config {
-    +Feedback.DefaultDuration: int
-    +Feedback.ErrorDuration: int
-    +Logging.LogLevel: Object
-  }
-}
-
-package "Custom Exceptions" {
-  class ValidationException {
-    +Errors: Dictionary<string, string[]>
-    +ValidationException(errors: Dictionary<string, string[]>)
-  }
-
-  class BusinessRuleException {
-    +BusinessRuleException(message: string)
-  }
-
-  class NotFoundException {
-    +NotFoundException(message: string)
-  }
-
-  class UnauthorizedException {
-    +UnauthorizedException(message: string)
   }
 }
 
 ' Frontend Internal Relationships
-BaseComponent --> FeedbackService : uses
-BaseComponent --> LoadingService : uses
-FormComponent --|> BaseComponent : extends
+FormComponent --> FeedbackService : uses
+FormComponent --> ValidationService : uses
 FormComponent --> FormBuilder : uses
 FormComponent --> FormGroup : creates
-FormComponent --> ValidationService : uses
 FormComponent *-- FormControl : contains
 
 FormGroup --|> AbstractControl : extends
@@ -317,9 +217,12 @@ FormControl --|> AbstractControl : extends
 LoadingComponent --> LoadingService : observes
 
 FeedbackService --> MatSnackBar : uses
-FeedbackService --> ToastrService : uses
+FeedbackService --> CustomToastService : uses
 FeedbackService --> FeedbackMessage : creates
 FeedbackMessage --> FeedbackType : has
+
+CustomToastService --> Renderer2 : uses
+CustomToastService --> RendererFactory2 : uses
 
 ValidationService --> FormGroup : validates
 ValidationService --> AbstractControl : validates
@@ -333,40 +236,13 @@ LoadingInterceptor --> HttpClient : intercepts
 ErrorInterceptor --> FeedbackService : uses
 ErrorInterceptor --> HttpClient : intercepts
 
-AppModule --> FeedbackService : provides
-AppModule --> LoadingService : provides
-AppModule --> ValidationService : provides
-AppModule --> LoadingInterceptor : provides
-AppModule --> ErrorInterceptor : provides
-
 ' Material Relationships
 MatSnackBar --> MatSnackBarConfig : uses
 MatSnackBar --> MatSnackBarRef : returns
-
-' Backend Internal Relationships
-Program --> Config : reads
-Program --> GlobalExceptionHandler : registers
-Controller --> IService : uses
-Controller --> HttpContext : accesses
-IService <|.. ServiceImpl : implements
-
-GlobalExceptionHandler --> ErrorResponse : creates
-GlobalExceptionHandler --> ValidationProblemDetails : creates
-GlobalExceptionHandler --> HttpContext : uses
-GlobalExceptionHandler --> HttpRequest : reads
-GlobalExceptionHandler --> HttpResponse : writes
-
-HttpContext *-- HttpRequest : contains
-HttpContext *-- HttpResponse : contains
-
-' Exception Relationships
-GlobalExceptionHandler --> ValidationException : handles
-GlobalExceptionHandler --> BusinessRuleException : handles
-GlobalExceptionHandler --> NotFoundException : handles
-GlobalExceptionHandler --> UnauthorizedException : handles
 
 ' Cross-boundary Relationships
 ErrorInterceptor --> ErrorResponse : consumes
 ErrorInterceptor --> ValidationProblemDetails : consumes
 
 @enduml
+
