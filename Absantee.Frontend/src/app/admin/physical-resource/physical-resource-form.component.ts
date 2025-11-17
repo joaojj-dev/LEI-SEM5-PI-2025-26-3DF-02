@@ -65,8 +65,12 @@ export class PhysicalResourceFormComponent {
 
     // US 3.1.4: Basic validation
     if (!this.model.code || !this.model.kind) {
-      this.error = 'Code and Kind are required';
-      this.feedbackService.showError('Please fill in all required fields: Code and Kind');
+      // Redirect to list page with validation errors
+      this.router.navigate(['/admin/physical-resources'], {
+        state: {
+          validationErrors: 'Please fill in all required fields: Code and Kind are required'
+        }
+      });
       return;
     }
 

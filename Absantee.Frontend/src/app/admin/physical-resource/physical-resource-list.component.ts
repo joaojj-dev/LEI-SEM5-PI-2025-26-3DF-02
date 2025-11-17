@@ -4,6 +4,7 @@ import { PhysicalResourceService } from './physical-resource.service';
 import { PhysicalResource } from './physical-resource.model';
 import { FormsModule } from '@angular/forms';
 import { FeedbackService } from '../../services/feedback.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-physical-resource-list',
@@ -55,11 +56,23 @@ export class PhysicalResourceListComponent implements OnInit {
 
   constructor(
     private svc: PhysicalResourceService,
-    private feedbackService: FeedbackService
+    private feedbackService: FeedbackService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
     console.log('[PhysicalResourceList] ngOnInit');
+    
+    // Check for validation errors from navigation state
+    const navigation = this.router.getCurrentNavigation();
+    const state = navigation?.extras?.state || history.state;
+    if (state && state['validationErrors']) {
+      this.errorMessage = state['validationErrors'];
+      this.feedbackService.showError(state['validationErrors']);
+      // Clear the state to prevent showing the error again on page refresh
+      window.history.replaceState({}, '');
+    }
+    
     this.loadQualifications();
     this.loadResourceKinds();
     this.load();
