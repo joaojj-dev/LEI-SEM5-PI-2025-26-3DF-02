@@ -3,7 +3,6 @@
 
   <div *ngIf="error" class="error">{{error}}</div>
   <div *ngIf="success" class="success">{{success}}</div>
-  <div *ngIf="submitted && validate().length" class="error">{{ validate().join(' ') }}</div>
 
   <div class="row">
     <div class="col">
@@ -104,7 +103,7 @@
   </div>
 
   <div class="actions form-actions">
-    <button class="btn-save" (click)="onSubmit()" [disabled]="loading || hasValidationErrors || codeExists">{{ loading ? 'Saving...' : (isEdit ? 'Save' : 'Create') }}</button>
+    <button class="btn-save" (click)="onSubmit()" [disabled]="loading || codeExists">{{ loading ? 'Saving...' : (isEdit ? 'Save' : 'Create') }}</button>
     <button class="btn-cancel" (click)="onCancel()" type="button">Cancel</button>
     <button class="btn-clear" (click)="onReset()" type="button">Clear</button>
   </div>

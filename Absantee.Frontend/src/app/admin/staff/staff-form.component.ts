@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators, FormGroup, FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { StaffService } from './staff.service';
+import { FeedbackService } from '../../services/feedback.service';
 
 @Component({
   selector: 'app-staff-form',
@@ -26,7 +27,7 @@ export class StaffFormComponent implements OnInit {
   isEditing = false;
   private initialFormState: any = null;
 
-  constructor(private fb: FormBuilder, private svc: StaffService, private router: Router, private route: ActivatedRoute) {
+  constructor(private fb: FormBuilder, private svc: StaffService, private router: Router, private route: ActivatedRoute, private feedbackService: FeedbackService) {
   }
 
   ngOnInit(): void {
@@ -141,6 +142,8 @@ export class StaffFormComponent implements OnInit {
     this.form.markAllAsTouched();
     if (this.form.invalid) {
       this.formError = 'Please fix the errors in the form';
+      // show red popup
+      this.feedbackService.showError('Please correct the validation errors in the form');
       return;
     }
     this.loading = true;
@@ -182,6 +185,8 @@ export class StaffFormComponent implements OnInit {
       next: () => {
         this.loading = false;
         this.successMessage = this.isEditing ? 'Staff updated successfully.' : 'Staff created successfully.';
+        // show green popup
+        this.feedbackService.showSuccess(this.successMessage);
         setTimeout(() => {
           // If embedded (parent listening), emit saved; otherwise navigate as before
           if (this.saved.observers && this.saved.observers.length) {
