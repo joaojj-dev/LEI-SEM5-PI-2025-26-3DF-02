@@ -140,17 +140,17 @@ jobs:
             
             # pull com essas variáveis
             DOCKERHUB_USER="$DOCKERHUB_USER" BACKEND_TAG="$BACKEND_TAG" FRONTEND_TAG="$FRONTEND_TAG" PLANNING_TAG="$PLANNING_TAG" \
-              docker compose -f docker-compose.yml pull
+              docker-compose -f docker-compose.yml pull
 
             DOCKERHUB_USER="$DOCKERHUB_USER" BACKEND_TAG="$BACKEND_TAG" FRONTEND_TAG="$FRONTEND_TAG" PLANNING_TAG="$PLANNING_TAG" \
-              docker compose -f docker-compose.yml up -d --remove-orphans
+              docker-compose -f docker-compose.yml up -d --remove-orphans
 
             # esperar um pouco para os serviços subirem
             sleep 8
 
             # mostrar logs no output da action (fica arquivado nos logs da run)
             DOCKERHUB_USER="$DOCKERHUB_USER" BACKEND_TAG="$BACKEND_TAG" FRONTEND_TAG="$FRONTEND_TAG" PLANNING_TAG="$PLANNING_TAG" \
-              docker compose -f docker-compose.yml logs --no-color --tail 200 || true
+              docker-compose -f docker-compose.yml logs --no-color --tail 200 || true
 
       - name: Run post-deploy smoke / integration tests (from CI)
         run: |
