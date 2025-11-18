@@ -1,15 +1,12 @@
-﻿name: CI / Build / Deploy / Validate
+﻿name: Deploy to Debian VM
 
 on:
   push:
-    branches: [ main, TestBranch ]
+    branches: [ main, TestBranch]
   workflow_dispatch:
   schedule:
-    - cron: '0 2 * * *' # nightly at 02:00 UTC (configurável)
-
-env:
-  IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}/absantee
-  COMPOSE_FILE: ./docker-compose.yml
+    # Corre todas as noites às 3h da manhã (hora UTC)
+    - cron: '0 3 * * *'
 
 jobs:
   build-and-test:
@@ -18,152 +15,130 @@ jobs:
       image-tag: ${{ steps.set-tag.outputs.image_tag }}
 
     steps:
-      - name: Checkout
+      - name: Checkout source code
         uses: actions/checkout@v4
 
       - name: Set image tag
         id: set-tag
         run: echo "image_tag=${GITHUB_SHA::8}" >> "$GITHUB_OUTPUT"
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v3
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
 
-      - name: Restore & Test
+      # Restore
+      - name: Restore dependencies
+        run: dotnet restore
+
+      # ------------------------------
+      # RUN DOMAIN TESTS
+      # ------------------------------
+      - name: Run Domain Tests
         run: |
-          dotnet restore
-          dotnet test --no-build --logger "trx;LogFileName=test_results.trx"
+          dotnet test Domain.Tests \
+            --logger "trx;LogFileName=domain-tests.trx"
 
-      - name: Convert TRX to JUnit (optional)
-        uses: dorny/test-reporter@v1
-        if: always()
+      # ------------------------------
+      # RUN WEB API INTEGRATION TESTS
+      # ------------------------------
+      - name: Run Web API Integration Tests
+        run: |
+          dotnet test WebApi.IntegrationTests \
+            --logger "trx;LogFileName=integration-tests.trx"
+
+      # ------------------------------
+      # Upload test results as artifacts
+      # ------------------------------
+      - name: Upload Test Results
+        uses: actions/upload-artifact@v4
         with:
-          name: dotnet-tests
-          path: '**/test_results.trx'
-          reporter: 'junit'
+          name: dotnet-test-results
+          path: |
+            **/*.trx
 
-      - name: Login to GitHub Container Registry
-        uses: docker/login-action@v2
+      # LOGIN to GHCR
+      - name: Login to GHCR
+        uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GHCR_PAT }}
 
-      - name: Build and push backend image
-        uses: docker/build-push-action@v5
+      # Build + Push images
+      - name: Build & Push Backend
+        uses: docker/build-push-action@v6
         with:
           context: .
           file: WebApi/Dockerfile
           push: true
-          tags: ${{ env.IMAGE_PREFIX }}-backend:${{ steps.set-tag.outputs.image_tag }}
+          tags: ghcr.io/${{ github.repository_owner }}/absantee-backend:${{ steps.set-tag.outputs.image_tag }}
 
-      - name: Build and push planning-api image
-        uses: docker/build-push-action@v5
+      - name: Build & Push Planning API
+        uses: docker/build-push-action@v6
         with:
           context: .
           file: Planning.WebApi/Dockerfile
           push: true
-          tags: ${{ env.IMAGE_PREFIX }}-planning-api:${{ steps.set-tag.outputs.image_tag }}
+          tags: ghcr.io/${{ github.repository_owner }}/absantee-planning-api:${{ steps.set-tag.outputs.image_tag }}
 
-      - name: Build and push frontend image
-        uses: docker/build-push-action@v5
+      - name: Build & Push Frontend
+        uses: docker/build-push-action@v6
         with:
           context: Absantee.Frontend
           file: Absantee.Frontend/Dockerfile
           push: true
-          tags: ${{ env.IMAGE_PREFIX }}-frontend:${{ steps.set-tag.outputs.image_tag }}
+          tags: ghcr.io/${{ github.repository_owner }}/absantee-frontend:${{ steps.set-tag.outputs.image_tag }}
 
-  deploy-and-validate:
-    needs: build-and-test
-    runs-on: ubuntu-latest
-    env:
-      # usado nos smoke tests (Newman)
-      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+  deploy:
+    runs-on: [self-hosted, linux]
 
     steps:
-      - name: Checkout
+      - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Prepare deploy tag
-        run: echo "TAG=${{ needs.build-and-test.outputs.image-tag }}" > tag.env
-
-      - name: Copy docker-compose template to temp
+      # (Opcional) login no Docker Hub se as imagens forem privadas
+      # Se forem públicas, podes remover este passo.
+      - name: Docker Hub login
+        if: env.DOCKERHUB_USER != ''
+        env:
+          DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USER }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
-          cp docker-compose.prod.yml docker-compose.deploy.yml
-          sed -i '/^version:/d' docker-compose.deploy.yml
+          echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin
 
-      - name: Upload docker-compose for reference (artifact)
+      - name: Pull images
+        run: |
+          cd /root/deploy/absantee
+          docker compose -f docker-compose.prod.yml pull
+
+      - name: Deploy containers
+        run: |
+          cd /root/deploy/absantee
+          docker compose -f docker-compose.prod.yml up -d
+
+      - name: Wait for services to warm up
+        run: |
+          echo "A aguardar 30 segundos para os serviços arrancarem..."
+          sleep 30
+
+      - name: Health check - backend
+        run: |
+          # Ajusta o caminho /health se o teu backend usar outro endpoint
+          docker exec absantee-backend curl -f http://localhost/health || exit 1
+
+      # Podes adicionar mais testes aqui (por exemplo, planeamento, keycloak, etc.)
+
+      - name: Collect Docker logs
+        run: |
+          cd /root/deploy/absantee
+          docker compose -f docker-compose.prod.yml ps > deploy-ps.txt
+          docker compose -f docker-compose.prod.yml logs --no-color > deploy-logs.txt || true
+
+      - name: Upload logs as artifact
         uses: actions/upload-artifact@v4
         with:
-          name: docker-compose-deploy
-          path: docker-compose.deploy.yml
-
-      - name: Prepare remote directory
-        uses: appleboy/ssh-action@v0.1.8
-        with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: ${{ secrets.DEPLOY_PORT || '22' }}
-          script: |
-            mkdir -p ~/deploy/absantee
-
-      - name: Copy docker-compose to remote server
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: ${{ secrets.DEPLOY_PORT || '22' }}
-          source: "docker-compose.deploy.yml"
-          target: "~/deploy/absantee/docker-compose.deploy.yml"
-
-      - name: Deploy to remote server (SSH)
-        uses: appleboy/ssh-action@v0.1.8
-        with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: ${{ secrets.DEPLOY_PORT || '22' }}
-          script: |
-            cd ~/deploy/absantee
-
-            # renomear para o nome padrão do compose
-            mv docker-compose.deploy.yml docker-compose.yml
-
-            # definir as variáveis para as imagens que acabaste de publicar em GHCR
-            DOCKERHUB_USER="ghcr.io/${{ github.repository_owner }}"
-            BACKEND_TAG="${{ needs.build-and-test.outputs.image-tag }}"
-            FRONTEND_TAG="${{ needs.build-and-test.outputs.image-tag }}"
-            PLANNING_TAG="${{ needs.build-and-test.outputs.image-tag }}"
-            
-            # pull com essas variáveis
-            DOCKERHUB_USER="$DOCKERHUB_USER" BACKEND_TAG="$BACKEND_TAG" FRONTEND_TAG="$FRONTEND_TAG" PLANNING_TAG="$PLANNING_TAG" \
-              docker-compose -f docker-compose.yml pull
-
-            DOCKERHUB_USER="$DOCKERHUB_USER" BACKEND_TAG="$BACKEND_TAG" FRONTEND_TAG="$FRONTEND_TAG" PLANNING_TAG="$PLANNING_TAG" \
-              docker-compose -f docker-compose.yml up -d --remove-orphans
-
-            # esperar um pouco para os serviços subirem
-            sleep 8
-
-            # mostrar logs no output da action (fica arquivado nos logs da run)
-            DOCKERHUB_USER="$DOCKERHUB_USER" BACKEND_TAG="$BACKEND_TAG" FRONTEND_TAG="$FRONTEND_TAG" PLANNING_TAG="$PLANNING_TAG" \
-              docker-compose -f docker-compose.yml logs --no-color --tail 200 || true
-
-      - name: Run post-deploy smoke / integration tests (from CI)
-        run: |
-          npm install -g newman
-          mkdir -p test-results
-          newman run tests/postman/Absantee.postman_collection.json \
-            --reporters junit \
-            --reporter-junit-export test-results/newman-junit.xml \
-            --env-var baseUrl=http://$DEPLOY_HOST:4200 || true
-
-      - name: Upload test results
-        uses: actions/upload-artifact@v4
-        with:
-          name: deploy-artifacts
+          name: deploy-logs
           path: |
-            test-results/**
+            /root/deploy/absantee/deploy-ps.txt
+            /root/deploy/absantee/deploy-logs.txt
