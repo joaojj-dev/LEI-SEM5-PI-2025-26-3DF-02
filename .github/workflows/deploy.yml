@@ -91,14 +91,12 @@ jobs:
           tags: ghcr.io/${{ github.repository_owner }}/absantee-frontend:${{ steps.set-tag.outputs.image_tag }}
 
   deploy:
-    runs-on: [self-hosted, linux]
+    runs-on: [ self-hosted, linux ]
 
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      # (Opcional) login no Docker Hub se as imagens forem privadas
-      # Se forem públicas, podes remover este passo.
       - name: Docker Hub login
         if: env.DOCKERHUB_USER != ''
         env:
@@ -109,29 +107,26 @@ jobs:
 
       - name: Pull images
         run: |
-          cd /root/deploy/absantee
+          cd /home/github/deploy/absantee
           docker compose -f docker-compose.prod.yml pull
 
       - name: Deploy containers
         run: |
-          cd /root/deploy/absantee
+          cd /home/github/deploy/absantee
           docker compose -f docker-compose.prod.yml up -d
 
       - name: Wait for services to warm up
         run: |
-          echo "A aguardar 30 segundos para os serviços arrancarem..."
+          echo "A aguardar 30 segundos para os serviços arrancarem."
           sleep 30
 
       - name: Health check - backend
         run: |
-          # Ajusta o caminho /health se o teu backend usar outro endpoint
           docker exec absantee-backend curl -f http://localhost/health || exit 1
-
-      # Podes adicionar mais testes aqui (por exemplo, planeamento, keycloak, etc.)
 
       - name: Collect Docker logs
         run: |
-          cd /root/deploy/absantee
+          cd /home/github/deploy/absantee
           docker compose -f docker-compose.prod.yml ps > deploy-ps.txt
           docker compose -f docker-compose.prod.yml logs --no-color > deploy-logs.txt || true
 
@@ -140,5 +135,6 @@ jobs:
         with:
           name: deploy-logs
           path: |
-            /root/deploy/absantee/deploy-ps.txt
-            /root/deploy/absantee/deploy-logs.txt
+            /home/github/deploy/absantee/deploy-ps.txt
+            /home/github/deploy/absantee/deploy-logs.txt
+  
