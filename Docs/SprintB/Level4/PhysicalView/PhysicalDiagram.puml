@@ -1,12 +1,12 @@
 @startuml
 skinparam componentStyle rectangle
 skinparam shadowing false
-title Physical Diagram - View
+title Physical Diagram - View (Level 4)
 
 actor "Administrator" as User
 
 node "Dev Machine (localhost)" {
-  node "Kestrel (ASP.NET Core WebApi)" {
+  node "Kestrel (.NET Core WebApi)" {
 
     frame "WebApi" as WebApiAsm {
       component "Controllers\n(Dock, Organization,\nRepresentative, StorageArea,\nVessel, VesselType...)" as Controllers <<ASP.NET Web API>>
@@ -29,14 +29,27 @@ node "Dev Machine (localhost)" {
       component "EF Core Provider\n(SQLite)" as EFCore
     }
   }
+
+  node "Frontend (Angular Dev Server / Static Files)" {
+    frame "Frontend App" as FrontendAsm {
+      component "UI Components\n(Admin forms, pages...)" as UI
+      component "Client Services\n(API clients, AuthService...)" as ClientServices
+      component "Models/DTOs\n(Forms, ViewModels...)" as FrontendModels
+    }
+  }
 }
 
 node "File System" {
-  artifact "'appsettings.json'\n'appsettings.Development.json'" as AppSettings
-  database "'AbsanteeDB.sqlite'" as Sqlite
+  artifact "`appsettings.json`\n`appsettings.Development.json`" as AppSettings
+  database "`AbsanteeDB.sqlite`" as Sqlite
+  artifact "`Absentee.Frontend (src / public / dist)`" as FrontendFiles
 }
 
-User --> Controllers : HTTP/JSON
+User --> UI : HTTP/HTTPS (browser UI)
+
+UI --> ClientServices
+ClientServices --> Controllers : HTTP/JSON
+FrontendAsm --> FrontendFiles : read
 
 Controllers --> Services
 Services --> Mappers

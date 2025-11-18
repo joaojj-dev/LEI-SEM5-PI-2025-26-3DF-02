@@ -1,20 +1,27 @@
 @startuml
 left to right direction
 skinparam componentStyle rectangle
+skinparam shadowing false
 
-title Components Diagram
+title Components Diagram (Level 3)
 
 actor "Administrator" as Admin
 actor "Shipping Agent Representative" as Agent
 actor "Logistic Operator" as Operator
 actor "Port Authority Officer" as PortOfficer
+actor "System User" as SUS
 
+boundary "Browser UI (Angular)" as Browser
 boundary "HTTP API" as Entry
 
 rectangle "Shipping Management System" as SMS {
+  package "Frontend (Angular)" as Frontend {
+    component "Frontend App\n(UI + Client Services)\n(`Absentee.Frontend`)" as FE
+  }
+
   package "WebApi" as WebApi {
     component "Controllers\n(`WebApi/Controllers/`)" as Controllers
-    component "Startup/Program" as Boot
+    component "Startup/Program\n(`WebApi/Program.cs`)" as Boot
   }
 
   package "Application" as App {
@@ -30,16 +37,20 @@ rectangle "Shipping Management System" as SMS {
   }
 
   package "DataModel" as Data {
-    component "ORM/Data Models" as DataModels
+    component "ORM / Data Models\n(`DataModel/`)" as DataModels
   }
 
   database "SQLite DB" as DB
 }
 
-Admin --> Entry
-Agent --> Entry
-Operator --> Entry
-PortOfficer --> Entry
+Admin --> Browser
+Agent --> Browser
+Operator --> Browser
+PortOfficer --> Browser
+SUS --> Browser
+
+Browser --> FE : user actions
+FE --> Entry : HTTP/JSON (API calls)
 
 Entry --> Controllers
 
@@ -50,4 +61,5 @@ Services --> DomainModel
 Services --> RepoInterfaces
 Services --> DataModels
 DataModels --> DB
+
 @enduml

@@ -5,6 +5,11 @@ skinparam linetype polyline
 
 title Package Diagram (PD)
 
+package "Frontend (Angular)" as Frontend {
+  package "UI (components, pages)" as FE_UI
+  package "Client Services (API clients, Auth)" as FE_Client
+}
+
 package "Web API" as WebApi
 
 package "Application" as App {
@@ -24,10 +29,14 @@ package "Infrastructure" as Infra {
 
 database "Relational DB" as DB
 
+Frontend --> WebApi : HTTP/JSON (browser -> API)
+
 WebApi --> App : call
 App --> Dom : use
 Infra --> App : implements
 Infra --> Dom : use
 Infra --> DB : persistency of data
+
+WebApi ..> App
 
 @enduml
