@@ -1,0 +1,79 @@
+<div class="dashboard-container">
+  <h1>Dashboard</h1>
+
+  <div class="user-info" *ngIf="userRole">
+    <h2>Welcome, {{ userRole.name || userRole.email }}!</h2>
+    <p><strong>Role:</strong> {{ userRole.role }}</p>
+    <p><strong>Email:</strong> {{ userRole.email }}</p>
+    <p>
+      <strong>Status:</strong>
+      <span [class.active]="userRole.isActive" [class.inactive]="!userRole.isActive">
+        {{ userRole.isActive ? 'Active' : 'Inactive' }}
+      </span>
+    </p>
+    <div *ngIf="userRole.permissions.length > 0">
+      <strong>Permissions:</strong>
+      <ul>
+        <li *ngFor="let permission of userRole.permissions">{{ permission }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <div class="card admin-card" *hasRole="'Admin'">
+      <h3>🔧 Admin Panel</h3>
+      <p>This section is only visible to Administrators.</p>
+      <ul>
+        <li>Manage users</li>
+        <li>Create staff members</li>
+        <li>System configuration</li>
+        <li>View all data</li>
+      </ul>
+      <button class="btn-primary" [routerLink]="['/admin/users']">Manage Users</button>
+    </div>
+
+    <div class="card manager-card" *hasRole="'Manager'">
+      <h3>📊 Manager Dashboard</h3>
+      <p>Manager-specific tools and reports.</p>
+      <ul>
+        <li>View staff</li>
+        <li>Update records</li>
+        <li>Generate reports</li>
+        <li>Approve requests</li>
+      </ul>
+      <button class="btn-primary">Manager Tools</button>
+    </div>
+
+    <div class="card employee-card" *hasRole="'Employee'">
+      <h3>👤 Employee Portal</h3>
+      <p>Employee self-service tools.</p>
+      <ul>
+        <li>View my profile</li>
+        <li>Submit requests</li>
+        <li>View schedule</li>
+      </ul>
+      <button class="btn-primary">My Tools</button>
+    </div>
+
+    <div class="card multi-role-card" *hasRole="['Admin', 'Manager']">
+      <h3>📈 Management Reports</h3>
+      <p>Available to Admins and Managers.</p>
+      <button class="btn-secondary">View Reports</button>
+    </div>
+
+    <div class="card general-card">
+      <h3>ℹ️ General Information</h3>
+      <p>This section is visible to all authenticated users.</p>
+      <button class="btn-secondary">View More</button>
+    </div>
+  </div>
+
+  <div class="actions">
+    <h3>Available Actions</h3>
+    <button class="btn-success" *hasRole="'Admin'" [routerLink]="['/admin/users']">Open User Management</button>
+    <button class="btn-success" *hasRole="['Admin', 'Manager']">Create Staff</button>
+    <button class="btn-warning" *hasRole="['Admin', 'Manager']">Update Records</button>
+    <button class="btn-danger" *hasRole="'Admin'">Delete Data</button>
+    <button class="btn-info">View Public Data</button>
+  </div>
+</div>

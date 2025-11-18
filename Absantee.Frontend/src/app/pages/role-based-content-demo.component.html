@@ -1,0 +1,87 @@
+<div class="demo-container">
+  <h1>US 3.1.3: Role-Based Content Demo</h1>
+
+  <div class="info-section">
+    <h2>Your Current Role</h2>
+    <p *ngIf="userRole$ | async as role" class="role-display">
+      <strong>Role:</strong> {{ role.role }}
+      <span class="status" [class.active]="role.isActive">
+        {{ role.isActive ? '✅ Active' : '❌ Inactive' }}
+      </span>
+    </p>
+    <p *ngIf="!(userRole$ | async)" class="no-role">
+      ⚠️ No role assigned
+    </p>
+  </div>
+
+  <div class="content-section">
+    <h2>Role-Based Content Examples</h2>
+
+    <div *hasRole="'Admin'" class="role-content admin-content">
+      <h3>🔐 Admin Only Content</h3>
+      <p>This section is only visible to users with Admin role.</p>
+      <ul>
+        <li>Manage all users</li>
+        <li>Configure system settings</li>
+        <li>View audit logs</li>
+      </ul>
+    </div>
+
+    <div *hasRole="'Manager'" class="role-content manager-content">
+      <h3>📊 Manager Only Content</h3>
+      <p>This section is only visible to users with Manager role.</p>
+      <ul>
+        <li>View reports</li>
+        <li>Manage team schedules</li>
+        <li>Approve requests</li>
+      </ul>
+    </div>
+
+    <div *hasRole="'Employee'" class="role-content employee-content">
+      <h3>👤 Employee Only Content</h3>
+      <p>This section is only visible to users with Employee role.</p>
+      <ul>
+        <li>View your schedule</li>
+        <li>Submit time-off requests</li>
+        <li>View your profile</li>
+      </ul>
+    </div>
+
+    <div *hasRole="['Admin', 'Manager']" class="role-content multi-role-content">
+      <h3>🔓 Admin & Manager Content</h3>
+      <p>This section is visible to both Admins and Managers.</p>
+      <ul>
+        <li>View team analytics</li>
+        <li>Generate reports</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="content-section">
+    <h2>Permission-Based Content Examples</h2>
+
+    <div *hasPermission="'MANAGE_USERS'" class="permission-content">
+      <h3>👥 User Management Permission</h3>
+      <p>You have permission to manage users.</p>
+    </div>
+
+    <div *hasPermission="'VIEW_REPORTS'" class="permission-content">
+      <h3>📋 Reports Permission</h3>
+      <p>You have permission to view reports.</p>
+    </div>
+
+    <div *hasPermission="'VIEW_VESSELS'" class="permission-content">
+      <h3>🚢 Vessels Permission</h3>
+      <p>You have permission to view vessels.</p>
+    </div>
+  </div>
+
+  <div class="note-section">
+    <h3>ℹ️ Note</h3>
+    <p>
+      This page demonstrates US 3.1.3 implementation:
+      Content is dynamically shown/hidden based on your role and permissions.
+      If you don't see certain sections, it means you don't have the required role or permission.
+    </p>
+  </div>
+</div>

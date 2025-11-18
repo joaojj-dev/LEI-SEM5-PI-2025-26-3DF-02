@@ -4,9 +4,12 @@
 <!-- US 3.1.4: Global loading indicator -->
 <app-loading></app-loading>
 
-<main class="main" style="background:whitesmoke;">
-  <div style="">
+<main class="app-main">
+  <div class="app-content">
     <router-outlet></router-outlet>
-    <!--<app-three-environment [size]="this.canvasSize" [objects]="this.objects"/>-->
   </div>
 </main>
+
+<footer class="site-footer">
+  © {{ currentYear }} Port Management
+</footer>

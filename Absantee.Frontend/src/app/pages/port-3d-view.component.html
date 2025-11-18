@@ -1,0 +1,31 @@
+<div style="padding: 20px;">
+  <h2>Port 3D Visualization with Enhanced Textures</h2>
+  <p style="color: #666; font-size: 0.9em;">
+    Different port elements are rendered with distinct materials and textures for easy identification
+  </p>
+
+  <div *ngIf="loading" style="padding: 20px; text-align: center;">
+    <div style="margin-bottom: 10px;">Loading port layout and textures...</div>
+    <div style="font-size: 0.85em; color: #666;">
+      Applying procedural textures with color and roughness maps
+    </div>
+  </div>
+
+  <div *ngIf="error" style="padding: 20px; background: #fee; border: 1px solid #c00; border-radius: 4px;">
+    <h3>Error loading port layout</h3>
+    <p>{{ error }}</p>
+    <button (click)="retryLoad()" style="padding: 8px 16px; cursor: pointer;">Retry</button>
+  </div>
+
+  <div *ngIf="!loading && !error">
+    <div style="margin-bottom: 10px; padding: 10px; background: #f0f0f0; border-radius: 4px;">
+      <strong>Scene loaded:</strong> {{ docks.length }} docks, {{ areas.length }} storage areas, {{ vessels.length }} vessels, {{ cranes.length }} cranes
+      <div style="margin-top: 5px; font-size: 0.85em; color: #666;">
+        ✓ Each object type has distinct textures and materials
+        <br />✓ Procedural textures include color maps and roughness/bump maps
+        <br />✓ Materials retrieved from backend as JSON configuration
+      </div>
+    </div>
+    <app-three-environment [size]="canvasSize" [objects]="objects"></app-three-environment>
+  </div>
+</div>

@@ -1,55 +1,55 @@
 <nav class="menu-bar">
-  <div class="menu-container">
-    <!-- mobile hamburger -->
-    <button class="hamburger" [class.open]="showMobileMenu" (click)="toggleMobileMenu()" aria-label="Toggle menu" type="button">☰</button>
-
-    <!-- US 3.1.3: Dynamic menu items based on user permissions -->
-    <div class="menu-items-wrap" [class.open]="showMobileMenu">
-      <div class="menu-item-wrapper home-wrapper">
-        <button class="menu-item home-btn" (click)="goHome()">
-          <span class="menu-label">Home</span>
-        </button>
+  <div class="menu-container" [class.is-authenticated]="isAuthenticated">
+    <button class="brand-block" type="button" (click)="goHome()">
+      <img src="logo-wb.png" alt="Absantee logo" />
+      <div>
+        <span class="brand-eyebrow">Port Management</span>
       </div>
+    </button>
+
+    <button *ngIf="isAuthenticated" class="hamburger" [class.open]="showMobileMenu" (click)="toggleMobileMenu()" aria-label="Toggle menu" type="button">
+      ☰
+    </button>
+
+    <div class="menu-items-wrap" *ngIf="isAuthenticated" [class.open]="showMobileMenu">
       <div *ngFor="let item of menuItems" class="menu-item-wrapper" [title]="item.label">
-        <button class="menu-item" (click)="$event.stopPropagation(); item.children ? toggleMenu(item, $event) : navigateTo(item)">
-          <span class="menu-icon" *ngIf="item.icon">{{ item.icon }}</span>
+        <button class="menu-item" type="button" (click)="$event.stopPropagation(); item.children ? toggleMenu(item, $event) : navigateTo(item)">
           <span class="menu-label">{{ item.label }}</span>
           <span *ngIf="item.children" class="chev">▾</span>
         </button>
         <div *ngIf="item.children" class="menu-dropdown" [class.open]="openMenuLabel === item.label">
-          <button *ngFor="let child of item.children" class="submenu-item" (click)="$event.stopPropagation(); navigateTo(child); openMenuLabel = null">
-            <span *ngIf="child.icon" class="submenu-icon">{{child.icon}}</span>
-            <span class="submenu-label">{{child.label}}</span>
+          <button *ngFor="let child of item.children" type="button" class="submenu-item" (click)="$event.stopPropagation(); navigateTo(child); openMenuLabel = null">
+            {{ child.label }}
           </button>
         </div>
       </div>
     </div>
 
-    <!-- User info and auth buttons -->
     <div class="menu-right">
-      <!-- Show user role badge when authenticated -->
       <span class="role-badge" *ngIf="isAuthenticated && userRole">
         {{ userRole }}
       </span>
 
-      <!-- Login/Logout button -->
       <button
         *ngIf="!isAuthenticated"
-        class="menu-item auth-btn login-btn"
+        class="menu-cta login"
+        type="button"
         (click)="login()">
-        <span class="menu-label">Login</span>
+        Login
+        <img src="login.png" alt="" class="cta-icon login-icon" aria-hidden="true" />
       </button>
 
       <button
         *ngIf="isAuthenticated"
-        class="menu-item auth-btn logout-btn"
+        class="menu-cta ghost"
+        type="button"
         (click)="logout()">
-        <span class="menu-label">Logout</span>
+        <img src="logout.png" alt="" class="cta-icon logout-icon" aria-hidden="true" />
+        Logout
       </button>
     </div>
   </div>
 
-  <!-- US 3.1.3: Show message when no menu items available -->
   <div class="no-items-message" *ngIf="isAuthenticated && menuItems.length === 0">
     <p>No menu items available for your role</p>
   </div>

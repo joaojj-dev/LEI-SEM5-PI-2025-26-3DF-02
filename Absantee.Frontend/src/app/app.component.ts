@@ -21,6 +21,7 @@ import { LoadingComponent } from './components/loading.component';
 })
 export class AppComponent implements OnInit {
   menuButtons: string[] = [];
+  currentYear = new Date().getFullYear();
 
   constructor(
     private router: Router,
