@@ -66,4 +66,21 @@ public class PlanningController : ControllerBase
         var storageAreas = await _planningService.GetStorageAreasAsync();
         return Ok(storageAreas);
     }
+
+    [HttpPost("compare-strategies")]
+    [ProducesResponseType(typeof(PlanningResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CompareStrategies([FromBody] PlanningRequest request)
+    {
+        // Force comparison mode
+        request.CompareStrategies = true;
+        request.AllowMultiCrane = true;
+
+        var result = await _planningService.ComputePlanningAsync(request);
+
+        if (result == null || result.Status == "Failed")
+            return BadRequest(result?.Message ?? "Strategy comparison failed");
+
+        return Ok(result);
+    }
 }

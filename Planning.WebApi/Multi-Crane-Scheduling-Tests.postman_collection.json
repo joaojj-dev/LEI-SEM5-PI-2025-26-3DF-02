@@ -1,0 +1,329 @@
+{
+  "info": {
+    "name": "Multi-Crane Scheduling Tests",
+    "_postman_id": "multi-crane-scheduling-tests",
+    "description": "Test collection for US 3.4.5 - Multi-Crane Scheduling Feature",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Single-Crane Tests",
+      "item": [
+        {
+          "name": "Single-Crane - No Delays",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2025-01-20T00:00:00Z\",\n  \"endDate\": \"2025-01-25T00:00:00Z\",\n  \"vesselArrivals\": [\n    {\n      \"vesselId\": 1,\n      \"arrivalTime\": \"2025-01-20T08:00:00Z\",\n      \"desiredDepartureTime\": \"2025-01-20T18:00:00Z\",\n      \"operations\": [\n        {\n          \"operationType\": \"loading\",\n          \"estimatedDuration\": 240,\n          \"storageAreaId\": 1\n        }\n      ]\n    }\n  ],\n  \"dockIds\": [1],\n  \"craneIds\": [\"crane-1\"],\n  \"storageAreaIds\": [1],\n  \"staffIds\": [\"staff-1\"],\n  \"allowMultiCrane\": false,\n  \"compareStrategies\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/planning/compute",
+              "host": ["{{base_url}}"],
+              "path": ["api", "planning", "compute"]
+            },
+            "description": "Test single-crane scheduling when there are no delays. Expected: Success with single-crane strategy."
+          },
+          "response": []
+        },
+        {
+          "name": "Single-Crane - With Delays",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2025-01-20T00:00:00Z\",\n  \"endDate\": \"2025-01-25T00:00:00Z\",\n  \"vesselArrivals\": [\n    {\n      \"vesselId\": 1,\n      \"arrivalTime\": \"2025-01-20T08:00:00Z\",\n      \"desiredDepartureTime\": \"2025-01-20T14:00:00Z\",\n      \"operations\": [\n        {\n          \"operationType\": \"loading\",\n          \"estimatedDuration\": 480,\n          \"storageAreaId\": 1\n        }\n      ]\n    }\n  ],\n  \"dockIds\": [1],\n  \"craneIds\": [\"crane-1\"],\n  \"storageAreaIds\": [1],\n  \"staffIds\": [\"staff-1\"],\n  \"allowMultiCrane\": false,\n  \"compareStrategies\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/planning/compute",
+              "host": ["{{base_url}}"],
+              "path": ["api", "planning", "compute"]
+            },
+            "description": "Test single-crane scheduling when delays occur. Expected: Success but with totalDelay > 0."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Multi-Crane Fallback Tests",
+      "item": [
+        {
+          "name": "Multi-Crane - Automatic Fallback",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2025-01-20T00:00:00Z\",\n  \"endDate\": \"2025-01-25T00:00:00Z\",\n  \"vesselArrivals\": [\n    {\n      \"vesselId\": 1,\n      \"arrivalTime\": \"2025-01-20T08:00:00Z\",\n      \"desiredDepartureTime\": \"2025-01-20T14:00:00Z\",\n      \"operations\": [\n        {\n          \"operationType\": \"loading\",\n          \"estimatedDuration\": 480,\n          \"storageAreaId\": 1\n        }\n      ]\n    }\n  ],\n  \"dockIds\": [1],\n  \"craneIds\": [\"crane-1\", \"crane-2\"],\n  \"storageAreaIds\": [1],\n  \"staffIds\": [\"staff-1\"],\n  \"allowMultiCrane\": true,\n  \"compareStrategies\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/planning/compute",
+              "host": ["{{base_url}}"],
+              "path": ["api", "planning", "compute"]
+            },
+            "description": "Test automatic fallback to multi-crane when single-crane has delays. Expected: Multi-crane strategy with reduced delays."
+          },
+          "response": []
+        },
+        {
+          "name": "Multi-Crane - No Fallback Needed",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2025-01-20T00:00:00Z\",\n  \"endDate\": \"2025-01-25T00:00:00Z\",\n  \"vesselArrivals\": [\n    {\n      \"vesselId\": 1,\n      \"arrivalTime\": \"2025-01-20T08:00:00Z\",\n      \"desiredDepartureTime\": \"2025-01-20T18:00:00Z\",\n      \"operations\": [\n        {\n          \"operationType\": \"loading\",\n          \"estimatedDuration\": 240,\n          \"storageAreaId\": 1\n        }\n      ]\n    }\n  ],\n  \"dockIds\": [1],\n  \"craneIds\": [\"crane-1\", \"crane-2\"],\n  \"storageAreaIds\": [1],\n  \"staffIds\": [\"staff-1\"],\n  \"allowMultiCrane\": true,\n  \"compareStrategies\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/planning/compute",
+              "host": ["{{base_url}}"],
+              "path": ["api", "planning", "compute"]
+            },
+            "description": "Test multi-crane enabled but not needed. Expected: Single-crane strategy used (no delays)."
+          },
+          "response": []
+        },
+        {
+          "name": "Multi-Crane - Multiple Vessels",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2025-01-20T00:00:00Z\",\n  \"endDate\": \"2025-01-25T00:00:00Z\",\n  \"vesselArrivals\": [\n    {\n      \"vesselId\": 1,\n      \"arrivalTime\": \"2025-01-20T08:00:00Z\",\n      \"desiredDepartureTime\": \"2025-01-20T14:00:00Z\",\n      \"operations\": [\n        {\n          \"operationType\": \"loading\",\n          \"estimatedDuration\": 480,\n          \"storageAreaId\": 1\n        }\n      ]\n    },\n    {\n      \"vesselId\": 2,\n      \"arrivalTime\": \"2025-01-20T12:00:00Z\",\n      \"desiredDepartureTime\": \"2025-01-20T18:00:00Z\",\n      \"operations\": [\n        {\n          \"operationType\": \"unloading\",\n          \"estimatedDuration\": 360,\n          \"storageAreaId\": 2\n        }\n      ]\n    },\n    {\n      \"vesselId\": 3,\n      \"arrivalTime\": \"2025-01-21T09:00:00Z\",\n      \"desiredDepartureTime\": \"2025-01-21T20:00:00Z\",\n      \"operations\": [\n        {\n          \"operationType\": \"loading\",\n          \"estimatedDuration\": 300,\n          \"storageAreaId\": 1\n        }\n      ]\n    }\n  ],\n  \"dockIds\": [1, 2],\n  \"craneIds\": [\"crane-1\", \"crane-2\", \"crane-3\"],\n  \"storageAreaIds\": [1, 2],\n  \"staffIds\": [\"staff-1\", \"staff-2\"],\n  \"allowMultiCrane\": true,\n  \"compareStrategies\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/planning/compute",
+              "host": ["{{base_url}}"],
+              "path": ["api", "planning", "compute"]
+            },
+            "description": "Test multi-crane with multiple vessels. Expected: Selective use of multi-crane only where needed."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Strategy Comparison Tests",
+      "item": [
+        {
+          "name": "Compare Strategies - Simple Case",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2025-01-20T00:00:00Z\",\n  \"endDate\": \"2025-01-25T00:00:00Z\",\n  \"vesselArrivals\": [\n    {\n      \"vesselId\": 1,\n      \"arrivalTime\": \"2025-01-20T08:00:00Z\",\n      \"desiredDepartureTime\": \"2025-01-20T14:00:00Z\",\n      \"operations\": [\n        {\n          \"operationType\": \"loading\",\n          \"estimatedDuration\": 480,\n          \"storageAreaId\": 1\n        }\n      ]\n    }\n  ],\n  \"dockIds\": [1],\n  \"craneIds\": [\"crane-1\", \"crane-2\"],\n  \"storageAreaIds\": [1],\n  \"staffIds\": [\"staff-1\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/planning/compare-strategies",
+              "host": ["{{base_url}}"],
+              "path": ["api", "planning", "compare-strategies"]
+            },
+            "description": "Compare single-crane vs multi-crane strategies. Expected: Comparison object with metrics and recommendation."
+          },
+          "response": []
+        },
+        {
+          "name": "Compare Strategies - Complex Scenario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2025-01-20T00:00:00Z\",\n  \"endDate\": \"2025-01-25T00:00:00Z\",\n  \"vesselArrivals\": [\n    {\n      \"vesselId\": 1,\n      \"arrivalTime\": \"2025-01-20T08:00:00Z\",\n      \"desiredDepartureTime\": \"2025-01-20T12:00:00Z\",\n      \"operations\": [\n        {\n          \"operationType\": \"loading\",\n          \"estimatedDuration\": 360,\n          \"storageAreaId\": 1\n        }\n      ]\n    },\n    {\n      \"vesselId\": 2,\n      \"arrivalTime\": \"2025-01-20T10:00:00Z\",\n      \"desiredDepartureTime\": \"2025-01-20T15:00:00Z\",\n      \"operations\": [\n        {\n          \"operationType\": \"unloading\",\n          \"estimatedDuration\": 420,\n          \"storageAreaId\": 2\n        }\n      ]\n    },\n    {\n      \"vesselId\": 3,\n      \"arrivalTime\": \"2025-01-20T14:00:00Z\",\n      \"desiredDepartureTime\": \"2025-01-20T20:00:00Z\",\n      \"operations\": [\n        {\n          \"operationType\": \"loading\",\n          \"estimatedDuration\": 480,\n          \"storageAreaId\": 1\n        }\n      ]\n    }\n  ],\n  \"dockIds\": [1, 2],\n  \"craneIds\": [\"crane-1\", \"crane-2\", \"crane-3\"],\n  \"storageAreaIds\": [1, 2],\n  \"staffIds\": [\"staff-1\", \"staff-2\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/planning/compare-strategies",
+              "host": ["{{base_url}}"],
+              "path": ["api", "planning", "compare-strategies"]
+            },
+            "description": "Compare strategies with complex multi-vessel scenario. Expected: Detailed comparison showing benefits of multi-crane."
+          },
+          "response": []
+        },
+        {
+          "name": "Compare Strategies - No Benefit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2025-01-20T00:00:00Z\",\n  \"endDate\": \"2025-01-25T00:00:00Z\",\n  \"vesselArrivals\": [\n    {\n      \"vesselId\": 1,\n      \"arrivalTime\": \"2025-01-20T08:00:00Z\",\n      \"desiredDepartureTime\": \"2025-01-20T20:00:00Z\",\n      \"operations\": [\n        {\n          \"operationType\": \"loading\",\n          \"estimatedDuration\": 240,\n          \"storageAreaId\": 1\n        }\n      ]\n    }\n  ],\n  \"dockIds\": [1],\n  \"craneIds\": [\"crane-1\", \"crane-2\"],\n  \"storageAreaIds\": [1],\n  \"staffIds\": [\"staff-1\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/planning/compare-strategies",
+              "host": ["{{base_url}}"],
+              "path": ["api", "planning", "compare-strategies"]
+            },
+            "description": "Compare when multi-crane provides no benefit. Expected: Recommendation to use single-crane."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Edge Cases",
+      "item": [
+        {
+          "name": "Multi-Crane - Single Crane Available",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2025-01-20T00:00:00Z\",\n  \"endDate\": \"2025-01-25T00:00:00Z\",\n  \"vesselArrivals\": [\n    {\n      \"vesselId\": 1,\n      \"arrivalTime\": \"2025-01-20T08:00:00Z\",\n      \"desiredDepartureTime\": \"2025-01-20T14:00:00Z\",\n      \"operations\": [\n        {\n          \"operationType\": \"loading\",\n          \"estimatedDuration\": 480,\n          \"storageAreaId\": 1\n        }\n      ]\n    }\n  ],\n  \"dockIds\": [1],\n  \"craneIds\": [\"crane-1\"],\n  \"storageAreaIds\": [1],\n  \"staffIds\": [\"staff-1\"],\n  \"allowMultiCrane\": true,\n  \"compareStrategies\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/planning/compute",
+              "host": ["{{base_url}}"],
+              "path": ["api", "planning", "compute"]
+            },
+            "description": "Test multi-crane with only one crane available. Expected: Falls back to single-crane automatically."
+          },
+          "response": []
+        },
+        {
+          "name": "Multi-Crane - No Vessels",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2025-01-20T00:00:00Z\",\n  \"endDate\": \"2025-01-25T00:00:00Z\",\n  \"vesselArrivals\": [],\n  \"dockIds\": [1],\n  \"craneIds\": [\"crane-1\", \"crane-2\"],\n  \"storageAreaIds\": [1],\n  \"staffIds\": [\"staff-1\"],\n  \"allowMultiCrane\": true,\n  \"compareStrategies\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/planning/compute",
+              "host": ["{{base_url}}"],
+              "path": ["api", "planning", "compute"]
+            },
+            "description": "Test with no vessels. Expected: Empty schedule with no errors."
+          },
+          "response": []
+        },
+        {
+          "name": "Multi-Crane - Many Cranes Available",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startDate\": \"2025-01-20T00:00:00Z\",\n  \"endDate\": \"2025-01-25T00:00:00Z\",\n  \"vesselArrivals\": [\n    {\n      \"vesselId\": 1,\n      \"arrivalTime\": \"2025-01-20T08:00:00Z\",\n      \"desiredDepartureTime\": \"2025-01-20T12:00:00Z\",\n      \"operations\": [\n        {\n          \"operationType\": \"loading\",\n          \"estimatedDuration\": 600,\n          \"storageAreaId\": 1\n        }\n      ]\n    }\n  ],\n  \"dockIds\": [1],\n  \"craneIds\": [\"crane-1\", \"crane-2\", \"crane-3\", \"crane-4\", \"crane-5\"],\n  \"storageAreaIds\": [1],\n  \"staffIds\": [\"staff-1\"],\n  \"allowMultiCrane\": true,\n  \"compareStrategies\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/planning/compute",
+              "host": ["{{base_url}}"],
+              "path": ["api", "planning", "compute"]
+            },
+            "description": "Test with many cranes available. Expected: Uses multiple cranes efficiently to eliminate delay."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Integration Tests",
+      "item": [
+        {
+          "name": "Health Check - Prolog Service",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{prolog_url}}/api/pp/health",
+              "host": ["{{prolog_url}}"],
+              "path": ["api", "pp", "health"]
+            },
+            "description": "Check if the Prolog service is running"
+          },
+          "response": []
+        },
+        {
+          "name": "Health Check - Planning API",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/planning/health",
+              "host": ["{{base_url}}"],
+              "path": ["api", "planning", "health"]
+            },
+            "description": "Check if the Planning API is running"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5001",
+      "type": "string"
+    },
+    {
+      "key": "prolog_url",
+      "value": "http://localhost:5000",
+      "type": "string"
+    }
+  ]
+}
+

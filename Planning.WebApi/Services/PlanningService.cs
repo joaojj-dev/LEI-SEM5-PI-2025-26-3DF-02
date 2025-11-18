@@ -107,7 +107,9 @@ public class PlanningService : IPlanningService
             docks = request.DockIds,
             cranes = request.CraneIds,
             storage_areas = request.StorageAreaIds,
-            staff = request.StaffIds
+            staff = request.StaffIds,
+            allow_multi_crane = request.AllowMultiCrane,
+            compare_strategies = request.CompareStrategies
         };
 
         var prologUrl = _configuration["PrologApi:BaseUrl"] + "/api/pp/vessel-scheduling";
@@ -148,6 +150,9 @@ public class PlanningService : IPlanningService
                 Status = prologResult.Status ?? "Unknown",
                 Message = prologResult.Message ?? "No message",
                 TotalDelay = prologResult.TotalDelay,
+                StrategyUsed = prologResult.StrategyUsed,
+                TotalCraneHours = prologResult.TotalCraneHours,
+                MultiCraneWindowsCount = prologResult.MultiCraneWindowsCount,
                 Schedule = prologResult.Schedule
                     .Where(s => s != null) // ← FILTRA nulls
                     .Select(s => new ScheduledTaskDetail
@@ -159,8 +164,37 @@ public class PlanningService : IPlanningService
                         StaffId = s.StaffId ?? "N/A",
                         StartTime = s.StartTime ?? DateTime.UtcNow.ToString("o"),
                         EndTime = s.EndTime ?? DateTime.UtcNow.ToString("o"),
-                        OperationType = s.OperationType ?? "Unknown"
-                    }).ToList()
+                        OperationType = s.OperationType ?? "Unknown",
+                        AdditionalCranes = s.AdditionalCranes
+                    }).ToList(),
+                MultiCraneUsages = prologResult.MultiCraneUsages?.Select(u => new MultiCraneUsage
+                {
+                    VesselId = u.VesselId,
+                    StartTime = u.StartTime,
+                    EndTime = u.EndTime,
+                    CraneIds = u.CraneIds,
+                    Reason = u.Reason
+                }).ToList(),
+                Comparison = prologResult.Comparison != null ? new StrategyComparison
+                {
+                    SingleCrane = new StrategyMetrics
+                    {
+                        TotalDelay = prologResult.Comparison.SingleCrane.TotalDelay,
+                        TotalCraneHours = prologResult.Comparison.SingleCrane.TotalCraneHours,
+                        TasksCount = prologResult.Comparison.SingleCrane.TasksCount,
+                        MultiCraneWindowsCount = prologResult.Comparison.SingleCrane.MultiCraneWindowsCount,
+                        AverageDelayPerVessel = prologResult.Comparison.SingleCrane.AverageDelayPerVessel
+                    },
+                    MultiCrane = new StrategyMetrics
+                    {
+                        TotalDelay = prologResult.Comparison.MultiCrane.TotalDelay,
+                        TotalCraneHours = prologResult.Comparison.MultiCrane.TotalCraneHours,
+                        TasksCount = prologResult.Comparison.MultiCrane.TasksCount,
+                        MultiCraneWindowsCount = prologResult.Comparison.MultiCrane.MultiCraneWindowsCount,
+                        AverageDelayPerVessel = prologResult.Comparison.MultiCrane.AverageDelayPerVessel
+                    },
+                    Recommendation = prologResult.Comparison.Recommendation
+                } : null
             };
         }
         catch (Exception ex)
@@ -184,6 +218,21 @@ public class PrologScheduleResult
 
     [JsonPropertyName("schedule")]
     public List<PrologTask> Schedule { get; set; } = new();
+
+    [JsonPropertyName("strategy_used")]
+    public string? StrategyUsed { get; set; }
+
+    [JsonPropertyName("total_crane_hours")]
+    public double? TotalCraneHours { get; set; }
+
+    [JsonPropertyName("multi_crane_windows_count")]
+    public int? MultiCraneWindowsCount { get; set; }
+
+    [JsonPropertyName("multi_crane_usages")]
+    public List<PrologMultiCraneUsage>? MultiCraneUsages { get; set; }
+
+    [JsonPropertyName("comparison")]
+    public PrologStrategyComparison? Comparison { get; set; }
 }
 
 
@@ -212,4 +261,55 @@ public class PrologTask
 
     [JsonPropertyName("operation_type")]
     public string OperationType { get; set; } = default!;
+
+    [JsonPropertyName("additional_cranes")]
+    public List<string>? AdditionalCranes { get; set; }
+}
+
+public class PrologMultiCraneUsage
+{
+    [JsonPropertyName("vessel_id")]
+    public int VesselId { get; set; }
+
+    [JsonPropertyName("start_time")]
+    public string StartTime { get; set; } = default!;
+
+    [JsonPropertyName("end_time")]
+    public string EndTime { get; set; } = default!;
+
+    [JsonPropertyName("crane_ids")]
+    public List<string> CraneIds { get; set; } = new();
+
+    [JsonPropertyName("reason")]
+    public string Reason { get; set; } = default!;
+}
+
+public class PrologStrategyComparison
+{
+    [JsonPropertyName("single_crane")]
+    public PrologStrategyMetrics SingleCrane { get; set; } = new();
+
+    [JsonPropertyName("multi_crane")]
+    public PrologStrategyMetrics MultiCrane { get; set; } = new();
+
+    [JsonPropertyName("recommendation")]
+    public string Recommendation { get; set; } = default!;
+}
+
+public class PrologStrategyMetrics
+{
+    [JsonPropertyName("total_delay")]
+    public double TotalDelay { get; set; }
+
+    [JsonPropertyName("total_crane_hours")]
+    public double TotalCraneHours { get; set; }
+
+    [JsonPropertyName("tasks_count")]
+    public int TasksCount { get; set; }
+
+    [JsonPropertyName("multi_crane_windows_count")]
+    public int MultiCraneWindowsCount { get; set; }
+
+    [JsonPropertyName("average_delay_per_vessel")]
+    public double AverageDelayPerVessel { get; set; }
 }

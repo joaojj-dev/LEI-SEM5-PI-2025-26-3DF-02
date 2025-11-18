@@ -61,7 +61,45 @@ Computes an operational plan based on provided parameters.
 }
 ```
 
-### 2. Health Check
+### 2. Compare Strategies (US 3.4.5)
+**POST** `/api/planning/compare-strategies`
+
+Compares single-crane vs multi-crane scheduling strategies.
+
+**Request Body:** Same as compute endpoint
+
+**Response:**
+```json
+{
+  "planId": "guid",
+  "status": "Success",
+  "message": "Strategy comparison completed",
+  "totalDelay": 0,
+  "strategyUsed": "multi-crane",
+  "totalCraneHours": 8.0,
+  "multiCraneWindowsCount": 1,
+  "schedule": [...],
+  "comparison": {
+    "singleCrane": {
+      "totalDelay": 120,
+      "totalCraneHours": 4.0,
+      "tasksCount": 1,
+      "multiCraneWindowsCount": 0,
+      "averageDelayPerVessel": 120.0
+    },
+    "multiCrane": {
+      "totalDelay": 0,
+      "totalCraneHours": 8.0,
+      "tasksCount": 2,
+      "multiCraneWindowsCount": 1,
+      "averageDelayPerVessel": 0.0
+    },
+    "recommendation": "Multi-crane strategy recommended: significantly reduces delays"
+  }
+}
+```
+
+### 3. Health Check
 **GET** `/api/planning/health`
 
 Returns the health status of the Planning API.
@@ -74,6 +112,31 @@ Returns the health status of the Planning API.
   "timestamp": "2025-01-09T10:00:00Z"
 }
 ```
+
+## Multi-Crane Scheduling (US 3.4.5)
+
+The Planning API supports **multi-crane scheduling** to minimize vessel departure delays. Key features:
+
+- **Single-crane first**: Always attempts single-crane scheduling before considering multi-crane
+- **Automatic fallback**: Switches to multi-crane only when single-crane results in delays
+- **Resource efficiency**: Uses multiple cranes only when strictly necessary
+- **Strategy comparison**: Compare both approaches with detailed metrics
+
+### Usage
+
+Add these flags to your planning request:
+
+```json
+{
+  "startDate": "2025-01-20T00:00:00Z",
+  "endDate": "2025-01-25T00:00:00Z",
+  "vesselArrivals": [...],
+  "allowMultiCrane": true,      // Enable multi-crane fallback
+  "compareStrategies": false    // Set to true for comparison
+}
+```
+
+For complete documentation, see [MULTI_CRANE_SCHEDULING.md](./MULTI_CRANE_SCHEDULING.md)
 
 ## Architecture
 

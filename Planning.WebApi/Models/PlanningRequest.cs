@@ -10,4 +10,16 @@ public class PlanningRequest
     public List<int> StorageAreaIds { get; set; } = new();
     public List<string> StaffIds { get; set; } = new();
     public Dictionary<string, object>? Constraints { get; set; }
+
+    /// <summary>
+    /// Enables multi-crane scheduling strategy when single-crane results in delays.
+    /// Default: false (single-crane only)
+    /// </summary>
+    public bool AllowMultiCrane { get; set; } = false;
+
+    /// <summary>
+    /// When true, returns comparison between single-crane and multi-crane strategies.
+    /// Only applicable when AllowMultiCrane is true.
+    /// </summary>
+    public bool CompareStrategies { get; set; } = false;
 }

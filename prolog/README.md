@@ -7,9 +7,9 @@
 
 ### Windows (PowerShell)
 ```powershell
-
 cd .\prolog
 & "C:\Program Files\swipl\bin\swipl.exe" -s vessel_scheduling_server.pl
 ```
 
 O servidor estará disponível em `http://localhost:5000`
+
