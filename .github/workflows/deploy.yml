@@ -54,7 +54,7 @@ jobs:
   
 
   deploy:
-    needs: build-and-push         # agora depende do novo job
+    needs: build-and-push
     if: ${{ always() }}
     runs-on: [ self-hosted, Linux, X64 ]
 
@@ -96,15 +96,24 @@ jobs:
             cat .env
           fi
 
+      # 1) PÁRA containers e limpa lixo ANTES de puxar imagens novas
+      - name: Stop containers and prune unused Docker data
+        run: |
+          cd /home/github/deploy/absantee
+          sudo -u github docker compose -f docker-compose.prod.yml down || true
+          docker system prune -af
+          docker builder prune -af
+
+      # 2) Agora sim, faz pull das imagens novas
       - name: Pull latest images
         run: |
           cd /home/github/deploy/absantee
           sudo -u github docker compose -f docker-compose.prod.yml pull
 
-      - name: Restart containers
+      # 3) E volta a subir tudo
+      - name: Start containers
         run: |
           cd /home/github/deploy/absantee
-          sudo -u github docker compose -f docker-compose.prod.yml down || true
           sudo -u github docker compose -f docker-compose.prod.yml up -d
 
       - name: Show container status
