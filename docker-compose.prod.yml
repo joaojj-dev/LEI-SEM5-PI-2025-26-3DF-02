@@ -23,7 +23,7 @@ services:
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.0.0
-    container_name: absentee-keycloak
+    container_name: absantee-keycloak
     command: start-dev --import-realm
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
@@ -62,7 +62,7 @@ services:
       - "5005:80"
 
   planning-api:
-    image: ${DOCKERHUB_USER}/absentee-planning-api:${PLANNING_TAG}
+    image: ${DOCKERHUB_USER}/absantee-planning-api:${PLANNING_TAG}
     container_name: absantee-planning-api
     environment:
       ASPNETCORE_ENVIRONMENT: Production
@@ -78,7 +78,7 @@ services:
       - "5003:80"
 
   frontend:
-    image: ${DOCKERHUB_USER}/absentee-frontend:${FRONTEND_TAG}
+    image: ${DOCKERHUB_USER}/absantee-frontend:${FRONTEND_TAG}
     container_name: absantee-frontend
     restart: unless-stopped
     networks:
