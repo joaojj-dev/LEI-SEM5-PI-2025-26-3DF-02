@@ -77,8 +77,8 @@ jobs:
 
   deploy:
     needs: build-and-test
+    if: ${{ always() }}
     runs-on: [self-hosted, Linux, X64]
-    if: success()
 
     steps:
       - name: Checkout repo
