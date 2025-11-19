@@ -33,8 +33,8 @@ export const authConfig: AuthConfig = {
   // Show debug information in console (disable in production)
   showDebugInformation: true,
 
-  // Session checks
-  sessionChecksEnabled: true,
+  // Session checks - disabled to prevent Keycloak session check errors
+  sessionChecksEnabled: false,
 
   // Automatically refresh tokens before expiry
   silentRefreshRedirectUri: window.location.origin + '/silent-refresh.html',

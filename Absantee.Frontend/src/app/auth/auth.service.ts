@@ -71,25 +71,29 @@ export class AuthService {
    */
   public async initAuth(): Promise<boolean> {
     try {
+      console.log('[Auth] Starting initAuth...');
       // Load the discovery document and attempt to restore any existing session
       await this.oauthService.loadDiscoveryDocumentAndTryLogin();
+      console.log('[Auth] Discovery document loaded');
 
+      // Disable automatic silent refresh for now as it may cause issues
       // Once discovery is loaded we can setup silent refresh safely
-      try {
-        // setupAutomaticSilentRefresh will use the endpoints from the discovery document
-        // @ts-ignore
-        if (typeof this.oauthService.setupAutomaticSilentRefresh === 'function') {
-          // configure automatic silent refresh (best-effort; may fail in some environments)
-          // call without await — it sets up the iframe and timers
-          // @ts-ignore
-          this.oauthService.setupAutomaticSilentRefresh();
-        }
-      } catch (e) {
-        console.warn('[Auth] setupAutomaticSilentRefresh failed (non-fatal):', e);
-      }
+      // try {
+      //   // setupAutomaticSilentRefresh will use the endpoints from the discovery document
+      //   // @ts-ignore
+      //   if (typeof this.oauthService.setupAutomaticSilentRefresh === 'function') {
+      //     // configure automatic silent refresh (best-effort; may fail in some environments)
+      //     // call without await — it sets up the iframe and timers
+      //     // @ts-ignore
+      //     this.oauthService.setupAutomaticSilentRefresh();
+      //   }
+      // } catch (e) {
+      //   console.warn('[Auth] setupAutomaticSilentRefresh failed (non-fatal):', e);
+      // }
 
       if (this.oauthService.hasValidAccessToken()) {
         const token = this.oauthService.getAccessToken();
+        console.log('[Auth] Valid access token found');
         this.isAuthenticatedSubject.next(true);
         return true;
       } else {
