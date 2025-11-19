@@ -192,7 +192,7 @@ export class StaffFormComponent implements OnInit {
           if (this.saved.observers && this.saved.observers.length) {
             this.saved.emit();
           } else {
-            this.router.navigate(['/admin/staff']);
+            this.router.navigate(['/dashboard/staff']);
           }
         }, 700);
       },
@@ -234,7 +234,7 @@ export class StaffFormComponent implements OnInit {
     if (this.saved.observers && this.saved.observers.length) {
       this.saved.emit();
     } else {
-      this.router.navigate(['/admin/staff']);
+      this.router.navigate(['/dashboard/staff']);
     }
   }
 

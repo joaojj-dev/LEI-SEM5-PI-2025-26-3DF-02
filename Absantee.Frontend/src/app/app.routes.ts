@@ -3,7 +3,6 @@ import { authGuard } from './auth/auth.guard';
 import { roleGuard } from './auth/role.guard';
 import { HomeComponent } from './pages/home.component';
 import { AccessDeniedComponent } from './pages/access-denied.component';
-import { DashboardComponent } from './pages/dashboard.component';
 import { UserManagementComponent } from './admin/user-management/user-management.component';
 import { RoleBasedContentDemoComponent } from './pages/role-based-content-demo.component';
 import { PlanningSchedulingComponent } from './planning/planning-scheduling.component';
@@ -24,14 +23,6 @@ export const routes: Routes = [
     path: 'snackbar-test',
     loadComponent: () => import('./components/snackbar-test.component').then(m => m.SnackbarTestComponent),
     title: 'Snackbar Test - US 3.1.4'
-  },
-
-  // US 3.2.4: Protected dashboard - all authenticated users
-  {
-    path: 'dashboard',
-    component: DashboardComponent,
-    canActivate: [authGuard],
-    title: 'Dashboard'
   },
 
   // US 3.1.3: Demo page showing role-based content rendering
@@ -58,93 +49,85 @@ export const routes: Routes = [
     title: 'Porto 3D'
   },
 
-  // US 3.2.4: Protected manager dashboard - Manager role only
+  // Admin area renamed to Dashboard - Admin role only
   {
-    path: 'manager',
-    canActivate: [authGuard, roleGuard(['Manager'])],
-    loadComponent: () => import('./pages/dashboard.component').then(m => m.DashboardComponent),
-    title: 'Manager Dashboard'
-  },
-
-  // US 3.2.4: Protected admin panel - Admin role only
-  {
-    path: 'admin',
+    path: 'dashboard',
     canActivate: [authGuard, roleGuard(['Admin'])],
     loadComponent: () => import('./admin/admin-panel.component').then(m => m.AdminPanelComponent),
-    title: 'Admin Panel'
+    title: 'Dashboard'
   },
   /* Vessel Types Management */
   {
-    path: 'admin/vessel-types',
+    path: 'dashboard/vessel-types',
     loadComponent: () => import('./admin/vessel-type/vessel-type-list.component').then(m => m.VesselTypeListComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'Vessel Types'
   },
   {
-    path: 'admin/vessel-types/new',
+    path: 'dashboard/vessel-types/new',
     loadComponent: () => import('./admin/vessel-type/vessel-type-form.component').then(m => m.VesselTypeFormComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'New Vessel Type'
   },
   {
-    path: 'admin/vessel-types/:id/edit',
+    path: 'dashboard/vessel-types/:id/edit',
     loadComponent: () => import('./admin/vessel-type/vessel-type-form.component').then(m => m.VesselTypeFormComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'Edit Vessel Type'
   },
   /* Vessels Management */
   {
-    path: 'admin/vessels',
+    path: 'dashboard/vessels',
     loadComponent: () => import('./admin/vessel/vessel-list.component').then(m => m.VesselListComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'Vessels'
   },
   {
-    path: 'admin/vessels/new',
+    path: 'dashboard/vessels/new',
     loadComponent: () => import('./admin/vessel/vessel-form.component').then(m => m.VesselFormComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'New Vessel'
   },
   {
-    path: 'admin/vessels/:id/edit',
+    path: 'dashboard/vessels/:id/edit',
     loadComponent: () => import('./admin/vessel/vessel-form.component').then(m => m.VesselFormComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'Edit Vessel'
   },
   /* Representatives Management */
   {
-    path: 'admin/representatives',
+    path: 'dashboard/representatives',
     loadComponent: () => import('./admin/representative/representative-list.component').then(m => m.RepresentativeListComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'Representatives'
   },
   {
-    path: 'admin/representatives/new',
+    path: 'dashboard/representatives/new',
     loadComponent: () => import('./admin/representative/representative-form.component').then(m => m.RepresentativeFormComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'New Representative'
   },
   {
-    path: 'admin/representatives/:id/edit',
+    path: 'dashboard/representatives/:id/edit',
     loadComponent: () => import('./admin/representative/representative-form.component').then(m => m.RepresentativeFormComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'Edit Representative'
   },
   /* Staff Management */
   {
-    path: 'admin/staff',
+    path: 'dashboard/staff',
     loadComponent: () => import('./admin/staff/staff-list.component').then(m => m.StaffListComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'Staff'
   },
   {
-    path: 'admin/staff/new',
+    path: 'dashboard/staff/new',
     loadComponent: () => import('./admin/staff/staff-form.component').then(m => m.StaffFormComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'New Staff'
   },
   {
-    path: 'admin/staff/:id/edit',
+    path: 'dashboard/staff/:id/edit',
     loadComponent: () => import('./admin/staff/staff-form.component').then(m => m.StaffFormComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'Edit Staff'
@@ -152,41 +135,33 @@ export const routes: Routes = [
 
   /* Physical Resources Management */
   {
-    path: 'admin/physical-resources',
+    path: 'dashboard/physical-resources',
     loadComponent: () => import('./admin/physical-resource/physical-resource-list.component').then(m => m.PhysicalResourceListComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'Physical Resources'
   },
   {
-    path: 'admin/physical-resources/new',
+    path: 'dashboard/physical-resources/new',
     loadComponent: () => import('./admin/physical-resource/physical-resource-form.component').then(m => m.PhysicalResourceFormComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'New Physical Resource'
   },
   {
-    path: 'admin/physical-resources/:id/edit',
+    path: 'dashboard/physical-resources/:id/edit',
     loadComponent: () => import('./admin/physical-resource/physical-resource-form.component').then(m => m.PhysicalResourceFormComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'Edit Physical Resource'
   },
 
   {
-    path: 'admin/storage-areas',
+    path: 'dashboard/storage-areas',
     loadComponent: () => import('./admin/storageArea/storage-area-list.component').then(m => m.StorageAreaListComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'Storage Areas'
   },
 
-  // US 3.2.4: Protected employee area - Employee role only
   {
-    path: 'employee',
-    canActivate: [authGuard, roleGuard(['Employee'])],
-    loadComponent: () => import('./pages/dashboard.component').then(m => m.DashboardComponent),
-    title: 'Employee Area'
-  },
-
-  {
-    path: 'admin/users',
+    path: 'dashboard/users',
     component: UserManagementComponent,
     canActivate: [roleGuard(['Admin'])]
   },

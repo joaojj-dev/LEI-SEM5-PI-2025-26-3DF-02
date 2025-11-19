@@ -20,7 +20,7 @@
   <ng-template #authenticatedState>
     <section *ngIf="isAuthenticated && loading" class="app-card state-card loading-card">
       <div class="spinner"></div>
-      <p>A preparar o seu espaço.</p>
+      <p>Loading your profile.</p>
     </section>
 
     <section *ngIf="isAuthenticated && !loading && userRole" class="app-card state-card">

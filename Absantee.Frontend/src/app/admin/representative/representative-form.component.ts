@@ -111,14 +111,14 @@ export class RepresentativeFormComponent implements OnInit {
     };
     this.loading = true;
     if (this.id) {
-      this.svc.update(Number(this.id), dto).subscribe(() => { this.loading = false; this.router.navigate(['/admin/representatives']); }, err => { this.loading = false; this.formError = 'Update failed'; console.error(err); });
+      this.svc.update(Number(this.id), dto).subscribe(() => { this.loading = false; this.router.navigate(['/dashboard/representatives']); }, err => { this.loading = false; this.formError = 'Update failed'; console.error(err); });
     } else {
       this.svc.create(dto).subscribe(() => {
         this.loading = false;
         if (this.saved.observers && this.saved.observers.length) {
           this.saved.emit();
         } else {
-          this.router.navigate(['/admin/representatives']);
+          this.router.navigate(['/dashboard/representatives']);
         }
       }, err => { this.loading = false; this.formError = 'Create failed'; console.error(err); });
     }
@@ -129,7 +129,7 @@ export class RepresentativeFormComponent implements OnInit {
     if (this.saved.observers && this.saved.observers.length) {
       this.saved.emit();
     } else {
-      this.router.navigate(['/admin/representatives']);
+      this.router.navigate(['/dashboard/representatives']);
     }
   }
 

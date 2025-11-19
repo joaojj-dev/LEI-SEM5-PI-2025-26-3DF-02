@@ -27,56 +27,51 @@ export class MenuService {
    * Menu items are filtered based on user's actual permissions
    */
   private allMenuItems: MenuItem[] = [
+    // Dashboard parent menu (formerly Management) groups admin resources
     {
       label: 'Dashboard',
       route: '/dashboard',
-      // No permission required - available to all authenticated users
-    },
-    // Management parent menu groups admin resources
-    {
-      label: 'Management',
-      route: '/admin',
       requiredRole: 'Admin',
       children: [
         {
           label: 'User Management',
-          route: '/admin/users',
+          route: '/dashboard/users',
           requiredPermission: 'MANAGE_USERS',
           requiredRole: 'Admin'
         },
         {
           label: 'Vessel Types',
-          route: '/admin/vessel-types',
+          route: '/dashboard/vessel-types',
           requiredPermission: 'MANAGE_VESSEL_TYPES',
           requiredRole: 'Admin'
         },
         {
           label: 'Vessels',
-          route: '/admin/vessels',
+          route: '/dashboard/vessels',
           requiredPermission: 'MANAGE_VESSELS',
           requiredRole: 'Admin'
         },
         {
           label: 'Representatives',
-          route: '/admin/representatives',
+          route: '/dashboard/representatives',
           requiredPermission: 'MANAGE_REPRESENTATIVES',
           requiredRole: 'Admin'
         },
         {
           label: 'Staff',
-          route: '/admin/staff',
+          route: '/dashboard/staff',
           requiredPermission: 'VIEW_STAFF',
           requiredRole: 'Admin'
         },
         {
           label: 'Physical Resources',
-          route: '/admin/physical-resources',
+          route: '/dashboard/physical-resources',
           requiredPermission: 'MANAGE_PHYSICAL_RESOURCES',
           requiredRole: 'Admin'
         },
         {
           label: 'Storage Areas',
-          route: '/admin/storage-areas',
+          route: '/dashboard/storage-areas',
           requiredPermission: 'MANAGE_STORAGE_AREAS',
           requiredRole: 'Admin'
         },

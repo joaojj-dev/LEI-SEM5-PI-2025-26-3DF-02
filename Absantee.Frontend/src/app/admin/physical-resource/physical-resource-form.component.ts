@@ -190,7 +190,7 @@ export class PhysicalResourceFormComponent {
           if (this.saved.observers && this.saved.observers.length) {
             this.saved.emit();
           } else {
-            this.router.navigate(['/admin/physical-resources']);
+            this.router.navigate(['/dashboard/physical-resources']);
           }
         }, 700);
       }, err => {
@@ -209,7 +209,7 @@ export class PhysicalResourceFormComponent {
           if (this.saved.observers && this.saved.observers.length) {
             this.saved.emit();
           } else {
-            this.router.navigate(['/admin/physical-resources']);
+            this.router.navigate(['/dashboard/physical-resources']);
           }
         }, 700);
       }, err => {
@@ -226,7 +226,7 @@ export class PhysicalResourceFormComponent {
     if (this.saved.observers && this.saved.observers.length) {
       this.saved.emit();
     } else {
-      this.router.navigate(['/admin/physical-resources']);
+      this.router.navigate(['/dashboard/physical-resources']);
     }
   }
 
