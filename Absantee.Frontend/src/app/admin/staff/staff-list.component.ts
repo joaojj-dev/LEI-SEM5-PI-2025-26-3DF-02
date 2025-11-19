@@ -4,6 +4,7 @@ import { StaffService } from './staff.service';
 import { Staff } from './staff.model';
 import { FormsModule } from '@angular/forms';
 import { FeedbackService } from '../../services/feedback.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-staff-list',
@@ -121,7 +122,7 @@ export class StaffListComponent implements OnInit {
   }
 
   loadQualifications(): Promise<void> {
-    return fetch('http://localhost:5005/api/qualifications')
+    return fetch(`${environment.apiUrl}/qualifications`)
       .then(r => r.json())
       .then((data: any[]) => {
         this.qualifications = (data || []).map(d => ({ id: d.id ?? d.Id, code: ((d.code ?? d.Code) || '').toString(), name: ((d.name ?? d.Name) || '').toString() }));

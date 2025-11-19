@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
+import { environment } from '../../environments/environment';
 
 export interface User {
   userId: number;
@@ -29,7 +30,7 @@ export interface UpdateRoleDto {
   providedIn: 'root'
 })
 export class UserService {
-  private apiUrl = 'http://localhost:5005/api/user';
+  private apiUrl = `${environment.apiUrl}/user`;
 
   constructor(
     private http: HttpClient,

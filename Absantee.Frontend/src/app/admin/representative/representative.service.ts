@@ -3,10 +3,11 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { Representative } from './representative.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class RepresentativeService {
-  private base = 'http://localhost:5005/api/representative';
+  private base = `${environment.apiUrl}/representative`;
   constructor(private http: HttpClient) {}
 
   list(search?: string): Observable<Representative[]> {

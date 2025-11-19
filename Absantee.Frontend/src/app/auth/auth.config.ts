@@ -1,4 +1,5 @@
 ﻿import { AuthConfig } from 'angular-oauth2-oidc';
+import { environment } from '../../environments/environment';
 
 /**
  * OAuth2/OIDC Configuration for Keycloak Integration
@@ -6,7 +7,7 @@
  */
 export const authConfig: AuthConfig = {
   // Keycloak issuer URL (realm endpoint)
-  issuer: 'http://10.9.10.31:8080/realms/absantee',
+  issuer: `${environment.keycloakUrl}/realms/absantee`,
 
   // Client ID registered in Keycloak
   clientId: 'absantee-frontend',

@@ -5,6 +5,7 @@ import { DockService } from '../dock/dock.service';
 import { StorageArea } from './storage-area.model';
 import { FormsModule } from '@angular/forms';
 import { FeedbackService } from '../../services/feedback.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-storage-area-list',
@@ -308,7 +309,7 @@ export class StorageAreaListComponent implements OnInit {
       ComplementaryInfo: this.editingModel.complementaryInfo?.trim() || ''
     };
 
-    console.log('[applyUpdate] PUT', `http://localhost:5005/api/StorageArea/${id}`, dto);
+    console.log('[applyUpdate] PUT', `${environment.apiUrl}/StorageArea/${id}`, dto);
 
     this.svc.update(id, dto).subscribe(() => {
       console.log('[US 3.1.4 Storage Area List] Storage area updated successfully');

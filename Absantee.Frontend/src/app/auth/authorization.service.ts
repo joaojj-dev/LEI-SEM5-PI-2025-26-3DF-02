@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, BehaviorSubject, of, from } from 'rxjs';
 import { tap, catchError, switchMap } from 'rxjs/operators';
 import { AuthService } from './auth.service';
+import { environment } from '../../environments/environment';
 
 /**
  * User role and permissions interface
@@ -26,7 +27,7 @@ export interface UserRole {
   providedIn: 'root'
 })
 export class AuthorizationService {
-  private apiUrl = 'http://localhost:5005/api/user';
+  private apiUrl = `${environment.apiUrl}/user`;
 
   private userRoleSubject = new BehaviorSubject<UserRole | null>(null);
   public userRole$: Observable<UserRole | null> = this.userRoleSubject.asObservable();

@@ -148,7 +148,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 // ===============================
 // 🔹 CORS
 // ===============================
-var allowedOrigins = builder.Configuration["CORS:AllowedOrigins"] ?? "http://localhost:4200";
+var allowedOrigins = builder.Configuration["CORS:AllowedOrigins"] ?? "http://localhost:4200,http://10.9.10.31:4200";
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngularDevClient", policy =>

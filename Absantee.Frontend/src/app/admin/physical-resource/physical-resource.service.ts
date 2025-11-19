@@ -3,10 +3,11 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { PhysicalResource } from './physical-resource.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class PhysicalResourceService {
-  private base = 'http://localhost:5005/api/physicalresource';
+  private base = `${environment.apiUrl}/physicalresource`;
 
   constructor(private http: HttpClient) {}
 

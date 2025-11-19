@@ -5,6 +5,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { StaffService } from './staff.service';
 import { FeedbackService } from '../../services/feedback.service';
 import { ValidationService } from '../../services/validation.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-staff-form',
@@ -102,7 +103,7 @@ export class StaffFormComponent implements OnInit {
   qualifications: Array<{ id: number; code: string; name: string; }> = [];
 
   loadQualifications(): void {
-    fetch('http://localhost:5005/api/qualifications')
+    fetch(`${environment.apiUrl}/qualifications`)
       .then(r => r.json())
       .then((data: any[]) => {
         this.qualifications = (data || []).map(d => ({

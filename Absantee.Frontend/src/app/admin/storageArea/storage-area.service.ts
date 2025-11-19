@@ -3,10 +3,11 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { StorageArea } from './storage-area.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class StorageAreaService {
-  private base = 'http://localhost:5005/api/StorageArea';
+  private base = `${environment.apiUrl}/StorageArea`;
 
   constructor(private http: HttpClient) {}
 

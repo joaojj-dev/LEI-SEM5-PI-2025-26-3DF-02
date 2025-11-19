@@ -1,4 +1,6 @@
 export const environment = {
   production: false,
-  planningApiBaseUrl: 'http://localhost'
+  apiUrl: 'http://10.9.10.31:5005/api',
+  planningApiBaseUrl: 'http://10.9.10.31:5005',
+  keycloakUrl: 'http://10.9.10.31:8080'
 };

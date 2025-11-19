@@ -3,10 +3,11 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { Vessel } from './vessel.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class VesselService {
-  private base = 'http://localhost:5005/api/vessels';
+  private base = `${environment.apiUrl}/vessels`;
 
   constructor(private http: HttpClient) {}
 

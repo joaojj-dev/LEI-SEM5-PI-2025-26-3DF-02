@@ -3,11 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { Staff } from './staff.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class StaffService {
-  private base = 'http://localhost:5005/api/staff';
-  private qualBase = 'http://localhost:5005/api/qualifications';
+  private base = `${environment.apiUrl}/staff`;
+  private qualBase = `${environment.apiUrl}/qualifications`;
   constructor(private http: HttpClient) {}
 
   list(filters?: { id?: string; name?: string; status?: string; qualification?: string }): Observable<Staff[]> {
