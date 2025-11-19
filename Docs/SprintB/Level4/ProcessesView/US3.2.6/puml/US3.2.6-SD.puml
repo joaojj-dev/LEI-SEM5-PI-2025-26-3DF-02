@@ -1,0 +1,341 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - Level 4 - US3.2.6 - Complete First Access via Activation Link (Detailed)
+
+autonumber
+
+actor "System User" as User
+participant ":ActivationController" as Controller
+participant ":ActivationService" as Service
+participant ":ActivationTokenRepository" as TokenRepo
+participant ":UserRepository" as UserRepo
+participant ":UserMapper" as Mapper
+participant ":AbsanteeContext" as DbContext
+participant ":ActivationToken" as Token
+participant ":User" as UserEntity
+participant "IAM Provider" as IAM
+
+activate User
+
+User -> Controller : GET /api/activate?token="xyz123"
+
+activate Controller
+
+Controller -> Controller : ValidateToken(token)
+note right: Check if token param exists
+
+Controller -> Service : ValidateTokenAsync("xyz123")
+
+activate Service
+
+Service -> TokenRepo : GetByTokenAsync("xyz123")
+
+activate TokenRepo
+
+TokenRepo -> DbContext : ActivationTokens\n.AsNoTracking()\n.FirstOrDefaultAsync(\n  t => t.Token == "xyz123")
+
+activate DbContext
+
+DbContext -> DbContext : Execute SQL Query:\nSELECT * FROM ActivationTokens\nWHERE Token = 'xyz123'
+
+DbContext --> TokenRepo : ActivationTokenDataModel\n{Id=1, Token="xyz123", UserId=5,\n UserExternalId="user@example.com",\n ExpiresAt="2025-11-20T12:00:00",\n IsConsumed=false}
+
+deactivate DbContext
+
+TokenRepo -> TokenRepo : ToEntity(dataModel)
+note right: Convert DataModel to Domain Entity
+
+TokenRepo -> Token ** : new ActivationToken(\n  dataModel.Id,\n  dataModel.Token,\n  dataModel.UserId,\n  dataModel.UserExternalId,\n  dataModel.ExpiresAt,\n  dataModel.IsConsumed,\n  dataModel.ConsumedAt,\n  dataModel.CreatedAt)
+
+activate Token
+
+Token --> TokenRepo : ActivationToken instance
+
+TokenRepo --> Service : ActivationToken
+
+deactivate TokenRepo
+
+Service -> Token : IsValid()
+
+Token -> Token : check !IsConsumed &&\nExpiresAt > DateTime.UtcNow
+
+Token --> Service : true
+
+Service -> Service : CreateActivationTokenDTO(token)
+note right: Map to DTO
+
+Service --> Controller : ActivationTokenDTO\n{Token="xyz123", UserId=5,\n UserExternalId="user@example.com",\n IsValid=true, IsConsumed=false}
+
+deactivate Service
+
+Controller -> Controller : Check User.Identity?.IsAuthenticated
+
+alt User NOT Authenticated
+
+    Controller -> Controller : BuildAuthorizationUrl()
+    note right: Generate IAM OAuth URL with:\n- client_id\n- redirect_uri\n- response_type=code\n- scope=openid profile email\n- state=xyz123 (token)
+
+    Controller --> User : 200 OK\n{\n  "requiresAuthentication": true,\n  "authorizationUrl": "http://keycloak:8080/.../authorize?..."\n}
+
+    deactivate Controller
+
+    User -> IAM : GET /realms/absantee/protocol/openid-connect/authorize?\nclient_id=absantee-frontend&\nredirect_uri=http://localhost:4200/auth/callback&\nresponse_type=code&\nscope=openid profile email&\nstate=xyz123
+
+    activate IAM
+
+    IAM --> User : HTTP 302 Redirect to Login Page
+    deactivate IAM
+
+    User -> IAM : Displays Login Form
+
+    activate IAM
+    IAM --> User : HTML Login Form
+    deactivate IAM
+
+    User -> IAM : POST /realms/absantee/login-actions/authenticate\n{username="user@example.com", password="***"}
+
+    activate IAM
+
+    IAM -> IAM : AuthenticateUser()
+    IAM -> IAM : ValidateCredentials()
+    IAM -> IAM : CreateSession()
+    IAM -> IAM : GenerateAuthorizationCode()
+
+    IAM --> User : HTTP 302 Redirect\nLocation: http://localhost:4200/auth/callback?\n  code=AUTH_CODE_123&\n  state=xyz123
+
+    deactivate IAM
+
+    User -> Controller : POST /api/auth/complete-activation\n{\n  "code": "AUTH_CODE_123",\n  "token": "xyz123",\n  "redirectUri": "http://localhost:4200/auth/callback"\n}
+
+    activate Controller
+
+    Controller -> Controller : ValidateRequest(request)
+
+    Controller -> Controller : ExchangeCodeForTokens(code, redirectUri)
+    note right: OAuth2 Token Exchange
+
+    Controller -> IAM : POST /realms/absantee/protocol/openid-connect/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=authorization_code&\ncode=AUTH_CODE_123&\nredirect_uri=http://localhost:4200/auth/callback&\nclient_id=absantee-frontend&\nclient_secret=CLIENT_SECRET
+
+    activate IAM
+
+    IAM -> IAM : ValidateAuthorizationCode()
+    IAM -> IAM : ValidateClientCredentials()
+    IAM -> IAM : GenerateTokens()
+
+    IAM --> Controller : 200 OK\n{\n  "access_token": "eyJhbGc...",\n  "id_token": "eyJhbGc...",\n  "refresh_token": "...",\n  "expires_in": 300,\n  "token_type": "Bearer"\n}
+
+    deactivate IAM
+
+    Controller -> Controller : ExtractSubFromIdToken(id_token)
+    note right: Decode JWT id_token\nExtract "sub" claim
+
+    Controller -> Controller : DecodeJWT(id_token)
+    Controller -> Controller : ParsePayload()
+    Controller -> Controller : ExtractClaim("sub")
+
+    Controller -> Controller : authenticatedUserId = "user@example.com"
+
+    Controller -> Service : CompleteActivationAsync("xyz123", "user@example.com")
+
+    activate Service
+
+    Service -> TokenRepo : GetByTokenAsync("xyz123")
+
+    activate TokenRepo
+
+    TokenRepo -> DbContext : ActivationTokens\n.FirstOrDefaultAsync(t => t.Token == "xyz123")
+
+    activate DbContext
+    DbContext --> TokenRepo : ActivationTokenDataModel
+    deactivate DbContext
+
+    TokenRepo -> TokenRepo : ToEntity(dataModel)
+    TokenRepo --> Service : ActivationToken
+    deactivate TokenRepo
+
+    Service -> Token : IsValid()
+    Token --> Service : true
+
+    Service -> Service : VerifyIdentityMatch()
+    note right: Compare:\nauthenticatedUserId == token.UserExternalId
+
+    Service -> Service : if ("user@example.com" == "user@example.com")
+
+    alt Identity Matches
+
+        Service -> UserRepo : GetByIdAsync(token.UserId)
+
+        activate UserRepo
+
+        UserRepo -> DbContext : Users\n.Include(u => u.Role)\n.FirstOrDefaultAsync(u => u.Id == 5)
+
+        activate DbContext
+
+        DbContext -> DbContext : Execute SQL Query:\nSELECT * FROM Users\nWHERE Id = 5
+
+        DbContext --> UserRepo : UserDataModel\n{Id=5, ExternalId="user@example.com",\n Email="user@example.com",\n Name="John Doe", Role="Viewer",\n IsActive=false}
+
+        deactivate DbContext
+
+        UserRepo -> UserRepo : ToEntity(dataModel)
+
+        UserRepo -> UserEntity ** : new User(\n  dataModel.Id,\n  dataModel.ExternalId,\n  dataModel.Email,\n  dataModel.Name,\n  dataModel.Role,\n  dataModel.IsActive)
+
+        activate UserEntity
+
+        UserEntity --> UserRepo : User instance
+
+        UserRepo --> Service : User
+
+        deactivate UserRepo
+
+        Service -> UserEntity : Activate()
+        note right: Business logic:\nsets IsActive = true,\nUpdatedAt = DateTime.UtcNow
+
+        UserEntity -> UserEntity : this.IsActive = true
+        UserEntity -> UserEntity : this.UpdatedAt = DateTime.UtcNow
+
+        UserEntity --> Service : void
+
+        Service -> UserRepo : UpdateAsync(user)
+
+        activate UserRepo
+
+        UserRepo -> UserRepo : ToDataModel(user)
+
+        UserRepo -> DbContext : Users.Update(userDataModel)
+
+        activate DbContext
+        DbContext -> DbContext : ChangeTracker.Track(userDataModel)
+        DbContext -> DbContext : SetEntityState(Modified)
+        DbContext --> UserRepo : void
+        deactivate DbContext
+
+        UserRepo -> DbContext : SaveChangesAsync()
+
+        activate DbContext
+
+        DbContext -> DbContext : Execute SQL:\nUPDATE Users\nSET IsActive = 1,\n    UpdatedAt = '2025-11-19T10:30:00'\nWHERE Id = 5
+
+        DbContext --> UserRepo : 1 row affected
+
+        deactivate DbContext
+
+        UserRepo --> Service : User (updated)
+
+        deactivate UserRepo
+
+        Service -> Token : Consume()
+        note right: Mark token as consumed
+
+        Token -> Token : this.IsConsumed = true
+        Token -> Token : this.ConsumedAt = DateTime.UtcNow
+
+        Token --> Service : void
+
+        Service -> TokenRepo : UpdateAsync(activationToken)
+
+        activate TokenRepo
+
+        TokenRepo -> TokenRepo : ToDataModel(activationToken)
+
+        TokenRepo -> DbContext : ActivationTokens.Update(tokenDataModel)
+
+        activate DbContext
+        DbContext --> TokenRepo : void
+        deactivate DbContext
+
+        TokenRepo -> DbContext : SaveChangesAsync()
+
+        activate DbContext
+
+        DbContext -> DbContext : Execute SQL:\nUPDATE ActivationTokens\nSET IsConsumed = 1,\n    ConsumedAt = '2025-11-19T10:30:00'\nWHERE Id = 1
+
+        DbContext --> TokenRepo : 1 row affected
+
+        deactivate DbContext
+
+        TokenRepo --> Service : ActivationToken (updated)
+
+        deactivate TokenRepo
+
+        Service -> Mapper : ToRoleDTO(user)
+
+        activate Mapper
+
+        Mapper -> Mapper : CreateUserRoleDTO()
+
+        Mapper -> UserEntity : GetId()
+        UserEntity --> Mapper : 5
+
+        Mapper -> UserEntity : GetExternalId()
+        UserEntity --> Mapper : "user@example.com"
+
+        Mapper -> UserEntity : GetEmail()
+        UserEntity --> Mapper : "user@example.com"
+
+        Mapper -> UserEntity : GetName()
+        UserEntity --> Mapper : "John Doe"
+
+        Mapper -> UserEntity : GetRole()
+        UserEntity --> Mapper : "Viewer"
+
+        Mapper -> UserEntity : GetIsActive()
+        UserEntity --> Mapper : true
+
+        Mapper -> Mapper : MapPermissions(role)
+        note right: Map role to permissions\n(e.g., "Viewer" -> ["read:resources"])
+
+        Mapper --> Service : UserRoleDTO\n{UserId=5, ExternalId="user@example.com",\n Email="user@example.com", Name="John Doe",\n Role="Viewer", IsActive=true,\n Permissions=["read:resources"]}
+
+        deactivate Mapper
+
+        Service -> Service : CreateActivationResultDTO()
+        note right: Create success result
+
+        Service --> Controller : ActivationResultDTO\n{\n  Success=true,\n  Message="Account activated successfully",\n  User=UserRoleDTO {...}\n}
+
+        deactivate Service
+
+        Controller --> User : 200 OK\n{\n  "success": true,\n  "message": "Account activated successfully",\n  "user": {...},\n  "accessToken": "eyJhbGc...",\n  "idToken": "eyJhbGc...",\n  "refreshToken": "..."\n}
+
+        deactivate Controller
+
+        deactivate Token
+        deactivate UserEntity
+
+    else Identity Mismatch
+
+        Service -> Service : CreateActivationResultDTO()
+        note right: Create error result
+
+        Service --> Controller : ActivationResultDTO\n{\n  Success=false,\n  Message="Authentication mismatch",\n  ErrorCode="UNAUTHORIZED_USER"\n}
+
+        deactivate Service
+
+        Controller --> User : 400 BadRequest\n{\n  "error": "UNAUTHORIZED_USER",\n  "message": "You are not authorized to use this link"\n}
+
+        deactivate Controller
+
+    end
+
+else User IS Authenticated
+
+    note right of Controller
+      If user is already authenticated,
+      extract sub from current session
+      and proceed with CompleteActivationAsync
+      (same flow as above)
+    end note
+
+    Controller --> User : 200 OK or 400 BadRequest
+
+end
+
+deactivate User
+
+@enduml
+
