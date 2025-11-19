@@ -122,7 +122,7 @@ jobs:
 
       - name: Health check - backend
         run: |
-          docker exec absantee-backend curl -f http://localhost/health || exit 1
+          docker exec absantee-backend curl -f http://localhost/swagger/index.html || exit 1
 
       - name: Collect Docker logs
         run: |
