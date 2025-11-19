@@ -1,30 +1,6 @@
 ﻿version: '3.8'
 
-# Docker Compose para ambiente de produção (exemplo)
-# Antes de usar, cria um ficheiro `.env` no mesmo diretório com as variáveis sensíveis.
-
 services:
-  traefik:
-    image: traefik:v2.11
-    container_name: absantee-traefik
-    restart: unless-stopped
-    command:
-      - "--api.insecure=false"
-      - "--providers.docker=true"
-      - "--entryPoints.web.address=:80"
-      - "--entryPoints.websecure.address=:443"
-      - "--certificatesresolvers.le.acme.tlschallenge=true"
-      - "--certificatesresolvers.le.acme.email=${LETSENCRYPT_EMAIL}"
-      - "--certificatesresolvers.le.acme.storage=/letsencrypt/acme.json"
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - traefik-letsencrypt:/letsencrypt
-    networks:
-      - absantee-network
-
   postgres:
     image: postgres:16
     container_name: absantee-postgres
@@ -35,6 +11,8 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     restart: unless-stopped
+    ports:
+      - "5432:5432"
     networks:
       - absantee-network
     healthcheck:
@@ -45,36 +23,33 @@ services:
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.0.0
-    container_name: absantee-keycloak
+    container_name: absentee-keycloak
     command: start-dev --import-realm
     environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
       KC_DB: dev-file
       KC_HEALTH_ENABLED: "true"
       KC_METRICS_ENABLED: "true"
       KC_HOSTNAME_URL: ${KEYCLOAK_URL}
-      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
     volumes:
       - keycloak-data:/opt/keycloak/data
       - ./keycloak-config/absantee-realm.json:/opt/keycloak/data/import/absantee-realm.json:ro
     restart: unless-stopped
     networks:
       - absantee-network
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.keycloak.rule=Host(`${KEYCLOAK_HOST}`)"
-      - "traefik.http.routers.keycloak.entrypoints=websecure"
-      - "traefik.http.routers.keycloak.tls.certresolver=le"
+    ports:
+      - "8080:8080"
 
   backend:
-    image: ${DOCKERHUB_USER:-yourhubuser}/absantee-backend:${BACKEND_TAG:-latest}
+    image: ${DOCKERHUB_USER}/absantee-backend:${BACKEND_TAG}
     container_name: absantee-backend
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:80
       ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};Database=${POSTGRES_DB}"
       Keycloak__Authority: ${KEYCLOAK_URL}/realms/absantee
-      Keycloak__RequireHttpsMetadata: "true"
+      Keycloak__RequireHttpsMetadata: "false"
     depends_on:
       postgres:
         condition: service_healthy
@@ -83,17 +58,15 @@ services:
     restart: unless-stopped
     networks:
       - absantee-network
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.backend.rule=Host(`${BACKEND_HOST}`)"
-      - "traefik.http.routers.backend.entrypoints=websecure"
-      - "traefik.http.routers.backend.tls.certresolver=le"
+    ports:
+      - "5005:80"
 
   planning-api:
-    image: ${DOCKERHUB_USER:-yourhubuser}/absantee-planning-api:${PLANNING_TAG:-latest}
+    image: ${DOCKERHUB_USER}/absentee-planning-api:${PLANNING_TAG}
     container_name: absantee-planning-api
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:80
       ExternalApis__StaffApi: http://backend:80/api/staff/
       ExternalApis__ResourceApi: http://backend:80/api/physicalresource/
     depends_on:
@@ -101,28 +74,21 @@ services:
     restart: unless-stopped
     networks:
       - absantee-network
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.planning.rule=Host(`${PLANNING_HOST}`)"
-      - "traefik.http.routers.planning.entrypoints=websecure"
-      - "traefik.http.routers.planning.tls.certresolver=le"
+    ports:
+      - "5003:80"
 
   frontend:
-    image: ${DOCKERHUB_USER:-yourhubuser}/absantee-frontend:${FRONTEND_TAG:-latest}
+    image: ${DOCKERHUB_USER}/absentee-frontend:${FRONTEND_TAG}
     container_name: absantee-frontend
     restart: unless-stopped
     networks:
       - absantee-network
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.frontend.rule=Host(`${FRONTEND_HOST}`)"
-      - "traefik.http.routers.frontend.entrypoints=websecure"
-      - "traefik.http.routers.frontend.tls.certresolver=le"
+    ports:
+      - "4200:80"
 
 volumes:
   postgres-data:
   keycloak-data:
-  traefik-letsencrypt:
 
 networks:
   absantee-network:
