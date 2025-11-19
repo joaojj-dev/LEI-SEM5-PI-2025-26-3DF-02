@@ -5,7 +5,7 @@ import { AuthService } from './auth/auth.service';
 import { AuthorizationService } from './auth/authorization.service';
 import { UserService } from './services/user.service';
 import { MenuService } from './services/menu.service';
-import { LoadingComponent } from './components/loading.component';
+import {LoadingComponent} from './components/loading.component';
 
 /**
  * US 3.1.3: Main App Component
@@ -21,7 +21,7 @@ import { LoadingComponent } from './components/loading.component';
 })
 export class AppComponent implements OnInit {
   menuButtons: string[] = [];
-  currentYear = new Date().getFullYear();
+  currentYear: number = new Date().getFullYear();
 
   constructor(
     private router: Router,
@@ -114,7 +114,7 @@ export class AppComponent implements OnInit {
 
   //canvasSize: {width: number, height: number} = {width: 800, height: 600};
   /*objects: ThreeObject[] = [
-    //new Earth(new THREE.Vector3(0, 0, 0)),
+    //new Camera(new THREE.Vector3(0, 0, 0)),
     new AmbientLight()
   ];*/
 }

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { ThreeObject } from '../three-environment/threeObject';
 import {ElementRef} from '@angular/core';
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export class AmbientLight implements ThreeObject {
   onFocus: () => void;
@@ -9,39 +10,34 @@ export class AmbientLight implements ThreeObject {
   cameraUpdater : ((camera: THREE.Camera) => void);
   onCameraChanged?: (camera: THREE.Camera) => void;
 
-  // Lights
   ambientLight: THREE.AmbientLight;
   hemiLight: THREE.HemisphereLight;
   directionalLight: THREE.DirectionalLight;
 
-  // Shadow / performance tuning
-  private shadowMapSize = 1024; // default, will be adjusted in sizeUpdate
-  private directionalDistance = 10; // distance of directional light from scene center
+  static loader: GLTFLoader = new GLTFLoader();
+
+  private shadowMapSize = 1024;
+  private directionalDistance = 10;
 
   start(scene : THREE.Scene, canvas: ElementRef<HTMLCanvasElement>): void {
     this.scene = scene;
 
-    // Ambient light: low intensity to ensure base visibility without flattening
     this.ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
     this.scene.add(this.ambientLight);
 
-    // Hemisphere light: subtle sky/ground fill to enhance contours
     this.hemiLight = new THREE.HemisphereLight(0xffffee, 0x444455, 0.15);
-    this.hemiLight.position.set(0, 50, 0);
+    this.hemiLight.position.set(50, 50, 50);
     this.scene.add(this.hemiLight);
 
-    // Directional light: main light for highlights/shadows
     this.directionalLight = new THREE.DirectionalLight(0xffffff, 0.9);
     this.directionalLight.position.set(this.directionalDistance, this.directionalDistance, this.directionalDistance);
     this.directionalLight.castShadow = true;
 
-    // Shadow quality / softness settings
     this.directionalLight.shadow.mapSize.width = this.shadowMapSize;
     this.directionalLight.shadow.mapSize.height = this.shadowMapSize;
-    this.directionalLight.shadow.bias = -0.0005; // helps with peter-panning
-    (this.directionalLight.shadow as THREE.LightShadow).radius = 2; // soft shadow radius when supported
+    this.directionalLight.shadow.bias = -0.0005;
+    (this.directionalLight.shadow as THREE.LightShadow).radius = 2;
 
-    // Configure orthographic shadow camera volume for directional light
     const ortSize = 10;
     const shadowCamera = this.directionalLight.shadow.camera as THREE.OrthographicCamera;
     shadowCamera.left = -ortSize;
@@ -80,6 +76,16 @@ export class AmbientLight implements ThreeObject {
       sc.updateProjectionMatrix();
       (this.directionalLight.shadow as THREE.LightShadow).needsUpdate = true;
     };
+
+    AmbientLight.loader.load('/sun/scene.gltf', this.onLoad.bind(this));
+
+  }
+
+  onLoad(gltf: any): void {
+    const sunModel = gltf.scene;
+    sunModel.scale.set(2, 2, 2);
+    sunModel.position.set(50, 50, 50);
+    this.directionalLight.add(sunModel);
   }
 
   update(delta: number): void {

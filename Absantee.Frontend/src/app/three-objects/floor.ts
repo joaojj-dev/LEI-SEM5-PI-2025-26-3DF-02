@@ -3,47 +3,34 @@ import * as THREE from 'three';
 export class Floor {
   scene: THREE.Scene | null = null;
   mesh: THREE.Mesh | null = null;
+  material: THREE.MeshPhysicalMaterial | null = null;
+  textureLoader: THREE.TextureLoader;
+  dispMap: THREE.Texture;
 
   constructor(private width: number, private depth: number) {}
 
   start(scene: THREE.Scene): void {
     this.scene = scene;
 
-    const geometry = new THREE.PlaneGeometry(this.width, this.depth, 20, 20);
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
-    const ctx = canvas.getContext('2d')!;
+    const geometry = new THREE.PlaneGeometry(this.width, this.depth, 200, 200);
+    this.textureLoader = new THREE.TextureLoader();
 
-    ctx.fillStyle = '#d0d0d0';
-    ctx.fillRect(0, 0, 512, 512);
+    this.dispMap = this.textureLoader.load('oceanDisplacement.png');
+    this.dispMap.wrapT = THREE.RepeatWrapping;
+    this.dispMap.wrapS = THREE.RepeatWrapping;
+    this.dispMap.magFilter = THREE.LinearFilter;
+    this.dispMap.minFilter = THREE.LinearFilter;
 
-    ctx.strokeStyle = '#a0a0a0';
-    ctx.lineWidth = 2;
-    for (let i = 0; i < 512; i += 64) {
-      ctx.beginPath();
-      ctx.moveTo(i, 0);
-      ctx.lineTo(i, 512);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(0, i);
-      ctx.lineTo(512, i);
-      ctx.stroke();
-    }
-
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.wrapS = THREE.RepeatWrapping;
-    texture.wrapT = THREE.RepeatWrapping;
-    texture.repeat.set(8, 8);
-
-    const material = new THREE.MeshStandardMaterial({
-      map: texture,
-      roughness: 0.9,
+    this.material = new THREE.MeshPhysicalMaterial({
+      color: 0x0000ff,
+      displacementMap: this.dispMap,
+      displacementScale: 10,
+      normalMap: this.dispMap,
+      roughness: 0,
       metalness: 0.1
     });
 
-    this.mesh = new THREE.Mesh(geometry, material);
+    this.mesh = new THREE.Mesh(geometry, this.material);
     this.mesh.rotation.x = -Math.PI / 2;
     this.mesh.position.y = -0.1;
     this.mesh.receiveShadow = true;
@@ -51,7 +38,9 @@ export class Floor {
     scene.add(this.mesh);
   }
 
-  update(): void {}
+  update(delta: number): void {
+    this.dispMap.offset.x += 0.01 * delta;
+  }
   keyboardEvent(): void {}
   mouseEvent(): void {}
   mouseDown(): void {}

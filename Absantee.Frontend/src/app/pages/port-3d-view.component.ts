@@ -3,24 +3,46 @@ import { CommonModule } from '@angular/common';
 import { ThreeEnvironment } from '../three-environment/three-environment';
 import { Dock } from '../three-objects/dock';
 import { storageArea } from '../three-objects/storageArea';
-import { Vessel } from '../three-objects/vessel';
-import { Crane } from '../three-objects/crane';
 import { AmbientLight } from '../three-objects/ambientLight';
 import { PortLayoutService } from '../services/port-layout.service';
-import { TextureConfigService } from '../services/texture-config.service';
 import { Floor } from '../three-objects/floor';
+import { Sky } from '../three-objects/Sky';
 import * as THREE from 'three';
+import {Camera} from '../three-objects/Camera';
+import {TextureConfigService} from '../services/texture-config.service';
+import {Vessel} from '../three-objects/vessel';
+import {Crane} from '../three-objects/crane';
 
 @Component({
   selector: 'app-port-3d-view',
   standalone: true,
   imports: [CommonModule, ThreeEnvironment],
-  templateUrl: './port-3d-view.component.html',
-  styleUrls: ['./port-3d-view.component.css']
+  template: `
+    <div style="padding: 20px;">
+      <h2>Port 3D Visualization</h2>
+
+      <div *ngIf="loading" style="padding: 20px; text-align: center;">
+        Loading port layout...
+      </div>
+
+      <div *ngIf="error" style="padding: 20px; background: #fee; border: 1px solid #c00; border-radius: 4px;">
+        <h3>Error loading port layout</h3>
+        <p>{{ error }}</p>
+        <button (click)="retryLoad()" style="padding: 8px 16px; cursor: pointer;">Retry</button>
+      </div>
+
+      <div *ngIf="!loading && !error">
+        <div style="margin-bottom: 10px;">
+          <strong>Loaded:</strong> {{ docks.length }} docks, {{ areas.length }} storage areas
+        </div>
+        <app-three-environment [size]="canvasSize" [objects]="objects"></app-three-environment>
+      </div>
+    </div>
+  `
 })
 export class Port3DViewComponent implements OnInit {
   canvasSize = { width: 0, height: 0 };
-  objects: any[] = [];
+  objects: any[] = [new Camera(), new Sky()];
   loading = true;
   error: string | null = null;
 
@@ -29,10 +51,8 @@ export class Port3DViewComponent implements OnInit {
   vessels: any[] = [];
   cranes: any[] = [];
 
-  constructor(
-    private portLayoutService: PortLayoutService,
-    private textureService: TextureConfigService
-  ) {}
+  constructor(private portLayoutService: PortLayoutService,
+              private textureService: TextureConfigService) {}
 
   ngOnInit(): void {
     this.updateCanvasSize();
@@ -90,19 +110,17 @@ export class Port3DViewComponent implements OnInit {
   private buildPortScene(docks: any[], areas: any[]): void {
     console.log('[Port3DView] Building 3D scene with enhanced materials and textures...');
 
-    this.objects = [];
-
     // Add lighting
     this.objects.push(new AmbientLight());
 
     const layout = this.calculateLayout(docks, areas);
 
     // Add floor
-    this.objects.push(new Floor(150, 150));
+    this.objects.push(new Floor(2000, 2000));
 
     // Create docks with texture service
     docks.forEach((dock, i) => {
-      const dockObj = new Dock(dock, i, this.textureService);
+      const dockObj = new Dock(dock, i);
       dockObj.position = layout.dockPositions[i];
 
       if (layout.dockPositions[i].rotation !== undefined) {
@@ -114,7 +132,7 @@ export class Port3DViewComponent implements OnInit {
 
     // Create storage areas with texture service
     areas.forEach((area, i) => {
-      const areaObj = new storageArea(area, i, this.textureService);
+      const areaObj = new storageArea(area, i);
       areaObj.position = layout.areaPositions[i];
       this.objects.push(areaObj);
     });
@@ -138,8 +156,6 @@ export class Port3DViewComponent implements OnInit {
       crane.rotation = craneData.rotation;
       this.objects.push(crane);
     });
-
-    this.addCamera();
 
     console.log('[Port3DView] Scene built successfully with distinct textures per object type');
     console.log('[Port3DView] Materials include: color maps, roughness maps, and bump maps');
@@ -237,57 +253,5 @@ export class Port3DViewComponent implements OnInit {
     });
 
     return { dockPositions, areaPositions };
-  }
-
-  private addCamera(): void {
-    const camera = {
-      camera: null as THREE.OrthographicCamera | null,
-
-      start: (scene: THREE.Scene) => {
-        const aspect = this.canvasSize.width / this.canvasSize.height;
-        const frustumSize = 80;
-
-        camera.camera = new THREE.OrthographicCamera(
-          (-frustumSize * aspect) / 2,
-          (frustumSize * aspect) / 2,
-          frustumSize / 2,
-          -frustumSize / 2,
-          0.1,
-          1000
-        );
-
-        camera.camera.position.set(70, 70, 70);
-        camera.camera.lookAt(0, 0, 0);
-
-        if (camera.cameraUpdater) {
-          camera.cameraUpdater(camera.camera);
-        }
-      },
-
-      cameraUpdater: null as ((camera: THREE.Camera) => void) | null,
-      scene: null as THREE.Scene | null,
-      update: () => {},
-      keyboardEvent: () => {},
-      mouseEvent: () => {},
-      mouseDown: () => {},
-      mouseUp: () => {},
-      onFocus: () => {},
-      onBlur: () => {},
-
-      sizeUpdate: (newSize: { width: number; height: number }) => {
-        if (!camera.camera) return;
-
-        const aspect = newSize.width / newSize.height;
-        const frustumSize = 80;
-
-        camera.camera.left = (-frustumSize * aspect) / 2;
-        camera.camera.right = (frustumSize * aspect) / 2;
-        camera.camera.top = frustumSize / 2;
-        camera.camera.bottom = -frustumSize / 2;
-        camera.camera.updateProjectionMatrix();
-      }
-    };
-
-    this.objects.push(camera as any);
   }
 }
