@@ -52,7 +52,7 @@ services:
       Keycloak__RequireHttpsMetadata: "false"
     depends_on:
       postgres:
-        condition: service_healthy
+        condition: service_started
       keycloak:
         condition: service_started
     restart: unless-stopped
