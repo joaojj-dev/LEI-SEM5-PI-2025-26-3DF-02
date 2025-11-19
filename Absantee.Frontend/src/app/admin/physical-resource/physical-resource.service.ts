@@ -63,14 +63,14 @@ export class PhysicalResourceService {
   }
 
   getQualifications() {
-    const qualBase = 'http://localhost:5005/api/qualifications';
+    const qualBase = `${environment.apiUrl}/qualifications`;
     return this.http.get<any[]>(qualBase).pipe(map((data: any[]) => (data || []).map(d => ({ id: Number(d.id ?? d.Id), code: ((d.code ?? d.Code) || '').toString(), name: ((d.name ?? d.Name) || '').toString() }))));
   }
 
   // check if resource code exists — returns Observable<boolean>
   checkCodeExists(code: string) {
     if (!code) return of(false);
-    const url = `http://localhost:5005/api/physicalresource/code/${encodeURIComponent(String(code))}`;
+    const url = `${environment.apiUrl}/physicalresource/code/${encodeURIComponent(String(code))}`;
     return this.http.get(url, { observe: 'response' as const }).pipe(
       map(resp => resp.status === 200),
       catchError(err => {

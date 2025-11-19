@@ -5,6 +5,7 @@ import { PhysicalResource } from './physical-resource.model';
 import { FormsModule } from '@angular/forms';
 import { FeedbackService } from '../../services/feedback.service';
 import { PhysicalResourceFormComponent } from './physical-resource-form.component';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-physical-resource-list',
@@ -96,7 +97,7 @@ export class PhysicalResourceListComponent implements OnInit {
 
   private loadQualifications(): void {
     // Reuse simple fetch style as used in Staff components
-    fetch('http://localhost:5005/api/qualifications')
+    fetch(`${environment.apiUrl}/qualifications`)
       .then(r => r.json())
       .then((data: any[]) => {
         this.qualifications = (data || []).map(d => ({
@@ -109,7 +110,7 @@ export class PhysicalResourceListComponent implements OnInit {
   }
 
   private loadResourceKinds(): void {
-    fetch('http://localhost:5005/api/physicalresource/kinds')
+    fetch(`${environment.apiUrl}/physicalresource/kinds`)
       .then(r => r.json())
       .then((data: string[]) => {
         this.availableKinds = data || [];
@@ -212,7 +213,7 @@ export class PhysicalResourceListComponent implements OnInit {
       return;
     }
     this.codeCheckInFlight = true;
-    fetch(`http://localhost:5005/api/physicalresource/code/${encodeURIComponent(code)}`)
+    fetch(`${environment.apiUrl}/physicalresource/code/${encodeURIComponent(code)}`)
       .then(r => {
         this.codeCheckInFlight = false;
         if (r.status === 200) {

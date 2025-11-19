@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import * as THREE from 'three';
+import { environment } from '../../environments/environment';
 
 export interface TextureMapConfig {
   colorMap?: string;
@@ -33,7 +34,7 @@ export interface ObjectMaterialConfig {
 
 @Injectable({ providedIn: 'root' })
 export class TextureConfigService {
-  private apiUrl = 'http://localhost:5005/api';
+  private apiUrl = environment.apiUrl;
   private textureLoader = new THREE.TextureLoader();
 
   // Cache for loaded textures to improve performance
