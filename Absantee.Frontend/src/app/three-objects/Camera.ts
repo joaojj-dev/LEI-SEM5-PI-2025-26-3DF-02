@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { ThreeObject } from '../three-environment/threeObject';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import {ElementRef} from '@angular/core';
-import {Ports} from './ports';
 
 export class Camera implements ThreeObject {
   scene: THREE.Scene;
@@ -13,8 +12,6 @@ export class Camera implements ThreeObject {
   center : THREE.Vector3 = new THREE.Vector3(0,0,0);
 
   camera: THREE.PerspectiveCamera;
-
-  coords: THREE.Vector3;
 
   controls: { forward: boolean; backward: boolean; left: boolean; right: boolean; flyUp: boolean; flyDown: boolean, orbit: boolean} = {
     forward: false,
@@ -166,16 +163,21 @@ export class Camera implements ThreeObject {
     if (this.mouseState.pitch >= Math.PI / 2 - 0.01) {
       this.mouseState.pitch = Math.PI / 2 - 0.01;
     }
-    if (this.mouseState.pitch <= -1 * Math.PI / 2 - 0.01) {
-      this.mouseState.pitch = -1 * Math.PI / 2 - 0.01;
+
+    if (this.controls.orbit && this.mouseState.pitch >= -0.05) {
+      this.mouseState.pitch = -0.05;
+    }
+
+    if (this.mouseState.pitch <= -1 * Math.PI / 2 + 0.01) {
+      this.mouseState.pitch = -1 * Math.PI / 2 + 0.01;
     }
 
     if (this.controls.orbit) {
       let pos = this.center.clone();
 
-      pos.x += 10.0 * Math.cos(this.mouseState.yaw) * Math.cos(this.mouseState.pitch);
-      pos.y += 10.0 * -1.0 * Math.sin(this.mouseState.pitch);
-      pos.z += 10.0 * Math.sin(this.mouseState.yaw) * Math.cos(this.mouseState.pitch);
+      pos.x += 150.0 * Math.cos(this.mouseState.yaw) * Math.cos(this.mouseState.pitch);
+      pos.y += 150.0 * -1.0 * Math.sin(this.mouseState.pitch);
+      pos.z += 150.0 * Math.sin(this.mouseState.yaw) * Math.cos(this.mouseState.pitch);
 
       this.camera.position.set(pos.x, pos.y, pos.z);
 
