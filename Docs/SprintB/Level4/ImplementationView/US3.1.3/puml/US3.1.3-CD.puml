@@ -17,6 +17,41 @@ package "Angular Frontend (Implementation)" {
     +updateMenu(): void
     +handleMenuClick(button: string): void
   }
+  note bottom of AppComponent
+    SPA starts with authenticated session;
+    loadUserRoleAndMenu fetches permissions
+    so MenuService/guards enforce authorization.
+  end note
+
+  class AccessDeniedComponent <<component>> {
+    -attemptedUrl?: string
+    -requiredRoles?: string
+    -userRole?: string
+    -reason?: string
+    +ngOnInit(): void
+    +goHome(): void
+  }
+
+  class UserManagementComponent <<component>> {
+    -users: User[]
+    -filteredUsers: User[]
+    -search: string
+    -loading: boolean
+    -errorMessage: string
+    -successMessage: string
+    -editingUser: User | null
+    -editRole: UpdateRoleDto
+    -availableRoles: string[]
+    +ngOnInit(): void
+    +loadUsers(): void
+    +applyFilter(): void
+    +startEditRole(user: User): void
+    +cancelEditRole(): void
+    +updateRole(): void
+    +toggleUserStatus(user: User): void
+    +closeSuccess(): void
+    +closeError(): void
+  }
 
   class MenuBar <<component>> {
     -menuItems: MenuItem[]
@@ -97,10 +132,8 @@ package "Angular Frontend (Implementation)" {
 
   class RoleGuardFactory <<guard-factory>> {
     +roleGuard(allowedRoles: string[]): CanActivateFn
-    ' Implementation: returns a CanActivateFn that injects AuthorizationService and Router
   }
 
-  ' DTO / Model details used at implementation level
   class UserRole {
     +userId: number
     +externalId: string
@@ -119,18 +152,6 @@ package "Angular Frontend (Implementation)" {
     +requiredRole?: string
     +children?: MenuItem[]
   }
-
-  class CreateUserDto {
-    +externalId: string
-    +email: string
-    +name: string
-    +role: string
-    +isActive: boolean
-  }
-  class UpdateRoleDto {
-    +role: string
-  }
-
 }
 
 package "External IAM (Integration)" {
@@ -171,6 +192,7 @@ package "Backend API (ASP.NET Core) (Integration)" {
 AppComponent --> AuthService : checks isAuthenticated() / subscribes isAuthenticated$
 AppComponent --> UserService : calls getCurrentUserRole()
 AppComponent --> AuthorizationService : setUserRole(role)
+AppComponent --> AuthorizationService : observes userRole$
 AppComponent --> MenuService : buildMenu(permissions, role)
 AppComponent --> Router : navigate(...) (on menu clicks)
 
@@ -190,10 +212,14 @@ AuthService --> OAuthService : uses to init login, refresh, tokens
 
 AuthGuard --> AuthService : isAuthenticated() : boolean
 RoleGuardFactory --> AuthorizationService : getUserRole() : UserRole | null
-RoleGuardFactory --> Router : navigate('/access-denied', { queryParams })
 
 UserService --> UserRoleDTO : maps JSON response -> User model
 UserRole .. UserRoleDTO : "mirrors shape / mapped via HTTP"
+AccessDeniedComponent --> AuthorizationService : getUserRole()
+AccessDeniedComponent --> Router : goHome()
+UserManagementComponent --> UserService : loadUsers()/updateRole()
+Router --> AccessDeniedComponent : route target
+Router --> UserManagementComponent : admin route
 
 ' HTTP details for integration
 note left of UserService
