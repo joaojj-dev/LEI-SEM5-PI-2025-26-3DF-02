@@ -51,6 +51,12 @@ export class AuthService {
       if (event.type === 'token_received') {
         // token received - store id_token explicitly in localStorage
         const idToken = this.oauthService.getIdToken();
+        const accessToken = this.oauthService.getAccessToken();
+
+        console.log('[Auth] Token received!');
+        console.log('[Auth] Access token present:', !!accessToken);
+        console.log('[Auth] ID token present:', !!idToken);
+
         if (idToken) {
           try {
             localStorage.setItem('id_token', idToken);
@@ -59,7 +65,28 @@ export class AuthService {
             console.warn('[Auth] Failed to store id_token:', e);
           }
         }
+
+        // Store access token explicitly as well
+        if (accessToken) {
+          try {
+            localStorage.setItem('access_token', accessToken);
+            console.debug('[Auth] Stored access_token in localStorage');
+          } catch (e) {
+            console.warn('[Auth] Failed to store access_token:', e);
+          }
+        }
+
         this.isAuthenticatedSubject.next(true);
+
+        // After successful login, navigate to dashboard if we're on the home page
+        // This ensures users don't stay on the login screen after authentication
+        setTimeout(() => {
+          if (window.location.pathname === '/' || window.location.pathname === '') {
+            console.log('[Auth] Login successful, redirecting to dashboard...');
+            this.router.navigate(['/dashboard']);
+          }
+        }, 100);
+
       } else if (event.type === 'token_expires') {
         console.warn('[Auth] Token about to expire, attempting refresh...');
       } else if (event.type === 'token_error') {
