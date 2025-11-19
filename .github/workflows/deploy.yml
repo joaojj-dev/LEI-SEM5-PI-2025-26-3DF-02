@@ -72,7 +72,7 @@ jobs:
           context: .
           file: WebApi/Dockerfile
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/absantee-backend:${{ steps.set-tag.outputs.image_tag }}
+          tags: ghcr.io/${{ github.repository_owner }}/absantee-backend:latest
 
       - name: Build & Push Planning API
         uses: docker/build-push-action@v6
@@ -80,7 +80,7 @@ jobs:
           context: .
           file: Planning.WebApi/Dockerfile
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/absantee-planning-api:${{ steps.set-tag.outputs.image_tag }}
+          tags: ghcr.io/${{ github.repository_owner }}/absantee-planning-api:latest
 
       - name: Build & Push Frontend
         uses: docker/build-push-action@v6
@@ -88,7 +88,7 @@ jobs:
           context: Absantee.Frontend
           file: Absantee.Frontend/Dockerfile
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/absantee-frontend:${{ steps.set-tag.outputs.image_tag }}
+          tags: ghcr.io/${{ github.repository_owner }}/absantee-frontend:latest
 
   deploy:
     runs-on: [ self-hosted, linux ]
