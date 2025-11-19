@@ -12,7 +12,7 @@
     </button>
 
     <div class="menu-items-wrap" *ngIf="isAuthenticated" [class.open]="showMobileMenu">
-      <div *ngFor="let item of menuItems" class="menu-item-wrapper" [title]="item.label">
+      <div *ngFor="let item of menuItems" class="menu-item-wrapper" [title]="item.label" [class.open]="openMenuLabel === item.label">
         <button class="menu-item" type="button" (click)="$event.stopPropagation(); item.children ? toggleMenu(item, $event) : navigateTo(item)">
           <span class="menu-label">{{ item.label }}</span>
           <span *ngIf="item.children" class="chev">▾</span>

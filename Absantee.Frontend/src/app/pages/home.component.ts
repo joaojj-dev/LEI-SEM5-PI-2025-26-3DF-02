@@ -18,6 +18,18 @@ export class HomeComponent implements OnInit {
   subClaim = '';
   loading = false;
 
+  dashboardOptions = [
+    { label: 'User Management', route: '/dashboard/users' },
+    { label: 'Vessel Types', route: '/dashboard/vessel-types' },
+    { label: 'Vessels', route: '/dashboard/vessels' },
+    { label: 'Representatives', route: '/dashboard/representatives' },
+    { label: 'Staff', route: '/dashboard/staff' },
+    { label: 'Physical Resources', route: '/dashboard/physical-resources' },
+    { label: 'Storage Areas', route: '/dashboard/storage-areas' },
+    { label: 'Planning Scheduling', route: '/planning' },
+    { label: 'Port 3D View', route: '/port-3d-view' }
+  ];
+
   constructor(
     private authService: AuthService,
     private authzService: AuthorizationService,
@@ -50,5 +62,35 @@ export class HomeComponent implements OnInit {
   logout(): void {
     this.authzService.clearUserRole();
     this.authService.logout();
+  }
+
+  navigateTo(route: string): void {
+    this.router.navigate([route]);
+  }
+
+  onHeaderKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.scrollToTop();
+    }
+  }
+
+  scrollToTop(): void {
+    console.log('scrollToTop called');
+    // Try multiple approaches for maximum compatibility
+    try {
+      // First attempt: smooth scroll
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Also scroll the document element
+      document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
+      // And the body
+      document.body.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) {
+      console.error('Smooth scroll failed, using fallback', e);
+      // Fallback to instant scroll
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
   }
 }

@@ -27,9 +27,8 @@
       <div class="user-summary">
         <div class="avatar">{{ (userRole.name || userRole.email)?.charAt(0) }}</div>
         <div>
-          <p class="eyebrow">Active session</p>
+          <p class="eyebrow">Profile</p>
           <h2>{{ userRole.name || userRole.email }}</h2>
-          <p class="muted">{{ userRole.role }} · {{ userRole.email }}</p>
         </div>
         <span class="status-pill" [class.active]="userRole.isActive" [class.inactive]="!userRole.isActive">
           {{ userRole.isActive ? 'Active' : 'Inactive' }}
@@ -51,11 +50,15 @@
         </div>
       </div>
 
-      <div class="permission-wrap" *ngIf="userRole.permissions.length > 0">
-        <p class="label">Permissions</p>
-        <ul>
-          <li *ngFor="let permission of userRole.permissions">{{ permission }}</li>
-        </ul>
+      <div class="dashboard-wrap">
+        <div class="dashboard-header" role="button" aria-label="Scroll to top" tabindex="0" (click)="scrollToTop()" (keydown)="onHeaderKeydown($event)">
+          <p class="label">Dashboard</p>
+        </div>
+        <div class="dashboard-actions">
+          <button *ngFor="let option of dashboardOptions" type="button" class="dashboard-btn" (click)="navigateTo(option.route)">
+            {{ option.label }}
+          </button>
+        </div>
       </div>
 
       <button class="btn ghost" (click)="logout()">
