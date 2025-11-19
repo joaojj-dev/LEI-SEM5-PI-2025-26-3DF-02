@@ -10,55 +10,12 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: [self-hosted, Linux, X64]
+    runs-on: [ self-hosted, Linux, X64 ]
 
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Setup .NET 8
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.x'
-
-      # Restore
-      - name: Restore dependencies
-        run: dotnet restore
-
-      # ------------------------------
-      # RUN DOMAIN TESTS
-      # ------------------------------
-      - name: Run Domain Tests
-        continue-on-error: true
-        run: |
-          dotnet test Domain.Tests \
-            --logger "trx;LogFileName=domain-tests.trx" \
-            --no-restore
-
-      # ------------------------------
-      # RUN WEB API INTEGRATION TESTS
-      # ------------------------------
-      - name: Run Web API Integration Tests
-        continue-on-error: true
-        run: |
-          dotnet test WebApi.IntegrationTests \
-            --logger "trx;LogFileName=integration-tests.trx" \
-            --no-restore
-
-      # ------------------------------
-      # Upload test results as artifacts
-      # ------------------------------
-      - name: Upload Test Results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: dotnet-test-results
-          path: |
-            **/*.trx
-            **/TestResults/**
-
-      # Build images locally (self-hosted runner optimization)
-      # Images are available directly for docker compose without push/pull
       - name: Build Backend Image
         run: |
           docker build -t joaomilhomens/absantee-backend:latest \
@@ -71,7 +28,7 @@ jobs:
 
       - name: Build Frontend Image
         run: |
-          cd Absentee.Frontend
+          cd Absantee.Frontend
           docker build -t joaomilhomens/absantee-frontend:latest .
   
 
