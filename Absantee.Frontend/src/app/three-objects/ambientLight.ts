@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ThreeObject } from '../three-environment/threeObject';
 import {ElementRef} from '@angular/core';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {ThreeEnvironment} from '../three-environment/three-environment';
 
 export class AmbientLight implements ThreeObject {
   onFocus: () => void;
@@ -14,19 +15,19 @@ export class AmbientLight implements ThreeObject {
   hemiLight: THREE.HemisphereLight;
   directionalLight: THREE.DirectionalLight;
 
-  static loader: GLTFLoader = new GLTFLoader();
-
   private shadowMapSize = 1024;
   private directionalDistance = 10;
+
+  lightPosition : THREE.Vector3 = new THREE.Vector3(100, 100, 100);
 
   start(scene : THREE.Scene, canvas: ElementRef<HTMLCanvasElement>): void {
     this.scene = scene;
 
-    this.ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+    this.ambientLight = new THREE.AmbientLight(0xffffff, 0.2);
     this.scene.add(this.ambientLight);
 
     this.hemiLight = new THREE.HemisphereLight(0xffffee, 0x444455, 0.15);
-    this.hemiLight.position.set(50, 50, 50);
+    this.hemiLight.position.set(this.lightPosition.x, this.lightPosition.y, this.lightPosition.z);
     this.scene.add(this.hemiLight);
 
     this.directionalLight = new THREE.DirectionalLight(0xffffff, 0.9);
@@ -77,20 +78,21 @@ export class AmbientLight implements ThreeObject {
       (this.directionalLight.shadow as THREE.LightShadow).needsUpdate = true;
     };
 
-    AmbientLight.loader.load('/sun/scene.gltf', this.onLoad.bind(this));
+    ThreeEnvironment.getGLTFLoader().load('/sun/scene.gltf', this.onLoad.bind(this));
 
   }
 
+  sunModel : THREE.Object3D;
+
   onLoad(gltf: any): void {
-    const sunModel = gltf.scene;
-    sunModel.scale.set(2, 2, 2);
-    sunModel.position.set(50, 50, 50);
-    this.directionalLight.add(sunModel);
+    this.sunModel = gltf.scene;
+    this.sunModel.scale.set(0.5, 0.5, 0.5);
+    this.sunModel.position.set(this.lightPosition.x, this.lightPosition.y, this.lightPosition.z);
+    this.directionalLight.add(this.sunModel);
   }
 
   update(delta: number): void {
-    // Keep lights stable; avoid continuous movement that would hurt interpretation.
-    // Optionally, a very subtle pulsing or slow rotation could be added here for realism.
+    this.sunModel.rotateY(delta * (1 / 60));
   }
 
   keyboardEvent(event: KeyboardEvent): void {

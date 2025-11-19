@@ -11,6 +11,7 @@ import {
 import * as THREE from 'three';
 import { EngineService } from './three.service';
 import { ThreeObject } from './threeObject';
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 @Component({
   selector: 'app-three-environment',
@@ -32,6 +33,11 @@ export class ThreeEnvironment implements OnInit {
   @Input() public size: { width: number; height: number } = { width: 0, height: 0 };
 
   private focused: boolean = false;
+
+  private static gltfLoader = new GLTFLoader();
+  public static getGLTFLoader(): GLTFLoader {
+    return ThreeEnvironment.gltfLoader;
+  }
 
   public constructor(private engServ: EngineService) {}
 

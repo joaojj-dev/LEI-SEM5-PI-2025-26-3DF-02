@@ -33,7 +33,8 @@ public class AbsanteeContext : DbContext
 	public virtual DbSet<QualificationDataModel> Qualifications { get; set; } = null!;
 	public virtual DbSet<PhysicalResourceDataModel> PhysicalResources { get; set; } = null!;
 	public virtual DbSet<UserDataModel> Users { get; set; } = null!;
-	
+	public virtual DbSet<ActivationTokenDataModel> ActivationTokens { get; set; } = null!;
+
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
@@ -97,7 +98,25 @@ public class AbsanteeContext : DbContext
 			// Index on Email for faster lookups
 			entity.HasIndex(e => e.Email);
 		});
-		
+
+		// Configuração para ActivationTokenDataModel (US 3.2.6)
+		modelBuilder.Entity<ActivationTokenDataModel>(entity =>
+		{
+			entity.HasKey(e => e.Id);
+			entity.Property(e => e.Token).HasMaxLength(255).IsRequired();
+			entity.Property(e => e.UserId).IsRequired();
+			entity.Property(e => e.UserExternalId).HasMaxLength(255).IsRequired();
+			entity.Property(e => e.ExpiresAt).IsRequired();
+			entity.Property(e => e.IsConsumed).IsRequired();
+			entity.Property(e => e.ConsumedAt);
+			entity.Property(e => e.CreatedAt).IsRequired();
+
+			// Unique constraint on Token
+			entity.HasIndex(e => e.Token).IsUnique();
+			// Index on UserId for lookups
+			entity.HasIndex(e => e.UserId);
+		});
+
 		
 		// Configuração para OrganizationDataModel - MUST BE BEFORE Representative and Staff
 		modelBuilder.Entity<OrganizationDataModel>(entity =>

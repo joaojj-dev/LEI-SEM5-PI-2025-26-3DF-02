@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Application.Services.User;
@@ -16,11 +16,13 @@ public class UserController : ControllerBase
 {
     private readonly IUserService _userService;
     private readonly ILogger<UserController> _logger;
+    private readonly IConfiguration Configuration;
 
-    public UserController(IUserService userService, ILogger<UserController> logger)
+    public UserController(IUserService userService, ILogger<UserController> logger, IConfiguration configuration)
     {
         _userService = userService;
         _logger = logger;
+        Configuration = configuration;
     }
 
     /// <summary>
@@ -91,19 +93,62 @@ public class UserController : ControllerBase
     }
 
     /// <summary>
-    /// US 3.2.5: Create new user (Admin only)
+    /// US 3.2.5 + 3.2.6: Create new user (Admin only) and send activation email automatically
     /// </summary>
     [HttpPost]
     //[Authorize(Policy = "AdminOnly")]
-    public async Task<ActionResult<UserRoleDTO>> CreateUser([FromBody] CreateUserDTO dto)
+    public async Task<ActionResult<UserRoleDTO>> CreateUser(
+        [FromBody] CreateUserDTO dto,
+        [FromServices] Application.Services.Activation.IActivationService activationService,
+        [FromServices] Application.Services.EmailService.IEmailService emailService)
     {
         try
         {
             if (dto == null)
                 return BadRequest(new { message = "Invalid user data" });
 
+            // 1. Create user
             var userRole = await _userService.CreateUserAsync(dto);
-            return CreatedAtAction(nameof(GetUserById), new { externalId = userRole.ExternalId }, userRole);
+
+            _logger.LogInformation("User {ExternalId} created successfully", userRole.ExternalId);
+
+            // 2. Generate activation token
+            var token = await activationService.GenerateActivationTokenAsync(
+                userRole.UserId,
+                userRole.ExternalId,
+                expirationHours: 24
+            );
+
+            // 3. Generate activation link
+            var frontendUrl = Configuration["Frontend:Url"] ?? "http://localhost:4200";
+            var activationLink = activationService.GenerateActivationLink(token, frontendUrl);
+
+            // 4. Send activation email automatically
+            var emailSent = await emailService.SendActivationEmailAsync(
+                userRole.Email,
+                userRole.Name ?? "User",
+                activationLink
+            );
+
+            if (emailSent)
+            {
+                _logger.LogInformation("Activation email sent to {Email}", userRole.Email);
+            }
+            else
+            {
+                _logger.LogWarning("Failed to send activation email to {Email}, but user was created", userRole.Email);
+            }
+
+            // 5. Return user data with activation info
+            return CreatedAtAction(nameof(GetUserById), new { externalId = userRole.ExternalId }, new
+            {
+                user = userRole,
+                activationEmailSent = emailSent,
+                activationLink = activationLink,
+                message = emailSent
+                    ? "User created and activation email sent successfully"
+                    : "User created but email failed - check console for activation link"
+            });
         }
         catch (InvalidOperationException ex)
         {
@@ -212,6 +257,52 @@ public class UserController : ControllerBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error activating user");
+            return StatusCode(500, new { message = "An error occurred" });
+        }
+    }
+
+    /// <summary>
+    /// US 3.2.6: Generate activation token and link for a user (Admin only).
+    /// This would typically be called when creating a new user and sending them an activation email.
+    /// </summary>
+    [HttpPost("{externalId}/generate-activation-link")]
+    //[Authorize(Policy = "AdminOnly")]
+    public async Task<ActionResult<object>> GenerateActivationLink(
+        string externalId,
+        [FromServices] Application.Services.Activation.IActivationService activationService)
+    {
+        try
+        {
+            // Get user
+            var user = await _userService.GetUserRoleByExternalIdAsync(externalId);
+            if (user == null)
+                return NotFound(new { message = "User not found" });
+
+            // Generate activation token
+            var token = await activationService.GenerateActivationTokenAsync(
+                user.UserId,
+                user.ExternalId,
+                expirationHours: 24
+            );
+
+            // Generate full activation link
+            var baseUrl = $"{Request.Scheme}://{Request.Host}";
+            var frontendUrl = "http://localhost:4200"; // TODO: Get from configuration
+            var activationLink = activationService.GenerateActivationLink(token, frontendUrl);
+
+            _logger.LogInformation("Generated activation link for user {ExternalId}", externalId);
+
+            return Ok(new
+            {
+                token = token,
+                activationLink = activationLink,
+                expiresAt = DateTime.UtcNow.AddHours(24),
+                message = "Activation link generated. Send this link to the user via email."
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error generating activation link");
             return StatusCode(500, new { message = "An error occurred" });
         }
     }
