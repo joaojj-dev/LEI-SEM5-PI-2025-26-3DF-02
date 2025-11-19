@@ -10,7 +10,7 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
 
     steps:
       - name: Checkout source code
@@ -57,41 +57,35 @@ jobs:
             **/*.trx
             **/TestResults/**
 
-      # LOGIN to Docker Hub
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      # Build + Push images
-      - name: Build & Push Backend
+      # Build images locally (self-hosted runner optimization)
+      # Images are available directly for docker compose without push/pull
+      - name: Build Backend Image
         uses: docker/build-push-action@v6
         with:
           context: .
           file: WebApi/Dockerfile
-          push: true
+          load: true
           tags: joaomilhomens/absantee-backend:latest
 
-      - name: Build & Push Planning API
+      - name: Build Planning API Image
         uses: docker/build-push-action@v6
         with:
           context: .
           file: Planning.WebApi/Dockerfile
-          push: true
+          load: true
           tags: joaomilhomens/absantee-planning-api:latest
 
-      - name: Build & Push Frontend
+      - name: Build Frontend Image
         uses: docker/build-push-action@v6
         with:
           context: Absantee.Frontend
           file: Absantee.Frontend/Dockerfile
-          push: true
+          load: true
           tags: joaomilhomens/absantee-frontend:latest
 
   deploy:
     needs: build-and-test
-    runs-on: [ self-hosted, linux ]
+    runs-on: [self-hosted, Linux, X64]
     if: success()
 
     steps:
@@ -137,16 +131,7 @@ jobs:
           cd /home/github/deploy/absantee
           sudo -u github docker compose -f docker-compose.prod.yml down || true
 
-      - name: Clean Docker system (prune)
-        run: |
-          docker system prune -af
-          docker builder prune -af
-
-      - name: Pull new images
-        run: |
-          cd /home/github/deploy/absantee
-          sudo -u github docker compose -f docker-compose.prod.yml pull
-
+      # No need to pull - images were built locally in build-and-test job
       - name: Start containers
         run: |
           cd /home/github/deploy/absantee
