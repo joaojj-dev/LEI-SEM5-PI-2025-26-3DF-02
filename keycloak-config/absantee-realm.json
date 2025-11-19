@@ -34,10 +34,13 @@
       "clientAuthenticatorType": "client-secret",
       "redirectUris": [
         "http://localhost:4200/*",
-        "http://localhost:4200"
+        "http://localhost:4200",
+        "http://10.9.10.31:4200/*",
+        "http://10.9.10.31:4200"
       ],
       "webOrigins": [
-        "http://localhost:4200"
+        "http://localhost:4200",
+        "http://10.9.10.31:4200"
       ],
       "publicClient": true,
       "protocol": "openid-connect",
