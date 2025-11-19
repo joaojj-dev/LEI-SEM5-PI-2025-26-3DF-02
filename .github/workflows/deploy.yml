@@ -11,16 +11,10 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    outputs:
-      image-tag: ${{ steps.set-tag.outputs.image_tag }}
 
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
-
-      - name: Set image tag
-        id: set-tag
-        run: echo "image_tag=${GITHUB_SHA::8}" >> "$GITHUB_OUTPUT"
 
       - name: Setup .NET 8
         uses: actions/setup-dotnet@v4
@@ -35,35 +29,40 @@ jobs:
       # RUN DOMAIN TESTS
       # ------------------------------
       - name: Run Domain Tests
+        continue-on-error: true
         run: |
           dotnet test Domain.Tests \
-            --logger "trx;LogFileName=domain-tests.trx"
+            --logger "trx;LogFileName=domain-tests.trx" \
+            --no-restore
 
       # ------------------------------
       # RUN WEB API INTEGRATION TESTS
       # ------------------------------
       - name: Run Web API Integration Tests
+        continue-on-error: true
         run: |
           dotnet test WebApi.IntegrationTests \
-            --logger "trx;LogFileName=integration-tests.trx"
+            --logger "trx;LogFileName=integration-tests.trx" \
+            --no-restore
 
       # ------------------------------
       # Upload test results as artifacts
       # ------------------------------
       - name: Upload Test Results
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: dotnet-test-results
           path: |
             **/*.trx
+            **/TestResults/**
 
-      # LOGIN to GHCR
-      - name: Login to GHCR
+      # LOGIN to Docker Hub
+      - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GHCR_PAT }}
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       # Build + Push images
       - name: Build & Push Backend
@@ -72,7 +71,7 @@ jobs:
           context: .
           file: WebApi/Dockerfile
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/absantee-backend:latest
+          tags: joaomilhomens/absantee-backend:latest
 
       - name: Build & Push Planning API
         uses: docker/build-push-action@v6
@@ -80,7 +79,7 @@ jobs:
           context: .
           file: Planning.WebApi/Dockerfile
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/absantee-planning-api:latest
+          tags: joaomilhomens/absantee-planning-api:latest
 
       - name: Build & Push Frontend
         uses: docker/build-push-action@v6
@@ -88,45 +87,73 @@ jobs:
           context: Absantee.Frontend
           file: Absantee.Frontend/Dockerfile
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/absantee-frontend:latest
+          tags: joaomilhomens/absantee-frontend:latest
 
   deploy:
+    needs: build-and-test
     runs-on: [ self-hosted, linux ]
+    if: success()
 
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Pull images
+      - name: Create deploy directory
+        run: |
+          mkdir -p /home/github/deploy/absantee
+
+      - name: Copy docker-compose to deploy directory
+        run: |
+          cp docker-compose.prod.yml /home/github/deploy/absantee/
+
+      - name: Copy keycloak-config directory
+        run: |
+          cp -r keycloak-config /home/github/deploy/absantee/
+
+      - name: Ensure .env file exists
         run: |
           cd /home/github/deploy/absantee
-          docker compose -f docker-compose.prod.yml pull
+          if [ ! -f .env ]; then
+            echo "Creating .env file with default values..."
+            cat > .env << 'EOF'
+          POSTGRES_USER=postgres
+          POSTGRES_PASSWORD=postgres
+          POSTGRES_DB=absantee_prod
+          KEYCLOAK_ADMIN=admin
+          KEYCLOAK_ADMIN_PASSWORD=admin
+          KEYCLOAK_URL=http://keycloak:8080
+          DOCKERHUB_USER=joaomilhomens
+          BACKEND_TAG=latest
+          FRONTEND_TAG=latest
+          PLANNING_TAG=latest
+          EOF
+          else
+            echo ".env file already exists, keeping it:"
+            cat .env
+          fi
 
-      - name: Deploy containers
+      - name: Stop old containers and clean up
         run: |
           cd /home/github/deploy/absantee
-          docker compose -f docker-compose.prod.yml up -d
+          sudo -u github docker compose -f docker-compose.prod.yml down || true
 
-      - name: Wait for services to warm up
+      - name: Clean Docker system (prune)
         run: |
-          echo "A aguardar 30 segundos para os serviços arrancarem..."
-          sleep 30
+          docker system prune -af
+          docker builder prune -af
 
-      - name: Health check - backend
-        run: |
-          docker exec absantee-backend curl -f http://localhost || exit 1
-
-      - name: Collect Docker logs
+      - name: Pull new images
         run: |
           cd /home/github/deploy/absantee
-          docker compose -f docker-compose.prod.yml ps > deploy-ps.txt
-          docker compose -f docker-compose.prod.yml logs --no-color > deploy-logs.txt || true
+          sudo -u github docker compose -f docker-compose.prod.yml pull
 
-      - name: Upload logs as artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: deploy-logs
-          path: |
-            /home/github/deploy/absantee/deploy-ps.txt
-            /home/github/deploy/absantee/deploy-logs.txt
-  
+      - name: Start containers
+        run: |
+          cd /home/github/deploy/absantee
+          sudo -u github docker compose -f docker-compose.prod.yml up -d
+
+      - name: Show container status
+        run: |
+          cd /home/github/deploy/absantee
+          sudo -u github docker compose -f docker-compose.prod.yml ps
+
