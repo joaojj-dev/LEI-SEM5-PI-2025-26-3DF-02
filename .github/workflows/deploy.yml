@@ -60,28 +60,20 @@ jobs:
       # Build images locally (self-hosted runner optimization)
       # Images are available directly for docker compose without push/pull
       - name: Build Backend Image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: WebApi/Dockerfile
-          load: true
-          tags: joaomilhomens/absantee-backend:latest
+        run: |
+          docker build -t joaomilhomens/absantee-backend:latest \
+            -f WebApi/Dockerfile .
 
       - name: Build Planning API Image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: Planning.WebApi/Dockerfile
-          load: true
-          tags: joaomilhomens/absantee-planning-api:latest
+        run: |
+          docker build -t joaomilhomens/absantee-planning-api:latest \
+            -f Planning.WebApi/Dockerfile .
 
       - name: Build Frontend Image
-        uses: docker/build-push-action@v6
-        with:
-          context: Absantee.Frontend
-          file: Absantee.Frontend/Dockerfile
-          load: true
-          tags: joaomilhomens/absantee-frontend:latest
+        run: |
+          cd Absentee.Frontend
+          docker build -t joaomilhomens/absantee-frontend:latest .
+  
 
   deploy:
     needs: build-and-test

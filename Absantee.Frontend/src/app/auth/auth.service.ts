@@ -49,7 +49,16 @@ export class AuthService {
       console.debug('[Auth Event]', event.type, event);
 
       if (event.type === 'token_received') {
-        // token received
+        // token received - store id_token explicitly in localStorage
+        const idToken = this.oauthService.getIdToken();
+        if (idToken) {
+          try {
+            localStorage.setItem('id_token', idToken);
+            console.debug('[Auth] Stored id_token in localStorage');
+          } catch (e) {
+            console.warn('[Auth] Failed to store id_token:', e);
+          }
+        }
         this.isAuthenticatedSubject.next(true);
       } else if (event.type === 'token_expires') {
         console.warn('[Auth] Token about to expire, attempting refresh...');
@@ -92,8 +101,20 @@ export class AuthService {
       // }
 
       if (this.oauthService.hasValidAccessToken()) {
-        const token = this.oauthService.getAccessToken();
+        const idToken = this.oauthService.getIdToken();
         console.log('[Auth] Valid access token found');
+        console.log('[Auth] ID Token present:', !!idToken);
+        if (idToken) {
+          // Store id_token explicitly
+          try {
+            localStorage.setItem('id_token', idToken);
+            console.debug('[Auth] Stored id_token during initAuth');
+          } catch (e) {
+            console.warn('[Auth] Failed to store id_token during initAuth:', e);
+          }
+        } else {
+          console.warn('[Auth] No id_token received - logout may not work properly');
+        }
         this.isAuthenticatedSubject.next(true);
         return true;
       } else {
@@ -125,19 +146,10 @@ export class AuthService {
    * Logout: clear tokens and end Keycloak session.
    */
   public logout(): void {
-    // Build logout URL that includes either client_id or id_token_hint because
-    // Keycloak requires one of them when post_logout_redirect_uri is used.
+    // Build logout URL with id_token_hint (required by Keycloak when using post_logout_redirect_uri)
     const idToken = this.getIdToken();
     const postLogout = authConfig.postLogoutRedirectUri || window.location.origin;
     const issuer = authConfig.issuer || '';
-    // NOTE: sending client_id in the logout redirect can cause Keycloak
-    // to render a logout confirmation page which performs a POST to
-    // /logout-confirm. Some Keycloak setups reject that POST (400) or
-    // require additional parameters/CSRF. To avoid that behavior prefer
-    // using only id_token_hint + post_logout_redirect_uri which avoids
-    // the confirmation step in most Keycloak versions.
-    // Keep clientId available for diagnostics only.
-    const clientId = authConfig.clientId || '';
 
     try {
       // Best-effort: remove tokens from local storage so the app is signed out locally.
@@ -152,20 +164,21 @@ export class AuthService {
 
     // Construct Keycloak end-session endpoint URL
     try {
+      if (!idToken) {
+        console.warn('[Auth] No id_token available for logout. Performing local logout only.');
+        // If no id_token, just clear local state and redirect to home
+        // This avoids the "Missing parameters: id_token_hint" error from Keycloak
+        this.router.navigate(['/']);
+        return;
+      }
+
       const logoutUrl = new URL(issuer + '/protocol/openid-connect/logout');
       // Always set the post logout redirect uri (must exactly match a redirect URI
       // registered in Keycloak for the client). Prefer id_token_hint over client_id.
       logoutUrl.searchParams.set('post_logout_redirect_uri', postLogout);
-      if (idToken) {
-        // include id_token_hint when available (recommended)
-        logoutUrl.searchParams.set('id_token_hint', idToken);
-      } else {
-        // If we don't have an id_token, avoid sending client_id unless absolutely necessary.
-        // Sending client_id may trigger a logout confirmation page on Keycloak which
-        // performs a POST to /logout-confirm and can return 400 in some setups.
-        // We keep client_id only as a last resort (commented out for safety).
-        // logoutUrl.searchParams.set('client_id', clientId);
-      }
+
+      // Include id_token_hint (required by Keycloak when using post_logout_redirect_uri)
+      logoutUrl.searchParams.set('id_token_hint', idToken);
 
       // Helpful debug log to inspect the exact logout URL
       console.debug('[Auth] Redirecting to Keycloak logout URL:', logoutUrl.toString());
@@ -233,7 +246,22 @@ export class AuthService {
    * Return ID token (contains user identity info).
    */
   public getIdToken(): string {
-    return this.oauthService.getIdToken();
+    // Try to get from oauthService first
+    let idToken = this.oauthService.getIdToken();
+
+    // Fallback to localStorage if not available from oauthService
+    if (!idToken) {
+      try {
+        idToken = localStorage.getItem('id_token') || '';
+        if (idToken) {
+          console.debug('[Auth] Retrieved id_token from localStorage fallback');
+        }
+      } catch (e) {
+        console.warn('[Auth] Failed to retrieve id_token from localStorage:', e);
+      }
+    }
+
+    return idToken;
   }
 
   /**
