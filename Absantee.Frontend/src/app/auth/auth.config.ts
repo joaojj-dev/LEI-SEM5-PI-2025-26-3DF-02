@@ -6,16 +6,16 @@
  */
 export const authConfig: AuthConfig = {
   // Keycloak issuer URL (realm endpoint)
-  issuer: 'http://localhost:8080/realms/absantee',
+  issuer: 'http://10.9.10.31:8080/realms/absantee',
 
   // Client ID registered in Keycloak
   clientId: 'absantee-frontend',
 
   // Redirect URI after successful login
-  redirectUri: 'http://localhost:4200/',
+  redirectUri: window.location.origin + '/',
 
   // Post logout redirect URI
-  postLogoutRedirectUri: 'http://localhost:4200/',
+  postLogoutRedirectUri: window.location.origin + '/',
 
   // OAuth2 response type (authorization code flow)
   responseType: 'code',
