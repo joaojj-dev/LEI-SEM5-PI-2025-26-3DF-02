@@ -3,8 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RepresentativeService } from './representative.service';
-import { FeedbackService } from '../../services/feedback.service';
-import { ValidationService } from '../../services/validation.service';
 
 @Component({
   selector: 'app-representative-form',
@@ -45,10 +43,8 @@ export class RepresentativeFormComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private svc: RepresentativeService,
-    private router: Router,
     private route: ActivatedRoute,
-    private feedbackService: FeedbackService,
-    private validationService: ValidationService
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -101,19 +97,8 @@ export class RepresentativeFormComponent implements OnInit {
 
   save(): void {
     this.formError = null;
-
-    // Mark all fields as touched to show validation errors
-    Object.keys(this.form.controls).forEach(key => {
-      this.form.get(key)?.markAsTouched();
-    });
-
-    // US 3.1.4: Validate form
-    if (!this.validationService.validateForm(this.form)) {
-      this.formError = 'Please fix the form errors before saving.';
-      this.feedbackService.showError('Please correct the validation errors in the form');
-      return;
-    }
-
+    this.form.markAllAsTouched();
+    if (!this.form.valid) { this.formError = 'Please fix form errors'; return; }
     const raw = this.form.getRawValue();
     const dto = {
       Name: raw.name,
@@ -125,28 +110,17 @@ export class RepresentativeFormComponent implements OnInit {
       IsActive: raw.isActive
     };
     this.loading = true;
-    if (this.isEditing && this.id) {
-      // Update
-      this.svc.update(Number(this.id), dto).subscribe(() => {
-        this.loading = false;
-        // US 3.1.4: Show success feedback
-        this.feedbackService.showSuccess('Representative updated successfully!');
-        // ...existing navigation code...
-      }, err => {
-        this.loading = false;
-        this.formError = err?.error || err?.message || 'Update failed';
-      });
+    if (this.id) {
+      this.svc.update(Number(this.id), dto).subscribe(() => { this.loading = false; this.router.navigate(['/dashboard/representatives']); }, err => { this.loading = false; this.formError = 'Update failed'; console.error(err); });
     } else {
-      // Create
       this.svc.create(dto).subscribe(() => {
         this.loading = false;
-        // US 3.1.4: Show success feedback
-        this.feedbackService.showSuccess('Representative created successfully!');
-        // ...existing navigation code...
-      }, err => {
-        this.loading = false;
-        this.formError = err?.error || err?.message || 'Create failed';
-      });
+        if (this.saved.observers && this.saved.observers.length) {
+          this.saved.emit();
+        } else {
+          this.router.navigate(['/dashboard/representatives']);
+        }
+      }, err => { this.loading = false; this.formError = 'Create failed'; console.error(err); });
     }
   }
 
@@ -155,7 +129,7 @@ export class RepresentativeFormComponent implements OnInit {
     if (this.saved.observers && this.saved.observers.length) {
       this.saved.emit();
     } else {
-      this.router.navigate(['/admin/representatives']);
+      this.router.navigate(['/dashboard/representatives']);
     }
   }
 
@@ -170,16 +144,5 @@ export class RepresentativeFormComponent implements OnInit {
     }
     this.form.markAsPristine();
     this.form.markAsUntouched();
-  }
-
-  // US 3.1.4: Helper methods for validation
-  getFieldError(fieldName: string): string {
-    const control = this.form.get(fieldName);
-    return this.validationService.getErrorMessage(control, fieldName);
-  }
-
-  hasFieldError(fieldName: string): boolean {
-    const control = this.form.get(fieldName);
-    return this.validationService.hasError(control);
   }
 }

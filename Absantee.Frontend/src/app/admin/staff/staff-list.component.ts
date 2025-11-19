@@ -1,19 +1,18 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StaffService } from './staff.service';
 import { Staff } from './staff.model';
 import { FormsModule } from '@angular/forms';
-import { FeedbackService } from '../../services/feedback.service';
-import { environment } from '../../../environments/environment';
+import { StaffFormComponent } from './staff-form.component';
 
 @Component({
   selector: 'app-staff-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, StaffFormComponent],
   templateUrl: './staff-list.component.html',
   styleUrls: ['./staff-list.component.css']
 })
-export class StaffListComponent implements OnInit {
+export class StaffListComponent implements OnInit, AfterViewInit, OnDestroy {
   showFilters = false;
   items: Staff[] = [];
   readonly weekdays = [
@@ -37,14 +36,11 @@ export class StaffListComponent implements OnInit {
 
   // create panel
   showCreatePanel = false;
-  createModel: Partial<Staff> = { mecanographicNumber: '', shortName: '', email: '', phone: '', qualificationIds: [], operationalWindow: null, status: '', organizationId: undefined } as any;
+  createModel: Partial<Staff> = { mecanographicNumber: '', shortName: '', email: '', phone: '', qualificationIds: [], operationalWindow: null, status: 'available', organizationId: undefined } as any;
   createLoading = false;
   createError: string | null = null;
   createSuccess: string | null = null;
   createScheduleDayOff: Record<string, boolean> = {};
-
-  // US 3.1.4: Field validation errors
-  createFieldErrors: { shortName?: string; organizationId?: string; email?: string } = {};
 
   deactivatingIds: Set<number> = new Set<number>();
   selectedSchedule: any = null;
@@ -58,6 +54,7 @@ export class StaffListComponent implements OnInit {
   editingQualificationIds: number[] = [];
   selectedQualificationIdsForCreate: number[] = [];
   editingScheduleDayOff: Record<string, boolean> = {};
+  editingFieldErrors: Record<string,string> = {};
 
   // Map qualification name to id only
   private mapNamesToUniqueIds(names: string[] | undefined): number[] {
@@ -111,23 +108,38 @@ export class StaffListComponent implements OnInit {
     return Array.from(new Set(out));
   }
 
-  constructor(
-    private svc: StaffService,
-    private feedbackService: FeedbackService
-  ) {}
+  constructor(private svc: StaffService) {}
+
+  @ViewChild('tableWrap', { static: false }) tableWrapRef?: ElementRef<HTMLDivElement>;
 
   ngOnInit(): void {
     this.load();
-    this.loadQualifications();
+    // load qualifications from service (centralized)
+    this.svc.getQualifications().subscribe({ next: (data) => { this.qualifications = data || []; this.filteredQualifications = [...this.qualifications]; }, error: (err) => { console.error('Failed to load qualifications', err); } });
   }
 
-  loadQualifications(): Promise<void> {
-    return fetch(`${environment.apiUrl}/qualifications`)
-      .then(r => r.json())
-      .then((data: any[]) => {
-        this.qualifications = (data || []).map(d => ({ id: d.id ?? d.Id, code: ((d.code ?? d.Code) || '').toString(), name: ((d.name ?? d.Name) || '').toString() }));
-        this.filteredQualifications = [...this.qualifications];
-      });
+  ngAfterViewInit(): void {
+    const el = this.tableWrapRef?.nativeElement;
+    if (!el) return;
+    el.addEventListener('wheel', this.onWheel, { passive: false });
+  }
+
+  ngOnDestroy(): void {
+    const el = this.tableWrapRef?.nativeElement;
+    if (el) el.removeEventListener('wheel', this.onWheel as any);
+  }
+
+  private onWheel = (ev: WheelEvent) => {
+    const el = this.tableWrapRef?.nativeElement;
+    if (!el) return;
+    // If the table has horizontal overflow, prefer horizontal scroll when vertical wheel used
+    const canScrollX = el.scrollWidth > el.clientWidth;
+    if (!canScrollX) return;
+    // If user scrolls vertically or horizontally, translate vertical delta to horizontal scroll
+    if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) {
+      ev.preventDefault();
+      el.scrollLeft += ev.deltaY;
+    }
   }
 
   load(): void {
@@ -152,38 +164,55 @@ export class StaffListComponent implements OnInit {
 
   edit(item: Staff): void {
     if (!item.id && typeof item.id !== 'number') return;
-    this.loadQualifications().then(() => {
-      this.svc.get(Number(item.id)).subscribe(full => {
-        const fany = full as any;
-        this.editingModel = { ...fany } as any;
-        if (fany.qualificationIds && Array.isArray(fany.qualificationIds)) {
-          this.editingQualificationIds = this.normalizeQualificationIds(fany.qualificationIds as any[]);
-        } else if (fany.qualificationNames && Array.isArray(fany.qualificationNames)) {
-          // map names to ids only when mapping is unambiguous
-          this.editingQualificationIds = this.mapNamesToUniqueIds(fany.qualificationNames as string[]);
-        } else {
-          this.editingQualificationIds = [];
-        }
-        this.editingScheduleDayOff = {};
-        this.populateInlineScheduleFields(this.editingModel as any);
-      }, () => {
-        const iany = item as any;
-        this.editingModel = { ...iany } as any;
-        // item may not include qualificationIds; fallback to names
-        if (iany.qualificationIds && Array.isArray(iany.qualificationIds)) {
-          this.editingQualificationIds = this.normalizeQualificationIds(iany.qualificationIds as any[]);
-        } else if (iany.qualificationNames && Array.isArray(iany.qualificationNames)) {
-          this.editingQualificationIds = this.mapNamesToUniqueIds(iany.qualificationNames as string[]);
-        } else {
-          this.editingQualificationIds = [];
-        }
-        this.editingScheduleDayOff = {};
-        this.populateInlineScheduleFields(this.editingModel as any);
-      });
-    });
+    this.editingFieldErrors = {}; // clear previous field errors
+    // ensure qualifications are loaded/cached before fetching full item
+    this.svc.getQualifications().subscribe({ next: () => {
+        this.svc.get(Number(item.id)).subscribe(full => {
+          const fany = full as any;
+          this.editingModel = { ...fany } as any;
+          if (fany.qualificationIds && Array.isArray(fany.qualificationIds)) {
+            this.editingQualificationIds = this.normalizeQualificationIds(fany.qualificationIds as any[]);
+          } else if (fany.qualificationNames && Array.isArray(fany.qualificationNames)) {
+            // map names to ids only when mapping is unambiguous
+            this.editingQualificationIds = this.mapNamesToUniqueIds(fany.qualificationNames as string[]);
+          } else {
+            this.editingQualificationIds = [];
+          }
+          this.editingScheduleDayOff = {};
+          this.populateInlineScheduleFields(this.editingModel as any);
+        }, () => {
+          const iany = item as any;
+          this.editingModel = { ...iany } as any;
+          // item may not include qualificationIds; fallback to names
+          if (iany.qualificationIds && Array.isArray(iany.qualificationIds)) {
+            this.editingQualificationIds = this.normalizeQualificationIds(iany.qualificationIds as any[]);
+          } else if (iany.qualificationNames && Array.isArray(iany.qualificationNames)) {
+            this.editingQualificationIds = this.mapNamesToUniqueIds(iany.qualificationNames as string[]);
+          } else {
+            this.editingQualificationIds = [];
+          }
+          this.editingScheduleDayOff = {};
+          this.populateInlineScheduleFields(this.editingModel as any);
+        });
+      }, error: () => {
+        // if qualifications failed to load, at least fetch the full item
+        this.svc.get(Number(item.id)).subscribe(full => {
+          const fany = full as any;
+          this.editingModel = { ...fany } as any;
+          if (fany.qualificationIds && Array.isArray(fany.qualificationIds)) {
+            this.editingQualificationIds = this.normalizeQualificationIds(fany.qualificationIds as any[]);
+          } else if (fany.qualificationNames && Array.isArray(fany.qualificationNames)) {
+            this.editingQualificationIds = this.mapNamesToUniqueIds(fany.qualificationNames as string[]);
+          } else {
+            this.editingQualificationIds = [];
+          }
+          this.editingScheduleDayOff = {};
+          this.populateInlineScheduleFields(this.editingModel as any);
+        });
+      }});
   }
 
-  cancelEdit(): void { this.editingModel = null; this.editingScheduleDayOff = {}; this.editingQualificationIds = []; }
+  cancelEdit(): void { this.editingModel = null; this.editingScheduleDayOff = {}; this.editingQualificationIds = []; this.editingFieldErrors = {}; }
 
   applyUpdate(): void {
     if (!this.editingModel || this.editingModel.id == null) return;
@@ -199,9 +228,6 @@ export class StaffListComponent implements OnInit {
       organizationId: this.editingModel.organizationId
     };
     this.svc.update(id ?? '', dto).subscribe(() => {
-      console.log('[US 3.1.4 Staff List] Staff updated successfully');
-      // US 3.1.4: Show success feedback
-      this.feedbackService.showSuccess('Staff updated successfully!');
       const numericId = Number(this.editingModel?.id ?? id);
       this.svc.get(numericId).subscribe((full: any) => {
         this.editingModel = { ...full } as any;
@@ -215,15 +241,37 @@ export class StaffListComponent implements OnInit {
         this.populateInlineScheduleFields(this.editingModel as any);
         this.load();
         this.createSuccess = 'Updated successfully.';
+        this.editingFieldErrors = {};
         setTimeout(() => this.createSuccess = null, 2000);
       }, () => {
         this.load();
         this.createSuccess = 'Updated successfully.';
+        this.editingFieldErrors = {};
         setTimeout(() => this.createSuccess = null, 2000);
       });
     }, err => {
       const serverErr = err?.error;
-      this.errorMessage = typeof serverErr === 'string' ? serverErr : (serverErr ? JSON.stringify(serverErr) : err?.message || 'Update failed');
+      if (err?.status === 400 && serverErr && typeof serverErr === 'object' && serverErr.errors && typeof serverErr.errors === 'object') {
+        this.errorMessage = '';
+        this.editingFieldErrors = {};
+        const other: string[] = [];
+        for (const key of Object.keys(serverErr.errors)) {
+          const msgs = serverErr.errors[key] || [];
+          const joined = Array.isArray(msgs) ? msgs.join(' ') : String(msgs);
+          const tryKeys = [key, key.charAt(0).toLowerCase() + key.slice(1), key.toLowerCase()];
+          let applied = false;
+          for (const tk of tryKeys) {
+            if (['mecanographicNumber','shortName','email','phone','status','organizationId'].includes(tk)) {
+              this.editingFieldErrors[tk] = joined;
+              applied = true; break;
+            }
+          }
+          if (!applied) other.push(joined);
+        }
+        if (other.length) this.errorMessage = other.join(' ');
+      } else {
+        this.errorMessage = typeof serverErr === 'string' ? serverErr : (serverErr ? JSON.stringify(serverErr) : err?.message || 'Update failed');
+      }
     });
   }
 
@@ -251,71 +299,63 @@ export class StaffListComponent implements OnInit {
 
   onToggleCreate(): void { this.showCreatePanel = !this.showCreatePanel; this.createError = null; this.createSuccess = null; }
 
-  onCreate(): void {
-    console.log('[US 3.1.4] onCreate called in staff-list');
+  // Handler for embedded form saved event
+  onCreateSaved(): void {
+    this.showCreatePanel = false;
+    this.load();
     this.createError = null;
     this.createSuccess = null;
-    this.createFieldErrors = {}; // Reset field errors
+  }
 
-    // US 3.1.4: Validate required fields and populate field-specific errors
-    let hasError = false;
-
-    if (!this.createModel.shortName || this.createModel.shortName.trim() === '') {
-      this.createFieldErrors.shortName = 'Short name is required';
-      hasError = true;
+  onCreate(): void {
+    this.createError = null;
+    this.createSuccess = null;
+    // Validate required fields
+    const errs: string[] = [];
+    const m = this.createModel as any;
+    if (!m.mecanographicNumber) errs.push('Mecanographic number is required.');
+    if (!m.shortName) errs.push('Short name is required.');
+    if (!m.email) errs.push('Email is required.');
+    else {
+      const re = /^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@(([^<>()[\]\\.,;:\s@\"]+\.)+[^<>()[\]\\.,;:\s@\"]{2,})$/i;
+      if (!re.test(String(m.email))) errs.push('Email format invalid.');
     }
-
-    if (!this.createModel.organizationId) {
-      this.createFieldErrors.organizationId = 'Organization ID is required';
-      hasError = true;
-    }
-
-    // Validate email format if provided
-    if (this.createModel.email && this.createModel.email.trim() !== '') {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(this.createModel.email)) {
-        this.createFieldErrors.email = 'Email must be a valid email address';
-        hasError = true;
-      }
-    }
-
-    if (hasError) {
-      this.createError = 'Please fix the errors in the form';
-      // US 3.1.4: Show error feedback
-      console.log('[US 3.1.4] Validation failed, showing error');
-      this.feedbackService.showError('Please correct the validation errors in the form');
-      return;
-    }
+    if (!m.phone) errs.push('Phone is required.');
+    if (!m.status) errs.push('Status is required.');
+    if (m.organizationId == null || m.organizationId === '') errs.push('Organization ID is required.');
+    if (errs.length) { this.createError = errs.join(' '); return; }
 
     const dto: any = {
       mecanographicNumber: this.createModel.mecanographicNumber,
       shortName: this.createModel.shortName,
       email: this.createModel.email || '',
       phone: this.createModel.phone || '',
-      qualificationIds: this.selectedQualificationIdsForCreate, // Array de IDs
+      qualificationIds: this.selectedQualificationIdsForCreate || [], // could be empty
       operationalWindow: this.buildOperationalWindowFromCreateModel(),
       status: this.createModel.status || null,
       organizationId: Number(this.createModel.organizationId)
     };
-
-    console.log('[US 3.1.4] Creating staff with data:', dto);
     this.createLoading = true;
     this.svc.create(dto).subscribe(_ => {
-      console.log('[US 3.1.4] Staff created successfully');
       this.createLoading = false;
       this.createSuccess = 'Staff created successfully.';
-      // US 3.1.4: Show success feedback
-      this.feedbackService.showSuccess('Staff created successfully!');
       this.showCreatePanel = false;
       this.resetCreate();
       this.load();
       setTimeout(() => this.createSuccess = null, 2000);
     }, err => {
-      console.log('[US 3.1.4] Create failed:', err);
       this.createLoading = false;
       const serverErr = err?.error;
-      this.createError = typeof serverErr === 'string' ? serverErr : (serverErr ? JSON.stringify(serverErr) : err?.message || 'Create failed');
-      // US 3.1.4: Error is already shown by ErrorInterceptor, but we keep the inline message too
+      if (err?.status === 400 && serverErr && typeof serverErr === 'object' && serverErr.errors && typeof serverErr.errors === 'object') {
+        const parts: string[] = [];
+        for (const k of Object.keys(serverErr.errors)) {
+          const v = serverErr.errors[k];
+          parts.push(Array.isArray(v) ? v.join(' ') : String(v));
+        }
+        this.createError = parts.join(' ');
+      } else {
+        this.createError = typeof serverErr === 'string' ? serverErr : (serverErr ? JSON.stringify(serverErr) : err?.message || 'Create failed');
+      }
       console.error('Create error', err);
     });
   }
@@ -447,7 +487,6 @@ export class StaffListComponent implements OnInit {
       organizationId: undefined
     } as any;
     this.selectedQualificationIdsForCreate = [];
-    this.createFieldErrors = {}; // US 3.1.4: Clear field errors
     for (const d of this.weekdays) {
       this.createScheduleDayOff[d.key] = false;
       (this.createModel as any)[d.key + 'Start'] = '';

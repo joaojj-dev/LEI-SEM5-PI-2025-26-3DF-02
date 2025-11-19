@@ -1,5 +1,12 @@
 /* You can add global styles to this file, and also import other style files */
 
+body {
+  margin: 0;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  background: radial-gradient(circle at top, #4524f8, #13082e 80%);
+  color: #f7f7fb;
+}
+
 /* US 3.1.4: Custom styles for Material Snackbar notifications */
 .success-snackbar {
   background-color: #4caf50 !important;

@@ -137,7 +137,7 @@ export class VesselTypeFormComponent implements OnInit {
           console.log('[US 3.1.4 VesselType] Calling showSuccess...');
           this.feedbackService.showSuccess('Vessel type updated successfully!');
           // Navigate back after short pause
-          setTimeout(() => this.router.navigate(['/admin/vessel-types']), 1500);
+          setTimeout(() => this.router.navigate(['/dashboard/vessel-types']), 1500);
         },
         err => {
           this.loading = false;
@@ -156,7 +156,7 @@ export class VesselTypeFormComponent implements OnInit {
           console.log('[US 3.1.4 VesselType] Calling showSuccess...');
           this.feedbackService.showSuccess('Vessel type created successfully!');
           // Navigate back after short pause
-          setTimeout(() => this.router.navigate(['/admin/vessel-types']), 1500);
+          setTimeout(() => this.router.navigate(['/dashboard/vessel-types']), 1500);
         },
         err => {
           this.loading = false;
@@ -174,7 +174,7 @@ export class VesselTypeFormComponent implements OnInit {
   }
 
   onCancel(): void {
-    this.router.navigate(['/admin/vessel-types']);
+    this.router.navigate(['/dashboard/vessel-types']);
   }
 
   private isFormEmpty(): boolean {

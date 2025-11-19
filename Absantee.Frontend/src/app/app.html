@@ -4,9 +4,99 @@
 <!-- US 3.1.4: Global loading indicator -->
 <app-loading></app-loading>
 
-<main class="main" style="background:whitesmoke;">
-  <div style="">
+<main class="app-main">
+  <div class="app-content">
     <router-outlet></router-outlet>
-    <!--<app-three-environment [size]="this.canvasSize" [objects]="this.objects"/>-->
   </div>
 </main>
+
+
+
+<footer class="site-footer">
+  <div class="footer-upper">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <p class="footer-tagline">{{ footerContent.tagline }}</p>
+        <p class="footer-description">{{ footerContent.description }}</p>
+      </div>
+
+      <div class="footer-info">
+        <div class="footer-info-block">
+          <p class="footer-subtitle">{{ footerContent.visitUs }}</p>
+          <p *ngFor="let line of footerContent.addressLines">{{ line }}</p>
+        </div>
+        <div class="footer-info-block">
+          <p class="footer-subtitle">{{ footerContent.reservations }}</p>
+          <p>{{ footerContent.contacts.join(' • ') }}</p>
+        </div>
+        <div class="footer-info-block">
+          <p class="footer-subtitle">{{ footerContent.socials }}</p>
+          <div class="footer-social-links">
+            <a
+              *ngFor="let social of socialLinks"
+              class="footer-social-link"
+              [href]="social.href"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span class="footer-social-icon" [ngSwitch]="social.icon">
+                <svg
+                  *ngSwitchCase="'github'"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                >
+                  <path
+                    d="M12 2.5c-5.2 0-9.5 4.2-9.5 9.5 0 4.2 2.8 7.8 6.6 9.1.5.1.7-.2.7-.5v-2c-2.7.6-3.3-1.2-3.3-1.2-.5-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1.1 1.5 1.1.9 1.5 2.4 1 3 .8.1-.6.4-1 .7-1.3-2.2-.3-4.6-1.1-4.6-4.9 0-1.1.4-2 1-2.8-.1-.3-.5-1.4.1-2.9 0 0 .8-.3 2.8 1 .8-.2 1.6-.3 2.4-.3s1.6.1 2.4.3c2-1.3 2.8-1 2.8-1 .6 1.5.3 2.6.1 2.9.6.8 1 1.7 1 2.8 0 3.8-2.4 4.6-4.6 4.9.4.3.7.9.7 1.8v2.7c0 .3.2.6.7.5 3.8-1.3 6.6-4.9 6.6-9.1 0-5.3-4.3-9.5-9.5-9.5Z"
+                  />
+                </svg>
+                <svg
+                  *ngSwitchCase="'mail'"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <rect x="3.5" y="5" width="17" height="14" rx="2" />
+                  <path d="m4 7 8 6 8-6" />
+                </svg>
+                <svg
+                  *ngSwitchDefault
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                </svg>
+              </span>
+              {{ social.label }}
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-lower">
+    <div class="footer-inner footer-lower-inner">
+      <p>© {{ currentYear }} Port Management Platform. {{ footerContent.rights }}</p>
+      <div class="footer-links">
+        <a
+          *ngFor="let link of quickLinks"
+          class="footer-link"
+          [routerLink]="link.route"
+          routerLinkActive="active"
+        >
+          {{ link.label }}
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+

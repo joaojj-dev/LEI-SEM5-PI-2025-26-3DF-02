@@ -1,122 +1,27 @@
 import * as THREE from 'three';
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 export class Dock {
-  scene: THREE.Scene | null = null;
-  mesh: THREE.Group | null = null;
+  scene: THREE.Scene;
+  mesh : THREE.Object3D;
   position = { x: 0, y: 0, z: 0 };
   rotation: number = 0;
+  static loader : GLTFLoader = new GLTFLoader();
 
   constructor(private dockData: any, private index: number) {}
 
   start(scene: THREE.Scene): void {
     this.scene = scene;
-    this.mesh = new THREE.Group();
 
-    const woodTexture = this.createWoodTexture();
-
-    const platformGeometry = new THREE.BoxGeometry(10, 0.8, 25);
-    const platformMaterial = new THREE.MeshStandardMaterial({
-      map: woodTexture,
-      roughness: 0.8,
-      metalness: 0.1
-    });
-    const platform = new THREE.Mesh(platformGeometry, platformMaterial);
-    platform.position.y = 4;
-    platform.castShadow = true;
-    platform.receiveShadow = true;
-    this.mesh.add(platform);
-
-    const pillarGeometry = new THREE.CylinderGeometry(0.4, 0.5, 8, 12);
-    const pillarMaterial = new THREE.MeshStandardMaterial({
-      color: 0x3d2817,
-      roughness: 0.9,
-      metalness: 0.1
-    });
-
-    const pillarPositions = [
-      { x: -4, z: -10 }, { x: 4, z: -10 },
-      { x: -4, z: 0 }, { x: 4, z: 0 },
-      { x: -4, z: 10 }, { x: 4, z: 10 }
-    ];
-
-    pillarPositions.forEach(pos => {
-      const pillar = new THREE.Mesh(pillarGeometry, pillarMaterial);
-      pillar.position.set(pos.x, 0, pos.z);
-      pillar.castShadow = true;
-      this.mesh!.add(pillar);
-    });
-
-    const beamGeometry = new THREE.BoxGeometry(9, 0.3, 0.5);
-    [-10, 0, 10].forEach(z => {
-      const beam = new THREE.Mesh(beamGeometry, platformMaterial);
-      beam.position.set(0, 3.2, z);
-      beam.castShadow = true;
-      this.mesh!.add(beam);
-    });
-
-    const lineGeometry = new THREE.BoxGeometry(0.2, 0.4, 27);
-    const lineMaterial = new THREE.MeshStandardMaterial({
-      color: 0xffcc00,
-      roughness: 0.3,
-      metalness: 0.6
-    });
-    const guideLine = new THREE.Mesh(lineGeometry, lineMaterial);
-    guideLine.position.set(5.5, 4.5, 0);
-    guideLine.castShadow = true;
-    this.mesh.add(guideLine);
-
-    const bollardGeometry = new THREE.CylinderGeometry(0.25, 0.35, 1, 12);
-    const bollardMaterial = new THREE.MeshStandardMaterial({
-      color: 0x444444,
-      roughness: 0.7,
-      metalness: 0.9
-    });
-
-    [-10, 0, 10].forEach(z => {
-      const bollard = new THREE.Mesh(bollardGeometry, bollardMaterial);
-      bollard.position.set(-4.5, 4.8, z);
-      bollard.castShadow = true;
-      this.mesh!.add(bollard);
-    });
-
-    this.mesh.position.set(this.position.x, this.position.y, this.position.z);
-    this.mesh.rotation.y = this.rotation;
-    scene.add(this.mesh);
+    Dock.loader.load( '/dock/scene.gltf', this.dock.bind(this));
   }
 
-  private createWoodTexture(): THREE.CanvasTexture {
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
-    const ctx = canvas.getContext('2d')!;
-
-    ctx.fillStyle = '#5c3317';
-    ctx.fillRect(0, 0, 512, 512);
-
-    ctx.strokeStyle = '#4a2511';
-    ctx.lineWidth = 3;
-    for (let i = 0; i < 512; i += 8) {
-      ctx.beginPath();
-      ctx.moveTo(0, i + Math.random() * 4 - 2);
-      ctx.lineTo(512, i + Math.random() * 4 - 2);
-      ctx.stroke();
-    }
-
-    for (let i = 0; i < 20; i++) {
-      const x = Math.random() * 512;
-      const y = Math.random() * 512;
-      const radius = Math.random() * 15 + 5;
-
-      ctx.fillStyle = '#3d1f0a';
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.wrapS = THREE.RepeatWrapping;
-    texture.wrapT = THREE.RepeatWrapping;
-    return texture;
+  dock(gltf: any): void {
+    const dockModel = gltf.scene;
+    dockModel.position.set(this.position.x, this.position.y, this.position.z);
+    dockModel.rotation.y = this.rotation;
+    this.mesh = gltf.scene;
+    this.scene.add(dockModel);
   }
 
   update(): void {}

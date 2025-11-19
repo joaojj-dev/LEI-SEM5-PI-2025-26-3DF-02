@@ -1,5 +1,5 @@
 @startuml
-title Components Diagram
+title Components Diagram (Level 4)
 top to bottom direction
 skinparam componentStyle rectangle
 skinparam packageStyle rectangle
@@ -7,9 +7,21 @@ skinparam nodesep 40
 skinparam ranksep 60
 skinparam dpi 150
 
-boundary "HTTP API" as Entry
+boundary "Browser UI (Angular)" as Browser
 
 package "Shipping Management System" as SMS {
+
+  package "Frontend (Angular)" as Frontend {
+    component "AdminPanelComponent" as AdminComp
+    component "AuthService (client)" as AuthSvc_FE
+    component "AuthGuard" as AuthGuard
+    component "HttpInterceptor" as HttpInterc
+    component "ApiClientService (HTTP client)" as ApiClient
+    component "Frontend Models / DTOs" as FE_DTOs
+  }
+
+  boundary "HTTP API" as Entry
+
   package "WebApi" as WebApi {
     component "DockController" as DockCtrl
     component "OrganizationController" as OrgCtrl
@@ -38,7 +50,7 @@ package "Shipping Management System" as SMS {
       component "VesselTypeMapper" as VesselTypeMap
     }
 
-    component "DTOs" as DTOs
+    component "DTOs (backend)" as DTOs
   }
 
   package "Domain" as Dom {
@@ -63,7 +75,6 @@ package "Shipping Management System" as SMS {
   }
 
   package "DataModel" as Data {
-    component "AddressDataModel" as AddressDM
     component "DockDataModel" as DockDM
     component "OrganizationDataModel" as OrgDM
     component "StorageAreaDataModel" as StorDM
@@ -75,6 +86,14 @@ package "Shipping Management System" as SMS {
 
   database "SQLite DB" as DB
 }
+
+Browser --> AdminComp : user actions
+AdminComp --> AuthSvc_FE : use auth functions
+AdminComp --> AuthGuard : route protection
+AdminComp --> ApiClient : calls API
+ApiClient --> HttpInterc : HTTP requests intercepted
+ApiClient --> Entry : HTTP/JSON
+ApiClient ..> FE_DTOs : uses
 
 Entry --> DockCtrl
 Entry --> OrgCtrl
@@ -141,4 +160,5 @@ StorDM --> DB
 VesselDM --> DB
 VesselTypeDM --> DB
 VisitDM --> DB
+
 @enduml

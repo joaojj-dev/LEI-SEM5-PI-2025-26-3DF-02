@@ -1,11 +1,12 @@
+import { NgFor, NgSwitch, NgSwitchCase, NgSwitchDefault } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MenuBar } from './menu-bar/menu-bar';
 import { AuthService } from './auth/auth.service';
 import { AuthorizationService } from './auth/authorization.service';
 import { UserService } from './services/user.service';
 import { MenuService } from './services/menu.service';
-import { LoadingComponent } from './components/loading.component';
+import {LoadingComponent} from './components/loading.component';
 
 /**
  * US 3.1.3: Main App Component
@@ -15,12 +16,33 @@ import { LoadingComponent } from './components/loading.component';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, MenuBar, LoadingComponent], //imports: [RouterOutlet, MenuBar, ThreeEnvironment],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgFor, NgSwitch, NgSwitchCase, NgSwitchDefault, MenuBar, LoadingComponent], //imports: [RouterOutlet, MenuBar, ThreeEnvironment],
   templateUrl: './app.html',
   styleUrls: ['./app.css']
 })
 export class AppComponent implements OnInit {
   menuButtons: string[] = [];
+  currentYear = new Date().getFullYear();
+  footerContent = {
+    tagline: 'PORT MANAGEMENT',
+    description: 'Plan, control, and approve critical decisions on a single dashboard.',
+    visitUs: 'Address',
+    reservations: 'Support Channels',
+    socials: 'Digital Presence',
+    addressLines: ['R. Dr. António Bernardino de Almeida 431,', '4249-015 Porto'],
+    contacts: ['team@portmanagement.com'],
+    rights: 'All rights reserved.'
+  };
+  socialLinks = [
+    { href: 'https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DF-02', label: 'GitHub', icon: 'github' as const },
+    { href: 'mailto:team@portmanagement.com', label: 'Email', icon: 'mail' as const }
+  ];
+  quickLinks = [
+    { route: '/', label: 'Home' },
+    { route: '/dashboard', label: 'Dashboard' },
+    { route: '/planning', label: 'Planning' },
+    { route: '/port-3d-view', label: 'Port Management 3D View' }
+  ];
 
   constructor(
     private router: Router,
@@ -90,8 +112,8 @@ export class AppComponent implements OnInit {
   private updateMenu(): void {
     const buttons = ['Home'];
     if (this.authService.isAuthenticated()) {
-      buttons.push('Dashboard');
       if (this.authzService.hasRole('Admin')) {
+        buttons.push('Dashboard');
         buttons.push('User Management');
       }
       buttons.push('Logout');
@@ -105,7 +127,7 @@ export class AppComponent implements OnInit {
     switch (button) {
       case 'Home': this.router.navigate(['/']); break;
       case 'Dashboard': this.router.navigate(['/dashboard']); break;
-      case 'User Management': this.router.navigate(['/admin/users']); break;
+      case 'User Management': this.router.navigate(['/dashboard/users']); break;
       case 'Login': this.authService.login(); break;
       case 'Logout': this.authService.logout(); break;
     }
@@ -113,7 +135,7 @@ export class AppComponent implements OnInit {
 
   //canvasSize: {width: number, height: number} = {width: 800, height: 600};
   /*objects: ThreeObject[] = [
-    //new Earth(new THREE.Vector3(0, 0, 0)),
+    //new Camera(new THREE.Vector3(0, 0, 0)),
     new AmbientLight()
   ];*/
 }

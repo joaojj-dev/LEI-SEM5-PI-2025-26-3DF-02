@@ -3,8 +3,9 @@ actor "Administrator" as Admin
 actor "Shipping Agent Representative" as Agent
 actor "Logistic Operator" as Operator
 actor "Port Authority Officer" as PortOfficer
+actor "System User" as SUS
 
-title Components Diagram
+title Components Diagram (Level 1)
 
 rectangle "Shipping Management System" as SMS
 
@@ -12,4 +13,5 @@ Admin --> SMS
 Agent --> SMS
 Operator --> SMS
 PortOfficer --> SMS
+SUS --> SMS
 @enduml

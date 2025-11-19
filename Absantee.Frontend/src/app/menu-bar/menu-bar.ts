@@ -73,7 +73,18 @@ export class MenuBar implements OnInit, OnDestroy {
     if (event) event.stopPropagation();
     if (!item || !item.children) return;
     this.openMenuLabel = this.openMenuLabel === item.label ? null : item.label;
+    if (this.openMenuLabel) {
+      document.addEventListener('click', this.clickOutsideListener);
+    }
+    event?.stopPropagation();
   }
+  private clickOutsideListener = (event: MouseEvent) => {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.menu-bar')) {
+      this.openMenuLabel = null;
+      document.removeEventListener('click', this.clickOutsideListener);
+    }
+  };
 
   /**
    * US 3.1.3: Navigate to menu item route

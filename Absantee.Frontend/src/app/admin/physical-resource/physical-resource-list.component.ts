@@ -4,12 +4,12 @@ import { PhysicalResourceService } from './physical-resource.service';
 import { PhysicalResource } from './physical-resource.model';
 import { FormsModule } from '@angular/forms';
 import { FeedbackService } from '../../services/feedback.service';
-import { environment } from '../../../environments/environment';
+import { PhysicalResourceFormComponent } from './physical-resource-form.component';
 
 @Component({
   selector: 'app-physical-resource-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PhysicalResourceFormComponent],
   templateUrl: './physical-resource-list.component.html',
   styleUrls: ['./physical-resource-list.component.css']
 })
@@ -39,8 +39,8 @@ export class PhysicalResourceListComponent implements OnInit {
     operationalCapacityValue: 0,
     operationalCapacityUnit: '',
     assignedArea: undefined,
-    status: undefined,
-    setupTimeMinutes: undefined
+    status: 'Active',
+    setupTimeMinutes: 0
   };
   createQualificationsCsv: string = '';
   selectedQualificationIds: number[] = [];
@@ -54,6 +54,28 @@ export class PhysicalResourceListComponent implements OnInit {
   createSubmitted = false;
 
   editingValidationErrors: string[] = [];
+
+  actionInProgress: Set<string> = new Set<string>();
+
+  private getStatusNormalized(item: PhysicalResource | null | undefined): string {
+    const s = item && item.status ? String(item.status) : '';
+    return s.toLowerCase().trim();
+  }
+
+  isActive(item: PhysicalResource | null | undefined): boolean {
+    const s = this.getStatusNormalized(item);
+    return s === 'active' || s === 'available';
+  }
+
+  isMaintenance(item: PhysicalResource | null | undefined): boolean {
+    const s = this.getStatusNormalized(item);
+    return s.includes('maintenance'); // matches 'maintenance' and 'under maintenance'
+  }
+
+  isInactive(item: PhysicalResource | null | undefined): boolean {
+    const s = this.getStatusNormalized(item);
+    return s === 'inactive' || s === 'unavailable';
+  }
 
   constructor(
     private svc: PhysicalResourceService,
@@ -74,7 +96,7 @@ export class PhysicalResourceListComponent implements OnInit {
 
   private loadQualifications(): void {
     // Reuse simple fetch style as used in Staff components
-    fetch(`${environment.apiUrl}/qualifications`)
+    fetch('http://localhost:5005/api/qualifications')
       .then(r => r.json())
       .then((data: any[]) => {
         this.qualifications = (data || []).map(d => ({
@@ -87,7 +109,7 @@ export class PhysicalResourceListComponent implements OnInit {
   }
 
   private loadResourceKinds(): void {
-    fetch(`${environment.apiUrl}/physicalresource/kinds`)
+    fetch('http://localhost:5005/api/physicalresource/kinds')
       .then(r => r.json())
       .then((data: string[]) => {
         this.availableKinds = data || [];
@@ -190,7 +212,7 @@ export class PhysicalResourceListComponent implements OnInit {
       return;
     }
     this.codeCheckInFlight = true;
-    fetch(`${environment.apiUrl}/physicalresource/code/${encodeURIComponent(code)}`)
+    fetch(`http://localhost:5005/api/physicalresource/code/${encodeURIComponent(code)}`)
       .then(r => {
         this.codeCheckInFlight = false;
         if (r.status === 200) {
@@ -285,7 +307,7 @@ export class PhysicalResourceListComponent implements OnInit {
       operationalCapacityValue: 0,
       operationalCapacityUnit: '',
       assignedArea: '',
-      status: '',
+      status: 'Active',
       setupTimeMinutes: 0
     };
     this.createQualificationsCsv = '';
@@ -405,5 +427,37 @@ export class PhysicalResourceListComponent implements OnInit {
         console.error('[PhysicalResourceList] Update error', err);
       }
     });
+  }
+
+  // Handler for embedded form saved event
+  onCreateSaved(): void {
+    this.showCreatePanel = false;
+    this.load();
+    this.createError = null;
+    this.createSuccess = null;
+  }
+
+  onDeactivate(item: PhysicalResource): void {
+    const code = item.code;
+    if (!code) return;
+    if (!confirm(`Deactivate resource ${code}?`)) return;
+    this.actionInProgress.add(code);
+    this.svc.deactivate(code).subscribe({ next: () => { this.actionInProgress.delete(code); this.load(); }, error: (err) => { this.actionInProgress.delete(code); console.error('Deactivate failed', err); } });
+  }
+
+  onReactivate(item: PhysicalResource): void {
+    const code = item.code;
+    if (!code) return;
+    if (!confirm(`Reactivate resource ${code}?`)) return;
+    this.actionInProgress.add(code);
+    this.svc.reactivate(code).subscribe({ next: () => { this.actionInProgress.delete(code); this.load(); }, error: (err) => { this.actionInProgress.delete(code); console.error('Reactivate failed', err); } });
+  }
+
+  onSetMaintenance(item: PhysicalResource): void {
+    const code = item.code;
+    if (!code) return;
+    if (!confirm(`Set resource ${code} to Maintenance?`)) return;
+    this.actionInProgress.add(code);
+    this.svc.setMaintenance(code).subscribe({ next: () => { this.actionInProgress.delete(code); this.load(); }, error: (err) => { this.actionInProgress.delete(code); console.error('Set maintenance failed', err); } });
   }
 }

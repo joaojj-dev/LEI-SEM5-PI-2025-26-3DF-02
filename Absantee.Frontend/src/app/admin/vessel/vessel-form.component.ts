@@ -125,7 +125,7 @@ export class VesselFormComponent implements OnInit {
         console.log('[US 3.1.4 Vessel] Calling showSuccess...');
         this.feedbackService.showSuccess('Vessel updated successfully!');
         // navigate back after short pause
-        setTimeout(() => this.router.navigate(['/admin/vessels']), 1500);
+        setTimeout(() => this.router.navigate(['/dashboard/vessels']), 1500);
       }, (err) => {
         this.loading = false;
         console.error('Update vessel failed', err);
@@ -148,7 +148,7 @@ export class VesselFormComponent implements OnInit {
         console.log('[US 3.1.4 Vessel] Calling showSuccess...');
         this.feedbackService.showSuccess('Vessel created successfully!');
         // navigate back after short pause
-        setTimeout(() => this.router.navigate(['/admin/vessels']), 1500);
+        setTimeout(() => this.router.navigate(['/dashboard/vessels']), 1500);
       }, (err) => {
         this.loading = false;
         console.error('Create vessel failed', err);
@@ -167,7 +167,7 @@ export class VesselFormComponent implements OnInit {
 
 
   onCancel(): void {
-    this.router.navigate(['/admin/vessels']);
+    this.router.navigate(['/dashboard/vessels']);
   }
 
   // US 3.1.4: Métodos de teste temporários (remover depois do debug)

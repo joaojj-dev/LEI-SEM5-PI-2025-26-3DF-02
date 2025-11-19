@@ -1,380 +1,276 @@
-/* US 3.1.3: Menu Bar Styles - Role dynamic menu */
+/* Menu aligned with hero aesthetic */
 .menu-bar {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-  padding: 0;
   position: sticky;
   top: 0;
   z-index: 1000;
+  backdrop-filter: blur(16px);
+  background: rgba(11, 12, 34, 0.4);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .menu-container {
+  width: 100%;
+  padding: 0.75rem 2.5rem;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0.5rem 1rem;
-  gap: 0.5rem;
-  position: relative;
+  gap: 1.25rem;
   box-sizing: border-box;
-  overflow: visible;
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: rgba(22, 23, 53, 0.6);
+  border: none;
+  cursor: pointer;
+  color: #f7f7fb;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  transition: background 0.3s ease;
+  min-width: 250px;
+  max-width: 250px;
+}
+
+.brand-block img {
+  width: 42px;
+  height: 42px;
+}
+
+.brand-block:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.brand-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.27em;
+  font-size: 0.7rem;
+  color: #a5a8ff;
+  display: block;
+}
+
+.brand-title {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.menu-items-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  min-width: 0;
 }
 
 .menu-item {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.25rem;
-  background: rgba(255, 255, 255, 0.1);
   border: none;
-  border-radius: 8px;
-  color: white;
-  font-size: 0.95rem;
-  font-weight: 500;
+  border-radius: 999px;
+  padding: 0.5rem 1.2rem;
+  color: #f7f7fb;
+  background: rgba(255, 255, 255, 0.1);
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
-  white-space: nowrap;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 .menu-item:hover {
-  background: rgba(255, 255, 255, 0.25);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.menu-item:active {
-  transform: translateY(0);
-}
-
-.menu-icon {
-  font-size: 1.2rem;
-  display: inline-block;
-}
-
-.menu-label {
-  font-weight: 600;
-  display: inline-block;
-  max-width: 10rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 10px 20px rgba(14, 10, 40, 0.3);
 }
 
 .home-btn {
   background: rgba(255, 255, 255, 0.2);
-  font-weight: 600;
 }
 
-.home-btn:hover {
-  background: rgba(255, 255, 255, 0.35);
-}
-
-.menu-right {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-left: auto;
-  flex: 0 0 auto;
-  max-width: 300px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.role-badge {
-  background: rgba(255, 255, 255, 0.2);
-  padding: 0.5rem 1rem;
-  border-radius: 20px;
-  color: white;
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-}
-
-.auth-btn {
-  font-weight: 600;
-}
-
-.login-btn {
-  background: rgba(46, 213, 115, 0.8);
-}
-
-.login-btn:hover {
-  background: rgba(46, 213, 115, 1);
-}
-
-.logout-btn {
-  background: rgba(255, 71, 87, 0.8);
-}
-
-.logout-btn:hover {
-  background: rgba(255, 71, 87, 1);
-}
-
-.no-items-message {
-  text-align: center;
-  padding: 1rem;
-  background: rgba(255, 193, 7, 0.2);
-  border-radius: 8px;
-  margin: 0.5rem 1rem;
-}
-
-.no-items-message p {
-  color: white;
-  margin: 0;
-  font-weight: 500;
-}
-
-/* Dropdown styles for Management submenu */
 .menu-item-wrapper {
   position: relative;
 }
 
 .menu-dropdown {
-  display: none;
   position: absolute;
-  top: 100%;
+  top: 110%;
   left: 0;
-  background: white;
-  color: #333;
-  border-radius: 6px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
-  padding: 0.25rem;
+  padding: 0.35rem;
+  background: rgba(11, 12, 34, 0.92);
+  border-radius: 1rem;
+  box-shadow: 0 14px 35px rgba(11, 12, 34, 0.55);
+  display: none;
   min-width: 180px;
-  z-index: 1100;
 }
 
-.menu-item-wrapper:hover .menu-dropdown,
 .menu-dropdown.open {
   display: block;
 }
 
-.menu-dropdown.open {
-  position: absolute;
-  z-index: 1400;
-}
-
 .submenu-item {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: transparent;
   border: none;
-  padding: 0.5rem 0.75rem;
+  background: transparent;
+  color: #f7f7fb;
+  padding: 0.45rem 0.8rem;
   width: 100%;
   text-align: left;
+  border-radius: 0.7rem;
   cursor: pointer;
 }
 
 .submenu-item:hover {
-  background: #f1f5f9;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .chev {
-  margin-left: 6px;
-  opacity: 0.9;
-}
-
-/* Hamburger for mobile */
-.hamburger {
-  display: none;
-  background: rgba(255, 255, 255, 0.08);
-  color: white;
-  border: none;
-  padding: 0.5rem 0.6rem;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 1.1rem;
-  z-index: 1300;
-}
-
-.menu-items-wrap {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: visible;
-}
-
-.menu-items-wrap .menu-item {
-  width: auto;
-  flex: 0 0 auto;
-  min-width: 0;
-  max-width: 220px;
-  overflow: hidden;
-}
-
-.menu-label {
-  display: inline-block;
-  max-width: 10rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  margin-left: 0.35rem;
 }
 
 .menu-right {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  min-width: 190px;
   margin-left: auto;
-  flex: 0 0 auto;
-  max-width: 300px;
-  min-width: 0;
-  overflow: hidden;
 }
 
-.menu-right .menu-item {
-  padding: 0.45rem 0.65rem;
-  font-size: 0.9rem;
-  white-space: nowrap;
-  /* center content inside auth buttons */
-  justify-content: center;
+.role-badge {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  color: #a5a8ff;
+}
+
+.menu-cta {
+  border: none;
+  border-radius: 999px;
+  padding: 0.55rem 1.2rem;
+  font-weight: 600;
+  color: #fff;
+  display: inline-flex;
   align-items: center;
+  gap: 0.4rem;
+  background: linear-gradient(120deg, #45f0ff, #5af58d);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cta-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+.menu-cta.login {
+  background: linear-gradient(120deg, #6a7dff, #7a21f1);
+  box-shadow: 0 15px 30px rgba(106, 125, 255, 0.35);
+}
+
+.menu-cta.ghost {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #f7f7fb;
+}
+
+.menu-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 15px 30px rgba(90, 245, 141, 0.3);
+}
+
+.menu-cta.ghost:hover {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+
+.hamburger {
+  display: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: transform 0.3s ease, background 0.3s ease;
+}
+
+.hamburger.open {
+  transform: rotate(90deg) scale(1.05);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.no-items-message {
   text-align: center;
-  gap: 0.35rem; /* small gap if an icon exists */
+  padding: 0.5rem 1rem;
+  color: #fff;
 }
 
-/* Ensure labels inside right-side buttons don't keep a left margin (centering) */
-.menu-right .menu-label {
-  margin-left: 0 !important;
-  display: inline-block;
-  text-align: center;
-  line-height: 1; /* tighter vertical centering */
-}
+@media (max-width: 980px) {
+  .menu-container.is-authenticated {
+    flex-wrap: wrap;
+    padding: 0.75rem 1rem;
+  }
 
-/* If an icon exists inside auth buttons, make sure it doesn't push the label */
-.menu-right .menu-icon {
-  margin: 0;
-  display: inline-block;
-  vertical-align: middle;
-}
-
-/* mobile: collapse menu items into vertical panel */
-@media (max-width: 768px) {
   .hamburger {
-    display: inline-flex;
+    display: block;
+    margin-left: auto;
   }
 
-  .menu-container {
-    padding: 0.5rem;
-  }
-
-  /* hide inline items and show an absolute dropdown when opened */
   .menu-items-wrap {
     display: none;
     width: 100%;
+    flex-direction: column;
+    background: rgba(5, 6, 20, 0.92);
+    border-radius: 1.5rem;
+    padding: 1rem;
   }
 
   .menu-items-wrap.open {
-    display: flex !important;
-    flex-direction: column;
-    gap: 0.4rem;
-    padding: 0.5rem 0.75rem;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    background: white; /* dropdown background */
-    color: #222;
-    box-shadow: 0 12px 40px rgba(2, 6, 23, 0.18);
-    border-bottom-left-radius: 8px;
-    border-bottom-right-radius: 8px;
-    z-index: 1250;
-    max-height: 60vh;
-    overflow: auto;
-  }
-
-  /* Ensure wrappers and items are visible and not collapsed by other rules */
-  .menu-items-wrap.open > .menu-item-wrapper {
-    display: block !important;
-    width: 100%;
-    color: inherit !important;
-  }
-
-  .menu-items-wrap.open .menu-item {
-    display: flex !important;
-    color: #111 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    max-width: none !important;
-  }
-
-  /* Ensure submenu content is visible inside mobile panel */
-  .menu-items-wrap.open .menu-dropdown {
-    display: block !important;
-    position: static !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    margin-left: 0.25rem;
-  }
-
-  .menu-items-wrap.open .menu-dropdown .submenu-item {
-    color: #111 !important;
-    background: transparent !important;
+    display: flex;
   }
 
   .menu-item {
     width: 100%;
-    justify-content: flex-start;
+    justify-content: center;
   }
 
-  .menu-label {
-    display: inline-block;
-    margin-left: 0.5rem;
-    max-width: none; /* show full label in mobile panel */
+  .menu-right {
+    width: 100%;
+    justify-content: flex-end;
   }
 
-  /* keep menu-right compact on mobile (do not stretch full width) */
+  .menu-dropdown {
+    position: relative;
+    width: 100%;
+    top: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .menu-container {
+    padding: 0.75rem 1rem;
+    align-items: center;
+  }
+
+  .brand-block {
+    flex: 1;
+    min-width: 0;
+  }
+
   .menu-right {
     width: auto;
-    display: flex;
-    gap: 0.5rem;
     justify-content: flex-end;
     flex: 0 0 auto;
+    min-width: 0;
   }
 
-  .role-badge {
-    display: inline-block;
+  .menu-cta {
+    white-space: nowrap;
   }
 
-  .menu-icon {
-    font-size: 1.5rem;
-  }
-
-  .submenu-item {
-    padding: 0.5rem 1rem;
-  }
-
-  /* disable hover dropdowns in mobile collapsed state; rely on code toggles */
-  .menu-item-wrapper:hover .menu-dropdown {
-    display: none;
-  }
-
-  .no-mobile-items {
-    padding: 0.75rem 1rem;
-    color: #444;
-    text-align: left;
-    font-weight: 600;
-    background: transparent;
-  }
-
-  .mobile-auth {
-    display: flex;
-    gap: 0.5rem;
-    padding-top: 0.5rem;
-    border-top: 1px solid rgba(2, 6, 23, 0.04);
-    margin-top: 0.5rem;
-  }
-
-  .mobile-debug {
-    padding: 0.5rem 1rem;
-    font-size: 0.85rem;
-    color: #333;
-    border-top: 1px dashed rgba(0, 0, 0, 0.06);
-    margin-top: 0.5rem;
+  .menu-right button {
+    flex-shrink: 0;
   }
 }

@@ -6,7 +6,12 @@ import { storageArea } from '../three-objects/storageArea';
 import { AmbientLight } from '../three-objects/ambientLight';
 import { PortLayoutService } from '../services/port-layout.service';
 import { Floor } from '../three-objects/floor';
+import { Sky } from '../three-objects/Sky';
 import * as THREE from 'three';
+import {Camera} from '../three-objects/Camera';
+import {TextureConfigService} from '../services/texture-config.service';
+import {Vessel} from '../three-objects/vessel';
+import {Crane} from '../three-objects/crane';
 
 @Component({
   selector: 'app-port-3d-view',
@@ -37,14 +42,17 @@ import * as THREE from 'three';
 })
 export class Port3DViewComponent implements OnInit {
   canvasSize = { width: 0, height: 0 };
-  objects: any[] = [];
+  objects: any[] = [new Camera(), new Sky()];
   loading = true;
   error: string | null = null;
 
   docks: any[] = [];
   areas: any[] = [];
+  vessels: any[] = [];
+  cranes: any[] = [];
 
-  constructor(private portLayoutService: PortLayoutService) {}
+  constructor(private portLayoutService: PortLayoutService,
+              private textureService: TextureConfigService) {}
 
   ngOnInit(): void {
     this.updateCanvasSize();
@@ -100,16 +108,17 @@ export class Port3DViewComponent implements OnInit {
   }
 
   private buildPortScene(docks: any[], areas: any[]): void {
-    console.log('[Port3DView] Building 3D scene...');
+    console.log('[Port3DView] Building 3D scene with enhanced materials and textures...');
 
-    this.objects = [];
-
+    // Add lighting
     this.objects.push(new AmbientLight());
 
     const layout = this.calculateLayout(docks, areas);
 
-    this.objects.push(new Floor(150, 150));
+    // Add floor
+    this.objects.push(new Floor(2000, 2000));
 
+    // Create docks with texture service
     docks.forEach((dock, i) => {
       const dockObj = new Dock(dock, i);
       dockObj.position = layout.dockPositions[i];
@@ -121,15 +130,85 @@ export class Port3DViewComponent implements OnInit {
       this.objects.push(dockObj);
     });
 
+    // Create storage areas with texture service
     areas.forEach((area, i) => {
       const areaObj = new storageArea(area, i);
       areaObj.position = layout.areaPositions[i];
       this.objects.push(areaObj);
     });
 
-    this.addCamera();
+    // Create vessels (demonstration - 3 vessels at different docks)
+    // Note: Vessels use simple materials without async loading for compatibility
+    this.vessels = this.createDemoVessels(docks, layout);
+    this.vessels.forEach(vesselData => {
+      const vessel = new Vessel(vesselData.data, vesselData.index, this.textureService);
+      vessel.position = vesselData.position;
+      vessel.rotation = vesselData.rotation;
+      this.objects.push(vessel);
+    });
 
-    console.log('[Port3DView] Scene built successfully');
+    // Create cranes (demonstration - 2 cranes near storage areas)
+    // Note: Cranes use simple materials without async loading for compatibility
+    this.cranes = this.createDemoCranes();
+    this.cranes.forEach(craneData => {
+      const crane = new Crane(craneData.data, craneData.index, this.textureService);
+      crane.position = craneData.position;
+      crane.rotation = craneData.rotation;
+      this.objects.push(crane);
+    });
+
+    console.log('[Port3DView] Scene built successfully with distinct textures per object type');
+    console.log('[Port3DView] Materials include: color maps, roughness maps, and bump maps');
+    console.log(`[Port3DView] Objects: ${docks.length} docks, ${areas.length} storage areas, ${this.vessels.length} vessels, ${this.cranes.length} cranes`);
+  }
+
+  private createDemoVessels(docks: any[], layout: any): any[] {
+    const vessels = [];
+    const vesselTypes = ['cargo', 'tanker', 'container'];
+
+    // Add 3 vessels at different dock positions
+    for (let i = 0; i < Math.min(3, docks.length); i++) {
+      const dockPos = layout.dockPositions[i];
+      const vesselType = vesselTypes[i % vesselTypes.length];
+
+      vessels.push({
+        data: {
+          id: i + 1,
+          name: `${vesselType.charAt(0).toUpperCase() + vesselType.slice(1)} Ship ${i + 1}`,
+          type: vesselType
+        },
+        index: i,
+        position: {
+          x: dockPos.x + (dockPos.rotation === Math.PI / 2 ? -8 : 8),
+          y: 0,
+          z: dockPos.z
+        },
+        rotation: dockPos.rotation || 0
+      });
+    }
+
+    return vessels;
+  }
+
+  private createDemoCranes(): any[] {
+    const cranes = [];
+
+    // Add 2 cranes at strategic positions
+    cranes.push({
+      data: { id: 1, name: 'Crane 1' },
+      index: 0,
+      position: { x: -20, y: 0, z: -30 },
+      rotation: Math.PI / 4
+    });
+
+    cranes.push({
+      data: { id: 2, name: 'Crane 2' },
+      index: 1,
+      position: { x: 20, y: 0, z: 25 },
+      rotation: -Math.PI / 4
+    });
+
+    return cranes;
   }
 
   private calculateLayout(docks: any[], areas: any[]): any {
@@ -174,57 +253,5 @@ export class Port3DViewComponent implements OnInit {
     });
 
     return { dockPositions, areaPositions };
-  }
-
-  private addCamera(): void {
-    const camera = {
-      camera: null as THREE.OrthographicCamera | null,
-
-      start: (scene: THREE.Scene) => {
-        const aspect = this.canvasSize.width / this.canvasSize.height;
-        const frustumSize = 80;
-
-        camera.camera = new THREE.OrthographicCamera(
-          (-frustumSize * aspect) / 2,
-          (frustumSize * aspect) / 2,
-          frustumSize / 2,
-          -frustumSize / 2,
-          0.1,
-          1000
-        );
-
-        camera.camera.position.set(70, 70, 70);
-        camera.camera.lookAt(0, 0, 0);
-
-        if (camera.cameraUpdater) {
-          camera.cameraUpdater(camera.camera);
-        }
-      },
-
-      cameraUpdater: null as ((camera: THREE.Camera) => void) | null,
-      scene: null as THREE.Scene | null,
-      update: () => {},
-      keyboardEvent: () => {},
-      mouseEvent: () => {},
-      mouseDown: () => {},
-      mouseUp: () => {},
-      onFocus: () => {},
-      onBlur: () => {},
-
-      sizeUpdate: (newSize: { width: number; height: number }) => {
-        if (!camera.camera) return;
-
-        const aspect = newSize.width / newSize.height;
-        const frustumSize = 80;
-
-        camera.camera.left = (-frustumSize * aspect) / 2;
-        camera.camera.right = (frustumSize * aspect) / 2;
-        camera.camera.top = frustumSize / 2;
-        camera.camera.bottom = -frustumSize / 2;
-        camera.camera.updateProjectionMatrix();
-      }
-    };
-
-    this.objects.push(camera as any);
   }
 }

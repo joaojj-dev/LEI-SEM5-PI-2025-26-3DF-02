@@ -130,7 +130,6 @@ tbody tr.editing {
   background: #fffbea;
 }
 
-/* Estilos para campos de edição inline */
 .edit-input,
 .edit-select,
 .edit-textarea {
@@ -156,7 +155,6 @@ tbody tr.editing {
   resize: vertical;
 }
 
-/* Botões de ação */
 .action-buttons {
   display: flex;
   gap: 0.5rem;
@@ -201,7 +199,7 @@ button {
 }
 
 .cancel-btn {
-  background: linear-gradient(90deg,#ef4444,#dc2626); /* red */
+  background: linear-gradient(90deg,#ef4444,#dc2626);
   color: #fff;
 }
 
@@ -225,12 +223,74 @@ button[disabled] {
 .sa-side-panel input,
 .sa-side-panel select,
 .sa-side-panel textarea {
-  width: 100%;
-  padding: 0.5rem;
-  border-radius: 6px;
-  border: 1px solid #cbd5e0;
-  box-sizing: border-box;
+  padding: 0.6rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid #e6eef6;
+  background: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(2,6,23,0.02);
+  font-size: 0.95rem;
+  color: #0f172a;
 }
+
+.sa-side-panel textarea {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: #0f172a;
+}
+
+.sa-side-panel textarea::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+  font-family: inherit;
+}
+
+.sa-side-panel textarea { min-height: 100px; }
+
+.custom-select {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.custom-select select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 2.4rem 0.5rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid #e6eef6;
+  background: #ffffff;
+  font-size: 0.95rem;
+  color: #0f172a;
+  min-height: 40px;
+  line-height: 1.2;
+}
+
+.custom-select select:focus {
+  outline: none;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 4px rgba(96,165,250,0.08);
+}
+
+.custom-select .select-arrow {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+/* Buttons consistent with physical resources */
+.btn-save { background: linear-gradient(90deg,#16a34a,#059669); color:#fff; box-shadow: 0 8px 20px rgba(5,150,105,0.12); border: none; padding: 0.6rem 0.8rem; border-radius:8px; }
+.btn-save:hover:not([disabled]) { transform: translateY(-2px); }
+.btn-clear { background:#ffffff; color:#0f172a; border:1px solid #e6eef6; padding:0.55rem 0.7rem; border-radius:8px; }
+.btn-cancel { background: linear-gradient(90deg,#ef4444,#dc2626); color:#fff; padding:0.55rem 0.7rem; border-radius:8px; border:none; }
+
+.form-actions { margin-top: 0.75rem; display:flex; gap:0.5rem; }
 
 /* US 3.1.4: Style for invalid input fields */
 .sa-side-panel input.invalid,
@@ -246,12 +306,6 @@ button[disabled] {
   font-size: 0.8rem;
   margin-top: 0.25rem;
   font-weight: 500;
-}
-
-.form-actions {
-  margin-top: 0.75rem;
-  display: flex;
-  gap: 0.5rem;
 }
 
 /* Substituir .error e .success por: */
@@ -363,6 +417,19 @@ button[disabled] {
   background: #f3f4f6;
 }
 
+.search-btn {
+  background: linear-gradient(90deg, #06b6d4, #0891b2);
+  border: none;
+  color: white;
+  padding: 0.55rem 0.75rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+  transition: transform 80ms ease, box-shadow 120ms ease;
+}
+
+.search-btn:hover { filter: brightness(0.95); }
+
 @media (max-width: 900px) {
   .filter-toggle { display: inline-flex; margin-right: 0.5rem; }
   .search-fields { display: none; }
@@ -409,4 +476,40 @@ button[disabled] {
   padding: 0.4rem;
   border: 1px solid #cbd5e0;
   border-radius: 4px;
+}
+
+.sa-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 60px;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.sa-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1;
+}
+
+.sa-header .controls {
+  margin-bottom: 0;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .sa-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .sa-header .controls {
+    width: 100%;
+    margin-top: 0.5rem;
+  }
 }

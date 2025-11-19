@@ -1,27 +1,37 @@
 @startuml
 skinparam componentStyle rectangle
 skinparam shadowing false
-title Physical Diagram - View
+title Physical Diagram - View (Level 3)
 
 actor "Administrator" as User
 
 node "Dev Machine (localhost)" {
-  node "Kestrel (WebApi)" {
-    component "Controllers" as Ctrls <<ASP.NET Web API>>
-    component "Application Services" as AppSrv <<Application>>
-    component "Mappers + DTOs" as MapDto <<Application>>
-    component "Domain\n(Entities, Factories,\nRepositories)" as Domain <<Domain>>
+  node "Kestrel (Web API)" {
+    component "Web API\n(Controllers - entry points)" as WebAPI <<.NET Web API>>
+    component "Application Layer\n(Services, Mappers, DTOs)" as AppLayer <<Application>>
+    component "Domain Layer\n(Entities, Repositories, Factories)" as DomainLayer <<Domain>>
+    component "Data Layer\n(EF Core provider, Data Models)" as DataLayer <<Data>>
+  }
+
+  node "Frontend (Angular)" {
+    component "Frontend App\n(UI + Client Services)" as Frontend <<Frontend>>
   }
 }
 
 node "File System" {
-  database "SQLite DataBase" as DB
+  database "`AbsenteeDB.sqlite`" as Sqlite
+  artifact "`Absentee.Frontend`" as FrontendFiles
+  artifact "`appsettings.json` / `appsettings.Development.json`" as AppSettings
 }
 
-User --> Ctrls : HTTP/JSON
-Ctrls --> AppSrv
-AppSrv --> MapDto
-AppSrv --> Domain
-AppSrv --> DB : EF Core / DB
+User --> Frontend : HTTP/HTTPS (browser UI)
+Frontend --> WebAPI : HTTP/JSON (API calls)
+
+WebAPI --> AppLayer
+AppLayer --> DomainLayer
+AppLayer --> DataLayer
+DataLayer --> Sqlite : EF Core / file access
+
+WebAPI --> AppSettings : read
 
 @enduml
