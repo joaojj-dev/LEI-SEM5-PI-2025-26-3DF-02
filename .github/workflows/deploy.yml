@@ -49,6 +49,8 @@ jobs:
           context: Absantee.Frontend
           file: Absantee.Frontend/Dockerfile
           push: true
+          build-args: |
+            ANGULAR_CONFIGURATION=production
           tags: |
             ${{ env.DOCKERHUB_USER }}/absantee-frontend:latest
   

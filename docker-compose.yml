@@ -57,7 +57,7 @@ services:
       dockerfile: WebApi/Dockerfile
     container_name: absantee-backend
     environment:
-      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       ASPNETCORE_URLS: http://+:80
       ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres};Database=${POSTGRES_DB:-absantee_dev}"
       Keycloak__Authority: ${KEYCLOAK_AUTHORITY:-http://keycloak:8080/realms/absantee}
@@ -80,7 +80,7 @@ services:
       dockerfile: Planning.WebApi/Dockerfile
     container_name: absantee-planning-api
     environment:
-      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       ASPNETCORE_URLS: http://+:80
       ExternalApis__StaffApi: http://backend:80/api
       ExternalApis__ResourceApi: http://backend:80/api
@@ -98,12 +98,13 @@ services:
       context: ./Absantee.Frontend
       dockerfile: Dockerfile
       args:
+        ANGULAR_CONFIGURATION: development
         API_URL: ${API_URL:-http://backend:80}
-        KEYCLOAK_URL: ${KEYCLOAK_URL:-http://keycloak:8080}
+        KEYCLOAK_URL: ${KEYCLOAK_URL:-http://localhost:8080}
         PLANNING_API_URL: ${PLANNING_API_URL:-http://planning-api:80}
     container_name: absantee-frontend
     ports:
-      - "${FRONTEND_PORT:-4200}:80"
+      - "4200:80"
     depends_on:
       - backend
       - keycloak

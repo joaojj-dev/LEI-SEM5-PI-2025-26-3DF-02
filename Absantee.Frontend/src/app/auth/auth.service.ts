@@ -78,14 +78,10 @@ export class AuthService {
 
         this.isAuthenticatedSubject.next(true);
 
-        // After successful login, navigate to dashboard if we're on the home page
-        // This ensures users don't stay on the login screen after authentication
-        setTimeout(() => {
-          if (window.location.pathname === '/' || window.location.pathname === '') {
-            console.log('[Auth] Login successful, redirecting to dashboard...');
-            this.router.navigate(['/dashboard']);
-          }
-        }, 100);
+        // After successful login, stay on home page (don't auto-redirect to dashboard)
+        // The home page will show appropriate content based on user's role
+        // User can manually navigate to allowed pages from there
+        console.log('[Auth] Login successful! User authenticated.');
 
       } else if (event.type === 'token_expires') {
         console.warn('[Auth] Token about to expire, attempting refresh...');

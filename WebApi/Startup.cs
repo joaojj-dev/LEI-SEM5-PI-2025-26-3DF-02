@@ -132,12 +132,14 @@ namespace WebApi
 
 		public virtual void Configure(IApplicationBuilder app, IWebHostEnvironment env)
 		{
-			if (env.IsDevelopment())
+			// Enable Swagger in all environments (including Production for VM access)
+			app.UseSwagger();
+			app.UseSwaggerUI(c =>
 			{
-				app.UseSwagger();
-				app.UseSwaggerUI();
-			}
-			
+				c.SwaggerEndpoint("/swagger/v1/swagger.json", "Absantee API V1");
+				c.RoutePrefix = "swagger"; // Access via /swagger
+			});
+
 			// app.UseHttpsRedirection();
 
 			app.UseRouting();

@@ -24,14 +24,16 @@ RUN mkdir -p src/environments && \
     cat > src/environments/environment.prod.ts <<EOF
 export const environment = {
   production: true,
-  apiUrl: "${API_URL}",
-  keycloakUrl: "${KEYCLOAK_URL}",
-  planningApiUrl: "${PLANNING_API_URL}"
+  apiUrl: "\${API_URL}",
+  planningApiBaseUrl: "\${PLANNING_API_URL}",
+  keycloakUrl: "\${KEYCLOAK_URL}"
 };
 EOF
 
+ARG ANGULAR_CONFIGURATION=production
+
 # Build de produção
-RUN npm run build -- --configuration production
+RUN npm run build -- --configuration=${ANGULAR_CONFIGURATION}
 
 # Stage 2: Servir com Nginx
 FROM nginx:alpine
@@ -70,9 +72,5 @@ EOF
 
 # Expor porta 80
 EXPOSE 80
-
-# Healthcheck
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget --quiet --tries=1 --spider http://localhost/ || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]

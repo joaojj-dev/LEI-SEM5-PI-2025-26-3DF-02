@@ -92,18 +92,24 @@ export class AppComponent implements OnInit {
         this.updateMenu();
         },
       error: (error) => {
-        console.error('Error loading user role:', error);
+        console.error('[US 3.1.3] Error loading user role:', error);
+        console.error('[US 3.1.3] Error status:', error.status);
+        console.error('[US 3.1.3] Error message:', error.error);
 
         if (error.status === 403) {
           // User has no active role
-          alert('Access denied: User has no assigned role or role is inactive');
-          this.authService.logout();
+          console.warn('[US 3.1.3] User has no active role (403)');
+          alert('Access denied: User has no assigned role or role is inactive.\n\nPlease contact an administrator to assign you a role.');
+          // Don't auto-logout - let user see the error
+          // this.authService.logout();
         } else if (error.status === 401) {
           // Token invalid or expired
-          console.warn('Token invalid, redirecting to login');
+          console.warn('[US 3.1.3] Token invalid or expired (401)');
+          alert('Authentication failed. Please try logging in again.');
           this.authService.logout();
         } else {
-          alert('An error occurred while loading your profile. Please try again.');
+          console.error('[US 3.1.3] Unexpected error loading user role:', error);
+          alert(`An error occurred while loading your profile (${error.status}).\n\nError: ${error.error?.message || error.message}\n\nPlease check the console for details.`);
         }
       }
     });
