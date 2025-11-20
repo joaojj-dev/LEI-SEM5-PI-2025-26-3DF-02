@@ -2,12 +2,14 @@
 
 public class ResourceDto
 {
-    public string Id { get; set; } = string.Empty;
-    public string Name { get; set; } = string.Empty;
-    public string Type { get; set; } = string.Empty;
-    public string? Location { get; set; }
-    public int Capacity { get; set; }
-    public bool IsAvailable { get; set; } = true;
-    public string? Description { get; set; }
+    public int Id { get; set; }
+    public string Code { get; set; } = default!;
+    public string Description { get; set; } = default!;
+    public string Kind { get; set; } = default!;
+    public double OperationalCapacityValue { get; set; }
+    public string OperationalCapacityUnit { get; set; } = default!;
+    public string? AssignedArea { get; set; }
+    public string Status { get; set; } = default!;
+    public int? SetupTimeMinutes { get; set; }
+    public List<int> QualificationRequirements { get; set; } = new();
 }
-

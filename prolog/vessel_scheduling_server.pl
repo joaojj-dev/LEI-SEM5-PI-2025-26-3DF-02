@@ -3,11 +3,12 @@
 :- use_module(library(http/http_cors)).
 :- use_module(library(http/http_json)).
 :- use_module(library(http/json)).
+:- use_module(library(lists)).
 
 :- set_setting(http:cors, [*]).
 
-% NOVO: Health check
 :- http_handler('/api/pp/health', handle_health, []).
+:- http_handler('/api/pp/vessel-scheduling', handle_vessel_schedule, []).
 
 handle_health(_Request) :-
     cors_enable,
@@ -19,9 +20,6 @@ handle_health(_Request) :-
     },
     reply_json(Response).
 
-% Endpoint principal
-:- http_handler('/api/pp/vessel-scheduling', handle_vessel_schedule, []).
-
 handle_vessel_schedule(Request) :-
     cors_enable(Request, [methods([post])]),
     http_read_json_dict(Request, Data),
@@ -30,249 +28,100 @@ handle_vessel_schedule(Request) :-
     Docks = Data.get(docks),
     Cranes = Data.get(cranes),
     Staff = Data.get(staff),
-    AllowMultiCrane = Data.get(allow_multi_crane, false),
-    CompareStrategies = Data.get(compare_strategies, false),
+    StorageAreas = Data.get(storage_areas),
 
-    ( CompareStrategies = true ->
-        compute_comparison(Vessels, Docks, Cranes, Staff, Response)
-    ; AllowMultiCrane = true ->
-        compute_with_multi_crane_fallback(Vessels, Docks, Cranes, Staff, Response)
-    ;
-        compute_single_crane(Vessels, Docks, Cranes, Staff, Response)
-    ),
+    optimize_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Result),
 
-    reply_json(Response).
+    reply_json(Result).
 
-% === Single-Crane Computation ===
-compute_single_crane(Vessels, Docks, Cranes, Staff, Response) :-
-    optimize_schedule_single_crane(Vessels, Docks, Cranes, Staff, Schedule, TotalDelay, CraneHours),
-    Response = _{
-        status: "Success",
-        message: "Single-crane scheduling completed",
-        total_delay: TotalDelay,
-        schedule: Schedule,
-        strategy_used: "single-crane",
-        total_crane_hours: CraneHours,
-        multi_crane_windows_count: 0
-    }.
+optimize_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Response) :-
+    validate_resources(Docks, Cranes, Staff, StorageAreas, ValidationWarnings),
 
-% === Multi-Crane with Fallback ===
-compute_with_multi_crane_fallback(Vessels, Docks, Cranes, Staff, Response) :-
-    % First try single-crane
-    optimize_schedule_single_crane(Vessels, Docks, Cranes, Staff, SingleSchedule, SingleDelay, SingleCraneHours),
-
-    ( SingleDelay > 0 ->
-        % If there's delay, try multi-crane
-        optimize_schedule_multi_crane(Vessels, Docks, Cranes, Staff, MultiSchedule, MultiDelay, MultiCraneHours, MultiCraneUsages, MultiCraneCount),
-        Response = _{
-            status: "Success",
-            message: "Multi-crane strategy applied due to delays in single-crane solution",
-            total_delay: MultiDelay,
-            schedule: MultiSchedule,
-            strategy_used: "multi-crane",
-            total_crane_hours: MultiCraneHours,
-            multi_crane_windows_count: MultiCraneCount,
-            multi_crane_usages: MultiCraneUsages
+    (   ValidationWarnings \= []
+    ->  Response = _{
+            status: "Failed",
+            message: "Insufficient resources for scheduling",
+            is_feasible: false,
+            warnings: ValidationWarnings,
+            total_delay: 0,
+            schedule: []
         }
-    ;
-        % No delay, use single-crane
+    ;   sort_by_edd(Vessels, SortedVessels),
+        initialize_resource_state(Docks, Cranes, Staff, ResourceState),
+        assign_resources_optimized(
+            SortedVessels,
+            ResourceState,
+            StorageAreas,
+            [],
+            Schedule,
+            0,
+            TotalDelay,
+            DetailedWarnings
+        ),
+
+        (   DetailedWarnings = []
+        ->  Status = "Success",
+            IsFeasible = true,
+            Message = "Scheduling completed successfully"
+        ;   Status = "Warning",
+            IsFeasible = true,
+            Message = "Scheduling completed with some warnings"
+        ),
+
         Response = _{
-            status: "Success",
-            message: "Single-crane scheduling sufficient (no delays)",
-            total_delay: SingleDelay,
-            schedule: SingleSchedule,
-            strategy_used: "single-crane",
-            total_crane_hours: SingleCraneHours,
-            multi_crane_windows_count: 0
+            status: Status,
+            message: Message,
+            is_feasible: IsFeasible,
+            warnings: DetailedWarnings,
+            total_delay: TotalDelay,
+            schedule: Schedule
         }
     ).
 
-% === Strategy Comparison ===
-compute_comparison(Vessels, Docks, Cranes, Staff, Response) :-
-    optimize_schedule_single_crane(Vessels, Docks, Cranes, Staff, SingleSchedule, SingleDelay, SingleCraneHours),
-    optimize_schedule_multi_crane(Vessels, Docks, Cranes, Staff, MultiSchedule, MultiDelay, MultiCraneHours, MultiCraneUsages, MultiCraneCount),
+validate_resources(Docks, Cranes, Staff, StorageAreas, Warnings) :-
+    findall(W, (
+        (Docks = [] -> W = "No docks available" ; fail) ;
+        (Cranes = [] -> W = "No cranes available" ; fail) ;
+        (Staff = [] -> W = "No staff available" ; fail) ;
+        (StorageAreas = [] -> W = "No storage areas available" ; fail)
+    ), Warnings).
 
-    length(SingleSchedule, SingleTaskCount),
-    length(MultiSchedule, MultiTaskCount),
-    length(Vessels, VesselCount),
-
-    ( VesselCount > 0 ->
-        SingleAvgDelay is SingleDelay / VesselCount,
-        MultiAvgDelay is MultiDelay / VesselCount
-    ;
-        SingleAvgDelay = 0,
-        MultiAvgDelay = 0
-    ),
-
-    % Determine recommendation
-    ( MultiDelay < SingleDelay ->
-        Recommendation = "Multi-crane strategy recommended: significantly reduces delays"
-    ; MultiDelay =:= SingleDelay, MultiCraneHours > SingleCraneHours ->
-        Recommendation = "Single-crane strategy recommended: same delay with fewer resources"
-    ; MultiDelay =:= SingleDelay ->
-        Recommendation = "Both strategies equivalent: use single-crane for simplicity"
-    ;
-        Recommendation = "Single-crane strategy recommended: lower delay or similar performance"
-    ),
-
-    Response = _{
-        status: "Success",
-        message: "Strategy comparison completed",
-        total_delay: MultiDelay,
-        schedule: MultiSchedule,
-        strategy_used: "multi-crane",
-        total_crane_hours: MultiCraneHours,
-        multi_crane_windows_count: MultiCraneCount,
-        multi_crane_usages: MultiCraneUsages,
-        comparison: _{
-            single_crane: _{
-                total_delay: SingleDelay,
-                total_crane_hours: SingleCraneHours,
-                tasks_count: SingleTaskCount,
-                multi_crane_windows_count: 0,
-                average_delay_per_vessel: SingleAvgDelay
-            },
-            multi_crane: _{
-                total_delay: MultiDelay,
-                total_crane_hours: MultiCraneHours,
-                tasks_count: MultiTaskCount,
-                multi_crane_windows_count: MultiCraneCount,
-                average_delay_per_vessel: MultiAvgDelay
-            },
-            recommendation: Recommendation
-        }
+initialize_resource_state(Docks, Cranes, Staff, ResourceState) :-
+    maplist(init_dock_state, Docks, DockStates),
+    maplist(init_crane_state, Cranes, CraneStates),
+    maplist(init_staff_state, Staff, StaffStates),
+    ResourceState = _{
+        docks: DockStates,
+        cranes: CraneStates,
+        staff: StaffStates
     }.
 
-% === Single-Crane Scheduling Algorithm ===
-optimize_schedule_single_crane(Vessels, Docks, Cranes, Staff, Schedule, TotalDelay, TotalCraneHours) :-
-    sort_by_edd(Vessels, SortedVessels),
-    assign_resources_single(SortedVessels, Docks, Cranes, Staff, 0, 0, Schedule, TotalDelay, TotalCraneHours).
+init_dock_state(Dock, State) :-
+    DockId = Dock.id,
+    State = _{
+        id: DockId,
+        available_from: 0,
+        current_vessel: null
+    }.
 
-assign_resources_single([], _, _, _, TotalDelay, TotalCraneHours, [], TotalDelay, TotalCraneHours).
-assign_resources_single([Vessel|Rest], Docks, Cranes, Staff, AccDelay, AccCraneHours, [Task|Schedule], TotalDelay, TotalCraneHours) :-
-    Docks = [DockId|_],
-    Cranes = [CraneId|_],
-    Staff = [StaffId|_],
+init_crane_state(Crane, State) :-
+    CraneId = Crane.id,
+    SetupTime = Crane.get(setup_time, 0),
+    State = _{
+        id: CraneId,
+        available_from: 0,
+        setup_time: SetupTime
+    }.
 
-    parse_time(Vessel.arrival, iso_8601, ArrivalTime),
-    parse_time(Vessel.desired_departure, iso_8601, DesiredDep),
+init_staff_state(Staff, State) :-
+    StaffId = Staff.id,
+    Qualifications = Staff.get(qualifications, []),
+    State = _{
+        id: StaffId,
+        available_from: 0,
+        qualifications: Qualifications
+    }.
 
-    Vessel.operations = [Op|_],
-    Duration = Op.duration,
-
-    EndTime is ArrivalTime + (Duration * 60),
-    Delay is max(0, EndTime - DesiredDep),
-
-    CraneHours is Duration / 60,
-
-    format_time(atom(StartISO), '%Y-%m-%dT%H:%M:%SZ', ArrivalTime),
-    format_time(atom(EndISO), '%Y-%m-%dT%H:%M:%SZ', EndTime),
-
-    Task = _{
-        task_id: Vessel.vessel_id,
-        vessel_id: Vessel.vessel_id,
-        dock_id: DockId,
-        crane_id: CraneId,
-        staff_id: StaffId,
-        start_time: StartISO,
-        end_time: EndISO,
-        operation_type: Op.type
-    },
-
-    NewAccDelay is AccDelay + Delay,
-    NewAccCraneHours is AccCraneHours + CraneHours,
-    assign_resources_single(Rest, Docks, Cranes, Staff, NewAccDelay, NewAccCraneHours, Schedule, TotalDelay, TotalCraneHours).
-
-% === Multi-Crane Scheduling Algorithm ===
-optimize_schedule_multi_crane(Vessels, Docks, Cranes, Staff, Schedule, TotalDelay, TotalCraneHours, MultiCraneUsages, MultiCraneCount) :-
-    sort_by_edd(Vessels, SortedVessels),
-    assign_resources_multi(SortedVessels, Docks, Cranes, Staff, 0, 0, [], 0, Schedule, TotalDelay, TotalCraneHours, MultiCraneUsages, MultiCraneCount).
-
-assign_resources_multi([], _, _, _, TotalDelay, TotalCraneHours, UsagesAcc, CountAcc, [], TotalDelay, TotalCraneHours, UsagesAcc, CountAcc).
-assign_resources_multi([Vessel|Rest], Docks, Cranes, Staff, AccDelay, AccCraneHours, UsagesAcc, CountAcc, Tasks, TotalDelay, TotalCraneHours, MultiCraneUsages, MultiCraneCount) :-
-    Docks = [DockId|_],
-    Staff = [StaffId|_],
-
-    parse_time(Vessel.arrival, iso_8601, ArrivalTime),
-    parse_time(Vessel.desired_departure, iso_8601, DesiredDep),
-
-    Vessel.operations = [Op|_],
-    Duration = Op.duration,
-
-    % Calculate if we need multiple cranes
-    SingleCraneEndTime is ArrivalTime + (Duration * 60),
-    SingleCraneDelay is max(0, SingleCraneEndTime - DesiredDep),
-
-    ( SingleCraneDelay > 0, length(Cranes, CraneCount), CraneCount > 1 ->
-        % Use multiple cranes to reduce delay
-        length(Cranes, NumCranes),
-        ReducedDuration is Duration / NumCranes,
-        EndTime is ArrivalTime + (ReducedDuration * 60),
-        Delay is max(0, EndTime - DesiredDep),
-        CraneHours is (ReducedDuration / 60) * NumCranes,
-
-        % Create tasks for each crane
-        format_time(atom(StartISO), '%Y-%m-%dT%H:%M:%SZ', ArrivalTime),
-        format_time(atom(EndISO), '%Y-%m-%dT%H:%M:%SZ', EndTime),
-
-        create_multi_crane_tasks(Vessel.vessel_id, DockId, Cranes, StaffId, StartISO, EndISO, Op.type, CraneTasks),
-
-        % Record multi-crane usage
-        NewUsage = _{
-            vessel_id: Vessel.vessel_id,
-            start_time: StartISO,
-            end_time: EndISO,
-            crane_ids: Cranes,
-            reason: "Minimize departure delay"
-        },
-        NewUsagesAcc = [NewUsage|UsagesAcc],
-        NewCountAcc is CountAcc + 1
-    ;
-        % Use single crane
-        Cranes = [CraneId|_],
-        EndTime is ArrivalTime + (Duration * 60),
-        Delay is max(0, EndTime - DesiredDep),
-        CraneHours is Duration / 60,
-
-        format_time(atom(StartISO), '%Y-%m-%dT%H:%M:%SZ', ArrivalTime),
-        format_time(atom(EndISO), '%Y-%m-%dT%H:%M:%SZ', EndTime),
-
-        CraneTasks = [_{
-            task_id: Vessel.vessel_id,
-            vessel_id: Vessel.vessel_id,
-            dock_id: DockId,
-            crane_id: CraneId,
-            staff_id: StaffId,
-            start_time: StartISO,
-            end_time: EndISO,
-            operation_type: Op.type
-        }],
-
-        NewUsagesAcc = UsagesAcc,
-        NewCountAcc = CountAcc
-    ),
-
-    append(CraneTasks, RestTasks, Tasks),
-    NewAccDelay is AccDelay + Delay,
-    NewAccCraneHours is AccCraneHours + CraneHours,
-    assign_resources_multi(Rest, Docks, Cranes, Staff, NewAccDelay, NewAccCraneHours, NewUsagesAcc, NewCountAcc, RestTasks, TotalDelay, TotalCraneHours, MultiCraneUsages, MultiCraneCount).
-
-create_multi_crane_tasks(_, _, [], _, _, _, _, []).
-create_multi_crane_tasks(VesselId, DockId, [CraneId|RestCranes], StaffId, StartISO, EndISO, OpType, [Task|RestTasks]) :-
-    Task = _{
-        task_id: VesselId,
-        vessel_id: VesselId,
-        dock_id: DockId,
-        crane_id: CraneId,
-        staff_id: StaffId,
-        start_time: StartISO,
-        end_time: EndISO,
-        operation_type: OpType,
-        additional_cranes: RestCranes
-    },
-    create_multi_crane_tasks(VesselId, DockId, RestCranes, StaffId, StartISO, EndISO, OpType, RestTasks).
-
-% === Utility predicates ===
 sort_by_edd(Vessels, Sorted) :-
     predsort(compare_edd, Vessels, Sorted).
 
@@ -281,5 +130,218 @@ compare_edd(<, V1, V2) :-
     parse_time(V2.desired_departure, iso_8601, T2),
     T1 < T2.
 compare_edd(>, _, _).
+
+assign_resources_optimized([], _, _, Schedule, Schedule, Delay, Delay, []).
+
+assign_resources_optimized(
+    [Vessel|Rest],
+    ResourceState,
+    StorageAreas,
+    AccSchedule,
+    FinalSchedule,
+    AccDelay,
+    TotalDelay,
+    AllWarnings
+) :-
+    Operations = Vessel.get(operations, []),
+    assign_vessel_operations(
+        Vessel,
+        Operations,
+        ResourceState,
+        StorageAreas,
+        AccSchedule,
+        NewSchedule,
+        AccDelay,
+        NewDelay,
+        OperationWarnings,
+        NewResourceState
+    ),
+
+    assign_resources_optimized(
+        Rest,
+        NewResourceState,
+        StorageAreas,
+        NewSchedule,
+        FinalSchedule,
+        NewDelay,
+        TotalDelay,
+        RestWarnings
+    ),
+
+    append(OperationWarnings, RestWarnings, AllWarnings).
+
+assign_vessel_operations(_, [], ResourceState, _, Schedule, Schedule, Delay, Delay, [], ResourceState).
+
+assign_vessel_operations(
+    Vessel,
+    [Op|RestOps],
+    ResourceState,
+    StorageAreas,
+    AccSchedule,
+    FinalSchedule,
+    AccDelay,
+    TotalDelay,
+    AllWarnings,
+    FinalResourceState
+) :-
+    Duration = Op.get(duration, 0),
+    StorageAreaId = Op.get(storage_area_id, 1),
+    OperationType = Op.get(type, "unloading"),
+
+    parse_time(Vessel.arrival, iso_8601, ArrivalTime),
+    parse_time(Vessel.desired_departure, iso_8601, DesiredDep),
+
+    (   member(SA, StorageAreas),
+        SA.id = StorageAreaId,
+        SA.get(capacity, 0) > 0
+    ->  ServedDocks = SA.get(served_docks, [])
+    ;   ServedDocks = []
+    ),
+
+    find_available_resources(
+        ResourceState,
+        ServedDocks,
+        ArrivalTime,
+        Duration,
+        DockState,
+        CraneState,
+        StaffState,
+        CanSchedule
+    ),
+
+    (   CanSchedule = true
+    ->  DockId = DockState.id,
+        CraneId = CraneState.id,
+        StaffId = StaffState.id,
+        SetupTime = CraneState.get(setup_time, 0),
+
+        max_list([
+            ArrivalTime,
+            DockState.available_from,
+            CraneState.available_from,
+            StaffState.available_from
+        ], EarliestStart),
+
+        StartTime is EarliestStart + (SetupTime * 60),
+        EndTime is StartTime + (Duration * 60),
+        Delay is max(0, EndTime - DesiredDep),
+
+        format_time(atom(StartISO), '%Y-%m-%dT%H:%M:%SZ', StartTime),
+        format_time(atom(EndISO), '%Y-%m-%dT%H:%M:%SZ', EndTime),
+
+        VesselId = Vessel.get(vessel_id, 0),
+        TaskId is AccDelay + 1,
+
+        Task = _{
+            task_id: TaskId,
+            vessel_id: VesselId,
+            dock_id: DockId,
+            crane_id: CraneId,
+            staff_id: StaffId,
+            storage_area_id: StorageAreaId,
+            start_time: StartISO,
+            end_time: EndISO,
+            operation_type: OperationType,
+            delay_minutes: Delay
+        },
+
+        append(AccSchedule, [Task], NewAccSchedule),
+
+        update_resource_state(
+            ResourceState,
+            DockId,
+            CraneId,
+            StaffId,
+            EndTime,
+            VesselId,
+            NewResourceState
+        ),
+
+        NewAccDelay is AccDelay + Delay,
+
+        assign_vessel_operations(
+            Vessel,
+            RestOps,
+            NewResourceState,
+            StorageAreas,
+            NewAccSchedule,
+            FinalSchedule,
+            NewAccDelay,
+            TotalDelay,
+            RestWarnings,
+            FinalResourceState
+        ),
+
+        AllWarnings = RestWarnings
+
+    ;   format(atom(Warning),
+            'Operation ~w for vessel ~w could not be scheduled',
+            [OperationType, Vessel.get(vessel_id, 0)]),
+
+        assign_vessel_operations(
+            Vessel,
+            RestOps,
+            ResourceState,
+            StorageAreas,
+            AccSchedule,
+            FinalSchedule,
+            AccDelay,
+            TotalDelay,
+            RestWarnings,
+            FinalResourceState
+        ),
+
+        AllWarnings = [Warning|RestWarnings]
+    ).
+
+has_crane_operator_qualification(Staff) :-
+    Qualifications = Staff.get(qualifications, []),
+    is_list(Qualifications),
+    member("STS Crane Operator", Qualifications),
+    !.
+
+has_crane_operator_qualification(_) :- fail.
+
+find_available_resources(ResourceState, ServedDocks, RequiredTime, _Duration, Dock, Crane, Staff, true) :-
+    member(Dock, ResourceState.docks),
+    member(Dock.id, ServedDocks),
+    Dock.available_from =< RequiredTime,
+    Dock.current_vessel = null,
+
+    member(Crane, ResourceState.cranes),
+    Crane.available_from =< RequiredTime,
+
+    member(Staff, ResourceState.staff),
+    Staff.available_from =< RequiredTime,
+    has_crane_operator_qualification(Staff),
+    !.
+
+find_available_resources(_, _, _, _, _, _, _, false).
+
+update_resource_state(OldState, DockId, CraneId, StaffId, EndTime, VesselId, NewState) :-
+    update_dock_list(OldState.docks, DockId, EndTime, VesselId, NewDocks),
+    update_list(OldState.cranes, CraneId, EndTime, NewCranes),
+    update_list(OldState.staff, StaffId, EndTime, NewStaff),
+    NewState = _{
+        docks: NewDocks,
+        cranes: NewCranes,
+        staff: NewStaff
+    }.
+
+update_dock_list([], _, _, _, []).
+update_dock_list([H|T], Id, EndTime, VesselId, [H2|T2]) :-
+    (   H.id = Id
+    ->  H2 = H.put(_{available_from: EndTime, current_vessel: VesselId})
+    ;   H2 = H
+    ),
+    update_dock_list(T, Id, EndTime, VesselId, T2).
+
+update_list([], _, _, []).
+update_list([H|T], Id, EndTime, [H2|T2]) :-
+    (   H.id = Id
+    ->  H2 = H.put(available_from, EndTime)
+    ;   H2 = H
+    ),
+    update_list(T, Id, EndTime, T2).
 
 :- http_server(http_dispatch, [port(5000)]).

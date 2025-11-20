@@ -1,56 +1,79 @@
-<h2>Vessel Scheduling</h2>
+<div class="scheduling-container">
+  <h2>Daily Vessel Scheduling</h2>
 
-<form [formGroup]="form" (ngSubmit)="submit()">
-  <div>
-    <label>Target Date</label>
-    <input type="date" formControlName="targetDate" required>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="form-group">
+      <label for="targetDate">Target Date:</label>
+      <input
+        type="date"
+        id="targetDate"
+        formControlName="targetDate"
+        required>
+    </div>
+
+    <button type="submit" [disabled]="loading || form.invalid">
+      {{ loading ? 'Computing...' : 'Generate Schedule' }}
+    </button>
+  </form>
+
+  <div *ngIf="loading" class="loading">
+    <p>Computing optimal schedule...</p>
   </div>
 
-  <fieldset>
-    <legend>Vessel Arrivals</legend>
-    <div *ngFor="let v of vesselArrivals.controls; index as i" [formGroup]="getVesselArrivalGroup(i)">
-      <select formControlName="vesselId">
-        <option *ngFor="let vessel of vessels" [value]="vessel.id">{{vessel.name}}</option>
-      </select>
-      <input type="datetime-local" formControlName="arrivalTime" required>
-      <input type="datetime-local" formControlName="desiredDepartureTime" required>
-      <button type="button" (click)="removeVesselArrival(i)">Remove</button>
+  <div *ngIf="error" class="error">
+    <p>{{ error }}</p>
+  </div>
+
+  <div *ngIf="result && !loading">
+    <h3>Scheduling Results</h3>
+
+    <div class="summary">
+      <p><strong>Status:</strong> {{ result.status }}</p>
+      <p><strong>Total Delay:</strong> {{ result.totalDelay | number:'1.2-2' }} minutes</p>
+      <p><strong>Feasible:</strong> {{ result.isFeasible ? 'Yes' : 'No' }}</p>
     </div>
-    <button type="button" (click)="addVesselArrival()">Add Vessel</button>
-  </fieldset>
 
-  <button type="submit" [disabled]="loading">Compute Schedule</button>
-</form>
+    <div *ngIf="result.warnings && result.warnings.length > 0" class="warnings">
+      <h4>Warnings:</h4>
+      <ul>
+        <li *ngFor="let warning of result.warnings">{{ warning }}</li>
+      </ul>
+    </div>
 
-<div *ngIf="loading">Computing schedule...</div>
-<div *ngIf="error" class="error">{{error}}</div>
+    <div *ngIf="result.schedule && result.schedule.length > 0">
+      <h4>Schedule Details:</h4>
+      <table class="schedule-table">
+        <thead>
+        <tr>
+          <th>Vessel</th>
+          <th>Dock</th>
+          <th>Crane</th>
+          <th>Staff</th>
+          <th>Storage Area</th>
+          <th>Start Time</th>
+          <th>End Time</th>
+          <th>Operation</th>
+          <th>Delay (min)</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let task of result.schedule">
+          <td>{{ task.vesselName }}</td>
+          <td>Dock {{ task.dockId }}</td>
+          <td>{{ task.craneId }}</td>
+          <td>{{ task.staffId }}</td>
+          <td>Area {{ task.storageAreaId }}</td>
+          <td>{{ task.startTime | date:'short' }}</td>
+          <td>{{ task.endTime | date:'short' }}</td>
+          <td>{{ task.operationType }}</td>
+          <td>{{ task.delayMinutes | number:'1.0-0' }}</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
 
-<div *ngIf="result">
-  <h3>Scheduling Results</h3>
-  <p>Total Delay: {{result.totalDelay | number:'1.2-2'}} minutes</p>
-
-  <table>
-    <thead>
-    <tr>
-      <th>Vessel</th>
-      <th>Dock</th>
-      <th>Crane</th>
-      <th>Staff</th>
-      <th>Start Time</th>
-      <th>End Time</th>
-      <th>Operation</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr *ngFor="let task of result.schedule">
-      <td>{{getVesselName(task.vesselId)}}</td>
-      <td>Dock {{task.dockId}}</td>
-      <td>{{task.craneId}}</td>
-      <td>{{task.staffId}}</td>
-      <td>{{task.startTime | date:'short'}}</td>
-      <td>{{task.endTime | date:'short'}}</td>
-      <td>{{task.operationType}}</td>
-    </tr>
-    </tbody>
-  </table>
+    <div *ngIf="!result.schedule || result.schedule.length === 0">
+      <p>No operations scheduled for this date.</p>
+    </div>
+  </div>
 </div>
