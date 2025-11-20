@@ -6,117 +6,104 @@ skinparam classAttributeIconSize 0
 title Class Diagram (CD) - US3.2.2 - Load Internal Authorization Role (Level 4)
 
 package "Angular Frontend" {
-  class NavigationComponent <<component>> {
-    -menuService: MenuService
-    -menuItems$: Observable<MenuItem[]>
+
+  class AppComponent <<component>> {
+    -menuItems: MenuItem[]
     +ngOnInit(): void
+    +loadUserRoleAndMenu(): void
   }
 
   class AuthorizationService <<service>> {
-    -http: HttpClient
-    -apiUrl: string
-    -currentRoleSubject: BehaviorSubject<UserRoleDTO | null>
-    +currentRole$: Observable<UserRoleDTO | null>
-    +loadUserRole(): Observable<UserRoleDTO>
+    -apiUrl: string = "http://localhost:5005/api/user"
+    -userRoleSubject: BehaviorSubject<UserRole | null>
+    +userRole$: Observable<UserRole | null>
+    +loadUserRole(): Observable<UserRole | null>
+    +getUserRole(): UserRole | null
     +hasPermission(permission: string): boolean
+    +clearUserRole(): void
   }
 
   class MenuService <<service>> {
-    -authorizationService: AuthorizationService
-    -allMenuItems: MenuItem[]
     -menuItemsSubject: BehaviorSubject<MenuItem[]>
     +menuItems$: Observable<MenuItem[]>
-    +updateMenuBasedOnPermissions(): void
+    -allMenuItems: MenuItem[]
+    +buildMenu(permissions: string[], role?: string): void
+    -filterMenuByPermissions(items: MenuItem[], permissions: string[], role?: string): MenuItem[]
+    +clearMenu(): void
+  }
+
+  class MenuBar <<component>> {
+    -menuItems: MenuItem[]
+    -userRole: string | null
+    -subscriptions: Subscription[]
+    +ngOnInit(): void
+    +ngOnDestroy(): void
+    +toggleMenu(item: MenuItem): void
+    +navigateTo(item: MenuItem): void
   }
 
   class MenuItem {
     +label: string
     +route: string
     +requiredPermission?: string
-    +visible?: boolean
+    +children?: MenuItem[]
   }
 
-  interface UserRoleDTO {
+  class UserRole {
     +userId: number
     +externalId: string
     +email: string
-    +name: string | null
+    +name?: string
     +role: string
     +isActive: boolean
     +permissions: string[]
   }
 
   class AuthInterceptor <<interceptor>> {
-    -authService: AuthService
     +intercept(req: HttpRequest, next: HttpHandler): Observable<HttpEvent>
   }
 
   class HttpClient <<service>> {
     +get<T>(url: string): Observable<T>
   }
+
+  class Router <<service>> {
+    +navigate(commands: any[]): Promise<boolean>
+  }
 }
 
-package "ASP.NET Core Backend" {
+package ".NET Core Backend" {
+
   class UserController <<controller>> {
     -_userService: IUserService
-    -_logger: ILogger<UserController>
     +GetUserRole(): Task<ActionResult<UserRoleDTO>>
   }
 
   interface IUserService {
     +GetUserRoleByExternalIdAsync(externalId: string): Task<UserRoleDTO?>
-    +GetUserRoleByEmailAsync(email: string): Task<UserRoleDTO?>
-    +CreateUserAsync(createUserDto: CreateUserDTO): Task<UserRoleDTO>
-    +UpdateUserRoleAsync(externalId: string, newRole: string): Task<UserRoleDTO>
-    +ActivateUserAsync(externalId: string): Task
-    +DeactivateUserAsync(externalId: string): Task
-    +UserExistsAsync(externalId: string): Task<bool>
-    +GetAllUsersAsync(): Task<IEnumerable<UserRoleDTO>>
   }
 
   class UserService <<service>> {
     -_userRepository: IUserRepository
-    -_userMapper: UserMapper
-    -_logger: ILogger<UserService>
+    -_mapper: UserMapper
     +GetUserRoleByExternalIdAsync(externalId: string): Task<UserRoleDTO?>
-    +GetUserRoleByEmailAsync(email: string): Task<UserRoleDTO?>
-    +CreateUserAsync(createUserDto: CreateUserDTO): Task<UserRoleDTO>
-    +UpdateUserRoleAsync(externalId: string, newRole: string): Task<UserRoleDTO>
-    +ActivateUserAsync(externalId: string): Task
-    +DeactivateUserAsync(externalId: string): Task
-    +UserExistsAsync(externalId: string): Task<bool>
-    +GetAllUsersAsync(): Task<IEnumerable<UserRoleDTO>>
   }
 
   interface IUserRepository {
     +GetByExternalIdAsync(externalId: string): Task<User?>
-    +GetByEmailAsync(email: string): Task<User?>
-    +GetByIdAsync(id: long): Task<User?>
-    +GetAllAsync(): Task<IEnumerable<User>>
-    +AddAsync(user: User): Task<User>
-    +UpdateAsync(user: User): Task<User>
-    +ExistsByExternalIdAsync(externalId: string): Task<bool>
   }
 
   class UserRepository <<repository>> {
     -_context: DDDNetCoreDbContext
     +GetByExternalIdAsync(externalId: string): Task<User?>
-    +GetByEmailAsync(email: string): Task<User?>
-    +GetByIdAsync(id: long): Task<User?>
-    +GetAllAsync(): Task<IEnumerable<User>>
-    +AddAsync(user: User): Task<User>
-    +UpdateAsync(user: User): Task<User>
-    +ExistsByExternalIdAsync(externalId: string): Task<bool>
   }
 
   class UserMapper <<mapper>> {
     +ToRoleDTO(user: User): UserRoleDTO
-    +ToDomain(createUserDto: CreateUserDTO): User
   }
 
   class DDDNetCoreDbContext <<DbContext>> {
     +Users: DbSet<User>
-    +OnModelCreating(modelBuilder: ModelBuilder): void
   }
 
   class UserRoleDTO <<DTO>> {
@@ -128,14 +115,9 @@ package "ASP.NET Core Backend" {
     +IsActive: bool
     +Permissions: List<string>
   }
-
-  class HttpContext <<service>> {
-    +User: ClaimsPrincipal
-    +Request: HttpRequest
-  }
 }
 
-package "Domain Entities" {
+package "Domain" {
   class User <<entity>> {
     +Id: long
     +ExternalId: string
@@ -144,9 +126,6 @@ package "Domain Entities" {
     +Role: UserRole
     +IsActive: bool
     +Permissions: List<string>
-    +UpdateRole(newRole: UserRole): void
-    +Activate(): void
-    +Deactivate(): void
   }
 
   enum UserRole <<enum>> {
@@ -156,70 +135,30 @@ package "Domain Entities" {
   }
 }
 
-package "Security" {
-  class AuthorizeAttribute <<attribute>> {
-    +Policy: string
-  }
+AppComponent --> AuthorizationService : loadUserRole()
+AppComponent --> MenuService : buildMenu()
+MenuBar --> AuthorizationService : observes userRole$
+MenuBar --> MenuService : subscribes menuItems$
+AuthorizationService --> HttpClient : calls GET /api/user/role
+AuthInterceptor ..> HttpClient : intercepts requests
+AppComponent --> Router : navigation on error
 
-  class JwtMiddleware <<middleware>> {
-    +InvokeAsync(context: HttpContext): Task
-  }
-}
+UserController --> IUserService
+IUserService <|.. UserService
+UserService --> IUserRepository
+UserService --> UserMapper
+UserMapper --> UserRoleDTO
+UserMapper --> User
+IUserRepository <|.. UserRepository
+UserRepository --> DDDNetCoreDbContext
+DDDNetCoreDbContext --> User
 
-' Frontend Relationships
-NavigationComponent --> MenuService : injects
-MenuService --> AuthorizationService : injects
-AuthorizationService --> HttpClient : injects
-AuthorizationService ..> UserRoleDTO : uses
-HttpClient --> AuthInterceptor : intercepted by
-MenuService ..> MenuItem : manages
-
-' Backend Relationships
-UserController --> IUserService : injects
-UserController --> HttpContext : accesses
-UserController ..> AuthorizeAttribute : decorated with
-UserController ..> JwtMiddleware : protected by
-IUserService <|.. UserService : implements
-UserService --> IUserRepository : injects
-UserService --> UserMapper : injects
-UserService ..> UserRoleDTO : returns
-UserMapper ..> UserRoleDTO : creates
-UserMapper ..> User : maps from
-IUserRepository <|.. UserRepository : implements
-UserRepository --> DDDNetCoreDbContext : uses
-DDDNetCoreDbContext --> User : manages
-
-' Domain Relationships
-User --> UserRole : has
-User ..> UserRoleDTO : mapped to
-
-' HTTP Communication
-AuthorizationService -right-> UserController : HTTP GET /api/users/role
+AuthorizationService -> UserController : GET /api/user/role
 
 note right of UserController
-  **Endpoint**: GET /api/users/role
-  **Auth**: JWT Bearer Token
-  **Extrai externalId do token**: User.FindFirst("sub")?.Value
-  **Retorna**: 200 OK (UserRoleDTO) | 404 Not Found
-  **Auto-criação**: Se user não existe, cria com role "Viewer"
-end note
-
-note left of MenuService
-  **Filtra menu** baseado em permissions
-  do UserRoleDTO retornado pelo backend
-end note
-
-note bottom of UserService
-  **Auto-provisioning**:
-  Se user não existe na BD, cria automaticamente
-  com role "Viewer" e isActive=true
-end note
-
-note bottom of HttpContext
-  **JWT Claims extraídos**:
-  - sub: externalId (Keycloak user ID)
-  - email: user email
-  - name: user full name
+[Authorize]
+Extracts externalId from JWT
+Returns UserRoleDTO or 403
 end note
 
 @enduml

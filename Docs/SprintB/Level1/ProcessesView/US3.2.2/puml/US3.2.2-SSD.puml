@@ -3,33 +3,31 @@ skinparam monochrome true
 skinparam packageStyle rectangle
 skinparam shadowing false
 
-title System Sequence Diagram (SSD) - US3.2.2 - Load Internal Authorization Role
+title System Sequence Diagram (SSD) - US3.2.2 - Load Internal Authorization Role (Level 1)
 
 autonumber
 
 actor "System User" as User
-participant ":System" as System
+participant "System" as System
 
 activate User
 
-note over User, System: User has already authenticated via IAM (US3.2.1)\nand possesses a valid access token
+note over User, System
+User authenticated via Keycloak (valid token)
+end note
 
-User -> System : application loads after authentication
-
+User -> System : open application / access system
 activate System
 
-System -> System : extract userId from authentication token
-
-System -> System : retrieve user's assigned internal role from database
-
-alt role exists and is active
-    System -> System : load permitted menu options\nbased on role permissions
-    System --> User : display menu with permitted features
-else no role assigned or role is inactive
-    System --> User : deny access with error message\n"Access denied: User has no assigned role"
+System -> System : call backend to load role (GET /api/user/role)
+alt internal role exists and is active
+    System -> System : build menu (allowed items)
+    System --> User : show permitted features / menu
+else internal role missing or inactive
+    System --> User : show "Access Denied" message
 end
 
 deactivate System
-
 deactivate User
+
 @enduml
