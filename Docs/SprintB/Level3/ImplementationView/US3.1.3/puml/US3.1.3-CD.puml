@@ -7,6 +7,23 @@ skinparam linetype polyline
 title Class Diagram (CD) - US3.1.3 - Show only the menus relevant to my permissions (Level 3)
 
 package "Angular Frontend" {
+  class AppComponent {
+    -menuButtons: string[]
+    +ngOnInit(): void
+    +handleMenuClick(action: string): void
+    +loadMenuForRole(role: string, permissions: string[]): void
+  }
+  note bottom of AppComponent
+    Assumes user session already authenticated;
+    ngOnInit() immediately loads role/permissions
+    to drive MenuService and guards.
+  end note
+
+  class Router {
+    +navigate(commands, extras?): Promise<boolean>
+    +navigateByUrl(url, extras?): Promise<boolean>
+  }
+
   class MenuBar {
     -menuItems: MenuItem[]
     -isAuthenticated: boolean
@@ -101,28 +118,42 @@ package "Angular Frontend" {
     +permissions: string[]
   }
 
-  interface CreateUserDto {
-    +externalId: string
-    +email: string
-    +name?: string
-    +role: string
-    +isActive: boolean
-  }
-
-  interface UpdateRoleDto {
-    +role: string
-  }
-
-  interface CanActivateFn {
-    +(route, state): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree>
-  }
-
   class AuthGuard {
     +canActivate(route, state): boolean | UrlTree
   }
 
   class RoleGuardFactory {
     +roleGuard(allowedRoles: string[]): CanActivateFn
+  }
+
+  class AccessDeniedComponent {
+    -attemptedUrl?: string
+    -requiredRoles?: string
+    -userRole?: string
+    -reason?: string
+    +ngOnInit(): void
+    +goHome(): void
+  }
+
+  class UserManagementComponent {
+    -users: User[]
+    -filteredUsers: User[]
+    -search: string
+    -loading: boolean
+    -errorMessage: string
+    -successMessage: string
+    -editingUser: User | null
+    -editRole: UpdateRoleDto
+    -availableRoles: string[]
+    +ngOnInit(): void
+    +loadUsers(): void
+    +applyFilter(): void
+    +startEditRole(user: User): void
+    +cancelEditRole(): void
+    +updateRole(): void
+    +toggleUserStatus(user: User): void
+    +closeSuccess(): void
+    +closeError(): void
   }
 }
 
@@ -159,6 +190,12 @@ package "Backend API (ASP.NET Core)" {
 }
 
 ' Relationships (uses / extends / observes)
+AppComponent --> AuthService : observe isAuthenticated$
+AppComponent --> AuthorizationService : setUserRole(role)
+AppComponent --> AuthorizationService : observes userRole$
+AppComponent --> UserService : getCurrentUserRole()
+AppComponent --> MenuService : buildMenu()
+AppComponent --> Router : navigate(...)
 MenuBar --> MenuService : subscribes menuItems$
 MenuBar --> AuthService : checks isAuthenticated()
 MenuBar --> AuthorizationService : observes userRole$
@@ -170,11 +207,15 @@ UserService --> AuthService : uses getAccessToken()
 UserService --> UserController : "GET /api/user (admin features)"
 AuthGuard --> AuthService : uses isAuthenticated()
 RoleGuardFactory --> AuthorizationService : uses getUserRole()
-RoleGuardFactory --> Router : navigate('/access-denied')
 AuthService --> OAuthService : wraps/uses (external IAM integration)
 AuthorizationService --> UserRole : manages
 MenuService --> MenuItem : filters
 UserController --> UserRoleDTO : returns
 UserService --> User : maps response
+AccessDeniedComponent --> AuthorizationService : fetches fallback userRole
+AccessDeniedComponent --> Router : goHome()/redirect
+UserManagementComponent --> UserService : loadUsers()/updateRole()
+Router --> AccessDeniedComponent : route target (Access Denied)
+Router --> UserManagementComponent : route target (Admin area)
 
 @enduml

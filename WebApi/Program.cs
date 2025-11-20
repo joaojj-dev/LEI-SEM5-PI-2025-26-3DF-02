@@ -235,6 +235,22 @@ builder.Services.AddScoped<Application.Services.User.IUserService, Application.S
 builder.Services.AddScoped<Domain.IRepository.IUserRepository, DataModel.Repository.UserRepository>();
 builder.Services.AddScoped<Application.Mappers.UserMapper>();
 
+// ===============================
+// 🔹 Activation Services (US 3.2.6)
+// ===============================
+builder.Services.AddScoped<Application.Services.Activation.IActivationService, Application.Services.Activation.ActivationService>();
+builder.Services.AddScoped<Domain.IRepository.IActivationTokenRepository, DataModel.Repository.ActivationTokenRepository>();
+
+// ===============================
+// 🔹 Email Service (US 3.2.6)
+// ===============================
+builder.Services.AddScoped<Application.Services.EmailService.IEmailService, Application.Services.EmailService.EmailService>();
+
+// ===============================
+// 🔹 HttpClient for OAuth token exchange
+// ===============================
+builder.Services.AddHttpClient();
+
 var app = builder.Build();
 
 // ===============================

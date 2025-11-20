@@ -26,8 +26,8 @@ public class PlanningController : ControllerBase
     {
         var result = await _planningService.ComputePlanningAsync(request);
 
-        if (result == null || result.Status == "Failed")
-            return BadRequest(result?.Message ?? "Planning computation failed");
+        if (result == null)
+            return BadRequest(new { Message = "Planning computation failed" });
 
         return Ok(result);
     }
@@ -39,24 +39,10 @@ public class PlanningController : ControllerBase
         return Ok(new { Status = "Healthy", Service = "Planning API", Timestamp = DateTime.UtcNow });
     }
 
-    [HttpGet("vessels")]
-    public async Task<IActionResult> GetVessels()
-    {
-        var vessels = await _planningService.GetVesselsAsync();
-        return Ok(vessels);
-    }
-
-    //ANTIGO DAS DOCAS
-    /*[HttpGet("docks")]
-    public async Task<IActionResult> GetDocks()
-    {
-        var docks = await _planningService.GetDocksAsync();
-        return Ok(docks);
-    }*/
     [HttpGet("docks")]
     public async Task<IActionResult> GetDocks()
     {
-        var docks = await _planningService.GetDocks();
+        var docks = await _planningService.GetDocksAsync();
         return Ok(docks);
     }
 
@@ -67,20 +53,17 @@ public class PlanningController : ControllerBase
         return Ok(storageAreas);
     }
 
-    [HttpPost("compare-strategies")]
-    [ProducesResponseType(typeof(PlanningResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> CompareStrategies([FromBody] PlanningRequest request)
+    [HttpGet("cranes")]
+    public async Task<IActionResult> GetCranes()
     {
-        // Force comparison mode
-        request.CompareStrategies = true;
-        request.AllowMultiCrane = true;
+        var cranes = await _planningService.GetCranesAsync();
+        return Ok(cranes);
+    }
 
-        var result = await _planningService.ComputePlanningAsync(request);
-
-        if (result == null || result.Status == "Failed")
-            return BadRequest(result?.Message ?? "Strategy comparison failed");
-
-        return Ok(result);
+    [HttpGet("staff")]
+    public async Task<IActionResult> GetStaff()
+    {
+        var staff = await _planningService.GetStaffAsync();
+        return Ok(staff);
     }
 }

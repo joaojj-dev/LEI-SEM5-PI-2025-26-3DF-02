@@ -1,0 +1,369 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+title Class Diagram (CD) - Level 4 - US3.2.6 - Complete First Access via Activation Link (Detailed)
+
+package "WebApi Layer" {
+  class ActivationController {
+    -_activationService: IActivationService
+    -_configuration: IConfiguration
+    -_httpClientFactory: IHttpClientFactory
+    -_logger: ILogger<ActivationController>
+    +ActivationController(activationService, configuration, httpClientFactory, logger)
+    +Activate(token: string): Task<IActionResult>
+    +CompleteActivation(request: ActivationCallbackRequest): Task<IActionResult>
+    +ActivateDirect(request: DirectActivationRequest): Task<IActionResult>
+    +CheckToken(token: string): Task<IActionResult>
+    -ExtractSubFromIdToken(idToken: string): string?
+    -BuildAuthorizationUrl(token: string): string
+    -ExchangeCodeForTokens(code: string, redirectUri: string): Task<TokenResponse>
+  }
+
+  class ActivationCallbackRequest {
+    +Code: string
+    +Token: string
+    +RedirectUri: string
+  }
+
+  class DirectActivationRequest {
+    +Token: string
+  }
+
+  class TokenResponse {
+    +AccessToken: string
+    +IdToken: string
+    +RefreshToken: string
+    +ExpiresIn: int
+    +TokenType: string
+  }
+}
+
+package "Application Layer" {
+  interface IActivationService {
+    +GenerateActivationTokenAsync(userId: int, userExternalId: string, expirationHours: int): Task<string>
+    +GenerateActivationLink(token: string, frontendUrl: string): string
+    +ValidateTokenAsync(token: string): Task<ActivationTokenDTO?>
+    +CompleteActivationAsync(token: string, authenticatedExternalId: string): Task<ActivationResultDTO>
+  }
+
+  class ActivationService {
+    -_tokenRepository: IActivationTokenRepository
+    -_userRepository: IUserRepository
+    -_userMapper: IUserMapper
+    -_logger: ILogger<ActivationService>
+    +ActivationService(tokenRepository, userRepository, userMapper, logger)
+    +GenerateActivationTokenAsync(userId, userExternalId, expirationHours): Task<string>
+    +GenerateActivationLink(token, frontendUrl): string
+    +ValidateTokenAsync(token): Task<ActivationTokenDTO?>
+    +CompleteActivationAsync(token, authenticatedExternalId): Task<ActivationResultDTO>
+    -CreateActivationTokenDTO(token: ActivationToken): ActivationTokenDTO
+    -CreateActivationResultDTO(success: bool, message: string, errorCode: string, user: UserRoleDTO): ActivationResultDTO
+  }
+
+  class ActivationTokenDTO {
+    +Token: string
+    +UserId: int
+    +UserExternalId: string
+    +ExpiresAt: DateTime
+    +IsConsumed: bool
+    +IsValid: bool
+    +CreatedAt: DateTime
+    +ConsumedAt: DateTime?
+  }
+
+  class ActivationResultDTO {
+    +Success: bool
+    +Message: string
+    +ErrorCode: string?
+    +User: UserRoleDTO?
+  }
+
+  class UserRoleDTO {
+    +UserId: int
+    +ExternalId: string
+    +Email: string
+    +Name: string?
+    +Role: string
+    +IsActive: bool
+    +Permissions: List<string>
+  }
+
+  interface IUserMapper {
+    +ToRoleDTO(user: User): UserRoleDTO
+    +ToEntity(dto: CreateUserDTO): User
+  }
+
+  class UserMapper {
+    +ToRoleDTO(user: User): UserRoleDTO
+    +ToEntity(dto: CreateUserDTO): User
+    -MapPermissions(role: string): List<string>
+  }
+
+  interface IEmailService {
+    +SendActivationEmailAsync(toEmail: string, userName: string, activationLink: string): Task<bool>
+  }
+
+  class EmailService {
+    -_configuration: IConfiguration
+    -_logger: ILogger<EmailService>
+    +EmailService(configuration, logger)
+    +SendActivationEmailAsync(toEmail, userName, activationLink): Task<bool>
+    -BuildActivationEmailHtml(userName, activationLink): string
+    -GetSmtpConfiguration(): SmtpConfiguration
+  }
+}
+
+package "Domain Layer" {
+  class ActivationToken <<Entity>> <<AggregateRoot>> {
+    +Id: int <<get, private set>>
+    +Token: string <<get, private set>>
+    +UserId: int <<get, private set>>
+    +UserExternalId: string <<get, private set>>
+    +ExpiresAt: DateTime <<get, private set>>
+    +IsConsumed: bool <<get, private set>>
+    +ConsumedAt: DateTime? <<get, private set>>
+    +CreatedAt: DateTime <<get, private set>>
+
+    <<constructor>> +ActivationToken(userId, userExternalId, expirationHours)
+    <<factory>> +ActivationToken(id, token, userId, userExternalId, expiresAt, isConsumed, consumedAt, createdAt)
+
+    +IsValid(): bool
+    +Consume(): void
+    +GetId(): int
+    +GetToken(): string
+    +GetUserId(): int
+    +GetUserExternalId(): string
+    +GetExpiresAt(): DateTime
+    +GetIsConsumed(): bool
+    +GetConsumedAt(): DateTime?
+    +GetCreatedAt(): DateTime
+
+    -GenerateSecureToken(): string
+    -ValidateUserId(userId: int): void
+    -ValidateUserExternalId(userExternalId: string): void
+    -ValidateExpirationHours(hours: int): void
+  }
+
+  class User <<Entity>> <<AggregateRoot>> {
+    +Id: int <<get, private set>>
+    +ExternalId: string <<get, private set>>
+    +Email: string <<get, private set>>
+    +Name: string? <<get, private set>>
+    +Role: string <<get, private set>>
+    +IsActive: bool <<get, private set>>
+    +CreatedAt: DateTime <<get, private set>>
+    +UpdatedAt: DateTime <<get, private set>>
+
+    <<constructor>> +User(externalId, email, name, role, isActive)
+    <<factory>> +User(id, externalId, email, name, role, isActive, createdAt, updatedAt)
+
+    +Activate(): void
+    +Deactivate(): void
+    +UpdateRole(role: string): void
+    +UpdateProfile(name: string, email: string): void
+    +GetId(): int
+    +GetExternalId(): string
+    +GetEmail(): string
+    +GetName(): string?
+    +GetRole(): string
+    +GetIsActive(): bool
+    +GetCreatedAt(): DateTime
+    +GetUpdatedAt(): DateTime
+
+    -ValidateExternalId(externalId: string): void
+    -ValidateEmail(email: string): void
+    -ValidateRole(role: string): void
+  }
+
+  interface IActivationTokenRepository {
+    +GetByTokenAsync(token: string): Task<ActivationToken?>
+    +GetByUserIdAsync(userId: int): Task<ActivationToken?>
+    +GetActiveTokensByUserIdAsync(userId: int): Task<List<ActivationToken>>
+    +AddAsync(activationToken: ActivationToken): Task<ActivationToken>
+    +UpdateAsync(activationToken: ActivationToken): Task<ActivationToken>
+    +DeleteAsync(id: int): Task<bool>
+    +DeleteExpiredTokensAsync(): Task<int>
+  }
+
+  interface IUserRepository {
+    +GetByIdAsync(id: int): Task<User?>
+    +GetByExternalIdAsync(externalId: string): Task<User?>
+    +GetByEmailAsync(email: string): Task<User?>
+    +GetAllAsync(): Task<List<User>>
+    +AddAsync(user: User): Task<User>
+    +UpdateAsync(user: User): Task<User>
+    +DeleteAsync(id: int): Task<bool>
+    +ExistsByExternalIdAsync(externalId: string): Task<bool>
+    +ExistsByEmailAsync(email: string): Task<bool>
+  }
+}
+
+package "Infrastructure/Persistence Layer" {
+  class ActivationTokenRepository {
+    -_context: AbsanteeContext
+    +ActivationTokenRepository(context)
+    +GetByTokenAsync(token): Task<ActivationToken?>
+    +GetByUserIdAsync(userId): Task<ActivationToken?>
+    +GetActiveTokensByUserIdAsync(userId): Task<List<ActivationToken>>
+    +AddAsync(activationToken): Task<ActivationToken>
+    +UpdateAsync(activationToken): Task<ActivationToken>
+    +DeleteAsync(id): Task<bool>
+    +DeleteExpiredTokensAsync(): Task<int>
+
+    -ToEntity(dataModel: ActivationTokenDataModel): ActivationToken
+    -ToDataModel(entity: ActivationToken): ActivationTokenDataModel
+    -DetachEntity(entity: ActivationTokenDataModel): void
+  }
+
+  class UserRepository {
+    -_context: AbsanteeContext
+    +UserRepository(context)
+    +GetByIdAsync(id): Task<User?>
+    +GetByExternalIdAsync(externalId): Task<User?>
+    +GetByEmailAsync(email): Task<User?>
+    +GetAllAsync(): Task<List<User>>
+    +AddAsync(user): Task<User>
+    +UpdateAsync(user): Task<User>
+    +DeleteAsync(id): Task<bool>
+    +ExistsByExternalIdAsync(externalId): Task<bool>
+    +ExistsByEmailAsync(email): Task<bool>
+
+    -ToEntity(dataModel: UserDataModel): User
+    -ToDataModel(entity: User): UserDataModel
+    -DetachEntity(entity: UserDataModel): void
+  }
+
+  class ActivationTokenDataModel {
+    +Id: int
+    +Token: string
+    +UserId: int
+    +UserExternalId: string
+    +ExpiresAt: DateTime
+    +IsConsumed: bool
+    +ConsumedAt: DateTime?
+    +CreatedAt: DateTime
+
+    ' Navigation property
+    +User: UserDataModel?
+  }
+
+  class UserDataModel {
+    +Id: int
+    +ExternalId: string
+    +Email: string
+    +Name: string?
+    +Role: string
+    +IsActive: bool
+    +CreatedAt: DateTime
+    +UpdatedAt: DateTime
+
+    ' Navigation property
+    +ActivationTokens: List<ActivationTokenDataModel>
+  }
+
+  class AbsanteeContext <<DbContext>> {
+    +Users: DbSet<UserDataModel>
+    +ActivationTokens: DbSet<ActivationTokenDataModel>
+
+    +AbsanteeContext(options: DbContextOptions<AbsanteeContext>)
+
+    #OnModelCreating(modelBuilder: ModelBuilder): void
+
+    -ConfigureUserEntity(builder: EntityTypeBuilder<UserDataModel>): void
+    -ConfigureActivationTokenEntity(builder: EntityTypeBuilder<ActivationTokenDataModel>): void
+    -SeedData(modelBuilder: ModelBuilder): void
+  }
+
+  class AddActivationTokens <<Migration>> {
+    #Up(migrationBuilder: MigrationBuilder): void
+    #Down(migrationBuilder: MigrationBuilder): void
+  }
+}
+
+' Relationships - Controller Layer
+ActivationController --> IActivationService : _activationService
+ActivationController ..> ActivationCallbackRequest : receives
+ActivationController ..> DirectActivationRequest : receives
+ActivationController ..> TokenResponse : uses
+
+' Relationships - Application Layer
+ActivationService ..|> IActivationService : implements
+ActivationService --> IActivationTokenRepository : _tokenRepository
+ActivationService --> IUserRepository : _userRepository
+ActivationService --> IUserMapper : _userMapper
+ActivationService ..> ActivationTokenDTO : creates/returns
+ActivationService ..> ActivationResultDTO : creates/returns
+
+UserMapper ..|> IUserMapper : implements
+UserMapper ..> UserRoleDTO : creates
+UserMapper ..> User : uses
+
+EmailService ..|> IEmailService : implements
+
+' Relationships - Domain Layer
+ActivationToken ..> User : associated with (via UserId)
+
+' Relationships - Infrastructure Layer
+ActivationTokenRepository ..|> IActivationTokenRepository : implements
+ActivationTokenRepository --> AbsanteeContext : _context
+ActivationTokenRepository ..> ActivationToken : returns/receives
+ActivationTokenRepository --> ActivationTokenDataModel : maps to/from
+
+UserRepository ..|> IUserRepository : implements
+UserRepository --> AbsanteeContext : _context
+UserRepository ..> User : returns/receives
+UserRepository --> UserDataModel : maps to/from
+
+AbsanteeContext --> UserDataModel : manages (DbSet)
+AbsanteeContext --> ActivationTokenDataModel : manages (DbSet)
+
+ActivationTokenDataModel "*" --> "1" UserDataModel : User (FK: UserId)
+UserDataModel "1" --> "*" ActivationTokenDataModel : ActivationTokens
+
+AddActivationTokens ..> AbsanteeContext : migrates
+
+' Notes
+note right of ActivationToken::GenerateSecureToken
+  Uses RandomNumberGenerator
+  to create 256-bit token
+  Converts to Base64URL string
+end note
+
+note right of ActivationToken::IsValid
+  Returns true if:
+  - !IsConsumed
+  - ExpiresAt > DateTime.UtcNow
+end note
+
+note right of ActivationToken::Consume
+  Sets:
+  - IsConsumed = true
+  - ConsumedAt = DateTime.UtcNow
+  Enforces single-use token
+end note
+
+note right of ActivationService::CompleteActivationAsync
+  Critical security check:
+  Compares authenticatedExternalId
+  with token.UserExternalId
+  Prevents unauthorized activation
+end note
+
+note right of User::Activate
+  Business rule:
+  - Sets IsActive = true
+  - Updates UpdatedAt timestamp
+  - Grants role-based permissions
+end note
+
+note bottom of AbsanteeContext
+  EF Core DbContext
+  Manages database operations
+  Configured in Startup.cs
+  with SQLite provider
+end note
+
+@enduml
+

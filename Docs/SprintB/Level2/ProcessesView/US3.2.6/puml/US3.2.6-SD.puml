@@ -1,0 +1,228 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - Level 2 - US3.2.6 - Complete First Access via Activation Link
+
+autonumber
+
+actor "System User" as User
+participant "Angular SPA" as SPA
+participant "ActivationComponent" as Component
+participant "ActivationService" as FrontendService
+participant "HttpClient" as HttpClient
+participant "ActivationController" as Controller
+participant "IActivationService" as IActivationService
+participant "IAM Provider\n(Keycloak)" as IAM
+
+activate User
+
+User -> User : receives email with activation link\n(http://localhost:4200/activate?token=xyz)
+
+User -> SPA : clicks activation link
+
+activate SPA
+
+SPA -> Component : navigates to /activate route
+
+activate Component
+
+Component -> Component : extracts token from URL params
+
+Component -> FrontendService : validateAndActivate(token)
+
+activate FrontendService
+
+FrontendService -> HttpClient : GET /api/activate?token=xyz
+
+activate HttpClient
+
+HttpClient -> Controller : GET /api/activate?token=xyz
+
+activate Controller
+
+Controller -> IActivationService : ValidateTokenAsync(token)
+
+activate IActivationService
+
+IActivationService -> IActivationService : check token exists,\nnot expired, not consumed
+
+alt token is invalid or expired
+    IActivationService --> Controller : null or invalid token data
+    deactivate IActivationService
+
+    Controller --> HttpClient : 400 BadRequest\n{error: "invalid_token"}
+    deactivate Controller
+
+    HttpClient --> FrontendService : error response
+    deactivate HttpClient
+
+    FrontendService --> Component : error: invalid/expired link
+    deactivate FrontendService
+
+    Component --> User : displays error message
+    deactivate Component
+    deactivate SPA
+
+else token is valid
+    IActivationService --> Controller : ActivationTokenDTO
+    deactivate IActivationService
+
+    Controller -> Controller : check if user is authenticated\n(User.Identity?.IsAuthenticated)
+
+    alt user is NOT authenticated
+        Controller -> Controller : build IAM authorization URL\n(with token as state parameter)
+
+        Controller --> HttpClient : 200 OK\n{requiresAuthentication: true,\n authorizationUrl: "..."}
+        deactivate Controller
+
+        HttpClient --> FrontendService : authorization URL
+        deactivate HttpClient
+
+        FrontendService --> Component : redirect to IAM
+        deactivate FrontendService
+
+        Component --> User : redirect to IAM login
+        deactivate Component
+        deactivate SPA
+
+        User -> IAM : GET /authorize?client_id=...&\nredirect_uri=...&state=token
+
+        activate IAM
+
+        IAM --> User : displays login form
+        deactivate IAM
+
+        User -> IAM : submits credentials
+
+        activate IAM
+
+        IAM -> IAM : authenticates user
+
+        IAM --> User : redirect to callback with code & state\n(http://localhost:4200/auth/callback?code=...&state=token)
+        deactivate IAM
+
+        User -> SPA : callback with code & state
+
+        activate SPA
+
+        SPA -> Component : navigates to /auth/callback
+
+        activate Component
+
+        Component -> FrontendService : completeActivation(code, token)
+
+        activate FrontendService
+
+        FrontendService -> HttpClient : POST /api/auth/complete-activation\n{code, token, redirectUri}
+
+        activate HttpClient
+
+        HttpClient -> Controller : POST /api/auth/complete-activation
+
+        activate Controller
+
+        Controller -> Controller : exchange code for tokens\n(POST to IAM token endpoint)
+
+        Controller -> IAM : POST /token\n{code, client_id, client_secret, redirect_uri}
+
+        activate IAM
+
+        IAM --> Controller : {access_token, id_token, refresh_token}
+        deactivate IAM
+
+        Controller -> Controller : extract sub/email from id_token
+
+        Controller -> IActivationService : CompleteActivationAsync(token, authenticatedUserId)
+
+        activate IActivationService
+
+        IActivationService -> IActivationService : validate token again
+        IActivationService -> IActivationService : compare authenticatedUserId\nwith token.UserExternalId
+
+        alt identity mismatch
+            IActivationService --> Controller : ActivationResultDTO\n{success: false, errorCode: "UNAUTHORIZED_USER"}
+            deactivate IActivationService
+
+            Controller --> HttpClient : 400 BadRequest\n{error: "identity mismatch"}
+            deactivate Controller
+
+            HttpClient --> FrontendService : error response
+            deactivate HttpClient
+
+            FrontendService --> Component : error: unauthorized user
+            deactivate FrontendService
+
+            Component --> User : displays error message
+            deactivate Component
+            deactivate SPA
+
+        else identity matches
+            IActivationService -> IActivationService : activate user (isActive = true)
+            IActivationService -> IActivationService : mark token as consumed
+            IActivationService -> IActivationService : retrieve user with role
+
+            IActivationService --> Controller : ActivationResultDTO\n{success: true, user: UserRoleDTO}
+            deactivate IActivationService
+
+            Controller --> HttpClient : 200 OK\n{success: true, user, accessToken, idToken}
+            deactivate Controller
+
+            HttpClient --> FrontendService : activation success with tokens
+            deactivate HttpClient
+
+            FrontendService -> FrontendService : store tokens in localStorage
+
+            FrontendService --> Component : activation completed successfully
+            deactivate FrontendService
+
+            Component --> User : displays success message\nand redirects to dashboard
+            deactivate Component
+            deactivate SPA
+
+            User -> SPA : accesses protected resources
+
+            activate SPA
+
+            SPA -> SPA : includes access token in requests
+
+            SPA --> User : displays resources based on role
+            deactivate SPA
+        end
+    else user IS already authenticated
+        Controller -> Controller : get authenticated user's externalId\nfrom claims (sub or email)
+
+        Controller -> IActivationService : CompleteActivationAsync(token, authenticatedUserId)
+
+        activate IActivationService
+
+        IActivationService -> IActivationService : validate token
+        IActivationService -> IActivationService : verify identity match
+
+        alt identity matches
+            IActivationService -> IActivationService : activate user
+            IActivationService -> IActivationService : mark token as consumed
+
+            IActivationService --> Controller : ActivationResultDTO\n{success: true, user: UserRoleDTO}
+            deactivate IActivationService
+
+            Controller --> HttpClient : 200 OK\n{success: true, user}
+            deactivate Controller
+
+            HttpClient --> FrontendService : activation success
+            deactivate HttpClient
+
+            FrontendService --> Component : activation completed
+            deactivate FrontendService
+
+            Component --> User : displays success message
+            deactivate Component
+            deactivate SPA
+        end
+    end
+end
+
+deactivate User
+@enduml
+

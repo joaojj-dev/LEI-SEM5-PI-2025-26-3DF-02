@@ -1,3 +1,4 @@
+puml
 @startuml
 skinparam monochrome true
 skinparam packageStyle rectangle
@@ -18,120 +19,128 @@ participant ":roleGuard" as RoleGuard
 participant ":authGuard" as AuthGuard
 participant ":UserManagementComponent" as Feature
 participant "Backend API\n:UserController" as Backend
+participant ":AccessDeniedComponent" as AccessDenied
 
 activate User
 
-User -> App : open SPA
+User -> App : open SPA (user already authenticated)
 activate App
-
-note over App: AppComponent.ngOnInit()\nsubscribe to isAuthenticated$
+note over App: ngOnInit() subscribes to AuthService.isAuthenticated$
 
 App -> AuthSvc : isAuthenticated()
 activate AuthSvc
 
-AuthSvc --> App : false (no auth yet)
+AuthSvc --> App : true
 deactivate AuthSvc
 
-App -> MenuSvc : clearMenu()
-activate MenuSvc
-
-MenuSvc --> App : ok
-deactivate MenuSvc
-
-App --> User : render MenuBar (guest menu)
-
-... user navigates (no auth scenario) ...
-
-note over App: Alternative: authenticated scenario\n(if AuthService returns true)
-
-App -> App : loadUserRoleAndMenu()
 App -> UserSvc : getCurrentUserRole()
 activate UserSvc
 
 UserSvc -> AuthSvc : getAccessToken()
 activate AuthSvc
-AuthSvc --> UserSvc : access_token
+
+AuthSvc --> UserSvc : Bearer token
 deactivate AuthSvc
 
-UserSvc -> Backend : GET /api/user/role\nAuthorization: Bearer {token}
+UserSvc -> Backend : GET /api/user/role\nAuthorization: Bearer token
 activate Backend
+
 Backend --> UserSvc : 200 OK { userId, role, permissions }
 deactivate Backend
 
-UserSvc --> App : Observable<User>
+UserSvc --> App : UserRole DTO
 deactivate UserSvc
 
-App -> AuthzSvc : setUserRole(role)
+App -> AuthzSvc : setUserRole(role, permissions)
 activate AuthzSvc
-AuthzSvc --> App : ok
+
+AuthzSvc -> AuthzSvc : userRoleSubject.next(user)
+AuthzSvc --> App : userRole$ emits user
 deactivate AuthzSvc
 
 App -> MenuSvc : buildMenu(permissions, role)
 activate MenuSvc
+
 MenuSvc -> MenuSvc : filterMenuByPermissions(allMenuItems, permissions, role)
-MenuSvc --> App : filtered menuModel
+MenuSvc --> App : menuItems$ emits filtered items
 deactivate MenuSvc
 
-App -> MenuBar : menuItems$ emits
+App -> MenuBar : setMenu(menuModel)
 activate MenuBar
-MenuBar --> User : render menus (only allowed items)
+MenuBar -> MenuBar : render authorized menu
 deactivate MenuBar
 
 deactivate App
 
-... navigation ...
+... navigation attempt ...
 
-User -> Router : navigate('/admin/users') or enter URL
+User -> Router : request /admin/users
 activate Router
 
 Router -> AuthGuard : canActivate(route, state)
 activate AuthGuard
+
 AuthGuard -> AuthSvc : isAuthenticated()
 activate AuthSvc
-alt not authenticated
-    AuthSvc --> AuthGuard : false
-    deactivate AuthSvc
-    AuthGuard -> AuthSvc : login()
-    AuthGuard --> Router : false
-    deactivate AuthGuard
-    Router --> User : redirect to IAM login
-else authenticated
-    AuthSvc --> AuthGuard : true
-    deactivate AuthSvc
-    AuthGuard --> Router : true
-    deactivate AuthGuard
 
-    Router -> RoleGuard : canActivate(route, state)
-    activate RoleGuard
-    RoleGuard -> AuthzSvc : getUserRole()
-    activate AuthzSvc
-    AuthzSvc --> RoleGuard : userRole { role, permissions, isActive }
-    deactivate AuthzSvc
+AuthSvc --> AuthGuard : true (session valid)
+deactivate AuthSvc
 
-    alt role allowed & active
-        RoleGuard --> Router : true
-        deactivate RoleGuard
+AuthGuard --> Router : true
+deactivate AuthGuard
 
-        Router -> Feature : create component
-        activate Feature
+Router -> RoleGuard : canActivate(route, state)
+activate RoleGuard
 
-        Feature -> UserSvc : getAllUsers()
-        activate UserSvc
-        UserSvc -> Backend : GET /api/user\nAuthorization: Bearer {token}
-        activate Backend
-        Backend --> UserSvc : 200 OK [users]
-        deactivate Backend
-        UserSvc --> Feature : Observable<User[]>
-        deactivate UserSvc
+RoleGuard -> AuthzSvc : getUserRole()
+activate AuthzSvc
 
-        Feature --> User : render page (User Management)
-        deactivate Feature
-    else role denied or inactive
-        RoleGuard -> Router : navigate(['/access-denied'], { queryParams })
-        RoleGuard --> Router : false (UrlTree)
-        deactivate RoleGuard
-        Router --> User : redirect to /access-denied
-    end
+AuthzSvc --> RoleGuard : { role, permissions, isActive }
+deactivate AuthzSvc
+
+alt permission granted
+    RoleGuard --> Router : true
+    deactivate RoleGuard
+
+    Router --> App : load UserManagementComponent
+    activate App
+
+    App -> Feature : instantiate component
+    activate Feature
+
+    Feature -> UserSvc : getAllUsers()
+    activate UserSvc
+
+    UserSvc -> Backend : GET /api/user\nAuthorization: Bearer token
+    activate Backend
+
+    Backend --> UserSvc : 200 OK [users]
+    deactivate Backend
+
+    UserSvc --> Feature : users[]
+    deactivate UserSvc
+
+    Feature -> Feature : render table
+    deactivate Feature
+    deactivate App
+
+else permission denied
+    RoleGuard -> Router : navigate(['/access-denied'], { attemptedUrl })
+    deactivate RoleGuard
+
+    Router -> Router : redirect to /access-denied
+
+    Router --> App : load AccessDeniedComponent
+    activate App
+
+    App -> AccessDenied : instantiate component
+    activate AccessDenied
+
+    AccessDenied --> App : view rendered
+    deactivate AccessDenied
+
+    App -> User : render Access Denied view
+    deactivate App
 end
 
 deactivate Router

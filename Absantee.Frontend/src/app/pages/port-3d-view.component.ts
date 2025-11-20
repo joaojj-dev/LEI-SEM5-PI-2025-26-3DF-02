@@ -12,6 +12,8 @@ import {Camera} from '../three-objects/Camera';
 import {TextureConfigService} from '../services/texture-config.service';
 import {Vessel} from '../three-objects/vessel';
 import {Crane} from '../three-objects/crane';
+import {Land} from '../three-objects/Land';
+import {Vector3} from 'three';
 
 @Component({
   selector: 'app-port-3d-view',
@@ -42,7 +44,7 @@ import {Crane} from '../three-objects/crane';
 })
 export class Port3DViewComponent implements OnInit {
   canvasSize = { width: 0, height: 0 };
-  objects: any[] = [new Camera(), new Sky()];
+  objects: any[] = [new Camera(), new Sky(), new Land()];
   loading = true;
   error: string | null = null;
 
@@ -171,20 +173,56 @@ export class Port3DViewComponent implements OnInit {
       const dockPos = layout.dockPositions[i];
       const vesselType = vesselTypes[i % vesselTypes.length];
 
-      vessels.push({
-        data: {
-          id: i + 1,
-          name: `${vesselType.charAt(0).toUpperCase() + vesselType.slice(1)} Ship ${i + 1}`,
-          type: vesselType
-        },
-        index: i,
-        position: {
-          x: dockPos.x + (dockPos.rotation === Math.PI / 2 ? -8 : 8),
-          y: 0,
-          z: dockPos.z
-        },
-        rotation: dockPos.rotation || 0
-      });
+      switch(vesselType) {
+        case 'cargo':
+          vessels.push({
+            data: {
+              id: i + 1,
+              name: `${vesselType.charAt(0).toUpperCase() + vesselType.slice(1)} Ship ${i + 1}`,
+              type: vesselType
+            },
+            index: i,
+            position: {
+              x: dockPos.x * 1.3,
+              y: dockPos.y - 8,
+              z: dockPos.z * 1.3
+            },
+            rotation: dockPos.rotation + Math.PI / 2
+          });
+          break;
+        case 'tanker':
+          vessels.push({
+            data: {
+              id: i + 1,
+              name: `${vesselType.charAt(0).toUpperCase() + vesselType.slice(1)} Ship ${i + 1}`,
+              type: vesselType
+            },
+            index: i,
+            position: {
+              x: dockPos.x * 1.3,
+              y: dockPos.y - 1,
+              z: dockPos.z * 1.3
+            },
+            rotation: dockPos.rotation
+          });
+          break;
+        case 'container':
+          vessels.push({
+            data: {
+              id: i + 1,
+              name: `${vesselType.charAt(0).toUpperCase() + vesselType.slice(1)} Ship ${i + 1}`,
+              type: vesselType
+            },
+            index: i,
+            position: {
+              x: dockPos.x * 1.3,
+              y: dockPos.y - 8,
+              z: dockPos.z * 1.3
+            },
+            rotation: dockPos.rotation + Math.PI / 2
+          });
+          break;
+      }
     }
 
     return vessels;
@@ -219,24 +257,14 @@ export class Port3DViewComponent implements OnInit {
     const dockPositions: { x: number; y: number; z: number; rotation?: number }[] = [];
     const areaPositions: { x: number; y: number; z: number }[] = [];
 
-    const leftDocks = Math.ceil(docks.length / 2);
-    const rightDocks = docks.length - leftDocks;
+    const Docks = docks.length;
 
-    for (let i = 0; i < leftDocks; i++) {
+    for (let i = 0; i < Docks; i++) {
       dockPositions.push({
-        x: -dockToAreaDistance,
-        y: 0,
-        z: i * dockSpacing - (leftDocks * dockSpacing) / 2,
-        rotation: Math.PI / 2
-      });
-    }
-
-    for (let i = 0; i < rightDocks; i++) {
-      dockPositions.push({
-        x: dockToAreaDistance,
-        y: 0,
-        z: i * dockSpacing - (rightDocks * dockSpacing) / 2,
-        rotation: -Math.PI / 2
+        x: Math.cos(i * Math.PI / 180 * 15) * 82,
+        y: 1.5,
+        z: Math.sin(i * Math.PI / 180 * 15) * 82,
+        rotation: Math.PI / 2 - i * Math.PI / 180 * 15,
       });
     }
 

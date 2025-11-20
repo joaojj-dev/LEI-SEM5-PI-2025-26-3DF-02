@@ -1,0 +1,142 @@
+namespace Application.Services.EmailService;
+
+using System.Net;
+using System.Net.Mail;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+
+/// <summary>
+/// Email service implementation using SMTP.
+/// US 3.2.6: Send activation emails.
+/// </summary>
+public class EmailService : IEmailService
+{
+    private readonly IConfiguration _configuration;
+    private readonly ILogger<EmailService> _logger;
+
+    public EmailService(IConfiguration configuration, ILogger<EmailService> logger)
+    {
+        _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+    }
+
+    /// <summary>
+    /// Send activation email to user.
+    /// </summary>
+    public async Task<bool> SendActivationEmailAsync(string toEmail, string userName, string activationLink)
+    {
+        try
+        {
+            var smtpHost = _configuration["Email:SmtpHost"];
+            var smtpPort = int.Parse(_configuration["Email:SmtpPort"] ?? "587");
+            var smtpUser = _configuration["Email:SmtpUser"];
+            var smtpPassword = _configuration["Email:SmtpPassword"];
+            var fromEmail = _configuration["Email:FromEmail"];
+            var fromName = _configuration["Email:FromName"] ?? "Absantee System";
+
+            // Se não estiver configurado, apenas loga (para desenvolvimento)
+            if (string.IsNullOrWhiteSpace(smtpHost))
+            {
+                _logger.LogWarning("SMTP not configured. Activation link: {Link}", activationLink);
+                Console.WriteLine($"\n{'=',-60}");
+                Console.WriteLine($"📧 ACTIVATION EMAIL (SMTP not configured - Development Mode)");
+                Console.WriteLine($"{'=',-60}");
+                Console.WriteLine($"To: {toEmail}");
+                Console.WriteLine($"Subject: Activate Your Absantee Account");
+                Console.WriteLine($"\nHello {userName},\n");
+                Console.WriteLine($"Welcome to Absantee! Please activate your account by clicking:");
+                Console.WriteLine($"\n{activationLink}\n");
+                Console.WriteLine($"This link will expire in 24 hours.");
+                Console.WriteLine($"{'=',-60}\n");
+                return true; // Consideramos sucesso em dev mode
+            }
+
+            using var smtpClient = new SmtpClient(smtpHost, smtpPort)
+            {
+                EnableSsl = true,
+                Credentials = new NetworkCredential(smtpUser, smtpPassword)
+            };
+
+            var mailMessage = new MailMessage
+            {
+                From = new MailAddress(fromEmail, fromName),
+                Subject = "Activate Your Absantee Account",
+                Body = BuildActivationEmailHtml(userName, activationLink),
+                IsBodyHtml = true
+            };
+
+            mailMessage.To.Add(toEmail);
+
+            await smtpClient.SendMailAsync(mailMessage);
+
+            _logger.LogInformation("Activation email sent successfully to {Email}", toEmail);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to send activation email to {Email}", toEmail);
+
+            // Em desenvolvimento, mostra o link no console mesmo se houver erro
+            Console.WriteLine($"\n⚠️  EMAIL FAILED - Activation link: {activationLink}\n");
+
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Build HTML email body for activation.
+    /// </summary>
+    private string BuildActivationEmailHtml(string userName, string activationLink)
+    {
+        return $@"
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='UTF-8'>
+    <style>
+        body {{ font-family: Arial, sans-serif; line-height: 1.6; color: #333; }}
+        .container {{ max-width: 600px; margin: 0 auto; padding: 20px; }}
+        .header {{ background-color: #4CAF50; color: white; padding: 20px; text-align: center; }}
+        .content {{ background-color: #f9f9f9; padding: 30px; border: 1px solid #ddd; }}
+        .button {{
+            display: inline-block;
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 20px 0;
+        }}
+        .footer {{ text-align: center; padding: 20px; color: #666; font-size: 12px; }}
+    </style>
+</head>
+<body>
+    <div class='container'>
+        <div class='header'>
+            <h1>🚢 Welcome to Absantee</h1>
+        </div>
+        <div class='content'>
+            <h2>Hello {userName}!</h2>
+            <p>Your account has been created successfully. To start using the Absantee system, please activate your account by clicking the button below:</p>
+
+            <div style='text-align: center;'>
+                <a href='{activationLink}' class='button'>Activate My Account</a>
+            </div>
+
+            <p>Or copy and paste this link into your browser:</p>
+            <p style='word-break: break-all; background-color: #fff; padding: 10px; border: 1px solid #ddd;'>{activationLink}</p>
+
+            <p><strong>Important:</strong> This activation link will expire in <strong>24 hours</strong>.</p>
+
+            <p>If you did not request this account, please ignore this email.</p>
+        </div>
+        <div class='footer'>
+            <p>© 2025 Absantee - Port Management System</p>
+            <p>This is an automated email. Please do not reply.</p>
+        </div>
+    </div>
+</body>
+</html>";
+    }
+}
+

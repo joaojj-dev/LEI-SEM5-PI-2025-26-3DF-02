@@ -1,0 +1,64 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - US3.2.6 - Complete First Access via Activation Link
+
+autonumber
+
+actor "System User" as User
+participant ":System" as System
+
+activate User
+
+User -> System : receives activation email with link
+
+activate System
+System --> User : displays activation email
+deactivate System
+
+User -> System : clicks activation link
+
+activate System
+
+System -> System : validates token (exists, not expired, not consumed)
+
+alt token is invalid or expired
+    System --> User : displays error message (invalid/expired link)
+    deactivate System
+else token is valid
+
+    alt user is not authenticated
+        System --> User : redirects to IAM authentication
+        deactivate System
+
+        User -> System : authenticates via IAM provider
+
+        activate System
+        System -> System : receives authentication response
+    end
+
+    System -> System : verifies authenticated user identity matches token owner
+
+    alt identity mismatch
+        System --> User : displays error (unauthorized user)
+        deactivate System
+    else identity matches
+        System -> System : activates user account (isActive = true)
+        System -> System : marks token as consumed
+        System -> System : assigns role-based permissions
+
+        System --> User : displays success message and grants access
+        deactivate System
+
+        User -> System : accesses protected resources
+
+        activate System
+        System --> User : displays requested resources based on role
+        deactivate System
+    end
+end
+
+deactivate User
+@enduml
+

@@ -1,21 +1,9 @@
-﻿using System.Text.Json;
-using Microsoft.Extensions.Configuration;
+﻿using System.Text;
+using System.Text.Json;
 using Planning.WebApi.Models;
-//using Application.DTO.Dock;
-using Application.DTO.Vessel;
-using Application.DTO;
 using System.Text.Json.Serialization;
 
 namespace Planning.WebApi.Services;
-
-public interface IPlanningService
-{
-    Task<PlanningResponse?> ComputePlanningAsync(PlanningRequest request);
-    Task<List<VesselDto>> GetVesselsAsync();
-    //ANTIGO DAS DOCAS Task<List<DockDto>> GetDocksAsync();
-    Task<List<Models.DockDto>> GetDocks();
-    Task<List<StorageAreaDTO>> GetStorageAreasAsync();
-}
 
 public class PlanningService : IPlanningService
 {
@@ -23,293 +11,347 @@ public class PlanningService : IPlanningService
     private readonly IConfiguration _configuration;
     private readonly ILogger<PlanningService> _logger;
 
-    public PlanningService(HttpClient httpClient, IConfiguration configuration, ILogger<PlanningService> logger)
+    public PlanningService(
+        HttpClient httpClient,
+        IConfiguration configuration,
+        ILogger<PlanningService> logger)
     {
         _httpClient = httpClient;
         _configuration = configuration;
         _logger = logger;
     }
 
-    public async Task<List<VesselDto>> GetVesselsAsync()
+    public async Task<PlanningResponse> ComputePlanningAsync(PlanningRequest request)
     {
-        var url = _configuration["ExternalApis:VesselApi"]!;
-        var response = await _httpClient.GetAsync(url);
-
-        if (!response.IsSuccessStatusCode)
-        {
-            _logger.LogWarning("Failed to fetch vessels from {Url}", url);
-            return new List<VesselDto>();
-        }
-
-        return await response.Content.ReadFromJsonAsync<List<VesselDto>>() ?? new();
-    }
-
-    //ANTIGO DAS DOCAS
-    /*public async Task<List<DockDto>> GetDocksAsync()
-    {
-        var url = _configuration["ExternalApis:DockApi"]!;
-        var response = await _httpClient.GetAsync(url);
-
-        if (!response.IsSuccessStatusCode)
-        {
-            _logger.LogWarning("Failed to fetch docks from {Url}", url);
-            return new List<DockDto>();
-        }
-
-        return await response.Content.ReadFromJsonAsync<List<DockDto>>() ?? new();
-    }*/
-    public async Task<List<DockDto>> GetDocks()
-    {
-        var url = _configuration["ExternalApis:DockApi"]!;
-        var response = await _httpClient.GetAsync(url);
-
-        if (!response.IsSuccessStatusCode)
-        {
-            _logger.LogWarning("Failed to fetch docks from {Url}", url);
-            return new List<DockDto>();
-        }
-
-        return await response.Content.ReadFromJsonAsync<List<DockDto>>() ?? new();
-    }
-
-    public async Task<List<StorageAreaDTO>> GetStorageAreasAsync()
-    {
-        var url = _configuration["ExternalApis:StorageAreaApi"]!;
-        var response = await _httpClient.GetAsync(url);
-
-        if (!response.IsSuccessStatusCode)
-        {
-            _logger.LogWarning("Failed to fetch storage areas from {Url}", url);
-            return new List<StorageAreaDTO>();
-        }
-
-        return await response.Content.ReadFromJsonAsync<List<StorageAreaDTO>>() ?? new();
-    }
-
-    public async Task<PlanningResponse?> ComputePlanningAsync(PlanningRequest request)
-    {
-        var prologPayload = new
-        {
-            start_date = request.StartDate.ToString("o"),
-            end_date = request.EndDate.ToString("o"),
-            vessels = request.VesselArrivals.Select(v => new
-            {
-                vessel_id = v.VesselId,
-                arrival = v.ArrivalTime.ToString("o"),
-                desired_departure = v.DesiredDepartureTime.ToString("o"),
-                operations = v.Operations.Select(op => new
-                {
-                    type = op.OperationType.ToLower(),
-                    duration = op.EstimatedDuration,
-                    storage_area_id = op.StorageAreaId
-                })
-            }),
-            docks = request.DockIds,
-            cranes = request.CraneIds,
-            storage_areas = request.StorageAreaIds,
-            staff = request.StaffIds,
-            allow_multi_crane = request.AllowMultiCrane,
-            compare_strategies = request.CompareStrategies
-        };
-
-        var prologUrl = _configuration["PrologApi:BaseUrl"] + "/api/pp/vessel-scheduling";
-
         try
         {
-            var response = await _httpClient.PostAsJsonAsync(prologUrl, prologPayload);
+            // 1. Buscar Vessel Visit Notifications para o dia alvo
+            var notifications = await GetVesselVisitNotificationsForDateAsync(request.TargetDate);
 
-            var responseBody = await response.Content.ReadAsStringAsync();
-            _logger.LogInformation("Prolog response: {Response}", responseBody);
-
-            if (!response.IsSuccessStatusCode)
+            if (!notifications.Any())
             {
-                _logger.LogWarning("Prolog service returned {StatusCode}", response.StatusCode);
-                return null;
-            }
-
-            var prologResult = await response.Content.ReadFromJsonAsync<PrologScheduleResult>();
-
-            if (prologResult == null || prologResult.Schedule == null)
-            {
-                _logger.LogWarning("Prolog service returned null response");
                 return new PlanningResponse
                 {
-                    PlanId = Guid.NewGuid().ToString(),
-                    GeneratedAt = DateTime.UtcNow,
-                    Status = "Failed",
-                    Message = "Prolog service returned no schedule",
-                    TotalDelay = 0,
-                    Schedule = new List<ScheduledTaskDetail>()
+                    Status = "Success",
+                    Message = "No vessel visits scheduled for this date",
+                    IsFeasible = true,
+                    Schedule = new List<ScheduledTaskDetail>(),
+                    Warnings = new List<string>()
                 };
             }
+
+            // 2. Buscar recursos disponíveis
+            var docks = await GetDocksAsync();
+            var cranes = await GetCranesAsync();
+            var staff = await GetStaffAsync();
+            var storageAreas = await GetStorageAreasAsync();
+
+            // 3. Preparar dados para o Prolog
+            var vessels = notifications.Select(n => new
+            {
+                notification_id = n.Id,
+                vessel_id = n.VesselId,
+                vessel_name = n.VesselName,
+                preferred_dock = n.PreferredDockId,
+                arrival = n.EstimatedArrival.ToString("o"),
+                desired_departure = n.EstimatedDeparture.ToString("o"),
+                operations = new[]
+                {
+                    new {
+                        type = "unloading",
+                        containers = n.CargoManifest?.ContainersToUnload?.Count ?? 0,
+                        duration = CalculateOperationTime(n.CargoManifest?.ContainersToUnload),
+                        storage_area_id = storageAreas.FirstOrDefault()?.Id ?? 1
+                    },
+                    new {
+                        type = "loading",
+                        containers = n.CargoManifest?.ContainersToLoad?.Count ?? 0,
+                        duration = CalculateOperationTime(n.CargoManifest?.ContainersToLoad),
+                        storage_area_id = storageAreas.FirstOrDefault()?.Id ?? 1
+                    }
+                }.Where(op => op.containers > 0).ToList()
+            }).ToList();
+
+            _logger.LogInformation("=== RESOURCES BEFORE FILTERING ===");
+            _logger.LogInformation("Total Cranes: {Count}", cranes.Count);
+            _logger.LogInformation("Total Staff: {Count}", staff.Count);
+            _logger.LogInformation("Total Storage Areas: {Count}", storageAreas.Count);
+
+            var prologRequest = new
+            {
+                vessels = vessels,
+                docks = docks.Select(d => new
+                {
+                    id = d.Id,
+                    name = d.Name,
+                    location = d.Location,
+                    max_draft = d.MaxDraft
+                }).ToList(),
+                cranes = cranes
+                    .Where(c => c.Status == "Active")
+                    .Select(c => new
+                {
+                    id = c.Code,
+                    numeric_id = c.Id,
+                    capacity = c.OperationalCapacityValue,
+                    setup_time = c.SetupTimeMinutes ?? 0,
+                    qualifications = c.QualificationRequirements.Select(q => q.ToString()).ToList()
+                }).ToList(),
+                staff = staff
+                    .Where(s => s.Status == "Active" || s.Status == "Available")
+                    .Where(s => s.QualificationNames.Contains("STS Crane Operator"))
+                    .Select(s => new
+                    {
+                        id = s.MecanographicNumber,
+                        numeric_id = s.Id,
+                        qualifications = s.QualificationNames,
+                        schedule = FormatSchedule(s.Schedule)
+                    }).ToList(),
+                storage_areas = storageAreas.Select(sa => new
+                {
+                    id = sa.Id,
+                    name = sa.Name,
+                    capacity = sa.MaxCapacity,
+                    current_occupancy = sa.CurrentOccupancy,
+                    served_docks = sa.ServedDocks
+                }).ToList()
+            };
+
+            _logger.LogInformation("=== PROLOG REQUEST DATA ===");
+            _logger.LogInformation("Vessels: {Count}", prologRequest.vessels.Count);
+            _logger.LogInformation("Docks: {Count}", prologRequest.docks.Count);
+            _logger.LogInformation("Cranes: {Count}", prologRequest.cranes.Count);
+            _logger.LogInformation("Staff: {Count}", prologRequest.staff.Count);
+            _logger.LogInformation("Storage Areas: {Count}", prologRequest.storage_areas.Count);
+
+            foreach (var crane in prologRequest.cranes)
+            {
+                _logger.LogInformation("Crane: {Id} (numeric: {NumericId})", crane.id, crane.numeric_id);
+            }
+
+            foreach (var s in prologRequest.staff)
+            {
+                _logger.LogInformation("Staff: {Id} (numeric: {NumericId}), Qualifications: {Quals}",
+                    s.id, s.numeric_id, string.Join(", ", s.qualifications));
+            }
+
+            // 4. Enviar para o Prolog
+            var prologUrl = _configuration["PrologService:Url"];
+            var jsonContent = JsonSerializer.Serialize(prologRequest, new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+                WriteIndented = true
+            });
+
+            _logger.LogInformation("Sending request to Prolog: {Request}", jsonContent);
+
+            var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+            var response = await _httpClient.PostAsync(prologUrl, content);
+            response.EnsureSuccessStatusCode();
+
+            var responseJson = await response.Content.ReadAsStringAsync();
+            _logger.LogInformation("Prolog response: {Response}", responseJson);
+
+            var prologResponse = JsonSerializer.Deserialize<PrologScheduleResponse>(responseJson);
+
+
+            if (prologResponse == null)
+            {
+                throw new Exception("Failed to deserialize Prolog response");
+            }
+
+            var schedule = prologResponse.Schedule.Select(task =>
+            {
+                var notification = notifications.FirstOrDefault(n => n.VesselId == task.VesselId);
+
+                var storageArea = storageAreas.FirstOrDefault(sa =>
+                    sa.ServedDocks.Contains(task.DockId));
+
+                var storageAreaId = storageArea?.Id ?? 0; //task.StorageAreaId;
+
+                return new ScheduledTaskDetail
+                {
+                    NotificationId = notification?.Id ?? 0,
+                    VesselId = task.VesselId,
+                    VesselName = notification?.VesselName ?? $"Unknown Vessel {task.VesselId}",
+                    DockId = task.DockId,
+                    CraneId = task.CraneId,
+                    StaffId = task.StaffId,
+                    StorageAreaId = storageAreaId,
+                    StartTime = task.StartTime,
+                    EndTime = task.EndTime,
+                    OperationType = task.OperationType,
+                    DelayMinutes = task.DelayMinutes
+                };
+            }).ToList();
+
 
             return new PlanningResponse
             {
                 PlanId = Guid.NewGuid().ToString(),
                 GeneratedAt = DateTime.UtcNow,
-                Status = prologResult.Status ?? "Unknown",
-                Message = prologResult.Message ?? "No message",
-                TotalDelay = prologResult.TotalDelay,
-                StrategyUsed = prologResult.StrategyUsed,
-                TotalCraneHours = prologResult.TotalCraneHours,
-                MultiCraneWindowsCount = prologResult.MultiCraneWindowsCount,
-                Schedule = prologResult.Schedule
-                    .Where(s => s != null) // ← FILTRA nulls
-                    .Select(s => new ScheduledTaskDetail
-                    {
-                        TaskId = s.TaskId.ToString(),
-                        VesselId = s.VesselId,
-                        DockId = s.DockId,
-                        CraneId = s.CraneId ?? "N/A",
-                        StaffId = s.StaffId ?? "N/A",
-                        StartTime = s.StartTime ?? DateTime.UtcNow.ToString("o"),
-                        EndTime = s.EndTime ?? DateTime.UtcNow.ToString("o"),
-                        OperationType = s.OperationType ?? "Unknown",
-                        AdditionalCranes = s.AdditionalCranes
-                    }).ToList(),
-                MultiCraneUsages = prologResult.MultiCraneUsages?.Select(u => new MultiCraneUsage
-                {
-                    VesselId = u.VesselId,
-                    StartTime = u.StartTime,
-                    EndTime = u.EndTime,
-                    CraneIds = u.CraneIds,
-                    Reason = u.Reason
-                }).ToList(),
-                Comparison = prologResult.Comparison != null ? new StrategyComparison
-                {
-                    SingleCrane = new StrategyMetrics
-                    {
-                        TotalDelay = prologResult.Comparison.SingleCrane.TotalDelay,
-                        TotalCraneHours = prologResult.Comparison.SingleCrane.TotalCraneHours,
-                        TasksCount = prologResult.Comparison.SingleCrane.TasksCount,
-                        MultiCraneWindowsCount = prologResult.Comparison.SingleCrane.MultiCraneWindowsCount,
-                        AverageDelayPerVessel = prologResult.Comparison.SingleCrane.AverageDelayPerVessel
-                    },
-                    MultiCrane = new StrategyMetrics
-                    {
-                        TotalDelay = prologResult.Comparison.MultiCrane.TotalDelay,
-                        TotalCraneHours = prologResult.Comparison.MultiCrane.TotalCraneHours,
-                        TasksCount = prologResult.Comparison.MultiCrane.TasksCount,
-                        MultiCraneWindowsCount = prologResult.Comparison.MultiCrane.MultiCraneWindowsCount,
-                        AverageDelayPerVessel = prologResult.Comparison.MultiCrane.AverageDelayPerVessel
-                    },
-                    Recommendation = prologResult.Comparison.Recommendation
-                } : null
+                Status = prologResponse.Status,
+                Message = prologResponse.Message,
+                IsFeasible = prologResponse.IsFeasible,
+                TotalDelay = prologResponse.TotalDelay,
+                Schedule = schedule,
+                Warnings = prologResponse.Warnings
             };
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error calling Prolog service");
-            return null;
+            _logger.LogError(ex, "Error computing planning");
+            return new PlanningResponse
+            {
+                Status = "Error",
+                Message = $"Failed to compute planning: {ex.Message}",
+                IsFeasible = false,
+                Schedule = new List<ScheduledTaskDetail>(),
+                Warnings = new List<string> { ex.Message }
+            };
         }
     }
-}
 
-public class PrologScheduleResult
-{
-    [JsonPropertyName("status")]
-    public string Status { get; set; } = default!;
+    public async Task<List<VesselVisitNotificationResponseDTO>> GetVesselVisitNotificationsForDateAsync(DateTime targetDate)
+    {
+        var startOfDay = new DateTime(targetDate.Year, targetDate.Month, targetDate.Day, 0, 0, 0, DateTimeKind.Utc);
+        var endOfDay = startOfDay.AddDays(1).AddTicks(-1);
 
-    [JsonPropertyName("message")]
-    public string Message { get; set; } = default!;
+        var url = _configuration["ExternalApis:VesselVisitService"];
+        _logger.LogInformation("Fetching vessel visit notifications from: {Url}", url);
 
-    [JsonPropertyName("total_delay")]
-    public double TotalDelay { get; set; }
+        var response = await _httpClient.GetAsync(url);
+        response.EnsureSuccessStatusCode();
 
-    [JsonPropertyName("schedule")]
-    public List<PrologTask> Schedule { get; set; } = new();
+        var json = await response.Content.ReadAsStringAsync();
+        var allNotifications = JsonSerializer.Deserialize<List<VesselVisitNotificationResponseDTO>>(json,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
 
-    [JsonPropertyName("strategy_used")]
-    public string? StrategyUsed { get; set; }
+        var filtered = allNotifications
+            .Where(n => (n.Status == "Approved" || n.Status == "InProgress")
+                        && n.EstimatedArrival <= endOfDay
+                        && n.EstimatedDeparture >= startOfDay)
+            .OrderBy(n => n.EstimatedArrival)
+            .ToList();
 
-    [JsonPropertyName("total_crane_hours")]
-    public double? TotalCraneHours { get; set; }
+        _logger.LogInformation("Found {Count} vessel visits for {Date}", filtered.Count, targetDate.ToString("yyyy-MM-dd"));
 
-    [JsonPropertyName("multi_crane_windows_count")]
-    public int? MultiCraneWindowsCount { get; set; }
+        return filtered;
+    }
 
-    [JsonPropertyName("multi_crane_usages")]
-    public List<PrologMultiCraneUsage>? MultiCraneUsages { get; set; }
+    public async Task<List<DockDto>> GetDocksAsync()
+    {
+        var url = _configuration["ExternalApis:DockService"];
+        var response = await _httpClient.GetAsync(url);
+        response.EnsureSuccessStatusCode();
 
-    [JsonPropertyName("comparison")]
-    public PrologStrategyComparison? Comparison { get; set; }
-}
+        var json = await response.Content.ReadAsStringAsync();
+        return JsonSerializer.Deserialize<List<DockDto>>(json,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+    }
 
+    public async Task<List<ResourceDto>> GetCranesAsync()
+    {
+        var url = _configuration["ExternalApis:ResourceService"];
+        var response = await _httpClient.GetAsync(url);
+        response.EnsureSuccessStatusCode();
 
-public class PrologTask
-{
-    [JsonPropertyName("task_id")]
-    public int TaskId { get; set; }
+        var json = await response.Content.ReadAsStringAsync();
+        var allResources = JsonSerializer.Deserialize<List<ResourceDto>>(json,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
 
-    [JsonPropertyName("vessel_id")]
-    public int VesselId { get; set; }
+        return allResources.Where(r => r.Kind.Contains("Crane", StringComparison.OrdinalIgnoreCase)).ToList();
+    }
 
-    [JsonPropertyName("dock_id")]
-    public int DockId { get; set; }
+    public async Task<List<StaffDto>> GetStaffAsync()
+    {
+        var url = _configuration["ExternalApis:StaffService"];
+        var response = await _httpClient.GetAsync(url);
+        response.EnsureSuccessStatusCode();
 
-    [JsonPropertyName("crane_id")]
-    public string CraneId { get; set; } = default!;
+        var json = await response.Content.ReadAsStringAsync();
+        return JsonSerializer.Deserialize<List<StaffDto>>(json,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+    }
 
-    [JsonPropertyName("staff_id")]
-    public string StaffId { get; set; } = default!;
+    public async Task<List<StorageAreaDto>> GetStorageAreasAsync()
+    {
+        var url = _configuration["ExternalApis:StorageAreaService"];
+        var response = await _httpClient.GetAsync(url);
+        response.EnsureSuccessStatusCode();
 
-    [JsonPropertyName("start_time")]
-    public string StartTime { get; set; } = default!;
+        var json = await response.Content.ReadAsStringAsync();
+        return JsonSerializer.Deserialize<List<StorageAreaDto>>(json,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+    }
 
-    [JsonPropertyName("end_time")]
-    public string EndTime { get; set; } = default!;
+    private int CalculateOperationTime(List<ContainerDto>? containers)
+    {
+        if (containers == null || !containers.Any()) return 0;
 
-    [JsonPropertyName("operation_type")]
-    public string OperationType { get; set; } = default!;
+        // 10 minutos por container
+        return containers.Count * 10;
+    }
 
-    [JsonPropertyName("additional_cranes")]
-    public List<string>? AdditionalCranes { get; set; }
-}
+    private string FormatSchedule(ScheduleDto? schedule)
+    {
+        if (schedule == null) return "not_available";
 
-public class PrologMultiCraneUsage
-{
-    [JsonPropertyName("vessel_id")]
-    public int VesselId { get; set; }
+        return $"mon({schedule.Monday ?? "off"}),tue({schedule.Tuesday ?? "off"}),wed({schedule.Wednesday ?? "off"}),thu({schedule.Thursday ?? "off"}),fri({schedule.Friday ?? "off"}),sat({schedule.Saturday ?? "off"}),sun({schedule.Sunday ?? "off"})";
+    }
 
-    [JsonPropertyName("start_time")]
-    public string StartTime { get; set; } = default!;
+    private class PrologScheduleResponse
+    {
+        [JsonPropertyName("status")]
+        public string Status { get; set; } = default!;
 
-    [JsonPropertyName("end_time")]
-    public string EndTime { get; set; } = default!;
+        [JsonPropertyName("message")]
+        public string? Message { get; set; }
 
-    [JsonPropertyName("crane_ids")]
-    public List<string> CraneIds { get; set; } = new();
+        [JsonPropertyName("is_feasible")]
+        public bool IsFeasible { get; set; }
 
-    [JsonPropertyName("reason")]
-    public string Reason { get; set; } = default!;
-}
+        [JsonPropertyName("total_delay")]
+        public double TotalDelay { get; set; }
 
-public class PrologStrategyComparison
-{
-    [JsonPropertyName("single_crane")]
-    public PrologStrategyMetrics SingleCrane { get; set; } = new();
+        [JsonPropertyName("warnings")]
+        public List<string> Warnings { get; set; } = new();
 
-    [JsonPropertyName("multi_crane")]
-    public PrologStrategyMetrics MultiCrane { get; set; } = new();
+        [JsonPropertyName("schedule")]
+        public List<PrologScheduledTask> Schedule { get; set; } = new();
+    }
 
-    [JsonPropertyName("recommendation")]
-    public string Recommendation { get; set; } = default!;
-}
+    private class PrologScheduledTask
+    {
+        [JsonPropertyName("task_id")]
+        public int TaskId { get; set; }
 
-public class PrologStrategyMetrics
-{
-    [JsonPropertyName("total_delay")]
-    public double TotalDelay { get; set; }
+        [JsonPropertyName("vessel_id")]
+        public int VesselId { get; set; }
 
-    [JsonPropertyName("total_crane_hours")]
-    public double TotalCraneHours { get; set; }
+        [JsonPropertyName("dock_id")]
+        public int DockId { get; set; }
 
-    [JsonPropertyName("tasks_count")]
-    public int TasksCount { get; set; }
+        [JsonPropertyName("crane_id")]
+        public string CraneId { get; set; } = default!;
 
-    [JsonPropertyName("multi_crane_windows_count")]
-    public int MultiCraneWindowsCount { get; set; }
+        [JsonPropertyName("staff_id")]
+        public string StaffId { get; set; } = default!;
 
-    [JsonPropertyName("average_delay_per_vessel")]
-    public double AverageDelayPerVessel { get; set; }
+        [JsonPropertyName("storage_area_id")]
+        public int StorageAreaId { get; set; }
+
+        [JsonPropertyName("start_time")]
+        public string StartTime { get; set; } = default!;
+
+        [JsonPropertyName("end_time")]
+        public string EndTime { get; set; } = default!;
+
+        [JsonPropertyName("operation_type")]
+        public string OperationType { get; set; } = default!;
+
+        [JsonPropertyName("delay_minutes")]
+        public double DelayMinutes { get; set; }
+    }
+
 }
