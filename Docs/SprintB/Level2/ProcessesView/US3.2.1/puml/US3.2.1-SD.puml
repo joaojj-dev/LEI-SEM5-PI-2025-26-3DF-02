@@ -2,92 +2,102 @@
 skinparam monochrome true
 skinparam packageStyle rectangle
 skinparam shadowing false
-title Sequence Diagram (SD) - US3.2.1 - Authenticate using the external IAM provider
+title Sequence Diagram (SD) - US3.2.1 - Authenticate using the external IAM provider (Level 2)
 
 autonumber
 
 actor "System User" as User
-participant "Frontend (SPA)" as Frontend
+participant "SPA" as SPA
+participant "Router\n(AuthGuard)" as Guard
+participant "AuthInterceptor" as Interceptor
 participant "Backend API" as Backend
-participant "JwtBearer\nMiddleware" as Middleware
+participant "JWT Middleware" as Middleware
 participant "Keycloak\n(IAM Provider)" as IAM
 
 activate User
 
-User -> Frontend : requests access to protected page
+User -> SPA : request protected route (/admin)
+activate SPA
 
-activate Frontend
+SPA -> Guard : route activation check
+activate Guard
 
-Frontend -> Frontend : check if authenticated
+Guard -> SPA : isAuthenticated?
+SPA --> Guard : false
 
-Frontend --> User : redirects to Keycloak login page
-deactivate Frontend
+Guard --> User : redirect to IAM login
+deactivate Guard
+deactivate SPA
 
-User -> IAM : enters credentials
-
+User -> IAM : authenticate (enter credentials)
 activate IAM
-
-IAM -> IAM : validates credentials
-
-IAM --> User : returns authorization code and redirects to callback URL
+IAM -> IAM : validate credentials
+IAM --> User : redirect back with authorization code
 deactivate IAM
 
-User -> Frontend : callback with authorization code
+User -> SPA : return to callback URL (?code=abc123)
+activate SPA
 
-activate Frontend
-
-Frontend -> IAM : exchanges code for tokens
-
+SPA -> IAM : exchange authorization code for tokens (PKCE)
 activate IAM
-
-IAM -> IAM : validates code
-
-IAM --> Frontend : returns access token, refresh token, and ID token
+IAM -> IAM : validate code and issue tokens
+IAM --> SPA : access_token, id_token, refresh_token
 deactivate IAM
 
-Frontend -> Frontend : stores tokens securely (Keycloak manages)
+SPA -> SPA : establish authenticated session
+SPA --> User : render requested page (authenticated)
+deactivate SPA
 
-Frontend -> Backend : requests protected resource with access token\nAuthorization: Bearer {token}
+... protected request ...
 
+User -> SPA : request protected API data
+activate SPA
+
+SPA -> Interceptor : outgoing HTTP request
+activate Interceptor
+
+Interceptor -> SPA : get access token
+SPA --> Interceptor : Bearer access_token
+
+Interceptor -> Backend : HTTP request + Authorization header
 activate Backend
 
-Backend -> Middleware : process request
-
+Backend -> Middleware : validate JWT
 activate Middleware
 
-Middleware -> IAM : validates token (JWKS)
-
+Middleware -> IAM : obtain JWKS keys (if needed)
 activate IAM
 
-IAM --> Middleware : token validation result (valid + claims)
+IAM --> Middleware : public signing keys (JWKS)
 deactivate IAM
 
-Middleware --> Backend : token valid, continue pipeline
+Middleware -> Middleware : validate signature and claims
+Middleware --> Backend : token valid
 deactivate Middleware
 
-Backend --> Frontend : returns protected resource data
+Backend --> Interceptor : 200 OK {data}
 deactivate Backend
+Interceptor --> SPA : response
+deactivate Interceptor
 
-Frontend --> User : displays requested content
-deactivate Frontend
+SPA --> User : render protected content
+deactivate SPA
 
-... later ...
+... logout ...
 
-User -> Frontend : requests logout
+User -> SPA : logout
+activate SPA
 
-activate Frontend
-
-Frontend -> IAM : logout request (revoke tokens)
-
+SPA -> IAM : end session (OIDC logout)
 activate IAM
 
-IAM --> Frontend : logout confirmation
+IAM --> SPA : redirect post-logout
 deactivate IAM
 
-Frontend -> Frontend : clear local session data
-
-Frontend --> User : redirects to login page
-deactivate Frontend
+SPA -> SPA : clear tokens and session data
+SPA --> User : show logged-out view
+deactivate SPA
 
 deactivate User
+
 @enduml

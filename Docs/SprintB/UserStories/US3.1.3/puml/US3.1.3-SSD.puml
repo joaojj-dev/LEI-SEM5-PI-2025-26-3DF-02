@@ -11,24 +11,23 @@ participant ":System" as System
 
 activate User
 
-User -> System : open SPA
-note over System: no authentication yet
+User -> System : open SPA (user already authenticated)
 activate System
-    System -> System : obtain user profile and permissions
-    System -> System : build menu model based on permissions
-    System --> User : render menus (only allowed items)
+    System -> System : fetch cached session and access token
+    System -> System : load user role and permissions
+    System -> System : build menu model (allowed options only)
+    System --> User : render SPA menus with authorized entries
 deactivate System
 
 User -> System : attempt navigation (click menu or enter URL)
 activate System
-    System -> System : route-guard checks required permission
+    System -> System : verify authorization for requested feature
     alt permission granted
-        System --> User : render requested page or feature
-    else permission denied
-        System --> User : show "Access Denied" / redirect to allowed page
+        System --> User : show requested page/feature
+    else insufficient permissions
+        System --> User : show Access Denied or redirect to safe page
     end
 deactivate System
 
-deactivate System
 deactivate User
 @enduml

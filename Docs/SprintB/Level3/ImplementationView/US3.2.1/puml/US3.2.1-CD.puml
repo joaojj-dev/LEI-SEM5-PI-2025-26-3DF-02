@@ -4,37 +4,66 @@ skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam linetype polyline
 
-title Class Diagram (CD) - US3.2.1 - Authenticate using the external IAM provider (Level 3 - AS-IS)
+title Class Diagram (CD) - US3.2.1 - Authenticate using the external IAM provider (Level 3)
 
-package "Angular Frontend" {
+package "Angular Frontend" as FE {
+
   class AuthGuard {
-    -keycloakService: KeycloakService
-    -router: Router
+    -authService: AuthService
     +canActivate(route, state): boolean | UrlTree
   }
 
-  class KeycloakService {
-    -keycloakInstance: Keycloak
-    +init(config): Promise<boolean>
+  class AuthService {
+    -oauthService: OAuthService
+    -router: Router
+    -tokenStorage: TokenStorage
+    -isAuthenticatedSubject: BehaviorSubject<boolean>
+    +isAuthenticated$: Observable<boolean>
+    +initAuth(): Promise<boolean>
     +login(): void
     +logout(): void
-    +isLoggedIn(): boolean
-    +getToken(): string
-    +getUserProfile(): KeycloakProfile
-    +updateToken(minValidity): Promise<boolean>
+    +isAuthenticated(): boolean
+    +processCallback(url: string): Promise<void>
+    +tryRefresh(): Promise<boolean>
+    +getAccessToken(): string
+    +getIdToken(): string
+    +getUserClaims(): any
+    +getUserExternalId(): string | null
+    +getUserEmail(): string | null
+    +getUserName(): string | null
   }
 
   class AuthInterceptor {
-    -keycloakService: KeycloakService
+    -authService: AuthService
     +intercept(req, next): Observable<HttpEvent<any>>
   }
 
-  class AppModule {
-    +providers: Provider[]
+  class TokenStorage {
+    +getAccessToken(): string | null
+    +getRefreshToken(): string | null
+    +storeTokens(accessToken: string, refreshToken: string, idToken: string): void
+    +clear(): void
+  }
+
+  class OAuthService <<external-lib>> {
+    +configure(config): void
+    +initCodeFlow(): void
+    +tryLoginCodeFlow(): Promise<void>
+    +loadDiscoveryDocumentAndTryLogin(): Promise<void>
+    +getAccessToken(): string
+    +getIdToken(): string
+    +getIdentityClaims(): any
+    +logOut(): void
+  }
+
+  class Router <<Angular Router>> {
+    +navigate(commands, extras?): Promise<boolean>
+    +navigateByUrl(url, extras?): Promise<boolean>
   }
 }
 
-package "ASP.NET Core Backend" {
+package ".NET Core Backend" as BE {
+
   class Program {
     +Main(args): void
     +ConfigureServices(): void
@@ -54,27 +83,29 @@ package "ASP.NET Core Backend" {
   }
 }
 
-package "Keycloak (External IAM)" {
+package "Keycloak (External IAM)" as IAM {
+
   interface KeycloakAPI {
-    +/auth/realms/{realm}/protocol/openid-connect/auth
-    +/auth/realms/{realm}/protocol/openid-connect/token
-    +/auth/realms/{realm}/protocol/openid-connect/logout
-    +/auth/realms/{realm}/protocol/openid-connect/certs
-    +/.well-known/openid-configuration
+    +/realms/{realm}/protocol/openid-connect/auth
+    +/realms/{realm}/protocol/openid-connect/token
+    +/realms/{realm}/protocol/openid-connect/logout
+    +/realms/{realm}/protocol/openid-connect/certs
+    +/realms/{realm}/.well-known/openid-configuration
   }
 }
 
-AuthGuard --> KeycloakService : uses
-AuthInterceptor --> KeycloakService : uses
-AppModule --> KeycloakService : initializes
-AppModule --> AuthGuard : provides
-AppModule --> AuthInterceptor : provides
-
-KeycloakService --> KeycloakAPI : OAuth2/OIDC flow
+AuthGuard --> AuthService : uses
+AuthInterceptor --> AuthService : uses
+AuthService --> OAuthService : wraps OIDC login flow
+AuthService --> Router : redirects
+AuthService --> TokenStorage : persists tokens
 
 Program --> JwtBearerHandler : configures
-Program --> Config : reads
-JwtBearerHandler --> Config : uses
-JwtBearerHandler --> KeycloakAPI : validates tokens (JWKS)
+Program --> Config : reads config
+JwtBearerHandler --> Config : uses Authority/Audience
+
+AuthService --> IAM : uses OIDC endpoints (auth/token/logout)
+
+FE ..> BE : <<REST API /api/*>>
 
 @enduml

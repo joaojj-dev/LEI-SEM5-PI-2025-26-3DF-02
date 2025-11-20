@@ -2,7 +2,7 @@
 skinparam monochrome true
 skinparam packageStyle rectangle
 skinparam shadowing false
-title System Sequence Diagram (SSD) - US3.2.1 - Authenticate using the external IAM provider
+title System Sequence Diagram (SSD) - US3.2.1 - Authenticate using the external IAM provider (Level 1)
 
 autonumber
 
@@ -11,40 +11,31 @@ participant ":System" as System
 
 activate User
 
-User -> System : requests access to protected resource
-
+User -> System : open SPA / protected route
 activate System
-
-System -> System : check authentication status
-
-System --> User : redirects to IAM login page
+    System -> System : detect user not authenticated
+    System --> User : redirect to IAM login page
 deactivate System
 
-User -> System : authenticates via IAM provider
-
+User -> System : return from IAM with authentication response
 activate System
-
-System --> User : returns access token and redirects to application
+    System -> System : validate IAM response
+    System -> System : establish authenticated session
+    System --> User : render SPA (authenticated)
 deactivate System
 
-User -> System : accesses protected resource with token
-
+User -> System : access protected functionality
 activate System
-
-System -> System : validates token
-
-System --> User : displays requested resource
+    System -> System : verify user session with IAM
+    System --> User : allow access
 deactivate System
 
-... confirmar se é necessário ...
+... logout ...
 
-User -> System : requests logout
-
+User -> System : logout
 activate System
-
-System -> System : clears tokens and session data
-
-System --> User : confirms logout and redirects to login page
+    System -> System : terminate session
+    System --> User : redirect to IAM logout page
 deactivate System
 
 deactivate User
