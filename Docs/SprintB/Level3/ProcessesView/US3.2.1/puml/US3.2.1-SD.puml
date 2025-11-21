@@ -8,146 +8,124 @@ title Sequence Diagram (SD) - US3.2.1 - Authenticate using the external IAM prov
 autonumber
 
 actor "System User" as User
-participant "Angular SPA" as SPA
-participant "AuthGuard" as Guard
-participant "KeycloakService" as KeycloakService
+participant ":AppComponent" as App
+participant "authGuard:\nCanActivateFn" as Guard
+participant "AuthService\n(OAuth2/OIDC)" as AuthSvc
+participant ":Router" as Router
 participant "AuthInterceptor" as Interceptor
 participant "Backend API" as API
-participant "Keycloak\n(IAM Provider)" as Keycloak
 participant "JwtBearer\nMiddleware" as Middleware
+participant "Keycloak\n(IAM Provider)" as Keycloak
 
 activate User
 
-User -> SPA : navigates to protected route
+User -> Router : navigate(/protected)
+activate Router
 
-activate SPA
-
-SPA -> Guard : canActivate(route)
-
+Router -> Guard : canActivate(route)
 activate Guard
 
-Guard -> KeycloakService : isLoggedIn()
+Guard -> AuthSvc : isAuthenticated()
+activate AuthSvc
 
-activate KeycloakService
+AuthSvc --> Guard : false
+deactivate AuthSvc
 
-KeycloakService -> KeycloakService : check token validity
-
-KeycloakService --> Guard : false (not authenticated)
-deactivate KeycloakService
-
-Guard -> KeycloakService : login()
-
-activate KeycloakService
-
-KeycloakService --> User : redirect browser to Keycloak
-deactivate KeycloakService
+Guard --> Router : return UrlTree(/login)
 deactivate Guard
-deactivate SPA
 
-User -> Keycloak : GET /auth/realms/{realm}/protocol/openid-connect/auth
+Router --> User : redirect to Keycloak login page
+deactivate Router
 
+User -> Keycloak : GET /protocol/openid-connect/auth
 activate Keycloak
 
-Keycloak --> User : display login form
+Keycloak --> User : show login form
 deactivate Keycloak
 
 User -> Keycloak : submit credentials
-
 activate Keycloak
-
 Keycloak -> Keycloak : validate credentials
-
-Keycloak --> User : redirect to callback with authorization code
+Keycloak --> User : redirect to SPA callback (?code=XYZ)
 deactivate Keycloak
 
-User -> SPA : callback route with code
+User -> App : load /callback?code=XYZ
+activate App
 
-activate SPA
+App -> AuthSvc : processAuthorizationCode()
+activate AuthSvc
 
-SPA -> KeycloakService : handleCallback(code)
-
-activate KeycloakService
-
-KeycloakService -> Keycloak : POST /token\n(code, client_id, redirect_uri, grant_type)
-
+AuthSvc -> Keycloak : POST /token (code + code_verifier)
 activate Keycloak
-
-Keycloak -> Keycloak : validate authorization code
-
-Keycloak --> KeycloakService : {access_token, refresh_token, id_token}
+Keycloak -> Keycloak : validate code and issue tokens
+Keycloak --> AuthSvc : access_token, id_token, refresh_token
 deactivate Keycloak
 
-KeycloakService -> KeycloakService : store tokens internally
+AuthSvc -> AuthSvc : store tokens and schedule silent refresh
+AuthSvc --> App : login success
+deactivate AuthSvc
 
-KeycloakService --> SPA : authentication successful
-deactivate KeycloakService
+App -> Router : navigate to originalUrl
+deactivate App
 
-SPA -> SPA : redirect to originally requested route
+... protected request ...
 
-SPA -> Interceptor : HTTP request (automatic)
+User -> App : triggers API call
+activate App
 
+App -> Interceptor : outgoing HttpClient request
 activate Interceptor
 
-Interceptor -> KeycloakService : getToken()
+Interceptor -> AuthSvc : getAccessToken()
+activate AuthSvc
 
-activate KeycloakService
+AuthSvc --> Interceptor : Bearer token
+deactivate AuthSvc
 
-KeycloakService --> Interceptor : access_token
-deactivate KeycloakService
-
-Interceptor -> Interceptor : add Authorization header
-
-Interceptor -> API : GET /api/resource\nAuthorization: Bearer {token}
-
+Interceptor -> API : GET /api/resource + Authorization: Bearer token
 activate API
 
-API -> Middleware : process request
-
+API -> Middleware : validate JWT
 activate Middleware
 
-Middleware -> Keycloak : validate token (JWKS)
-
+Middleware -> Keycloak : fetch JWKS (if needed)
 activate Keycloak
 
-Keycloak --> Middleware : token valid + claims
+Keycloak --> Middleware : public keys (JWKS)
 deactivate Keycloak
 
-Middleware -> Middleware : populate HttpContext.User
-
-Middleware --> API : continue pipeline
+Middleware -> Middleware : validate signature and claims
+Middleware --> API : valid token
 deactivate Middleware
 
 API --> Interceptor : 200 OK + data
 deactivate API
 
-Interceptor --> SPA : response
+Interceptor --> App : response
 deactivate Interceptor
 
-SPA --> User : display protected content
-deactivate SPA
+App --> User : show protected content
+deactivate App
 
-... user session continues ...
+... logout ...
 
-User -> SPA : clicks logout button
+User -> App : logout()
+activate App
 
-activate SPA
+App -> AuthSvc : logout()
+activate AuthSvc
 
-SPA -> KeycloakService : logout()
-
-activate KeycloakService
-
-KeycloakService -> Keycloak : redirect to /logout
-
+AuthSvc -> Keycloak : /protocol/openid-connect/logout
 activate Keycloak
-
-Keycloak -> Keycloak : revoke tokens
-
-Keycloak --> User : redirect to post_logout_redirect_uri
+Keycloak -> Keycloak : terminate session
+Keycloak --> User : redirect to SPA logout callback
 deactivate Keycloak
 
-deactivate KeycloakService
+AuthSvc -> AuthSvc : clear token storage
+deactivate AuthSvc
 
-deactivate SPA
-
+App --> User : show logged-out view
+deactivate App
 deactivate User
+
 @enduml

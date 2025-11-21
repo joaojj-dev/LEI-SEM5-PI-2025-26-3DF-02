@@ -30,6 +30,14 @@ export class HomeComponent implements OnInit {
     { label: 'Port 3D View', route: '/port-3d-view' }
   ];
 
+  get filteredDashboardOptions() {
+    // Only Admin role sees dashboard shortcuts
+    if (!this.userRole || this.userRole.role.toLowerCase() !== 'admin') {
+      return [];
+    }
+    return this.dashboardOptions;
+  }
+
   constructor(
     private authService: AuthService,
     private authzService: AuthorizationService,

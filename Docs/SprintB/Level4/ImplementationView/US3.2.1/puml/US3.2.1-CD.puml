@@ -2,30 +2,35 @@
 skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam classAttributeIconSize 0
+allowmixing
 
-title Class Diagram (CD) - US3.2.1 - Authenticate using the external IAM provider (Level 4 - AS-IS)
+title Class Diagram (CD) - US3.2.1 - Authenticate using the external IAM provider (Level 4)
 
-package "Angular Frontend" {
+package "Angular Frontend" as FE {
+
   class AuthGuard {
     -authService: AuthService
-    -router: Router
     +canActivate(route, state): boolean | UrlTree
   }
 
   class AuthService {
-    -keycloakInstance: Keycloak
-    -storage: TokenStorage
-    -httpClient: HttpClient
-    +init(config): Promise<boolean>
+    -oauthService: OAuthService
+    -router: Router
+    -tokenStorage: TokenStorage
+    -isAuthenticatedSubject: BehaviorSubject<boolean>
+    +isAuthenticated$: Observable<boolean>
+    +initAuth(): Promise<boolean>
     +login(): void
     +logout(): void
-    +isLoggedIn(): boolean
-    +getToken(): string
-    +getUserProfile(): KeycloakProfile
-    +updateToken(minValidity): Promise<boolean>
-    +generatePKCEChallenge(): string
-    +handleCallback(code, state): void
-    +scheduleTokenRefresh(): void
+    +isAuthenticated(): boolean
+    +processCallback(url: string): Promise<void>
+    +tryRefresh(): Promise<boolean>
+    +getAccessToken(): string
+    +getIdToken(): string
+    +getUserClaims(): any
+    +getUserExternalId(): string | null
+    +getUserEmail(): string | null
+    +getUserName(): string | null
   }
 
   class AuthInterceptor {
@@ -34,27 +39,33 @@ package "Angular Frontend" {
   }
 
   class TokenStorage {
-    +storeTokens(access, refresh, id): void
+    +getAccessToken(): string | null
+    +getRefreshToken(): string | null
+    +storeTokens(accessToken: string, refreshToken: string, idToken: string): void
+    +clear(): void
+  }
+
+  class OAuthService <<external-lib>> {
+    +configure(config): void
+    +initCodeFlow(): void
+    +tryLoginCodeFlow(): Promise<void>
+    +loadDiscoveryDocumentAndTryLogin(): Promise<void>
     +getAccessToken(): string
-    +getRefreshToken(): string
-    +getCodeVerifier(state): string
-    +clearAllTokens(): void
+    +getIdToken(): string
+    +getIdentityClaims(): any
+    +logOut(): void
   }
 
-  class HttpClient {
-    +get(url, options): Observable<any>
-    +post(url, body, options): Observable<any>
-  }
-
-  class AppModule {
-    +providers: Provider[]
+  class Router <<Angular Router>> {
+    +navigate(commands, extras?): Promise<boolean>
+    +navigateByUrl(url, extras?): Promise<boolean>
   }
 }
 
-package ".NET Core Backend" {
+package ".NET Core Backend" as BE {
+
   class Program {
     +Main(args): void
-    +CreateHostBuilder(): IHostBuilder
     +ConfigureServices(): void
     +AddAuthentication(): void
     +AddJwtBearer(): void
@@ -63,7 +74,6 @@ package ".NET Core Backend" {
   class AuthController {
     -authService: IAuthService
     +GetProtectedResource(): IActionResult
-    +ValidateToken(): Task<IActionResult>
   }
 
   interface IAuthService {
@@ -80,14 +90,8 @@ package ".NET Core Backend" {
   }
 
   class TokenValidatorImpl {
-    -httpClient: HttpClient
-    -configuration: IConfiguration
+    -config: IConfiguration
     +ValidateTokenAsync(token): Task<ClaimsPrincipal>
-  }
-
-  class HttpContext {
-    +User: ClaimsPrincipal
-    +Request: HttpRequest
   }
 
   class "appsettings.json" as Config {
@@ -95,39 +99,44 @@ package ".NET Core Backend" {
     +Authentication.Audience: string
     +Authentication.RequireHttpsMetadata: bool
   }
-}
 
-package "Keycloak (External IAM)" {
-  interface KeycloakAPI {
-    +/auth/realms/{realm}/protocol/openid-connect/auth
-    +/auth/realms/{realm}/protocol/openid-connect/token
-    +/auth/realms/{realm}/protocol/openid-connect/logout
-    +/auth/realms/{realm}/protocol/openid-connect/certs
-    +/.well-known/openid-configuration
-    +/revoke
+  class HttpContext {
+    +User: ClaimsPrincipal
+    +Request: HttpRequest
   }
 }
 
-' Frontend Relationships
+package "Keycloak (External IAM)" as IAM {
+
+  interface KeycloakAPI {
+    +/realms/{realm}/protocol/openid-connect/auth
+    +/realms/{realm}/protocol/openid-connect/token
+    +/realms/{realm}/protocol/openid-connect/logout
+    +/realms/{realm}/protocol/openid-connect/certs
+    +/realms/{realm}/.well-known/openid-configuration
+  }
+}
+
 AuthGuard --> AuthService : uses
 AuthInterceptor --> AuthService : uses
-AuthService --> TokenStorage : uses
-AuthService --> HttpClient : uses
-AuthService --> KeycloakAPI : OAuth2/OIDC flow
-AppModule --> AuthService : initializes
-AppModule --> AuthGuard : provides
-AppModule --> AuthInterceptor : provides
+AuthService --> OAuthService : wraps OIDC flow\n(PKCE, tokens)
+AuthService --> Router : redirects
+AuthService --> TokenStorage : stores tokens
+AuthService --> IAM : calls auth/token/logout endpoints
 
-' Backend Relationships
 Program --> Config : reads
-Program --> IAuthService : registers
-Program --> ITokenValidator : registers
+Program --> IAuthService : registers DI
+Program --> ITokenValidator : registers DI
+
 AuthController --> IAuthService : uses
-AuthController --> HttpContext : accesses
-IAuthService <|.. AuthServiceImpl : implements
-AuthServiceImpl --> ITokenValidator : uses
-ITokenValidator <|.. TokenValidatorImpl : implements
-TokenValidatorImpl --> Config : reads
-TokenValidatorImpl --> KeycloakAPI : validates tokens (JWKS)
+AuthController --> HttpContext : reads User
+
+IAuthService <|.. AuthServiceImpl
+ITokenValidator <|.. TokenValidatorImpl
+
+AuthServiceImpl --> ITokenValidator : validates token
+TokenValidatorImpl --> Config : reads Authority/Audience
+
+FE ..> BE : <<REST API /api/*>>
 
 @enduml

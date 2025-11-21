@@ -55,9 +55,14 @@
           <p class="label">Dashboard</p>
         </div>
         <div class="dashboard-actions">
-          <button *ngFor="let option of dashboardOptions" type="button" class="dashboard-btn" (click)="navigateTo(option.route)">
-            {{ option.label }}
-          </button>
+          <ng-container *ngIf="filteredDashboardOptions.length > 0; else noAccess">
+            <button *ngFor="let option of filteredDashboardOptions" type="button" class="dashboard-btn" (click)="navigateTo(option.route)">
+              {{ option.label }}
+            </button>
+          </ng-container>
+          <ng-template #noAccess>
+            <p class="label">No menu items available for your role</p>
+          </ng-template>
         </div>
       </div>
 

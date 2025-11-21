@@ -1,5 +1,5 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection, APP_INITIALIZER } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { provideHttpClient, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { provideOAuthClient } from 'angular-oauth2-oidc';
 import { provideAnimations } from '@angular/platform-browser/animations';
@@ -15,7 +15,7 @@ import { ErrorInterceptor } from './interceptors/error.interceptor';
  * Initialize authentication on app startup
  * US 3.2.1 & 3.2.2: Load authentication and authorization
  */
-export function initializeAuth(authService: AuthService, authzService: AuthorizationService) {
+export function initializeAuth(authService: AuthService, authzService: AuthorizationService, router: Router) {
   return async () => {
     console.log('Initializing authentication...');
     const isAuthenticated = await authService.initAuth();
@@ -26,6 +26,18 @@ export function initializeAuth(authService: AuthService, authzService: Authoriza
       await authzService.loadUserRole().toPromise();
     } else {
       console.log('User not authenticated');
+    }
+
+    // If an activation token was stored before redirecting to Keycloak, navigate back to /activate
+    try {
+      const activationToken = sessionStorage.getItem('activation_token');
+      if (activationToken) {
+        console.log('Found activation_token after init, navigating to /activate to resume activation flow');
+        // Use navigateByUrl with query param
+        await router.navigateByUrl('/activate?token=' + encodeURIComponent(activationToken));
+      }
+    } catch (e) {
+      console.warn('Failed to navigate to activation route after auth init:', e);
     }
   };
 }
@@ -69,7 +81,7 @@ export const appConfig: ApplicationConfig = {
     {
       provide: APP_INITIALIZER,
       useFactory: initializeAuth,
-      deps: [AuthService, AuthorizationService],
+      deps: [AuthService, AuthorizationService, Router],
       multi: true
     }
   ]

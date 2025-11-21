@@ -6,48 +6,60 @@ skinparam classAttributeIconSize 0
 title Class Diagram (CD) - US3.2.2 - Load Internal Authorization Role (Level 3)
 
 package "Angular Frontend" {
-  class NavigationComponent <<component>> {
-    -menuService: MenuService
-    -menuItems$: Observable<MenuItem[]>
+
+  class AppComponent <<component>> {
+    -menuItems: MenuItem[]
     +ngOnInit(): void
+    +loadUserRoleAndMenu(): void
   }
 
   class AuthorizationService <<service>> {
     -http: HttpClient
     -apiUrl: string
-    -currentRoleSubject: BehaviorSubject<UserRoleDTO | null>
-    +currentRole$: Observable<UserRoleDTO | null>
-    +loadUserRole(): Observable<UserRoleDTO>
+    -userRoleSubject: BehaviorSubject<UserRole | null>
+    +userRole$: Observable<UserRole | null>
+    +loadUserRole(): Observable<UserRole | null>
+    +getUserRole(): UserRole | null
     +hasPermission(permission: string): boolean
   }
 
   class MenuService <<service>> {
-    -authorizationService: AuthorizationService
-    -allMenuItems: MenuItem[]
     -menuItemsSubject: BehaviorSubject<MenuItem[]>
     +menuItems$: Observable<MenuItem[]>
-    +updateMenuBasedOnPermissions(): void
+    -allMenuItems: MenuItem[]
+    +buildMenu(permissions: string[], role?: string): void
+    -filterMenuByPermissions(items: MenuItem[], permissions: string[], role?: string): MenuItem[]
+  }
+
+  class MenuBar <<component>> {
+    -menuItems: MenuItem[]
+    -userRole: string | null
+    -subscriptions: Subscription[]
+    +ngOnInit(): void
+    +ngOnDestroy(): void
+    +toggleMenu(item: MenuItem): void
+    +navigateTo(item: MenuItem): void
   }
 
   class MenuItem {
     +label: string
     +route: string
+    +icon?: string
     +requiredPermission?: string
-    +visible?: boolean
+    +children?: MenuItem[]
   }
 
-  interface UserRoleDTO {
+  interface UserRole {
     +userId: number
     +externalId: string
     +email: string
-    +name: string | null
+    +name?: string
     +role: string
     +isActive: boolean
     +permissions: string[]
   }
 
   class AuthInterceptor <<interceptor>> {
-    -authService: AuthService
     +intercept(req: HttpRequest, next: HttpHandler): Observable<HttpEvent>
   }
 
@@ -56,7 +68,8 @@ package "Angular Frontend" {
   }
 }
 
-package "ASP.NET Core Backend" {
+package ".NET Core Backend" {
+
   class UserController <<controller>> {
     -_userService: IUserService
     +GetUserRole(): Task<ActionResult<UserRoleDTO>>
@@ -75,6 +88,9 @@ package "ASP.NET Core Backend" {
   interface IUserRepository {
     +GetByExternalIdAsync(externalId: string): Task<User?>
     +AddAsync(user: User): Task<User>
+  }
+
+  class UserRepository <<repository>> {
   }
 
   class UserMapper <<mapper>> {
@@ -106,9 +122,6 @@ package "Domain Entities" {
     +Role: UserRole
     +IsActive: bool
     +Permissions: List<string>
-    +UpdateRole(newRole: UserRole): void
-    +Activate(): void
-    +Deactivate(): void
   }
 
   enum UserRole <<enum>> {
@@ -118,68 +131,35 @@ package "Domain Entities" {
   }
 }
 
-package "Security" {
-  class AuthorizeAttribute <<attribute>> {
-    +Policy: string
-  }
+AppComponent --> AuthorizationService : loadUserRole()
+AppComponent --> MenuService : buildMenu()
+AppComponent --> MenuBar : passes menuItems
+AuthorizationService --> HttpClient : calls /api/user/role
+MenuBar --> AuthorizationService : subscribes userRole$
+MenuBar --> MenuService : subscribes menuItems$
+MenuService --> MenuItem : uses
 
-  class JwtMiddleware <<middleware>> {
-    +InvokeAsync(context: HttpContext): Task
-  }
-}
+AuthInterceptor ..> HttpClient : intercepts requests
 
-' Frontend Relationships
-NavigationComponent --> MenuService : injects
-MenuService --> AuthorizationService : injects
-AuthorizationService --> HttpClient : injects
-AuthorizationService ..> UserRoleDTO : uses
-HttpClient --> AuthInterceptor : intercepted by
-MenuService ..> MenuItem : manages
-
-' Backend Relationships
-UserController --> IUserService : injects
-UserController ..> AuthorizeAttribute : decorated with
+UserController --> IUserService : uses
 IUserService <|.. UserService : implements
-UserService --> IUserRepository : injects
-UserService --> UserMapper : injects
-UserService ..> UserRoleDTO : returns
-UserMapper ..> UserRoleDTO : creates
-UserMapper ..> User : maps from
-IUserRepository ..> User : returns
-DDDNetCoreDbContext --> User : manages
-UserController ..> JwtMiddleware : protected by
+UserService --> IUserRepository : uses
+IUserRepository <|.. UserRepository
+UserService --> UserMapper : uses
+UserMapper --> User : maps from
+UserMapper --> UserRoleDTO : creates
+DDDNetCoreDbContext --> User : DbSet<User>
 
-' Domain Relationships
-User --> UserRole : has
-User ..> UserRoleDTO : mapped to
-
-' HTTP Communication
-AuthorizationService -right-> UserController : HTTP GET /api/users/role
+AuthorizationService --> UserController : GET /api/user/role
 
 note right of UserController
-  **Endpoint**: GET /api/users/role
-  **Auth**: JWT Bearer Token
-  **Extrai externalId do token**: User.FindFirst("sub")?.Value
-  **Retorna**: 200 OK (UserRoleDTO) | 404 Not Found
-  **Auto-criação**: Se user não existe, cria com role "Viewer"
+[Authorize]
+Extracts externalId from JWT
+Returns 200 OK or 403 if inactive/missing role
 end note
 
 note left of MenuService
-  **Filtra menu** baseado em permissions
-  do UserRoleDTO retornado pelo backend
-end note
-
-note bottom of UserService
-  **Auto-provisioning**:
-  Se user não existe na BD, cria automaticamente
-  com role "Viewer" e isActive=true
-end note
-
-note bottom of AuthorizationService
-  **JWT Claims extraídos do token**:
-  - sub: externalId (Keycloak user ID)
-  - email: user email
-  - name: user full name
+Filters menu based on permissions
 end note
 
 @enduml

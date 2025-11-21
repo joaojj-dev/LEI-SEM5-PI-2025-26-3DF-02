@@ -1,0 +1,46 @@
+import { skip, take } from 'rxjs/operators';
+import { MenuService, MenuItem } from './menu.service';
+
+describe('MenuService (US 3.1.3)', () => {
+  let service: MenuService;
+
+  beforeEach(() => {
+    service = new MenuService();
+  });
+
+  it('should build full admin menu when role is Admin', (done) => {
+    service.menuItems$.subscribe(items => {
+      if (items.length === 0) return;
+      expect(items.length).toBe(1);
+      expect(items[0].label).toBe('Dashboard');
+      expect(items[0].children?.length).toBeGreaterThanOrEqual(8);
+      done();
+    });
+
+    service.buildMenu(['ANY_PERMISSION'], 'Admin');
+  });
+
+  it('should hide dashboard for non-admin without required role/permission', (done) => {
+    service.menuItems$.pipe(skip(1), take(1)).subscribe((items: MenuItem[]) => {
+      expect((items || []).length).toBe(0);
+      done();
+    });
+    service.buildMenu(['MANAGE_VESSELS'], 'Manager');
+  });
+
+  it('should clear menu items', (done) => {
+    const seen: number[] = [];
+    service.menuItems$.subscribe(items => {
+      seen.push(items.length);
+      if (seen.length === 3) {
+        expect(seen[0]).toBe(0); // initial empty state
+        expect(seen[1]).toBeGreaterThan(0); // after buildMenu
+        expect(seen[2]).toBe(0); // after clearMenu
+        done();
+      }
+    });
+
+    service.buildMenu(['MANAGE_VESSELS'], 'Admin');
+    service.clearMenu();
+  });
+});

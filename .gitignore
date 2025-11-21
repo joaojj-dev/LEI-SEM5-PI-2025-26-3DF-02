@@ -9,6 +9,7 @@
 
 # Environment variables with sensitive data
 .env
+appsettings.Local.json
 
 # Build results
 [Dd]ebug/

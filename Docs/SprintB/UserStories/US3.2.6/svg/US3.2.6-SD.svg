@@ -1,0 +1,140 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - US3.2.6 - Complete First Access via Activation Link
+
+autonumber
+
+actor "System User" as User
+participant "Angular SPA" as SPA
+participant "ActivationController" as Controller
+participant "ActivationService" as Service
+participant "IAM Provider\n(Keycloak)" as IAM
+
+activate User
+
+User -> User : receives email with activation link
+
+User -> SPA : clicks activation link\n(http://localhost:4200/activate?token=xyz)
+
+activate SPA
+
+SPA -> Controller : GET /api/activate?token=xyz
+
+activate Controller
+
+Controller -> Service : ValidateTokenAsync(token)
+
+activate Service
+
+Service -> Service : check token exists,\nnot expired, not consumed
+
+alt token is invalid or expired
+    Service --> Controller : null or invalid token data
+    deactivate Service
+
+    Controller --> SPA : 400 BadRequest\n{error: "invalid_token"}
+    deactivate Controller
+
+    SPA --> User : displays error message
+    deactivate SPA
+
+else token is valid
+    Service --> Controller : ActivationTokenDTO
+    deactivate Service
+
+    Controller -> Controller : check if user is authenticated
+
+    alt user is NOT authenticated
+        Controller -> Controller : build IAM authorization URL
+
+        Controller --> SPA : 200 OK\n{requiresAuthentication: true,\n authorizationUrl: "..."}
+        deactivate Controller
+
+        SPA --> User : redirect to IAM login
+        deactivate SPA
+
+        User -> IAM : authenticates with credentials
+
+        activate IAM
+
+        IAM --> User : redirect to callback with code & state
+        deactivate IAM
+
+        User -> SPA : callback with code & state
+
+        activate SPA
+
+        SPA -> Controller : POST /api/auth/complete-activation\n{code, token, redirectUri}
+
+        activate Controller
+
+        Controller -> IAM : exchange code for tokens
+
+        activate IAM
+
+        IAM --> Controller : {access_token, id_token, refresh_token}
+        deactivate IAM
+
+        Controller -> Controller : extract sub/email from id_token
+
+        Controller -> Service : CompleteActivationAsync(token, authenticatedUserId)
+
+        activate Service
+
+        Service -> Service : validate token\nand verify identity match
+
+        alt identity mismatch
+            Service --> Controller : ActivationResultDTO\n{success: false}
+            deactivate Service
+
+            Controller --> SPA : 400 BadRequest
+            deactivate Controller
+
+            SPA --> User : displays error message
+            deactivate SPA
+
+        else identity matches
+            Service -> Service : activate user\nand consume token
+
+            Service --> Controller : ActivationResultDTO\n{success: true, user: UserRoleDTO}
+            deactivate Service
+
+            Controller --> SPA : 200 OK\n{success: true, user, tokens}
+            deactivate Controller
+
+            SPA -> SPA : store tokens
+
+            SPA --> User : displays success and redirects
+            deactivate SPA
+
+            User -> SPA : accesses protected resources
+
+            activate SPA
+
+            SPA --> User : displays resources based on role
+            deactivate SPA
+        end
+    else user IS already authenticated
+        Controller -> Service : CompleteActivationAsync(token, authenticatedUserId)
+
+        activate Service
+
+        Service -> Service : validate and activate
+
+        Service --> Controller : ActivationResultDTO
+        deactivate Service
+
+        Controller --> SPA : 200 OK or 400 BadRequest
+        deactivate Controller
+
+        SPA --> User : displays result
+        deactivate SPA
+    end
+end
+
+deactivate User
+@enduml
+

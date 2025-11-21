@@ -21,6 +21,10 @@ using System.Linq;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// 🔧 Load local configuration file for sensitive data (e.g., SMTP credentials)
+// appsettings.Local.json should NOT be committed to Git
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+
 builder.Services.AddControllers();
 
 // Configure DbContext depending on environment

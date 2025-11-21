@@ -3,137 +3,119 @@ skinparam monochrome true
 skinparam packageStyle rectangle
 skinparam shadowing false
 
-title Sequence Diagram (SD) - US3.2.1 - Authenticate using the external IAM provider
+title Sequence Diagram (SD) - US3.2.1 - Authenticate using the external IAM provider (Level 4)
 
 autonumber
 
 actor "System User" as User
 participant "Angular SPA" as SPA
 participant "AuthGuard" as Guard
-participant "AuthService" as AuthService
+participant "AuthService\n(OAuthService Wrapper)" as AuthService
 participant "TokenStorage" as Storage
 participant "AuthInterceptor" as Interceptor
 participant "HttpClient" as HttpClient
 participant "AuthController" as Controller
-participant "IAuthService" as IAuthService
-participant "AuthServiceImpl" as ServiceImpl
-participant "ITokenValidator" as ITokenValidator
-participant "TokenValidatorImpl" as Validator
-participant "HttpContext" as Context
-participant "IAM Provider" as IAM
+participant "AuthServiceImpl\n(Backend)" as BackendService
+participant "TokenValidator\n(JWT Validator)" as Validator
+participant "JwtBearer\nMiddleware" as Middleware
+participant "Keycloak\n(IAM Provider)" as IAM
 
 activate User
 
-User -> SPA : navigates to protected route
-
+User -> SPA : navigate to /protected
 activate SPA
 
-SPA -> Guard : canActivate(route)
-
+SPA -> Guard : canActivate()
 activate Guard
 
 Guard -> AuthService : isAuthenticated()
-
 activate AuthService
 
 AuthService -> Storage : getAccessToken()
-
 activate Storage
 
-Storage --> AuthService : null (no token)
+Storage --> AuthService : null
 deactivate Storage
 
 AuthService --> Guard : false
 deactivate AuthService
 
-Guard -> AuthService : initiateLogin()
+Guard --> SPA : return UrlTree(/login)
+deactivate Guard
 
+SPA -> AuthService : login() (PKCE start)
 activate AuthService
 
 AuthService -> AuthService : generatePKCEChallenge()
 AuthService -> Storage : store(codeVerifier, state)
 activate Storage
+
 Storage --> AuthService : stored
 deactivate Storage
 
-AuthService --> User : redirect browser to IAM
+AuthService --> User : redirect to Keycloak auth endpoint
 deactivate AuthService
-deactivate Guard
 deactivate SPA
 
-User -> IAM : GET /authorize\n(response_type, client_id, redirect_uri, scope, state, code_challenge)
-
+User -> IAM : GET /protocol/openid-connect/auth?client_id&scope&state&code_challenge
 activate IAM
 
 IAM --> User : login form
 deactivate IAM
 
 User -> IAM : POST credentials
-
 activate IAM
-
-IAM -> IAM : authenticate user
-
-IAM --> User : redirect to callback with code & state
+IAM -> IAM : validate credentials
+IAM --> User : redirect to SPA callback with code+state
 deactivate IAM
 
-User -> SPA : callback route with code & state
-
+User -> SPA : load /callback?code=XYZ&state=ABC
 activate SPA
 
 SPA -> AuthService : handleCallback(code, state)
-
 activate AuthService
 
 AuthService -> Storage : getCodeVerifier(state)
-
 activate Storage
 
 Storage --> AuthService : codeVerifier
 deactivate Storage
 
-AuthService -> HttpClient : POST /token\n{code, code_verifier, client_id, redirect_uri, grant_type}
-
+AuthService -> HttpClient : POST /protocol/openid-connect/token
 activate HttpClient
 
-HttpClient -> IAM : token request
-
+HttpClient -> IAM : code_verifier + code
 activate IAM
-
-IAM -> IAM : validate code and verifier
-
-IAM --> HttpClient : {access_token, refresh_token, id_token}
+IAM -> IAM : validate PKCE + issue tokens
+IAM --> HttpClient : access_token, refresh_token, id_token
 deactivate IAM
 
 HttpClient --> AuthService : tokens
 deactivate HttpClient
 
-AuthService -> AuthService : parseIdToken()
-
-AuthService -> Storage : storeTokens(accessToken, refreshToken, idToken)
-
+AuthService -> Storage : storeTokens()
 activate Storage
 
-Storage --> AuthService : tokens stored
+Storage --> AuthService : done
 deactivate Storage
 
-AuthService -> AuthService : scheduleTokenRefresh()
-
+AuthService -> AuthService : schedule silent refresh
 AuthService --> SPA : authentication successful
 deactivate AuthService
+deactivate SPA
 
-SPA -> SPA : redirect to originally requested route
+... protected request ...
 
-SPA -> Interceptor : HTTP request (automatic)
+User -> SPA : triggers API action
+activate SPA
 
+SPA -> Interceptor : outgoing request
 activate Interceptor
 
-Interceptor -> AuthService : getToken()
-
+Interceptor -> AuthService : getAccessToken()
 activate AuthService
 
 AuthService -> Storage : getAccessToken()
-
 activate Storage
 
 Storage --> AuthService : access_token
@@ -142,63 +124,38 @@ deactivate Storage
 AuthService --> Interceptor : access_token
 deactivate AuthService
 
-Interceptor -> Interceptor : add Authorization header
-
-Interceptor -> HttpClient : GET /api/protected-resource\nAuthorization: Bearer {token}
-
+Interceptor -> HttpClient : GET /api/protected-resource
 activate HttpClient
 
-HttpClient -> Controller : HTTP Request with token
+HttpClient -> Middleware : HTTP Request + Bearer token
+activate Middleware
 
-activate Controller
-
-Controller -> Context : GetAccessToken()
-
-activate Context
-
-Context --> Controller : access_token
-deactivate Context
-
-Controller -> IAuthService : ValidateAndGetUserClaimsAsync(token)
-
-activate IAuthService
-
-IAuthService -> ServiceImpl : ValidateAndGetUserClaimsAsync(token)
-
-activate ServiceImpl
-
-ServiceImpl -> ITokenValidator : ValidateTokenAsync(token)
-
-activate ITokenValidator
-
-ITokenValidator -> Validator : ValidateTokenAsync(token)
-
+Middleware -> Validator : validateJWT(token)
 activate Validator
 
-Validator -> IAM : GET /.well-known/openid-configuration
-
+Validator -> IAM : fetch JWKS (if cache expired)
 activate IAM
 
-IAM --> Validator : JWKS and configuration
+IAM --> Validator : JWKS keys
 deactivate IAM
 
-Validator -> Validator : validate signature, issuer, audience, expiry
-
-Validator --> ITokenValidator : ClaimsPrincipal
+Validator -> Validator : verify signature + issuer + audience + expiry
+Validator --> Middleware : ClaimsPrincipal
 deactivate Validator
 
-ITokenValidator --> ServiceImpl : ClaimsPrincipal
-deactivate ITokenValidator
+Middleware --> HttpClient : token valid
+deactivate Middleware
 
-ServiceImpl --> IAuthService : UserClaimsDto
-deactivate ServiceImpl
+HttpClient -> Controller : pass-through request
+activate Controller
 
-IAuthService --> Controller : UserClaimsDto
-deactivate IAuthService
+Controller -> BackendService : Process Business Logic
+activate BackendService
 
-Controller -> Controller : process business logic
+BackendService --> Controller : OutputDTO
+deactivate BackendService
 
-Controller --> HttpClient : 200 OK + data
+Controller --> HttpClient : 200 OK + Data
 deactivate Controller
 
 HttpClient --> Interceptor : response
@@ -207,50 +164,34 @@ deactivate HttpClient
 Interceptor --> SPA : response
 deactivate Interceptor
 
-SPA --> User : display protected content
+SPA --> User : render protected data
 deactivate SPA
 
-... user session continues ...
+... logout ...
 
-User -> SPA : clicks logout button
-
+User -> SPA : logout()
 activate SPA
 
 SPA -> AuthService : logout()
-
 activate AuthService
 
-AuthService -> HttpClient : POST /revoke\n{token, token_type_hint}
-
-activate HttpClient
-
-HttpClient -> IAM : revoke token
-
+AuthService -> IAM : GET /protocol/openid-connect/logout?id_token_hint&post_logout_redirect_uri
 activate IAM
 
-IAM --> HttpClient : 200 OK
+IAM --> User : redirect back to SPA post logout
 deactivate IAM
 
-HttpClient --> AuthService : revoked
-deactivate HttpClient
-
-AuthService -> Storage : clearAllTokens()
-
+AuthService -> Storage : clearTokens()
 activate Storage
 
 Storage --> AuthService : cleared
 deactivate Storage
 
-AuthService --> User : redirect browser to IAM logout
+AuthService --> SPA : logout complete
 deactivate AuthService
+
+SPA --> User : show logged-out view
 deactivate SPA
-
-User -> IAM : GET /logout\n(post_logout_redirect_uri)
-
-activate IAM
-
-IAM --> User : redirect to application
-deactivate IAM
-
 deactivate User
+
 @enduml

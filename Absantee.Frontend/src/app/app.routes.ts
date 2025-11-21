@@ -18,6 +18,12 @@ export const routes: Routes = [
     component: AccessDeniedComponent,
     title: 'Access Denied'
   },
+  // US 3.2.6: User activation via secure link + IAM authentication
+  {
+    path: 'activate',
+    loadComponent: () => import('./pages/activate.component').then(m => m.ActivateComponent),
+    title: 'Activate Account'
+  },
   // US 3.1.4: Snackbar test page
   {
     path: 'snackbar-test',
