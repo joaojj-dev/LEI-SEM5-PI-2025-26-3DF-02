@@ -71,34 +71,35 @@ public static class Utilities
     
     public static void ReinitializeDbForTests(AbsanteeContext db)
     {
-        // For SQLite in-memory databases used in tests, we need to fully recreate
-        // the schema to reset autoincrement sequences. Simply deleting rows leaves
-        // the sqlite_sequence table with old values, causing UNIQUE constraint failures.
-        
+        // For PostgreSQL, we just clear all data and reset sequences
+        // The database and schema are already created and managed via migrations
+
         // Detach all tracked entities to avoid conflicts
         db.ChangeTracker.Clear();
         
         try
         {
-            // Delete the database completely (this works for in-memory and file-based SQLite)
-            db.Database.EnsureDeleted();
-        }
-        catch (Exception)
-        {
-            // If EnsureDeleted fails (rare for in-memory SQLite, but possible for file-based),
-            // manually clear all tables and reset sequences
-            try
-            {
-                // Get all table names from the model
-                var entityTypes = db.Model.GetEntityTypes()
-                    .Select(t => t.GetTableName())
-                    .Where(n => !string.IsNullOrEmpty(n))
-                    .Distinct()
-                    .ToList();
+            // Get all table names from the model
+            var entityTypes = db.Model.GetEntityTypes()
+                .Select(t => t.GetTableName())
+                .Where(n => !string.IsNullOrEmpty(n))
+                .Distinct()
+                .ToList();
 
-                // Delete data from all tables
-                foreach (var table in entityTypes)
+            // Disable foreign key constraints temporarily (PostgreSQL)
+            db.Database.ExecuteSqlRaw("SET session_replication_role = 'replica';");
+
+            // Delete data from all tables
+            foreach (var table in entityTypes)
+            {
+                try
                 {
+                    db.Database.ExecuteSqlRaw($"TRUNCATE TABLE \"{table}\" RESTART IDENTITY CASCADE;");
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Warning: Could not truncate table {table}: {ex.Message}");
+                    // Try simple delete as fallback
                     try
                     {
                         db.Database.ExecuteSqlRaw($"DELETE FROM \"{table}\";");
@@ -108,26 +109,22 @@ public static class Utilities
                         // Ignore errors for individual tables
                     }
                 }
-                
-                // Reset SQLite autoincrement sequences for all tables
-                try
-                {
-                    db.Database.ExecuteSqlRaw("DELETE FROM sqlite_sequence;");
-                }
-                catch
-                {
-                    // Ignore if sqlite_sequence doesn't exist or can't be cleared
-                }
             }
-            catch
+
+            // Re-enable foreign key constraints
+            db.Database.ExecuteSqlRaw("SET session_replication_role = 'origin';");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error during database cleanup: {ex.Message}");
+            // Try to restore constraint checking
+            try
             {
-                // If manual cleanup fails, we'll try EnsureCreated anyway
+                db.Database.ExecuteSqlRaw("SET session_replication_role = 'origin';");
             }
+            catch { }
         }
 
-        // Recreate the database schema
-        db.Database.EnsureCreated();
-        
         // Seed the test data
         InitializeDbForTests(db);
     }
