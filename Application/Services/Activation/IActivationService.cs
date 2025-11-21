@@ -29,8 +29,9 @@ public interface IActivationService
     /// </summary>
     /// <param name="token">Token string</param>
     /// <param name="authenticatedExternalId">External ID from IAM token (sub claim)</param>
+    /// <param name="authenticatedEmail">Optional email from IAM token (email claim)</param>
     /// <returns>Success result or error details</returns>
-    Task<ActivationResultDTO> CompleteActivationAsync(string token, string authenticatedExternalId);
+    Task<ActivationResultDTO> CompleteActivationAsync(string token, string authenticatedExternalId, string? authenticatedEmail = null);
 
     /// <summary>
     /// Generate the full activation link URL (for email).
@@ -40,4 +41,3 @@ public interface IActivationService
     /// <returns>Complete activation link</returns>
     string GenerateActivationLink(string token, string baseUrl);
 }
-

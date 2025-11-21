@@ -34,52 +34,54 @@ public class EmailService : IEmailService
             var fromEmail = _configuration["Email:FromEmail"];
             var fromName = _configuration["Email:FromName"] ?? "Absantee System";
 
-            // Se não estiver configurado, apenas loga (para desenvolvimento)
+            // Validação: SMTP deve estar configurado
             if (string.IsNullOrWhiteSpace(smtpHost))
             {
-                _logger.LogWarning("SMTP not configured. Activation link: {Link}", activationLink);
-                Console.WriteLine($"\n{'=',-60}");
-                Console.WriteLine($"📧 ACTIVATION EMAIL (SMTP not configured - Development Mode)");
-                Console.WriteLine($"{'=',-60}");
-                Console.WriteLine($"To: {toEmail}");
-                Console.WriteLine($"Subject: Activate Your Absantee Account");
-                Console.WriteLine($"\nHello {userName},\n");
-                Console.WriteLine($"Welcome to Absantee! Please activate your account by clicking:");
-                Console.WriteLine($"\n{activationLink}\n");
-                Console.WriteLine($"This link will expire in 24 hours.");
-                Console.WriteLine($"{'=',-60}\n");
-                return true; // Consideramos sucesso em dev mode
+                _logger.LogError("SMTP configuration is missing. Cannot send email to {Email}", toEmail);
+                throw new InvalidOperationException("SMTP server is not configured. Please configure Email settings in appsettings.json");
             }
 
-            using var smtpClient = new SmtpClient(smtpHost, smtpPort)
+            _logger.LogInformation("Sending activation email to {Email} via {SmtpHost}:{SmtpPort}", toEmail, smtpHost, smtpPort);
+
+            // Suporta SMTP com ou sem autenticação
+            var smtpClient = new SmtpClient(smtpHost, smtpPort);
+
+            // Se tiver credenciais, usa autenticação
+            if (!string.IsNullOrWhiteSpace(smtpUser) && !string.IsNullOrWhiteSpace(smtpPassword))
             {
-                EnableSsl = true,
-                Credentials = new NetworkCredential(smtpUser, smtpPassword)
-            };
-
-            var mailMessage = new MailMessage
+                smtpClient.EnableSsl = true;
+                smtpClient.Credentials = new NetworkCredential(smtpUser, smtpPassword);
+            }
+            else
             {
-                From = new MailAddress(fromEmail, fromName),
-                Subject = "Activate Your Absantee Account",
-                Body = BuildActivationEmailHtml(userName, activationLink),
-                IsBodyHtml = true
-            };
+                // Sem autenticação (para MailHog, Papercut, etc)
+                smtpClient.EnableSsl = false;
+                smtpClient.UseDefaultCredentials = false;
+            }
 
-            mailMessage.To.Add(toEmail);
+            using (smtpClient)
+            {
+                var mailMessage = new MailMessage
+                {
+                    From = new MailAddress(fromEmail, fromName),
+                    Subject = "Activate Your Absantee Account",
+                    Body = BuildActivationEmailHtml(userName, activationLink),
+                    IsBodyHtml = true
+                };
 
-            await smtpClient.SendMailAsync(mailMessage);
+                mailMessage.To.Add(toEmail);
 
-            _logger.LogInformation("Activation email sent successfully to {Email}", toEmail);
+                await smtpClient.SendMailAsync(mailMessage);
+
+                _logger.LogInformation("✅ Activation email sent successfully to {Email}", toEmail);
+            }
+
             return true;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to send activation email to {Email}", toEmail);
-
-            // Em desenvolvimento, mostra o link no console mesmo se houver erro
-            Console.WriteLine($"\n⚠️  EMAIL FAILED - Activation link: {activationLink}\n");
-
-            return false;
+            _logger.LogError(ex, "❌ Failed to send activation email to {Email}", toEmail);
+            throw; // Re-throw para o controller tratar o erro
         }
     }
 

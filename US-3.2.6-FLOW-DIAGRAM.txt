@@ -1,0 +1,296 @@
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                     US 3.2.6 - FLUXO DE ATIVAÇÃO SEGURA                     │
+│                        (Link + Keycloak Authentication)                      │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+ ┌──────────┐      ┌──────────┐      ┌──────────┐      ┌──────────┐
+ │  Admin   │      │  Backend │      │  Email   │      │  User    │
+ └────┬─────┘      └────┬─────┘      └────┬─────┘      └────┬─────┘
+      │                 │                 │                 │
+      │                 │                 │                 │
+ ┌────▼──────────────────────────────────────────────────────────────┐
+ │ FASE 1: CRIAR UTILIZADOR E ENVIAR EMAIL                          │
+ └───────────────────────────────────────────────────────────────────┘
+      │                 │                 │                 │
+      │ POST /api/user  │                 │                 │
+      ├────────────────►│                 │                 │
+      │  {name, email,  │                 │                 │
+      │   role}         │                 │                 │
+      │                 │                 │                 │
+      │                 ├─ Cria User ─────┤                 │
+      │                 │  (IsActive=0)   │                 │
+      │                 │                 │                 │
+      │                 ├─ Gera Token ────┤                 │
+      │                 │  (24h expire)   │                 │
+      │                 │                 │                 │
+      │                 │ Envia Email     │                 │
+      │                 ├────────────────►│                 │
+      │                 │ Gmail SMTP      │                 │
+      │                 │                 │                 │
+      │◄────────────────┤                 │                 │
+      │ 200 OK          │                 │  📧 Email       │
+      │ {user, link}    │                 ├────────────────►│
+      │                 │                 │  + Link         │
+      │                 │                 │                 │
+      │                 │                 │                 │
+ ┌────▼──────────────────────────────────────────────────────────────┐
+ │ FASE 2: UTILIZADOR CLICA NO LINK DO EMAIL                        │
+ └───────────────────────────────────────────────────────────────────┘
+      │                 │                 │                 │
+      │                 │                 │  Clica link     │
+      │                 │                 │  (/activate?    │
+      │                 │                 │   token=xyz)    │
+      │                 │                 ├────────────────►│
+      │                 │                 │                 │
+      │                 │         ┌───────┴─────────┐       │
+      │                 │         │   Frontend      │       │
+      │                 │         │   Angular       │       │
+      │                 │         └───────┬─────────┘       │
+      │                 │                 │                 │
+      │                 │         ┌───────▼─────────┐       │
+      │                 │         │ Verifica auth?  │       │
+      │                 │         │ isLoggedIn()    │       │
+      │                 │         └───────┬─────────┘       │
+      │                 │                 │                 │
+      │                 │                 │ NÃO autenticado │
+      │                 │                 │                 │
+ ┌────▼──────────────────────────────────────────────────────────────┐
+ │ FASE 3: REDIRECIONAR PARA KEYCLOAK (IAM)                         │
+ └───────────────────────────────────────────────────────────────────┘
+      │                 │                 │                 │
+      │                 │         ┌───────▼─────────┐       │
+      │                 │         │ Guarda token em │       │
+      │                 │         │ sessionStorage  │       │
+      │                 │         └───────┬─────────┘       │
+      │                 │                 │                 │
+      │                 │         ┌───────▼─────────┐       │
+      │                 │         │ keycloak.login()│       │
+      │                 │         │ redirect to IAM │       │
+      │                 │         └───────┬─────────┘       │
+      │                 │                 │                 │
+      │         ┌───────┴───────┐         │                 │
+      │         │   Keycloak    │◄────────┤                 │
+      │         │   (IAM)       │         │                 │
+      │         └───────┬───────┘         │                 │
+      │                 │                 │                 │
+      │                 │         ┌───────▼─────────┐       │
+      │                 │         │ Login Page      │       │
+      │                 │         │ Username/Pass   │◄──────┤
+      │                 │         └───────┬─────────┘       │
+      │                 │                 │                 │
+      │                 │         ┌───────▼─────────┐       │
+      │                 │         │ Autentica User  │       │
+      │                 │         │ Gera JWT Token  │       │
+      │                 │         └───────┬─────────┘       │
+      │                 │                 │                 │
+      │                 │         ┌───────▼─────────┐       │
+      │                 │         │ Redirect back   │       │
+      │                 │         │ /activate?token │       │
+      │                 │         │ + JWT in cookie │       │
+      │                 │         └───────┬─────────┘       │
+      │                 │                 │                 │
+ ┌────▼──────────────────────────────────────────────────────────────┐
+ │ FASE 4: ATIVAR UTILIZADOR (ENDPOINT SEGURO)                      │
+ └───────────────────────────────────────────────────────────────────┘
+      │                 │                 │                 │
+      │                 │         ┌───────▼─────────┐       │
+      │                 │         │ Detecta:        │       │
+      │                 │         │ - isLoggedIn=✅ │       │
+      │                 │         │ - Has JWT token │       │
+      │                 │         └───────┬─────────┘       │
+      │                 │                 │                 │
+      │                 │         ┌───────▼─────────┐       │
+      │                 │         │ POST /api/      │       │
+      │                 │         │ activate/       │       │
+      │                 │         │ complete        │       │
+      │                 │         │                 │       │
+      │                 │         │ Header:         │       │
+      │                 │         │ Authorization:  │       │
+      │                 │         │ Bearer {JWT}    │       │
+      │                 │         │                 │       │
+      │                 │◄────────┤ Body:           │       │
+      │                 │         │ { token: "xyz" }│       │
+      │                 │         └─────────────────┘       │
+      │                 │                                   │
+      │         ┌───────▼────────────────────┐              │
+      │         │  VALIDAÇÕES BACKEND        │              │
+      │         ├────────────────────────────┤              │
+      │         │ 1. Valida JWT (Keycloak)  │              │
+      │         │ 2. Extrai identity (sub)  │              │
+      │         │ 3. Busca activation token │              │
+      │         │ 4. Verifica expiração     │              │
+      │         │ 5. Verifica consumo       │              │
+      │         │ 6. Compara identidades:   │              │
+      │         │    JWT.sub ==             │              │
+      │         │    Token.UserExternalId   │              │
+      │         └───────┬────────────────────┘              │
+      │                 │                                   │
+      │                 │ ✅ MATCH!                         │
+      │                 │                                   │
+      │         ┌───────▼────────────────────┐              │
+      │         │ UPDATE Users               │              │
+      │         │ SET IsActive = 1           │              │
+      │         │ WHERE ExternalId = 'xyz'   │              │
+      │         └───────┬────────────────────┘              │
+      │                 │                                   │
+      │         ┌───────▼────────────────────┐              │
+      │         │ UPDATE ActivationTokens    │              │
+      │         │ SET IsConsumed = 1,        │              │
+      │         │     ConsumedAt = NOW()     │              │
+      │         └───────┬────────────────────┘              │
+      │                 │                                   │
+      │                 ├──────────────────────────────────►│
+      │                 │ 200 OK                            │
+      │                 │ {success: true,                   │
+      │                 │  user: {...}}                     │
+      │                 │                                   │
+ ┌────▼──────────────────────────────────────────────────────────────┐
+ │ FASE 5: MOSTRAR SUCESSO E REDIRECIONAR                           │
+ └───────────────────────────────────────────────────────────────────┘
+      │                 │                                   │
+      │                 │         ┌─────────────────┐       │
+      │                 │         │ ✅ Página de    │       │
+      │                 │         │    Sucesso      │       │
+      │                 │         │                 │◄──────┤
+      │                 │         │ Nome: João      │       │
+      │                 │         │ Email: j@...    │       │
+      │                 │         │ Role: Viewer    │       │
+      │                 │         │                 │       │
+      │                 │         │ [Ir p/ Sistema] │       │
+      │                 │         └────────┬────────┘       │
+      │                 │                  │                │
+      │                 │         ┌────────▼────────┐       │
+      │                 │         │ router.navigate │       │
+      │                 │         │ (['/'])         │       │
+      │                 │         └────────┬────────┘       │
+      │                 │                  │                │
+      │                 │         ┌────────▼────────┐       │
+      │                 │         │ Home Page       │       │
+      │                 │         │ (authenticated) │       │
+      │                 │         │ Role: Viewer    │◄──────┤
+      │                 │         └─────────────────┘       │
+      │                 │                                   │
+      │                 │                                   │
+ ┌────▼──────────────────────────────────────────────────────────────┐
+ │ ✅ UTILIZADOR ATIVO E AUTENTICADO NO SISTEMA                     │
+ └───────────────────────────────────────────────────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════════
+                          CENÁRIOS DE ERRO
+═══════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ❌ ERRO 1: IDENTIDADE NÃO CORRESPONDE                               │
+└─────────────────────────────────────────────────────────────────────┘
+
+  User A recebe link → User B faz login no Keycloak
+
+  Backend compara:
+    JWT.sub = "user-b-123"  ❌
+    Token.UserExternalId = "user-a-456"
+
+  Resposta: 403 Forbidden
+  Mensagem: "O utilizador autenticado não corresponde ao utilizador
+             do link de ativação"
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ❌ ERRO 2: TOKEN EXPIRADO                                           │
+└─────────────────────────────────────────────────────────────────────┘
+
+  Link criado: 2025-11-20 10:00
+  Expira em: 24h (2025-11-21 10:00)
+  User clica: 2025-11-22 15:00  ❌
+
+  Resposta: 400 Bad Request
+  Mensagem: "Activation link has expired"
+  Details: { isExpired: true, expiresAt: "2025-11-21T10:00:00Z" }
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ❌ ERRO 3: TOKEN JÁ UTILIZADO                                       │
+└─────────────────────────────────────────────────────────────────────┘
+
+  User clica link → Ativa conta ✅
+  User clica novamente → ❌
+
+  Backend verifica:
+    Token.IsConsumed = true
+    Token.ConsumedAt = "2025-11-21T14:30:00Z"
+
+  Resposta: 400 Bad Request
+  Mensagem: "Activation link has already been used"
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ❌ ERRO 4: JWT INVÁLIDO                                             │
+└─────────────────────────────────────────────────────────────────────┘
+
+  User tenta chamar endpoint sem autenticação
+  ou com token inválido/expirado
+
+  Resposta: 401 Unauthorized
+  Mensagem: "Invalid authentication token"
+
+
+═══════════════════════════════════════════════════════════════════════
+                      STACK TECNOLÓGICO UTILIZADO
+═══════════════════════════════════════════════════════════════════════
+
+Backend:
+  - ASP.NET Core 8.0
+  - Entity Framework Core (SQLite)
+  - Keycloak Authentication Middleware
+  - [Authorize] attribute para proteção de endpoints
+  - JWT Claims validation
+
+Frontend:
+  - Angular 18
+  - keycloak-angular (Keycloak adapter)
+  - HttpClient com Authorization headers
+  - Reactive forms + async/await
+
+IAM:
+  - Keycloak 26.0
+  - Realm: absantee
+  - Client: absantee-frontend
+  - OAuth 2.0 / OpenID Connect
+
+Database:
+  - SQLite
+  - Tabelas: Users, ActivationTokens
+
+Email:
+  - SMTP Gmail
+  - HTML templates
+  - System.Net.Mail (SmtpClient)
+
+
+═══════════════════════════════════════════════════════════════════════
+                           COMANDOS ÚTEIS
+═══════════════════════════════════════════════════════════════════════
+
+# Criar utilizador e enviar email
+.\TestEmailSend.ps1
+
+# Ativar manualmente (DEBUG ONLY)
+.\AtivarUtilizador.ps1
+
+# Verificar token
+curl http://localhost:5005/api/activate/check?token=xyz
+
+# Testar endpoint seguro (com JWT)
+curl -H "Authorization: Bearer {jwt-token}" \
+     -X POST \
+     -H "Content-Type: application/json" \
+     -d '{"token":"xyz"}' \
+     http://localhost:5005/api/activate/complete
+
+# Ver utilizadores inativos na BD
+sqlite3 WebApi/AbsanteeDB.sqlite "SELECT * FROM Users WHERE IsActive = 0;"
+
+# Ver tokens de ativação pendentes
+sqlite3 WebApi/AbsanteeDB.sqlite \
+  "SELECT Token, UserExternalId, IsConsumed, ExpiresAt FROM ActivationTokens \
+   WHERE IsConsumed = 0 AND ExpiresAt > datetime('now');"
+```
+

@@ -78,7 +78,10 @@ public class ActivationController : ControllerBase
             }
 
             // Complete activation directly
-            var result = await _activationService.CompleteActivationAsync(token, authenticatedExternalId);
+            var authenticatedEmail = User.FindFirst(ClaimTypes.Email)?.Value ?? User.FindFirst("email")?.Value;
+
+            // CRITICAL FIX: Pass email to service
+            var result = await _activationService.CompleteActivationAsync(token, authenticatedExternalId, authenticatedEmail);
 
             if (result.Success)
             {
@@ -147,18 +150,19 @@ public class ActivationController : ControllerBase
                 return BadRequest(new { error = "token_exchange_failed", message = "Failed to obtain access token" });
             }
 
-            // Extract user's external ID from id_token
+            // Extract user's external ID and email from id_token
             var externalId = ExtractSubFromIdToken(tokenResponse.IdToken);
+            var email = ExtractEmailFromIdToken(tokenResponse.IdToken);
 
-            if (string.IsNullOrWhiteSpace(externalId))
+            if (string.IsNullOrWhiteSpace(externalId) && string.IsNullOrWhiteSpace(email))
             {
                 return BadRequest(new { error = "invalid_id_token", message = "Could not extract user identity from token" });
             }
 
-            _logger.LogInformation("Extracted external ID {ExternalId} from id_token", externalId);
+            _logger.LogInformation("Extracted external ID {ExternalId} and email {Email} from id_token", externalId, email);
 
-            // Complete activation
-            var result = await _activationService.CompleteActivationAsync(request.Token, externalId);
+            // Complete activation (pass email if available)
+            var result = await _activationService.CompleteActivationAsync(request.Token, externalId ?? string.Empty, email);
 
             if (result.Success)
             {
@@ -283,7 +287,47 @@ public class ActivationController : ControllerBase
                 return subElement.GetString();
             }
 
-            // Fallback to email if sub not present
+            return null;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error extracting sub from id_token");
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Extract the "email" claim from an id_token (simple JWT parsing without validation).
+    /// In production, use proper JWT validation library.
+    /// </summary>
+    private string? ExtractEmailFromIdToken(string? idToken)
+    {
+        if (string.IsNullOrWhiteSpace(idToken))
+            return null;
+
+        try
+        {
+            // JWT format: header.payload.signature
+            var parts = idToken.Split('.');
+            if (parts.Length != 3)
+                return null;
+
+            // Decode base64url payload
+            var payload = parts[1];
+            payload = payload.Replace('-', '+').Replace('_', '/');
+
+            // Add padding if needed
+            switch (payload.Length % 4)
+            {
+                case 2: payload += "=="; break;
+                case 3: payload += "="; break;
+            }
+
+            var jsonBytes = Convert.FromBase64String(payload);
+            var json = System.Text.Encoding.UTF8.GetString(jsonBytes);
+
+            var claims = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json);
+
             if (claims != null && claims.TryGetValue("email", out var emailElement))
             {
                 return emailElement.GetString();
@@ -293,8 +337,116 @@ public class ActivationController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error extracting sub from id_token");
+            _logger.LogError(ex, "Error extracting email from id_token");
             return null;
+        }
+    }
+
+    /// <summary>
+    /// SECURE ACTIVATION ENDPOINT (Called by Frontend after Login)
+    /// </summary>
+    [HttpPost("activate/complete")]
+    [Authorize]
+    public async Task<IActionResult> CompleteActivationSecure([FromBody] DirectActivationRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request?.Token))
+        {
+            return BadRequest(new { error = "missing_token", message = "Activation token is required" });
+        }
+
+        try
+        {
+            // Extract authenticated user's external ID from JWT claims
+            var authenticatedExternalId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                                         ?? User.FindFirst("sub")?.Value
+                                         ?? User.FindFirst("preferred_username")?.Value;
+
+            // CRITICAL: Extract email for fallback validation
+            var authenticatedEmail = User.FindFirst(ClaimTypes.Email)?.Value
+                                    ?? User.FindFirst("email")?.Value;
+
+            _logger.LogInformation("Secure activation attempt by authenticated user: ExternalId={ExternalId}, Email={Email}",
+                authenticatedExternalId, authenticatedEmail);
+
+            if (string.IsNullOrWhiteSpace(authenticatedExternalId))
+            {
+                _logger.LogWarning("Authenticated user has no valid identifier in JWT");
+                return Unauthorized(new {
+                    error = "invalid_authentication",
+                    message = "Could not identify authenticated user from token"
+                });
+            }
+
+            // Validate activation token existence/expiry first
+            var tokenData = await _activationService.ValidateTokenAsync(request.Token);
+            if (tokenData == null)
+            {
+                _logger.LogWarning("Activation token not found: {Token}", request.Token);
+                return BadRequest(new {
+                    error = "token_not_found",
+                    message = "Activation token does not exist"
+                });
+            }
+
+            if (!tokenData.IsValid)
+            {
+                _logger.LogWarning("Activation token invalid: {Token}, Consumed={IsConsumed}, Expired={IsExpired}",
+                    request.Token, tokenData.IsConsumed, tokenData.ExpiresAt < DateTime.UtcNow);
+                return BadRequest(new {
+                    error = "invalid_token",
+                    message = tokenData.IsConsumed ? "Activation link has already been used" : "Activation link has expired",
+                    details = new {
+                        isConsumed = tokenData.IsConsumed,
+                        isExpired = tokenData.ExpiresAt < DateTime.UtcNow,
+                        expiresAt = tokenData.ExpiresAt
+                    }
+                });
+            }
+
+            // CALL SERVICE WITH EMAIL FALLBACK
+            var result = await _activationService.CompleteActivationAsync(
+                    request.Token,
+                    authenticatedExternalId,
+                    authenticatedEmail // <--- Parâmetro crítico adicionado aqui
+             );
+
+            if (result.Success)
+            {
+                _logger.LogInformation("✅ User {ExternalId} activated successfully via secure endpoint", authenticatedExternalId);
+                return Ok(new {
+                    success = true,
+                    message = result.Message,
+                    user = result.User
+                });
+            }
+            else
+            {
+                _logger.LogWarning("Secure activation failed: {ErrorCode} - {Message}", result.ErrorCode, result.Message);
+
+                // Return appropriate status code based on error
+                if (result.ErrorCode == "identity_mismatch")
+                {
+                    return StatusCode(403, new {
+                        error = result.ErrorCode,
+                        message = result.Message,
+                        success = false
+                    });
+                }
+
+                return BadRequest(new {
+                    error = result.ErrorCode,
+                    message = result.Message,
+                    success = false
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Exception during secure activation");
+            return StatusCode(500, new {
+                error = "internal_error",
+                message = "An error occurred during activation"
+            });
         }
     }
 
@@ -347,7 +499,9 @@ public class ActivationController : ControllerBase
 
             // Use the UserExternalId from the token itself (bypass IAM validation for debug)
             _logger.LogInformation("Activating user with ExternalId: {ExternalId}", tokenData.UserExternalId);
-            var result = await _activationService.CompleteActivationAsync(request.Token, tokenData.UserExternalId);
+
+            // Pass null email since this is direct/debug activation
+            var result = await _activationService.CompleteActivationAsync(request.Token, tokenData.UserExternalId, null);
 
             if (result.Success)
             {
@@ -448,4 +602,3 @@ public class TokenResponse
     public int ExpiresIn { get; set; }
     public string? TokenType { get; set; }
 }
-

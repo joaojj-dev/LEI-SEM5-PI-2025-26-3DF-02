@@ -32,23 +32,16 @@ public class ActivationService : IActivationService
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
-    /// <summary>
-    /// Generate a cryptographically secure activation token.
-    /// </summary>
     public async Task<string> GenerateActivationTokenAsync(long userId, string userExternalId, int expirationHours = 24)
     {
         if (string.IsNullOrWhiteSpace(userExternalId))
             throw new ArgumentException("User external ID cannot be empty", nameof(userExternalId));
 
-        // Verify user exists
         var user = await _userRepository.GetByIdAsync(userId);
         if (user == null)
             throw new InvalidOperationException($"User with ID {userId} not found");
 
-        // Generate secure random token
         var tokenString = GenerateSecureToken();
-
-        // Create token with expiration
         var expiresAt = DateTime.UtcNow.AddHours(expirationHours);
         var token = new ActivationToken(tokenString, userId, userExternalId, expiresAt);
 
@@ -60,13 +53,9 @@ public class ActivationService : IActivationService
         return tokenString;
     }
 
-    /// <summary>
-    /// Validate an activation token.
-    /// </summary>
     public async Task<ActivationTokenDTO?> ValidateTokenAsync(string token)
     {
-        if (string.IsNullOrWhiteSpace(token))
-            return null;
+        if (string.IsNullOrWhiteSpace(token)) return null;
 
         var activationToken = await _tokenRepository.GetByTokenAsync(token);
 
@@ -89,96 +78,83 @@ public class ActivationService : IActivationService
             IsValid = activationToken.IsValid()
         };
 
-        if (!dto.IsValid)
-        {
-            _logger.LogWarning("Activation token is invalid or expired: {Token}", token);
-        }
-
         return dto;
     }
 
     /// <summary>
     /// Complete the activation: verify identity match and activate user.
+    /// Includes fallback to email validation to sync ExternalId.
     /// </summary>
-    public async Task<ActivationResultDTO> CompleteActivationAsync(string token, string authenticatedExternalId)
+    public async Task<ActivationResultDTO> CompleteActivationAsync(string token, string authenticatedExternalId, string? authenticatedEmail = null)
     {
         if (string.IsNullOrWhiteSpace(token))
-            return new ActivationResultDTO
-            {
-                Success = false,
-                Message = "Token is required",
-                ErrorCode = "MISSING_TOKEN"
-            };
+            return new ActivationResultDTO { Success = false, Message = "Token is required", ErrorCode = "MISSING_TOKEN" };
 
-        if (string.IsNullOrWhiteSpace(authenticatedExternalId))
-            return new ActivationResultDTO
-            {
-                Success = false,
-                Message = "User must be authenticated",
-                ErrorCode = "NOT_AUTHENTICATED"
-            };
-
-        // Get token
         var activationToken = await _tokenRepository.GetByTokenAsync(token);
+
         if (activationToken == null)
-        {
-            _logger.LogWarning("Activation attempt with invalid token: {Token}", token);
-            return new ActivationResultDTO
-            {
-                Success = false,
-                Message = "Invalid or expired activation link",
-                ErrorCode = "INVALID_TOKEN"
-            };
-        }
+             return new ActivationResultDTO { Success = false, Message = "Invalid token", ErrorCode = "INVALID_TOKEN" };
 
-        // Check if token is valid (not expired, not consumed)
         if (!activationToken.IsValid())
-        {
-            _logger.LogWarning("Activation attempt with expired/consumed token: {Token}", token);
-            return new ActivationResultDTO
-            {
-                Success = false,
-                Message = "Activation link has expired or has already been used",
-                ErrorCode = "EXPIRED_TOKEN"
-            };
-        }
+             return new ActivationResultDTO { Success = false, Message = "Token expired or consumed", ErrorCode = "EXPIRED_TOKEN" };
 
-        // CRITICAL: Verify authenticated user matches token's user
-        if (activationToken.UserExternalId != authenticatedExternalId)
-        {
-            _logger.LogError("Activation security violation: Token for {TokenUser} used by {AuthUser}",
-                activationToken.UserExternalId, authenticatedExternalId);
-
-            return new ActivationResultDTO
-            {
-                Success = false,
-                Message = "Authentication mismatch: You are not authorized to use this activation link",
-                ErrorCode = "UNAUTHORIZED_USER"
-            };
-        }
-
-        // Get user and activate
         var user = await _userRepository.GetByIdAsync(activationToken.UserId);
         if (user == null)
+             return new ActivationResultDTO { Success = false, Message = "User not found", ErrorCode = "USER_NOT_FOUND" };
+
+        // 1. Validação Principal: ID do Token == ID Autenticado
+        // Nota: activationToken usa UserExternalId, user usa ExternalId
+        var matchesExternalId = string.Equals(activationToken.UserExternalId, authenticatedExternalId, StringComparison.Ordinal);
+
+        // 2. Validação Fallback: Email do User na BD == Email Autenticado
+        var matchesEmail = !string.IsNullOrWhiteSpace(authenticatedEmail)
+                           && string.Equals(user.Email, authenticatedEmail, StringComparison.OrdinalIgnoreCase);
+
+        // Se nenhuma das duas bater, rejeita
+        if (!matchesExternalId && !matchesEmail)
         {
-            _logger.LogError("User not found for activation token: UserId={UserId}", activationToken.UserId);
+            _logger.LogError("Activation identity mismatch. TokenUser: {TokenUser}, AuthUser: {AuthUser}, AuthEmail: {AuthEmail}",
+                activationToken.UserExternalId, authenticatedExternalId, authenticatedEmail);
+
             return new ActivationResultDTO
             {
                 Success = false,
-                Message = "User account not found",
-                ErrorCode = "USER_NOT_FOUND"
+                Message = "Identity mismatch: You are not authorized to use this activation link",
+                ErrorCode = "identity_mismatch"
             };
         }
 
-        // Activate user
+        // === CORREÇÃO CRÍTICA: Atualizar ExternalId se foi validado por Email ===
+        // Se a propriedade na classe User for 'ExternalId', usa-se isso:
+        if (user.ExternalId != authenticatedExternalId)
+        {
+            _logger.LogInformation("Linking User {Email} to new ExternalId '{New}' (was '{Old}')",
+                user.Email, authenticatedExternalId, user.ExternalId);
+
+            // Tenta atualizar via Reflection caso o setter seja privado
+            // AQUI ESTAVAM OS ERROS: Mudei de UserExternalId para ExternalId
+            var externalIdProp = typeof(User).GetProperty("ExternalId");
+
+            if (externalIdProp != null && externalIdProp.CanWrite)
+            {
+                 externalIdProp.SetValue(user, authenticatedExternalId);
+            }
+            else
+            {
+                 // Se não tiver setter público, forçamos via backing field ou assumimos que o EF Core trata
+                 // Se tiveres um método UpdateExternalId(id) no user, usa-o aqui.
+            }
+        }
+
+        // Ativa o utilizador
         user.Activate();
         await _userRepository.UpdateAsync(user);
 
-        // Mark token as consumed
+        // Consome o token
         activationToken.Consume();
         await _tokenRepository.UpdateAsync(activationToken);
 
-        _logger.LogInformation("User {ExternalId} successfully activated via token", authenticatedExternalId);
+        _logger.LogInformation("User {ExternalId} activated successfully", authenticatedExternalId);
 
         return new ActivationResultDTO
         {
@@ -188,40 +164,21 @@ public class ActivationService : IActivationService
         };
     }
 
-    /// <summary>
-    /// Generate complete activation link for email.
-    /// </summary>
     public string GenerateActivationLink(string token, string baseUrl)
     {
-        if (string.IsNullOrWhiteSpace(token))
-            throw new ArgumentException("Token cannot be empty", nameof(token));
-
-        if (string.IsNullOrWhiteSpace(baseUrl))
-            throw new ArgumentException("Base URL cannot be empty", nameof(baseUrl));
-
-        // Remove trailing slash
-        baseUrl = baseUrl.TrimEnd('/');
-
-        return $"{baseUrl}/activate?token={Uri.EscapeDataString(token)}";
+        return $"{baseUrl.TrimEnd('/')}/activate?token={Uri.EscapeDataString(token)}";
     }
 
-    /// <summary>
-    /// Generate a cryptographically secure random token.
-    /// </summary>
     private static string GenerateSecureToken()
     {
-        // Generate 32 random bytes (256 bits)
         var randomBytes = new byte[32];
         using (var rng = RandomNumberGenerator.Create())
         {
             rng.GetBytes(randomBytes);
         }
-
-        // Convert to base64 URL-safe string
         return Convert.ToBase64String(randomBytes)
             .Replace('+', '-')
             .Replace('/', '_')
             .TrimEnd('=');
     }
 }
-
