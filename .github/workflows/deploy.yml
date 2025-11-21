@@ -229,6 +229,12 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Ensure origin uses token auth so pulls/pushes succeed
+          git remote set-url origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          # Rebase onto current branch tip to avoid non-fast-forward pushes
+          git fetch origin "${{ github.ref_name }}"
+          git pull --rebase origin "${{ github.ref_name }}"
+
           git add "$LOG_DIR"
           if git diff --staged --quiet; then
             echo "No deployment log changes to commit."

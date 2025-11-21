@@ -30,6 +30,10 @@ public static class Utilities
             System.Diagnostics.Debug.WriteLine($"Adding {vesselTypes.Count} VesselTypes");
             db.VesselTypes.AddRange(vesselTypes);
             
+            // Persist base lookup entities first so they get stable IDs
+            db.SaveChanges();
+
+            // Now seed dependent entities that rely on generated IDs (e.g., Vessels)
             var vessels = GetSeedingVesselsDataModel();
             System.Diagnostics.Debug.WriteLine($"Adding {vessels.Count} Vessels");
             foreach (var vessel in vessels)
@@ -50,7 +54,6 @@ public static class Utilities
             }
             db.Organizations.AddRange(organizations);
             
-            System.Diagnostics.Debug.WriteLine("Calling SaveChanges...");
             db.SaveChanges();
             System.Diagnostics.Debug.WriteLine("=== DB Initialization Complete ===");
         }
@@ -217,8 +220,7 @@ public static class Utilities
 
     public static List<OrganizationDataModel> GetSeedingOrganizationsDataModel()
     {
-        // Generate unique TaxNumber to avoid UNIQUE constraint failures
-        // when tests run in parallel or ReinitializeDbForTests is called multiple times
+        // Generate unique TaxNumber to avoid UNIQUE constraint failures when tests run repeatedly
         var uniqueSuffix = DateTime.UtcNow.Ticks % 1000000000; // Last 9 digits of ticks
         var taxNumber = $"{uniqueSuffix:D9}"; // Pad to 9 digits
         
@@ -234,11 +236,12 @@ public static class Utilities
                 {
                     new RepresentativeDataModel
                     {
-                        Name = "Test Representative",
-                        CitizenId = "987654321",
+                        // Use deterministic values that won't conflict with tests that create their own representatives
+                        Name = "Seed Representative",
+                        CitizenId = "SEED_CITIZEN_001",
                         Nationality = "Portuguese",
-                        Email = "test@representative.com",
-                        Phone = "912345679",
+                        Email = "seed.rep@example.com",
+                        Phone = "900000001",
                         IsActive = true
                     }
                 },

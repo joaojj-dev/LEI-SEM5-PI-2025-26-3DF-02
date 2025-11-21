@@ -15,15 +15,15 @@ namespace DataModel.Migrations
                 name: "ActivationTokens",
                 columns: table => new
                 {
-                    Id = table.Column<long>(nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    Token = table.Column<string>(maxLength: 255, nullable: false),
-                    UserId = table.Column<long>(nullable: false),
-                    UserExternalId = table.Column<string>(maxLength: 255, nullable: false),
-                    ExpiresAt = table.Column<DateTime>(nullable: false),
-                    IsConsumed = table.Column<bool>(nullable: false),
-                    ConsumedAt = table.Column<DateTime>(nullable: true),
-                    CreatedAt = table.Column<DateTime>(nullable: false)
+                    Id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", Npgsql.EntityFrameworkCore.PostgreSQL.Metadata.NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Token = table.Column<string>(type: "text", maxLength: 255, nullable: false),
+                    UserId = table.Column<long>(type: "bigint", nullable: false),
+                    UserExternalId = table.Column<string>(type: "text", maxLength: 255, nullable: false),
+                    ExpiresAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    IsConsumed = table.Column<bool>(type: "boolean", nullable: false),
+                    ConsumedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
