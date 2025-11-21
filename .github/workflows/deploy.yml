@@ -29,7 +29,8 @@ jobs:
 
     env:
       DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USER }}
-
+      ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=absantee_integration_test"
+      ASPNETCORE_ENVIRONMENT: Testing
     steps:
       - name: Checkout source code
         uses: actions/checkout@v6
@@ -53,7 +54,8 @@ jobs:
       - name: Run WebApi.IntegrationTests
         working-directory: ${{ github.workspace }}
         env:
-          ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=absantee_integration_test"
+          ConnectionStrings__DefaultConnection: ${{ env.ConnectionStrings__DefaultConnection }}
+          ASPNETCORE_ENVIRONMENT: ${{ env.ASPNETCORE_ENVIRONMENT }}
         continue-on-error: true
         run: |
           set -e

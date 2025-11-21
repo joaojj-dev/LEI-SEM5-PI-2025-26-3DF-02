@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using WebApi.IntegrationTests.Helpers;
 
 namespace WebApi.IntegrationTests;
 
@@ -31,7 +32,8 @@ public class IntegrationTestsWebApplicationFactory<Program>
 
             var connectionString = configuration.GetConnectionString("DefaultConnection")
                                  ?? Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
-                                 ?? "Host=10.9.10.31;Port=5432;Username=postgres;Password=postgres;Database=absantee_integration_test";
+                                 // Único fallback local para evitar depender de IPs específicos da rede DEI.
+                                 ?? "Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=absantee_integration_test";
 
             var dbContextDescriptor = services.SingleOrDefault(
                 d => d.ServiceType == typeof(DbContextOptions<AbsanteeContext>));
@@ -71,7 +73,13 @@ public class IntegrationTestsWebApplicationFactory<Program>
 
             // Ajusta timeout para lancamento do Postgres em CI
             db.Database.SetCommandTimeout(TimeSpan.FromSeconds(60));
+
+            // Recria a BD de teste para garantir schema correto e evitar lixo entre runs
+            db.Database.EnsureDeleted();
             db.Database.Migrate();
+
+            // Garantir dados base para testes (docks, vessels, reps, etc.)
+            Utilities.ReinitializeDbForTests(db);
 
             _databaseInitialized = true;
         }

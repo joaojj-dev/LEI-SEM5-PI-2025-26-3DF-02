@@ -15,15 +15,15 @@ namespace DataModel.Migrations
                 name: "ActivationTokens",
                 columns: table => new
                 {
-                    Id = table.Column<long>(type: "INTEGER", nullable: false)
+                    Id = table.Column<long>(nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
-                    Token = table.Column<string>(type: "TEXT", maxLength: 255, nullable: false),
-                    UserId = table.Column<long>(type: "INTEGER", nullable: false),
-                    UserExternalId = table.Column<string>(type: "TEXT", maxLength: 255, nullable: false),
-                    ExpiresAt = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    IsConsumed = table.Column<bool>(type: "INTEGER", nullable: false),
-                    ConsumedAt = table.Column<DateTime>(type: "TEXT", nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
+                    Token = table.Column<string>(maxLength: 255, nullable: false),
+                    UserId = table.Column<long>(nullable: false),
+                    UserExternalId = table.Column<string>(maxLength: 255, nullable: false),
+                    ExpiresAt = table.Column<DateTime>(nullable: false),
+                    IsConsumed = table.Column<bool>(nullable: false),
+                    ConsumedAt = table.Column<DateTime>(nullable: true),
+                    CreatedAt = table.Column<DateTime>(nullable: false)
                 },
                 constraints: table =>
                 {
