@@ -44,7 +44,6 @@ jobs:
 
       - name: Run Domain.Tests
         working-directory: ${{ github.workspace }}
-        continue-on-error: true
         run: |
           set -e
           RESULTS_DIR="${{ github.workspace }}/test-results/${{ github.run_id }}/Domain.Tests"
@@ -107,7 +106,6 @@ jobs:
 
       - name: Build & push Planning API Image
         uses: docker/build-push-action@v6
-        continue-on-error: true
         with:
           context: .
           file: Planning.WebApi/Dockerfile
@@ -179,6 +177,14 @@ jobs:
           sudo -u github docker compose -f docker-compose.prod.yml down || true
           docker system prune -af
           docker builder prune -af
+
+      - name: Remove VM log files to free space (best effort)
+        run: |
+          # Remove container logs
+          sudo find /var/lib/docker/containers/ -name "*-json.log" -type f -delete || true
+          # Remove system logs (files only) including journal files
+          sudo find /var/log -type f -delete || true
+          sudo rm -rf /var/log/journal/* || true
 
       # 2) Agora sim, faz pull das imagens novas
       - name: Pull latest images
