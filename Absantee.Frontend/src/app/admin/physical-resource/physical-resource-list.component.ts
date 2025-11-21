@@ -25,8 +25,7 @@ export class PhysicalResourceListComponent implements OnInit {
   searchStatus = '';
 
   editingModel: PhysicalResource | null = null;
-  // temp model for inline editing of qualifications
-  editingQualificationsCsv: string = '';
+  editingQualificationIds: number[] = [];
 
   // Lookup data
   qualifications: Array<{ id: number; code: string; name: string }> = [];
@@ -143,7 +142,8 @@ export class PhysicalResourceListComponent implements OnInit {
           this.loading = false;
           return;
         }
-        this.items = res;
+        // Keep a predictable order by ascending ID
+        this.items = [...res].sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
         this.loading = false;
       },
       error: (err) => {
@@ -346,14 +346,12 @@ export class PhysicalResourceListComponent implements OnInit {
       next: (full) => {
         console.log('[PhysicalResourceList] loaded full item:', full);
         this.editingModel = { ...full };
-        const names = this.editingModel?.qualificationRequirements || [];
-        this.editingQualificationsCsv = Array.isArray(names) ? names.join(', ') : '';
+        this.editingQualificationIds = this.resolveQualificationIdsFromModel(this.editingModel);
         this.editingValidationErrors = this.validateEditingModel();
       },
       error: () => {
         this.editingModel = { ...item };
-        const names = this.editingModel?.qualificationRequirements || [];
-        this.editingQualificationsCsv = Array.isArray(names) ? names.join(', ') : '';
+        this.editingQualificationIds = this.resolveQualificationIdsFromModel(this.editingModel);
         this.editingValidationErrors = this.validateEditingModel();
       }
     });
@@ -361,7 +359,7 @@ export class PhysicalResourceListComponent implements OnInit {
 
   cancelEdit(): void {
     this.editingModel = null;
-    this.editingQualificationsCsv = '';
+    this.editingQualificationIds = [];
     this.editingValidationErrors = [];
   }
 
@@ -392,11 +390,7 @@ export class PhysicalResourceListComponent implements OnInit {
     }
 
     const code = this.editingModel.code;
-    // parse CSV qualifications into array of trimmed names
-    const quals = (this.editingQualificationsCsv || '')
-      .split(',')
-      .map(s => s.trim())
-      .filter(s => !!s);
+    const qualificationIds = this.editingQualificationIds.filter(n => !isNaN(n));
     const dto: any = {
       Code: this.editingModel.code,
       Description: this.editingModel.description,
@@ -406,7 +400,7 @@ export class PhysicalResourceListComponent implements OnInit {
       AssignedArea: this.editingModel.assignedArea,
       Status: this.editingModel.status,
       SetupTimeMinutes: this.editingModel.setupTimeMinutes,
-      QualificationRequirements: quals
+      QualificationRequirements: qualificationIds
     };
 
     console.log('[PhysicalResourceList] applyUpdate code=', code, 'dto=', dto);
@@ -418,7 +412,7 @@ export class PhysicalResourceListComponent implements OnInit {
         this.feedbackService.showSuccess('Physical resource updated successfully!');
         this.load();
         this.editingModel = null;
-        this.editingQualificationsCsv = '';
+        this.editingQualificationIds = [];
         this.createSuccess = 'Updated successfully.';
         setTimeout(() => this.createSuccess = null, 2000);
       },
@@ -460,5 +454,57 @@ export class PhysicalResourceListComponent implements OnInit {
     if (!confirm(`Set resource ${code} to Maintenance?`)) return;
     this.actionInProgress.add(code);
     this.svc.setMaintenance(code).subscribe({ next: () => { this.actionInProgress.delete(code); this.load(); }, error: (err) => { this.actionInProgress.delete(code); console.error('Set maintenance failed', err); } });
+  }
+
+  onEditQualificationToggle(id: number, event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    const idx = this.editingQualificationIds.indexOf(id);
+    if (checked && idx === -1) {
+      this.editingQualificationIds.push(id);
+    } else if (!checked && idx !== -1) {
+      this.editingQualificationIds.splice(idx, 1);
+    }
+  }
+
+  isQualificationSelectedEdit(id: number): boolean {
+    return this.editingQualificationIds.includes(id);
+  }
+
+  displayQualificationNames(it: PhysicalResource): string {
+    const raw = (it as any)?.qualificationRequirements;
+    if (!Array.isArray(raw) || !raw.length) return 'None';
+    const names = raw.map((q: any) => {
+      if (typeof q === 'number') {
+        return this.qualifications.find(x => x.id === q)?.name || String(q);
+      }
+      const asNumber = Number(q);
+      if (!isNaN(asNumber)) {
+        return this.qualifications.find(x => x.id === asNumber)?.name || String(q);
+      }
+      // string name fallback
+      return String(q);
+    });
+    return names.join(', ');
+  }
+
+  private resolveQualificationIdsFromModel(model: PhysicalResource | null): number[] {
+    if (!model) return [];
+    const raw = (model as any).qualificationRequirements;
+    if (!Array.isArray(raw)) return [];
+    const ids: number[] = [];
+    for (const r of raw) {
+      if (typeof r === 'number' && !isNaN(r)) {
+        ids.push(r);
+      } else if (typeof r === 'string') {
+        const asNum = Number(r);
+        if (!isNaN(asNum)) {
+          ids.push(asNum);
+          continue;
+        }
+        const match = this.qualifications.find(q => q.name === r || q.code === r);
+        if (match) ids.push(match.id);
+      }
+    }
+    return Array.from(new Set(ids));
   }
 }

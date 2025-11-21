@@ -47,6 +47,18 @@ public class UserController : ControllerBase
             var externalId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value 
                            ?? User.FindFirst("sub")?.Value;
 
+            var email = User.FindFirst(ClaimTypes.Email)?.Value
+                      ?? User.FindFirst("email")?.Value;
+
+            var name = User.FindFirst(ClaimTypes.Name)?.Value
+                     ?? User.FindFirst("name")?.Value
+                     ?? User.Identity?.Name;
+
+            var emailVerifiedClaim = User.FindFirst("email_verified")?.Value;
+            var emailVerified = emailVerifiedClaim != null && bool.TryParse(emailVerifiedClaim, out var parsedVerified)
+                ? parsedVerified
+                : (bool?)null;
+
             if (string.IsNullOrWhiteSpace(externalId))
             {
                 _logger.LogWarning("Token does not contain valid user identifier (NameIdentifier/sub missing). Claims: {Claims}",
@@ -54,7 +66,14 @@ public class UserController : ControllerBase
                 return Unauthorized(new { message = "Invalid token: missing user identifier" });
             }
 
-            var userRole = await _userService.GetUserRoleByExternalIdAsync(externalId);
+            // US 3.2.6: Gate profile until email is verified on the IAM side.
+            if (emailVerified is false)
+            {
+                _logger.LogWarning("User {ExternalId} attempted access without ve   rified email", externalId);
+                return StatusCode(403, new { message = "Email not verified. Please verify your email before accessing the application." });
+            }
+
+            var userRole = await _userService.GetUserRoleByExternalIdAsync(externalId, email, name);
 
             if (userRole == null || !userRole.IsActive)
             {

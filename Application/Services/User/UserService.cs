@@ -1,5 +1,6 @@
 ﻿namespace Application.Services.User
 {
+    using System;
     using Application.DTO;
     using Application.Mappers;
     using Domain.IRepository;
@@ -27,7 +28,7 @@
         /// US 3.2.2: Get user role and permissions after IAM authentication.
         /// If user does not exist, create a new record with default "Viewer" role.
         /// </summary>
-        public async Task<UserRoleDTO?> GetUserRoleByExternalIdAsync(string externalId)
+        public async Task<UserRoleDTO?> GetUserRoleByExternalIdAsync(string externalId, string? emailFromToken = null, string? nameFromToken = null)
         {
             if (string.IsNullOrWhiteSpace(externalId))
                 throw new ArgumentException("External ID cannot be empty", nameof(externalId));
@@ -38,19 +39,50 @@
 
             if (user == null)
             {
-                _logger.LogWarning("User {ExternalId} not found in DB. Creating default entry...", externalId);
+                _logger.LogWarning("User {ExternalId} not found in DB. Creating default entry with IAM details...", externalId);
+
+                // Prefer email/name coming from the IAM token so the profile shows real data.
+                var resolvedEmail = !string.IsNullOrWhiteSpace(emailFromToken)
+                    ? emailFromToken
+                    : $"unknown-{externalId}@auto.local";
+
+                var resolvedName = !string.IsNullOrWhiteSpace(nameFromToken)
+                    ? nameFromToken
+                    : (!string.IsNullOrWhiteSpace(emailFromToken)
+                        ? emailFromToken.Split('@')[0]
+                        : "New User");
 
                 // Automatically create user with default Viewer role (on first login)
                 var newUser = new User(
                     externalId,
-                    email: $"unknown-{externalId}@auto.local",
-                    name: "New User",
+                    email: resolvedEmail,
+                    name: resolvedName,
                     role: UserRole.Viewer,
                     isActive: true
                 );
 
                 user = await _userRepository.AddAsync(newUser);
-                _logger.LogInformation("Created new user record for {ExternalId}", externalId);
+                _logger.LogInformation("Created new user record for {ExternalId} ({Email})", externalId, resolvedEmail);
+            }
+            else
+            {
+                // Keep email/name in sync with IAM when they differ
+                if (!string.IsNullOrWhiteSpace(emailFromToken))
+                {
+                    var shouldUpdateEmail = !string.Equals(user.Email, emailFromToken, StringComparison.OrdinalIgnoreCase);
+                    var shouldUpdateName = !string.IsNullOrWhiteSpace(nameFromToken) && nameFromToken != user.Name;
+
+                    if (shouldUpdateEmail || shouldUpdateName)
+                    {
+                        user.UpdateProfile(
+                            emailFromToken,
+                            shouldUpdateName ? nameFromToken : user.Name
+                        );
+
+                        user = await _userRepository.UpdateAsync(user);
+                        _logger.LogInformation("Updated IAM profile info for {ExternalId}. EmailChanged={EmailChanged}, NameChanged={NameChanged}", externalId, shouldUpdateEmail, shouldUpdateName);
+                    }
+                }
             }
 
             if (!user.IsActive)

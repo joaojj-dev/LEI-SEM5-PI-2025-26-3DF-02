@@ -68,15 +68,23 @@
           </td>
           <td>
             <span *ngIf="editingModel?.id !== it.id">{{it.status || 'Active'}} </span>
-            <input *ngIf="editingModel?.id === it.id" [(ngModel)]="editingModel!.status" placeholder="Active / Inactive" (ngModelChange)="editingValidationErrors = validateEditingModel()" />
+            <input *ngIf="editingModel?.id === it.id" [(ngModel)]="editingModel!.status" placeholder="Status locked" disabled />
           </td>
           <td>
             <span *ngIf="editingModel?.id !== it.id">{{it.setupTimeMinutes || 'N/A'}}</span>
             <input *ngIf="editingModel?.id === it.id" type="number" [(ngModel)]="editingModel!.setupTimeMinutes" placeholder="0" (ngModelChange)="editingValidationErrors = validateEditingModel()" />
           </td>
           <td>
-            <span *ngIf="editingModel?.id !== it.id">{{it.qualificationRequirements?.join(', ') || 'None'}}</span>
-            <input *ngIf="editingModel?.id === it.id" [(ngModel)]="editingQualificationsCsv" placeholder="1,2,3,..." />
+            <span *ngIf="editingModel?.id !== it.id">{{displayQualificationNames(it)}}</span>
+            <div *ngIf="editingModel?.id === it.id" class="qual-checkboxes">
+              <label *ngFor="let q of qualifications">
+                <input type="checkbox"
+                       [checked]="isQualificationSelectedEdit(q.id)"
+                       (change)="onEditQualificationToggle(q.id, $event)" />
+                {{ q.name }}
+              </label>
+              <div *ngIf="!qualifications.length" class="hint">No qualifications loaded.</div>
+            </div>
           </td>
           <td>
             <ng-container *ngIf="editingModel?.id === it.id; else actionButtons">

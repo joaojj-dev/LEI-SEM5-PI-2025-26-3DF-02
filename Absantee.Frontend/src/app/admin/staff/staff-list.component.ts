@@ -157,7 +157,8 @@ export class StaffListComponent implements OnInit, AfterViewInit, OnDestroy {
         this.loading = false;
         return;
       }
-      this.items = res;
+      // keep a stable, predictable order by ascending ID
+      this.items = [...res].sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
       this.loading = false;
     }, err => { this.loading = false; const serverErr = err?.error; this.errorMessage = typeof serverErr === 'string' ? serverErr : (serverErr ? JSON.stringify(serverErr) : err?.message || 'Failed to load staff'); console.error('Load error', err); });
   }
@@ -229,25 +230,29 @@ export class StaffListComponent implements OnInit, AfterViewInit, OnDestroy {
     };
     this.svc.update(id ?? '', dto).subscribe(() => {
       const numericId = Number(this.editingModel?.id ?? id);
-      this.svc.get(numericId).subscribe((full: any) => {
-        this.editingModel = { ...full } as any;
-        if (full.qualificationIds && Array.isArray(full.qualificationIds)) {
-          this.editingQualificationIds = (full.qualificationIds as any[]).map(x => Number(x)).filter(n => !!n);
-        } else {
-          this.editingQualificationIds = [];
+      // Refresh list and close inline editor after successful save
+      this.svc.get(numericId).subscribe({
+        next: (full: any) => {
+          // Update cached model for consistency, then close editor
+          this.editingModel = { ...full } as any;
+          this.editingQualificationIds = Array.isArray(full?.qualificationIds)
+            ? (full.qualificationIds as any[]).map(x => Number(x)).filter(n => !!n)
+            : [];
+          this.editingScheduleDayOff = {};
+          this.populateInlineScheduleFields(this.editingModel as any);
+          this.cancelEdit();
+          this.load();
+          this.createSuccess = 'Updated successfully.';
+          this.editingFieldErrors = {};
+          setTimeout(() => this.createSuccess = null, 2000);
+        },
+        error: () => {
+          this.cancelEdit();
+          this.load();
+          this.createSuccess = 'Updated successfully.';
+          this.editingFieldErrors = {};
+          setTimeout(() => this.createSuccess = null, 2000);
         }
-        // schedule fields
-        this.editingScheduleDayOff = {};
-        this.populateInlineScheduleFields(this.editingModel as any);
-        this.load();
-        this.createSuccess = 'Updated successfully.';
-        this.editingFieldErrors = {};
-        setTimeout(() => this.createSuccess = null, 2000);
-      }, () => {
-        this.load();
-        this.createSuccess = 'Updated successfully.';
-        this.editingFieldErrors = {};
-        setTimeout(() => this.createSuccess = null, 2000);
       });
     }, err => {
       const serverErr = err?.error;

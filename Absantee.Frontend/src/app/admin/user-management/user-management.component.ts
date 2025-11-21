@@ -36,7 +36,8 @@ export class UserManagementComponent implements OnInit {
     this.errorMessage = '';
     this.userService.getAllUsers().subscribe({
       next: (users) => {
-        this.users = users;
+        // Ordenar por ID crescente para uma listagem consistente
+        this.users = [...users].sort((a, b) => a.userId - b.userId);
         this.loading = false;
         this.applyFilter();
       },

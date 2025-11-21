@@ -31,6 +31,13 @@ public class ClaimsTransformation : IClaimsTransformation
         var externalId = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value
                         ?? principal.FindFirst("sub")?.Value;
 
+        var emailFromToken = principal.FindFirst(ClaimTypes.Email)?.Value
+                           ?? principal.FindFirst("email")?.Value;
+
+        var nameFromToken = principal.FindFirst(ClaimTypes.Name)?.Value
+                          ?? principal.FindFirst("name")?.Value
+                          ?? principal.Identity?.Name;
+
         if (string.IsNullOrWhiteSpace(externalId))
         {
             _logger.LogWarning("⚠️ No external ID found in token, cannot load internal role");
@@ -40,7 +47,7 @@ public class ClaimsTransformation : IClaimsTransformation
         try
         {
             // Load user role from database
-            var userRole = await _userService.GetUserRoleByExternalIdAsync(externalId);
+            var userRole = await _userService.GetUserRoleByExternalIdAsync(externalId, emailFromToken, nameFromToken);
 
             if (userRole != null && userRole.IsActive)
             {

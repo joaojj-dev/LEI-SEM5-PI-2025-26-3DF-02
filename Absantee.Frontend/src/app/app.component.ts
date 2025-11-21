@@ -97,11 +97,20 @@ export class AppComponent implements OnInit {
         console.error('[US 3.1.3] Error message:', error.error);
 
         if (error.status === 403) {
-          // User has no active role
-          console.warn('[US 3.1.3] User has no active role (403)');
-          alert('Access denied: User has no assigned role or role is inactive.\n\nPlease contact an administrator to assign you a role.');
-          // Don't auto-logout - let user see the error
-          // this.authService.logout();
+          const message = (error.error?.message || '').toString().toLowerCase();
+
+          if (message.includes('email not verified')) {
+            // IAM email not confirmed: guide user to activation email instead of generic role error.
+            alert('Please verify your email using the activation link we sent. Once verified, sign in again to continue.');
+            this.menuService.clearMenu();
+            this.authzService.clearUserRole();
+          } else {
+            // User has no active role
+            console.warn('[US 3.1.3] User has no active role (403)');
+            alert('Access denied: User has no assigned role or role is inactive.\n\nPlease contact an administrator to assign you a role.');
+            // Don't auto-logout - let user see the error
+            // this.authService.logout();
+          }
         } else if (error.status === 401) {
           // Token invalid or expired
           console.warn('[US 3.1.3] Token invalid or expired (401)');
