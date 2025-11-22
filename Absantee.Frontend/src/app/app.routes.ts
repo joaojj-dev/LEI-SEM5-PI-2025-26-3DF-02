@@ -178,7 +178,7 @@ export const routes: Routes = [
   /* Qualifications */
   {
     path: 'dashboard/qualifications',
-    loadComponent: () => import('./admin/qualification/qualification-list.component').then(m => m.QualificationListComponent),
+    loadComponent: () => import('./admin/qualification').then(m => m.QualificationListComponent),
     canActivate: [authGuard, roleGuard(['Admin', 'HR'])],
     title: 'Qualifications'
   },

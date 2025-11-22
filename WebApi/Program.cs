@@ -44,6 +44,9 @@ else
     );
 }
 
+// Swagger toggle: default ON (can disable via Swagger:Enabled=false)
+var enableSwagger = builder.Configuration.GetValue<bool?>("Swagger:Enabled") ?? true;
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -276,7 +279,7 @@ else
 // ===============================
 // 🔹 Middleware Pipeline
 // ===============================
-if (app.Environment.IsDevelopment())
+if (enableSwagger)
 {
     app.UseSwagger();
     app.UseSwaggerUI();
