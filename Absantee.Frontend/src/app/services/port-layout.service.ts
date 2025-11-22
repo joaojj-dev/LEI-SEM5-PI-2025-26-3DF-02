@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, forkJoin, of } from 'rxjs';
+import { map, tap, catchError } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -11,15 +11,23 @@ export class PortLayoutService {
   constructor(private http: HttpClient) {}
 
   getDocks(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/dock`);
+    console.log('[PortLayoutService] GET', `${this.apiUrl}/dock`);
+    return this.http.get<any[]>(`${this.apiUrl}/dock`).pipe(
+      tap(data => console.log('[PortLayoutService] Docks response:', data?.length || 0, 'items'))
+    );
   }
 
   getStorageAreas(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/StorageArea`);
+    console.log('[PortLayoutService] GET', `${this.apiUrl}/StorageArea`);
+    return this.http.get<any[]>(`${this.apiUrl}/StorageArea`).pipe(
+      tap(data => console.log('[PortLayoutService] Storage areas response:', data?.length || 0, 'items'))
+    );
   }
 
   getVessels(): Observable<any[]> {
+    console.log('[PortLayoutService] GET', `${this.apiUrl}/vessels`);
     return this.http.get<any[]>(`${this.apiUrl}/vessels`).pipe(
+      tap(data => console.log('[PortLayoutService] Vessels response:', data?.length || 0, 'items')),
       map(vessels => vessels.map(v => ({
         id: v.id ?? v.Id,
         name: v.name ?? v.Name,
@@ -30,8 +38,12 @@ export class PortLayoutService {
     );
   }
 
-  getCranes(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/physicalresource/search?kind=Crane`).pipe(
+  // Generic physical resource fetch by kind
+  getPhysicalResourcesByKind(kind: string): Observable<any[]> {
+    const url = `${this.apiUrl}/physicalresource/search?kind=${encodeURIComponent(kind)}`;
+    console.log('[PortLayoutService] GET', url, 'params:', { kind });
+    return this.http.get<any[]>(url).pipe(
+      tap(data => console.log(`[PortLayoutService] PhysicalResources (kind=${kind}) response:`, data?.length || 0, 'items')),
       map(resources => resources.map(r => ({
         id: r.id ?? r.Id,
         code: r.code ?? r.Code,
@@ -41,6 +53,21 @@ export class PortLayoutService {
         capacityUnit: r.operationalCapacityUnit ?? r.OperationalCapacityUnit,
         status: r.status ?? r.Status
       })))
+    );
+  }
+
+  getCranes(): Observable<any[]> {
+    // Fetch both FixedCrane and MobileCrane resources
+    return forkJoin({
+      fixed: this.getPhysicalResourcesByKind('FixedCrane').pipe(
+        catchError(() => of([]))
+      ),
+      mobile: this.getPhysicalResourcesByKind('MobileCrane').pipe(
+        catchError(() => of([]))
+      )
+    }).pipe(
+      map(results => [...results.fixed, ...results.mobile]),
+      tap(cranes => console.log('[PortLayoutService] Total cranes (FixedCrane + MobileCrane):', cranes.length, 'items'))
     );
   }
 }

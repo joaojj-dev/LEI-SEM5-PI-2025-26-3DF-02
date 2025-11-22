@@ -93,15 +93,22 @@ export class Port3DViewComponent implements OnInit {
       this.portLayoutService.getCranes().toPromise()
     ])
       .then(([docks, areas, vessels, cranes]) => {
-        console.log('[Port3DView] Docks loaded:', docks);
-        console.log('[Port3DView] Storage areas loaded:', areas);
-        console.log('[Port3DView] Vessels loaded:', vessels);
-        console.log('[Port3DView] Cranes loaded:', cranes);
+        console.log('[Port3DView] Docks loaded:', docks?.length || 0, docks);
+        console.log('[Port3DView] Storage areas loaded:', areas?.length || 0, areas);
+        console.log('[Port3DView] Vessels loaded:', vessels?.length || 0, vessels);
+        console.log('[Port3DView] Cranes loaded:', cranes?.length || 0, cranes);
 
         this.docks = docks || [];
         this.areas = areas || [];
         this.vessels = vessels || [];
         this.cranes = cranes || [];
+
+        if (this.vessels.length === 0) {
+          console.warn('[Port3DView] ⚠️ No vessels found in database. Create vessels via /admin/vessels to see them in 3D view.');
+        }
+        if (this.cranes.length === 0) {
+          console.warn('[Port3DView] ⚠️ No cranes (kind=FixedCrane) found in database. Create FixedCrane resources via /admin/physical-resources to see them in 3D view.');
+        }
 
         this.buildPortScene(this.docks, this.areas, this.vessels, this.cranes);
         this.loading = false;
