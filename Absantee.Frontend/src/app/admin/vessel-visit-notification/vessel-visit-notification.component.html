@@ -5,274 +5,107 @@
       <h1>Vessel Visit Notifications</h1>
       <p class="lede">Criar, submeter e aprovar Vessel Visit Notifications com pesquisa e filtros.</p>
     </div>
-    <button *ngIf="canCreate" class="primary" type="button" (click)="toggleCreate()">
-      {{ showCreate ? 'Fechar' : 'Nova Notification' }}
+    <button *ngIf="canCreate" class="primary" type="button" (click)="goCreate()">
+      Nova Notification
     </button>
   </header>
 
-  <div class="card filter-bar">
-    <div class="filter-grid">
-      <label>
-        <span>Status</span>
-        <select [(ngModel)]="filterStatus">
-          <option value="all">Todos</option>
-          <option *ngFor="let st of statusOptions" [value]="st">{{ st }}</option>
-        </select>
-      </label>
-      <label>
-        <span>Vessel Id</span>
-        <input type="number" [(ngModel)]="filterVesselId" />
-      </label>
-      <label>
-        <span>Representative Id</span>
-        <input type="number" [(ngModel)]="filterRepresentativeId" />
-      </label>
-      <label>
-        <span>Organization Id</span>
-        <input type="number" [(ngModel)]="filterOrganizationId" />
-      </label>
-      <label>
-        <span>Pesquisa rapida</span>
-        <input placeholder="Vessel, status, representative" [(ngModel)]="searchText" (input)="applySearch()" />
-      </label>
-    </div>
-    <div class="filter-actions">
-      <button class="ghost" type="button" (click)="filterStatus='all'; filterVesselId=null; filterRepresentativeId=null; filterOrganizationId=null; searchText=''; loadNotifications();">Limpar</button>
-      <button class="primary" type="button" (click)="loadNotifications()">Aplicar filtros</button>
-    </div>
-  </div>
-
-  <div *ngIf="showCreate" class="card create-panel">
-    <h2>Criar Notification</h2>
-    <div class="form-grid">
-      <label>
-        <span>Vessel*</span>
-        <select [(ngModel)]="createModel.vesselId" [class.invalid]="createSubmitted && !createModel.vesselId">
-          <option [ngValue]="null">Selecionar</option>
-          <option *ngFor="let v of availableVessels" [value]="v.id">{{ v.name || v.imoNumber }}</option>
-        </select>
-      </label>
-      <label>
-        <span>Representative*</span>
-        <select [(ngModel)]="createModel.representativeId" [class.invalid]="createSubmitted && !createModel.representativeId">
-          <option [ngValue]="null">Selecionar</option>
-          <option *ngFor="let r of availableRepresentatives" [value]="r.id">{{ r.name }} ({{ r.id }})</option>
-        </select>
-      </label>
-      <label>
-        <span>Preferred Dock*</span>
-        <select [(ngModel)]="createModel.preferredDockId" [class.invalid]="createSubmitted && !createModel.preferredDockId">
-          <option [ngValue]="null">Selecionar</option>
-          <option *ngFor="let d of availableDocks" [value]="d.id">{{ d.name }} ({{ d.id }})</option>
-        </select>
-      </label>
-      <label>
-        <span>Estimated Arrival*</span>
-        <input type="datetime-local" [(ngModel)]="createModel.estimatedArrival" [class.invalid]="createSubmitted && !createModel.estimatedArrival" />
-      </label>
-      <label>
-        <span>Estimated Departure*</span>
-        <input type="datetime-local" [(ngModel)]="createModel.estimatedDeparture" [class.invalid]="createSubmitted && !createModel.estimatedDeparture" />
-      </label>
-    </div>
-
-    <div class="subsection">
-      <div class="subsection-head">
-        <h3>Cargo Manifest</h3>
-        <div class="chips">
-          <button class="ghost" type="button" (click)="addContainer('containersToUnload')">Adicionar unload</button>
-          <button class="ghost" type="button" (click)="addContainer('containersToLoad')">Adicionar load</button>
+  <div class="entity-list">
+    <div class="list-panel">
+      <div class="header">
+        <h2>Vessel Visit Notifications</h2>
+        <div class="controls">
+          <input
+            placeholder="Search by vessel, status or representative"
+            [(ngModel)]="searchText"
+            (input)="applySearch()"
+          />
+          <button
+            class="create-toggle"
+            *ngIf="canCreate"
+            type="button"
+            (click)="toggleCreate()"
+          >
+            New Notification
+          </button>
         </div>
       </div>
-      <div class="manifest-grid">
-        <div>
-          <p class="pill-title">Unload</p>
-          <div *ngFor="let c of createModel.cargoManifest.containersToUnload; let i=index" class="mini-form">
-            <input placeholder="ContainerId" [(ngModel)]="c.containerId" />
-            <input placeholder="Type" [(ngModel)]="c.type" />
-            <input type="number" placeholder="WeightKg" [(ngModel)]="c.weightKg" />
-            <input type="number" placeholder="Bay" [(ngModel)]="c.bay" />
-            <input type="number" placeholder="Row" [(ngModel)]="c.row" />
-            <input type="number" placeholder="Tier" [(ngModel)]="c.tier" />
-            <button class="ghost danger" type="button" (click)="removeContainer('containersToUnload', i)">Remover</button>
-          </div>
-          <p *ngIf="!createModel.cargoManifest.containersToUnload.length" class="hint">Sem containers para descarregar.</p>
-        </div>
-        <div>
-          <p class="pill-title">Load</p>
-          <div *ngFor="let c of createModel.cargoManifest.containersToLoad; let i=index" class="mini-form">
-            <input placeholder="ContainerId" [(ngModel)]="c.containerId" />
-            <input placeholder="Type" [(ngModel)]="c.type" />
-            <input type="number" placeholder="WeightKg" [(ngModel)]="c.weightKg" />
-            <input type="number" placeholder="Bay" [(ngModel)]="c.bay" />
-            <input type="number" placeholder="Row" [(ngModel)]="c.row" />
-            <input type="number" placeholder="Tier" [(ngModel)]="c.tier" />
-            <button class="ghost danger" type="button" (click)="removeContainer('containersToLoad', i)">Remover</button>
-          </div>
-          <p *ngIf="!createModel.cargoManifest.containersToLoad.length" class="hint">Sem containers para carregar.</p>
-        </div>
-      </div>
-    </div>
 
-    <div class="subsection">
-      <div class="subsection-head">
-        <h3>Crew List</h3>
-        <button class="ghost" type="button" (click)="addCrew()">Adicionar crew</button>
-      </div>
-      <div class="manifest-grid">
-        <div class="mini-form" *ngFor="let c of createModel.crewList; let i=index">
-          <input placeholder="Name" [(ngModel)]="c.name" />
-          <input placeholder="CitizenId" [(ngModel)]="c.citizenId" />
-          <input placeholder="Nationality" [(ngModel)]="c.nationality" />
-          <button class="ghost danger" type="button" (click)="removeCrew(i)">Remover</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="form-actions">
-      <button class="ghost" type="button" (click)="toggleCreate()">Cancelar</button>
-      <button class="primary" type="button" (click)="create()">Criar</button>
-    </div>
-    <p *ngIf="createError" class="error">{{ createError }}</p>
-  </div>
-
-  <div *ngIf="errorMessage" class="card error">{{ errorMessage }}</div>
-  <div *ngIf="loading" class="card muted">A carregar notifications...</div>
-
-  <div class="card table-card" *ngIf="!loading">
-    <div class="action-bar">
-      <div class="inline-field">
-        <label>Officer Id</label>
-        <input type="number" [(ngModel)]="actionOfficerId" placeholder="Para aprovar/rejeitar" />
-      </div>
-      <div class="inline-field">
-        <label>Razao rejeicao</label>
-        <input [(ngModel)]="actionReason" placeholder="Obrigatorio para rejeitar" />
-      </div>
-    </div>
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Vessel</th>
-          <th>Representative</th>
-          <th>Dock</th>
-          <th>Arrival</th>
-          <th>Departure</th>
-          <th>Status</th>
-          <th>Acoes</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let n of filteredNotifications">
-          <td>{{ n.id }}</td>
-          <td>{{ n.vesselName || n.vesselId }}</td>
-          <td>{{ n.representativeId }}</td>
-          <td>{{ n.preferredDockId }}</td>
-          <td>{{ n.estimatedArrival | date:'short' }}</td>
-          <td>{{ n.estimatedDeparture | date:'short' }}</td>
-          <td><span class="status-pill" [class.pending]="n.status === 'Pending'" [class.approved]="n.status === 'Approved'" [class.rejected]="n.status === 'Rejected'">{{ n.status }}</span></td>
-          <td class="actions">
-            <button *ngIf="canEdit(n) && editingId !== n.id" type="button" (click)="startEdit(n)">Editar</button>
-            <button *ngIf="canSubmit(n)" type="button" class="primary ghost" (click)="doAction('submit', n)">Submit</button>
-            <button *ngIf="canWithdraw(n)" type="button" class="ghost" (click)="doAction('withdraw', n)">Withdraw</button>
-            <button *ngIf="canResume(n)" type="button" class="ghost" (click)="doAction('resume', n)">Resume</button>
-            <button *ngIf="canModerate(n)" type="button" class="primary" (click)="doAction('approve', n)">Approve</button>
-            <button *ngIf="canModerate(n)" type="button" class="danger ghost" (click)="doAction('reject', n)">Reject</button>
-            <button *ngIf="canDelete" type="button" class="danger ghost" (click)="deleteNotification(n)">Delete</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <p *ngIf="actionError" class="error inline-error">{{ actionError }}</p>
-
-    <div class="edit-panel" *ngIf="editingId">
-      <h3>Editar Notification #{{ editingId }}</h3>
-      <div class="form-grid">
-        <label>
-          <span>Vessel</span>
-          <select [(ngModel)]="editModel.vesselId">
-            <option *ngFor="let v of availableVessels" [value]="v.id">{{ v.name || v.imoNumber }}</option>
+      <div class="filters-row">
+        <div class="filter-item">
+          <label>Status</label>
+          <select [(ngModel)]="filterStatus">
+            <option value="all">All</option>
+            <option *ngFor="let st of statusOptions" [value]="st">{{ st }}</option>
           </select>
-        </label>
-        <label>
-          <span>Representative</span>
-          <select [(ngModel)]="editModel.representativeId">
-            <option *ngFor="let r of availableRepresentatives" [value]="r.id">{{ r.name }} ({{ r.id }})</option>
-          </select>
-        </label>
-        <label>
-          <span>Dock</span>
-          <select [(ngModel)]="editModel.preferredDockId">
-            <option *ngFor="let d of availableDocks" [value]="d.id">{{ d.name }} ({{ d.id }})</option>
-          </select>
-        </label>
-        <label>
-          <span>Arrival</span>
-          <input type="datetime-local" [(ngModel)]="editModel.estimatedArrival" />
-        </label>
-        <label>
-          <span>Departure</span>
-          <input type="datetime-local" [(ngModel)]="editModel.estimatedDeparture" />
-        </label>
-      </div>
-
-      <div class="subsection">
-        <div class="subsection-head">
-          <h3>Cargo Manifest</h3>
-          <div class="chips">
-            <button class="ghost" type="button" (click)="addEditContainer('containersToUnload')">Add unload</button>
-            <button class="ghost" type="button" (click)="addEditContainer('containersToLoad')">Add load</button>
-          </div>
         </div>
-        <div class="manifest-grid">
-          <div>
-            <p class="pill-title">Unload</p>
-            <div *ngFor="let c of editModel.cargoManifest?.containersToUnload; let i=index" class="mini-form">
-              <input placeholder="ContainerId" [(ngModel)]="c.containerId" />
-              <input placeholder="Type" [(ngModel)]="c.type" />
-              <input type="number" placeholder="WeightKg" [(ngModel)]="c.weightKg" />
-              <input type="number" placeholder="Bay" [(ngModel)]="c.bay" />
-              <input type="number" placeholder="Row" [(ngModel)]="c.row" />
-              <input type="number" placeholder="Tier" [(ngModel)]="c.tier" />
-              <button class="ghost danger" type="button" (click)="removeEditContainer('containersToUnload', i)">Remover</button>
-            </div>
-          </div>
-          <div>
-            <p class="pill-title">Load</p>
-            <div *ngFor="let c of editModel.cargoManifest?.containersToLoad; let i=index" class="mini-form">
-              <input placeholder="ContainerId" [(ngModel)]="c.containerId" />
-              <input placeholder="Type" [(ngModel)]="c.type" />
-              <input type="number" placeholder="WeightKg" [(ngModel)]="c.weightKg" />
-              <input type="number" placeholder="Bay" [(ngModel)]="c.bay" />
-              <input type="number" placeholder="Row" [(ngModel)]="c.row" />
-              <input type="number" placeholder="Tier" [(ngModel)]="c.tier" />
-              <button class="ghost danger" type="button" (click)="removeEditContainer('containersToLoad', i)">Remover</button>
-            </div>
-          </div>
+        <div class="filter-item">
+          <label>Vessel Id</label>
+          <input type="number" [(ngModel)]="filterVesselId" />
+        </div>
+        <div class="filter-item">
+          <label>Representative Id</label>
+          <input type="number" [(ngModel)]="filterRepresentativeId" />
+        </div>
+        <div class="filter-item">
+          <label>Organization Id</label>
+          <input type="number" [(ngModel)]="filterOrganizationId" />
+        </div>
+        <div class="filter-actions">
+          <button
+            class="ghost"
+            type="button"
+            (click)="filterStatus='all'; filterVesselId=null; filterRepresentativeId=null; filterOrganizationId=null; searchText=''; loadNotifications();"
+          >
+            Clear
+          </button>
+          <button class="primary" type="button" (click)="loadNotifications()">Apply</button>
         </div>
       </div>
 
-      <div class="subsection">
-        <div class="subsection-head">
-          <h3>Crew List</h3>
-          <button class="ghost" type="button" (click)="addEditCrew()">Adicionar crew</button>
-        </div>
-        <div class="manifest-grid">
-          <div class="mini-form" *ngFor="let c of editModel.crewList; let i=index">
-            <input placeholder="Name" [(ngModel)]="c.name" />
-            <input placeholder="CitizenId" [(ngModel)]="c.citizenId" />
-            <input placeholder="Nationality" [(ngModel)]="c.nationality" />
-            <button class="ghost danger" type="button" (click)="removeEditCrew(i)">Remover</button>
-          </div>
-        </div>
+      <div class="error-message" *ngIf="errorMessage">
+        <p>{{ errorMessage }}</p>
       </div>
 
-      <div class="form-actions">
-        <button class="ghost" type="button" (click)="cancelEdit()">Fechar</button>
-        <button class="primary" type="button" (click)="saveEdit()">Guardar</button>
+      <div *ngIf="loading">Loading notifications...</div>
+
+      <div class="table-wrap" *ngIf="!loading">
+        <table *ngIf="filteredNotifications.length">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Vessel</th>
+              <th>Representative</th>
+              <th>Dock</th>
+              <th>Arrival</th>
+              <th>Departure</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let n of filteredNotifications">
+              <td>{{ n.id }}</td>
+              <td>{{ n.vesselName || n.vesselId }}</td>
+              <td>{{ n.representativeId }}</td>
+              <td>{{ n.preferredDockId }}</td>
+              <td>{{ n.estimatedArrival | date: 'short' }}</td>
+              <td>{{ n.estimatedDeparture | date: 'short' }}</td>
+              <td>{{ n.status }}</td>
+              <td class="actions">
+                <button *ngIf="canEdit(n)" type="button" (click)="goEdit(n.id)">Edit</button>
+                <button *ngIf="canSubmit(n)" type="button" class="primary ghost" (click)="doAction('submit', n)">Submit</button>
+                <button *ngIf="canWithdraw(n)" type="button" class="ghost" (click)="doAction('withdraw', n)">Withdraw</button>
+                <button *ngIf="canResume(n)" type="button" class="ghost" (click)="doAction('resume', n)">Resume</button>
+                <button *ngIf="canModerate(n)" type="button" class="primary" (click)="doAction('approve', n)">Approve</button>
+                <button *ngIf="canModerate(n)" type="button" class="danger ghost" (click)="doAction('reject', n)">Reject</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div *ngIf="!filteredNotifications.length">No notifications found.</div>
+        <p *ngIf="actionError" class="inline-error">{{ actionError }}</p>
       </div>
-      <p *ngIf="editError" class="error">{{ editError }}</p>
     </div>
   </div>
 </section>

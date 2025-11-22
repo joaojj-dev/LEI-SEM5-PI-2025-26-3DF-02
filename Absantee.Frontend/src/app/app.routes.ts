@@ -166,6 +166,18 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard(['Admin', 'Manager', 'Employee', 'Viewer'])],
     title: 'Docks'
   },
+  {
+    path: 'dashboard/docks/new',
+    loadComponent: () => import('./admin/dock/dock-form.component').then(m => m.DockFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'Manager'])],
+    title: 'New Dock'
+  },
+  {
+    path: 'dashboard/docks/:id/edit',
+    loadComponent: () => import('./admin/dock/dock-form.component').then(m => m.DockFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'Manager'])],
+    title: 'Edit Dock'
+  },
 
   // Vessel Visit Notifications
   {
@@ -174,6 +186,18 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard(['Admin', 'Manager', 'Employee', 'Viewer'])],
     title: 'Vessel Visit Notifications'
   },
+  {
+    path: 'dashboard/vessel-visit-notifications/new',
+    loadComponent: () => import('./admin/vessel-visit-notification/vessel-visit-notification-form.component').then(m => m.VesselVisitNotificationFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'Manager', 'Employee'])],
+    title: 'New Vessel Visit Notification'
+  },
+  {
+    path: 'dashboard/vessel-visit-notifications/:id/edit',
+    loadComponent: () => import('./admin/vessel-visit-notification/vessel-visit-notification-form.component').then(m => m.VesselVisitNotificationFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'Manager', 'Employee'])],
+    title: 'Edit Vessel Visit Notification'
+  },
 
   // Qualifications
   {
@@ -181,6 +205,18 @@ export const routes: Routes = [
     loadComponent: () => import('./admin/qualification').then(m => m.QualificationListComponent),
     canActivate: [authGuard, roleGuard(['Admin', 'HR'])],
     title: 'Qualifications'
+  },
+  {
+    path: 'dashboard/qualifications/new',
+    loadComponent: () => import('./admin/qualification').then(m => m.QualificationFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'HR'])],
+    title: 'New Qualification'
+  },
+  {
+    path: 'dashboard/qualifications/:code/edit',
+    loadComponent: () => import('./admin/qualification').then(m => m.QualificationFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'HR'])],
+    title: 'Edit Qualification'
   },
 
   {

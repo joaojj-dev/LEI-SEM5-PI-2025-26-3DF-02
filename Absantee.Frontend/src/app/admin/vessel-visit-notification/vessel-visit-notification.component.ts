@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { DockDto, DockService } from '../dock/dock.service';
 import { VesselService } from '../vessel/vessel.service';
 import { RepresentativeService } from '../representative/representative.service';
@@ -65,7 +66,8 @@ export class VesselVisitNotificationComponent implements OnInit {
     private vesselSvc: VesselService,
     private repSvc: RepresentativeService,
     private authz: AuthorizationService,
-    private feedback: FeedbackService
+    private feedback: FeedbackService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -83,6 +85,14 @@ export class VesselVisitNotificationComponent implements OnInit {
 
   get canDelete(): boolean {
     return this.canCreate || this.canApprove;
+  }
+
+  goCreate(): void {
+    this.router.navigate(['/dashboard/vessel-visit-notifications/new']);
+  }
+
+  goEdit(id: number): void {
+    this.router.navigate(['/dashboard/vessel-visit-notifications', id, 'edit']);
   }
 
   loadOptions(): void {

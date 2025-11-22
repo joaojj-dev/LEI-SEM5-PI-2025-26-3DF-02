@@ -1,6 +1,7 @@
 ﻿using Application.DTO.Qualification;
 using Application.Mappers;
 using Application.Services.Qualification;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Controllers;
@@ -75,4 +76,3 @@ public class QualificationController(IQualificationService qualificationService)
         return NoContent();
     }
 }
-

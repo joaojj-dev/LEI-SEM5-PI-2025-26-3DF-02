@@ -1,7 +1,7 @@
-﻿﻿using Application.DTO.Dock;
+﻿using Application.DTO.Dock;
 using Application.Services;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Controllers;
 
@@ -10,7 +10,6 @@ namespace WebApi.Controllers;
 /// </summary>
 [Route("api/dock")]
 [ApiController]
-//[Authorize] // Require authentication for all endpoints
 public class DockController : ControllerBase
 {
     private readonly IDockService _dockService;
@@ -23,10 +22,10 @@ public class DockController : ControllerBase
     }
 
     /// <summary>
-    /// Create dock - Admin only
+    /// Create dock - Admin or Manager
     /// </summary>
     [HttpPost]
-    //[Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = "AdminManager")]
     public async Task<IActionResult> CreateDock([FromBody] CreateDockDto createDockDto)
     {
         _logger.LogInformation("Creating new dock");
@@ -67,7 +66,7 @@ public class DockController : ControllerBase
     /// Get all docks - Accessible by all authenticated users
     /// </summary>
     [HttpGet]
-    //[Authorize(Policy = "AllRoles")]
+    [Authorize(Policy = "AdminManagerEmployeeViewer")]
     public async Task<ActionResult> GetAllDocks()
     {
         try
@@ -88,6 +87,7 @@ public class DockController : ControllerBase
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Error retrieving docks");
             return BadRequest(new { error = "An error occurred while retrieving docks", details = ex.Message });
         }
     }
@@ -96,7 +96,7 @@ public class DockController : ControllerBase
     /// Get dock by ID - Accessible by all authenticated users
     /// </summary>
     [HttpGet("{id:int}")]
-    //[Authorize(Policy = "AllRoles")]
+    [Authorize(Policy = "AdminManagerEmployeeViewer")]
     public async Task<ActionResult> GetDockById(int id)
     {
         try
@@ -122,12 +122,14 @@ public class DockController : ControllerBase
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Error retrieving dock {Id}", id);
             return BadRequest(new { error = "An error occurred while retrieving dock", details = ex.Message });
         }
     }
 
     // Updates an existing dock
     [HttpPut("{id:int}")]
+    [Authorize(Policy = "AdminManager")]
     public async Task<IActionResult> UpdateDock(int id, [FromBody] UpdateDockDto updateDockDto)
     {
         try
@@ -160,17 +162,18 @@ public class DockController : ControllerBase
         }
         catch (ArgumentException ex)
         {
-            // Validation errors (e.g., invalid vessel type names) -> 400 Bad Request
             return BadRequest(new { error = ex.Message });
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Error updating dock {Id}", id);
             return BadRequest(new { error = "An error occurred while updating dock", details = ex.Message });
         }
     }
 
     // Removes a dock from the system
     [HttpDelete("{id:int}")]
+    [Authorize(Policy = "AdminManager")]
     public async Task<IActionResult> DeleteDock(int id)
     {
         try
@@ -185,12 +188,14 @@ public class DockController : ControllerBase
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Error deleting dock {Id}", id);
             return BadRequest(new { error = "An error occurred while deleting dock", details = ex.Message });
         }
     }
 
     // Searches docks by name, vessel type or location
     [HttpGet("search")]
+    [Authorize(Policy = "AdminManagerEmployeeViewer")]
     public async Task<ActionResult> SearchDocks(
         [FromQuery] string? name = null,
         [FromQuery] string? location = null,
@@ -214,6 +219,7 @@ public class DockController : ControllerBase
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Error searching docks");
             return BadRequest(new { error = "An error occurred while searching docks", details = ex.Message });
         }
     }

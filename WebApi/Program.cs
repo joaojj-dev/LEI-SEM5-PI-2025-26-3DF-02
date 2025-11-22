@@ -21,6 +21,20 @@ using System.Linq;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Helper to evaluate roles ignoring casing because Keycloak issues lowercase realm roles
+bool HasAnyRole(ClaimsPrincipal? user, params string[] roles)
+{
+    if (user == null) return false;
+
+    var userRoles = user.Claims
+        .Where(c => c.Type == ClaimTypes.Role || c.Type == "roles")
+        .Select(c => c.Value)
+        .Where(v => !string.IsNullOrWhiteSpace(v));
+
+    return userRoles.Any(userRole =>
+        roles.Any(role => string.Equals(userRole, role, StringComparison.OrdinalIgnoreCase)));
+}
+
 // 🔧 Load local configuration file for sensitive data (e.g., SMTP credentials)
 // appsettings.Local.json should NOT be committed to Git
 builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
@@ -49,6 +63,18 @@ var enableSwagger = builder.Configuration.GetValue<bool?>("Swagger:Enabled") ?? 
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// ===============================
+// Authorization policies (RBAC)
+// ===============================
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminOnly", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin")));
+    options.AddPolicy("AdminManager", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "manager")));
+    options.AddPolicy("AdminManagerEmployee", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "manager", "employee")));
+    options.AddPolicy("AdminManagerEmployeeViewer", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "manager", "employee", "viewer")));
+    options.AddPolicy("AdminHR", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "hr")));
+});
 
 // ===============================
 // 🔹 Authentication (Keycloak Integration)
@@ -291,6 +317,19 @@ app.UseCors("AllowAngularDevClient");
 
 
 app.UseAuthentication();
+// Log unauthorized/forbidden attempts
+app.Use(async (context, next) =>
+{
+    await next();
+    if (context.Response.StatusCode == StatusCodes.Status401Unauthorized ||
+        context.Response.StatusCode == StatusCodes.Status403Forbidden)
+    {
+        var logger = context.RequestServices.GetService<ILoggerFactory>()?.CreateLogger("Authorization");
+        var user = context.User?.Identity?.IsAuthenticated == true ? context.User.Identity?.Name : "anonymous";
+        logger?.LogWarning("Blocked request {Method} {Path} returned {Status} for user {User}",
+            context.Request.Method, context.Request.Path, context.Response.StatusCode, user);
+    }
+});
 app.Use(async (context, next) =>
 {
     if (context.User.Identity?.IsAuthenticated == true)
