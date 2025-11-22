@@ -24,7 +24,7 @@ public class VesselVisitNotificationController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Policy = "AdminManagerEmployee")]
+    //[Authorize(Policy = "AdminManagerEmployee")]
     public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Create([FromBody] CreateVesselVisitNotificationDTO dto)
     {
         try
@@ -39,7 +39,7 @@ public class VesselVisitNotificationController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    [Authorize(Policy = "AdminManagerEmployee")]
+    //[Authorize(Policy = "AdminManagerEmployee")]
     public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Update(int id, [FromBody] UpdateVesselVisitNotificationDTO dto)
     {
         var result = await _service.UpdateNotification(id, dto);
@@ -47,7 +47,7 @@ public class VesselVisitNotificationController : ControllerBase
     }
 
     [HttpDelete("{id}")]
-    [Authorize(Policy = "AdminManager")]
+    //[Authorize(Policy = "AdminManager")]
     public async Task<ActionResult> Delete(int id)
     {
         var success = await _service.DeleteNotification(id);
@@ -55,7 +55,7 @@ public class VesselVisitNotificationController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    [Authorize(Policy = "AdminManagerEmployeeViewer")]
+    //[Authorize(Policy = "AdminManagerEmployeeViewer")]
     public async Task<ActionResult<VesselVisitNotificationResponseDTO>> GetById(int id)
     {
         var result = await _service.GetById(id);
@@ -63,7 +63,7 @@ public class VesselVisitNotificationController : ControllerBase
     }
 
     [HttpGet]
-    [Authorize(Policy = "AdminManagerEmployeeViewer")]
+    //[Authorize(Policy = "AdminManagerEmployeeViewer")]
     public async Task<ActionResult<IEnumerable<VesselVisitNotificationResponseDTO>>> GetAll()
     {
         var result = await _service.GetAll();
@@ -71,7 +71,7 @@ public class VesselVisitNotificationController : ControllerBase
     }
 
     [HttpGet("status/{status}")]
-    [Authorize(Policy = "AdminManagerEmployeeViewer")]
+    //[Authorize(Policy = "AdminManagerEmployeeViewer")]
     public async Task<ActionResult<IEnumerable<VesselVisitNotificationResponseDTO>>> GetByStatus(NotificationStatus status)
     {
         var result = await _service.GetByStatus(status);
@@ -79,7 +79,7 @@ public class VesselVisitNotificationController : ControllerBase
     }
 
     [HttpGet("vessel/{vesselId}")]
-    [Authorize(Policy = "AdminManagerEmployeeViewer")]
+    //[Authorize(Policy = "AdminManagerEmployeeViewer")]
     public async Task<ActionResult<IEnumerable<VesselVisitNotificationResponseDTO>>> GetByVesselId(int vesselId)
     {
         var result = await _service.GetByVesselId(vesselId);
@@ -87,7 +87,7 @@ public class VesselVisitNotificationController : ControllerBase
     }
 
     [HttpGet("representative/{representativeId}")]
-    [Authorize(Policy = "AdminManagerEmployeeViewer")]
+    //[Authorize(Policy = "AdminManagerEmployeeViewer")]
     public async Task<ActionResult<IEnumerable<VesselVisitNotificationResponseDTO>>> GetByRepresentativeId(long representativeId)
     {
         var result = await _service.GetByRepresentativeId(representativeId);
@@ -95,7 +95,7 @@ public class VesselVisitNotificationController : ControllerBase
     }
     
     [HttpGet("Organization/{OrganizationId}")]
-    [Authorize(Policy = "AdminManagerEmployeeViewer")]
+    //[Authorize(Policy = "AdminManagerEmployeeViewer")]
     public async Task<ActionResult<IEnumerable<VesselVisitNotificationResponseDTO>>> GetByOrganizationId(long OrganizationId)
     {
         OrganizationDTO? org = await _organizationService.GetById(OrganizationId);
@@ -113,7 +113,7 @@ public class VesselVisitNotificationController : ControllerBase
     }
     
     [HttpGet("Organization/Sorted/{OrganizationId}")]
-    [Authorize(Policy = "AdminManagerEmployeeViewer")]
+    //[Authorize(Policy = "AdminManagerEmployeeViewer")]
     public async Task<ActionResult<IEnumerable<VesselVisitNotificationResponseDTO>>> GetByOrganizationIdSorted(long OrganizationId, string sort)
     {
         OrganizationDTO? org = await _organizationService.GetById(OrganizationId);
@@ -145,7 +145,7 @@ public class VesselVisitNotificationController : ControllerBase
     }
 
     [HttpPatch("{id}/approve")]
-    [Authorize(Policy = "AdminManager")]
+    //[Authorize(Policy = "AdminManager")]
     public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Approve(int id, [FromBody] ApproveRequestDto req)
     {
         try
@@ -161,7 +161,7 @@ public class VesselVisitNotificationController : ControllerBase
     }
 
     [HttpPatch("{id}/reject")]
-    [Authorize(Policy = "AdminManager")]
+    //[Authorize(Policy = "AdminManager")]
     public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Reject(int id, [FromBody] RejectRequestDto req)
     {
         try
@@ -176,7 +176,7 @@ public class VesselVisitNotificationController : ControllerBase
         }
     }
     [HttpPatch("{id}/submit")]
-    [Authorize(Policy = "AdminManagerEmployee")]
+    //[Authorize(Policy = "AdminManagerEmployee")]
     public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Submit(int id)
     {
         try
@@ -192,7 +192,7 @@ public class VesselVisitNotificationController : ControllerBase
     }
 
     [HttpPatch("{id}/withdraw")]
-    [Authorize(Policy = "AdminManagerEmployee")]
+    //[Authorize(Policy = "AdminManagerEmployee")]
     public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Withdraw(int id)
     {
         try
@@ -208,7 +208,7 @@ public class VesselVisitNotificationController : ControllerBase
     }
 
     [HttpPatch("{id}/resume")]
-    [Authorize(Policy = "AdminManagerEmployee")]
+    //[Authorize(Policy = "AdminManagerEmployee")]
     public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Resume(int id)
     {
         try
