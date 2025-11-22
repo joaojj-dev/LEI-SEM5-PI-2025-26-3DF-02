@@ -11,9 +11,10 @@ describe('MenuService (US 3.1.3)', () => {
   it('should build full admin menu when role is Admin', (done) => {
     service.menuItems$.subscribe(items => {
       if (items.length === 0) return;
-      expect(items.length).toBe(1);
-      expect(items[0].label).toBe('Dashboard');
-      expect(items[0].children?.length).toBeGreaterThanOrEqual(8);
+      expect(items.length).toBe(2); // View + Dashboard sections for admins
+      const dashboard = items.find(i => i.label === 'Dashboard');
+      expect(dashboard).toBeTruthy();
+      expect(dashboard?.children?.length || 0).toBeGreaterThanOrEqual(8);
       done();
     });
 
@@ -42,5 +43,25 @@ describe('MenuService (US 3.1.3)', () => {
 
     service.buildMenu(['MANAGE_VESSELS'], 'Admin');
     service.clearMenu();
+  });
+
+  it('should include items with allowedPermissions only when permission is present', (done) => {
+    const item: MenuItem = {
+      label: 'View-only Item',
+      route: '/view-item',
+      allowedPermissions: ['view_item']
+    };
+
+    // Directly invoke filter via buildMenu on a custom set
+    (service as any).allMenuItems = [item];
+
+    service.menuItems$.subscribe(items => {
+      if (items.length === 0) return;
+      expect(items.length).toBe(1);
+      expect(items[0].label).toBe('View-only Item');
+      done();
+    });
+
+    service.buildMenu(['view_item'], 'User');
   });
 });

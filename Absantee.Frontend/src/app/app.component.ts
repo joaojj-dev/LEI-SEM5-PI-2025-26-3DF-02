@@ -37,12 +37,7 @@ export class AppComponent implements OnInit {
     { href: 'https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DF-02', label: 'GitHub', icon: 'github' as const },
     { href: 'mailto:team@portmanagement.com', label: 'Email', icon: 'mail' as const }
   ];
-  quickLinks = [
-    { route: '/', label: 'Home' },
-    { route: '/dashboard', label: 'Dashboard' },
-    { route: '/planning', label: 'Planning' },
-    { route: '/port-3d-view', label: 'Port Management 3D View' }
-  ];
+  quickLinks: Array<{ route: string; label: string }> = [];
 
   constructor(
     private router: Router,
@@ -104,12 +99,14 @@ export class AppComponent implements OnInit {
             alert('Please verify your email using the activation link we sent. Once verified, sign in again to continue.');
             this.menuService.clearMenu();
             this.authzService.clearUserRole();
+            this.updateMenu();
           } else {
             // User has no active role
             console.warn('[US 3.1.3] User has no active role (403)');
             alert('Access denied: User has no assigned role or role is inactive.\n\nPlease contact an administrator to assign you a role.');
-            // Don't auto-logout - let user see the error
-            // this.authService.logout();
+            this.menuService.clearMenu();
+            this.authzService.clearUserRole();
+            this.updateMenu();
           }
         } else if (error.status === 401) {
           // Token invalid or expired
@@ -126,14 +123,30 @@ export class AppComponent implements OnInit {
 
   private updateMenu(): void {
     const buttons = ['Home'];
+    const baseQuickLinks = [
+      { route: '/', label: 'Home' },
+      { route: '/planning', label: 'Planning' },
+      { route: '/port-3d-view', label: 'Port Management 3D View' }
+    ];
+
     if (this.authService.isAuthenticated()) {
       if (this.authzService.hasRole('Admin')) {
         buttons.push('Dashboard');
         buttons.push('User Management');
+        this.quickLinks = [
+          { route: '/', label: 'Home' },
+          { route: '/dashboard', label: 'Dashboard' },
+          { route: '/planning', label: 'Planning' },
+          { route: '/port-3d-view', label: 'Port Management 3D View' }
+        ];
+      } else {
+        // Authenticated but no Admin role (e.g., 403) – hide Dashboard link
+        this.quickLinks = baseQuickLinks;
       }
       buttons.push('Logout');
     } else {
       buttons.push('Login');
+      this.quickLinks = baseQuickLinks;
     }
     this.menuButtons = buttons;
   }

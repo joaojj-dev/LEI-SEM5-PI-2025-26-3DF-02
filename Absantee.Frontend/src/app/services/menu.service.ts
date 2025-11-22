@@ -188,18 +188,18 @@ export class MenuService {
         return true;
       }
 
+      // If allowedPermissions present, require at least one
+      if (item.allowedPermissions) {
+        return hasAnyPermission(item.allowedPermissions);
+      }
+
       // If item requires a role and user has that role (case-insensitive), include it
       if (item.requiredRole && role && item.requiredRole.toLowerCase() === role.toLowerCase()) {
         return true;
       }
 
-      // If allowedPermissions present, allow when user has any
-      if (item.allowedPermissions && hasAnyPermission(item.allowedPermissions)) {
-        return true;
-      }
-
       // If no permission required and no role required, item is visible
-      if (!item.requiredPermission && !item.requiredRole) {
+      if (!item.requiredPermission && !item.requiredRole && !item.allowedPermissions) {
         return true;
       }
 

@@ -2,6 +2,7 @@ import { TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { AuthorizationService, UserRole } from './authorization.service';
 import { AuthService } from './auth.service';
+import { environment } from '../../environments/environment';
 
 const mockRole: UserRole = {
   userId: 1,
@@ -55,7 +56,7 @@ describe('AuthorizationService (US 3.2.2)', () => {
     let result: UserRole | null = null;
     service.loadUserRole().subscribe((r) => (result = r));
 
-    const req = httpMock.expectOne('http://localhost:5005/api/user/role');
+    const req = httpMock.expectOne(`${environment.apiUrl}/user/role`);
     expect(req.request.headers.get('Authorization')).toBe('Bearer jwt-token');
     req.flush(mockRole);
 
@@ -69,12 +70,12 @@ describe('AuthorizationService (US 3.2.2)', () => {
     const res: Array<UserRole | null> = [];
     service.loadUserRole().subscribe(r => res.push(r));
 
-    const first = httpMock.expectOne('http://localhost:5005/api/user/role');
+    const first = httpMock.expectOne(`${environment.apiUrl}/user/role`);
     first.flush('unauthorized', { status: 401, statusText: 'Unauthorized' });
 
     flushMicrotasks();
 
-    const retry = httpMock.expectOne('http://localhost:5005/api/user/role');
+    const retry = httpMock.expectOne(`${environment.apiUrl}/user/role`);
     retry.flush(mockRole);
 
     flushMicrotasks();
@@ -86,12 +87,39 @@ describe('AuthorizationService (US 3.2.2)', () => {
     let result: UserRole | null = mockRole;
     service.loadUserRole().subscribe(r => (result = r));
 
-    const req = httpMock.expectOne('http://localhost:5005/api/user/role');
+    const req = httpMock.expectOne(`${environment.apiUrl}/user/role`);
     req.flush('forbidden', { status: 403, statusText: 'Forbidden' });
 
     expect(result).toBeNull();
     expect(service.getUserRole()).toBeNull();
   });
+
+  it('should not call backend when not authenticated', () => {
+    authStub.isAuthenticatedValue = false;
+    let result: UserRole | null = mockRole;
+
+    service.loadUserRole().subscribe(r => (result = r));
+
+    httpMock.expectNone(`${environment.apiUrl}/user/role`);
+    expect(result).toBeNull();
+    expect(service.getUserRole()).toBeNull();
+  });
+
+  it('should set role to null when refresh fails after 401', fakeAsync(() => {
+    authStub.refreshResult = false;
+    const results: Array<UserRole | null> = [];
+
+    service.loadUserRole().subscribe(r => results.push(r));
+
+    const first = httpMock.expectOne(`${environment.apiUrl}/user/role`);
+    first.flush('unauthorized', { status: 401, statusText: 'Unauthorized' });
+
+    flushMicrotasks();
+
+    httpMock.expectNone(`${environment.apiUrl}/user/role`);
+    expect(results.pop()).toBeNull();
+    expect(service.getUserRole()).toBeNull();
+  }));
 
   it('hasPermission should honor explicit permissions for non-admin', () => {
     (service as any).userRoleSubject.next({
