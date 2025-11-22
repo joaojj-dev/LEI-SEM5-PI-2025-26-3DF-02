@@ -6,6 +6,7 @@ export interface MenuItem {
   route: string;
   icon?: string;
   requiredPermission?: string;
+  allowedPermissions?: string[];
   requiredRole?: string;
   children?: MenuItem[];
 }
@@ -34,17 +35,18 @@ export class MenuService {
         {
           label: 'Vessel Visit Notifications',
           route: '/dashboard/vessel-visit-notifications',
-          requiredPermission: 'view_notifications'
+          allowedPermissions: ['view_notifications', 'create_notifications', 'approve_notifications']
         },
         {
           label: 'Docks',
           route: '/dashboard/docks',
-          requiredPermission: 'view_docks'
+          allowedPermissions: ['view_docks', 'edit_docks', 'manage_docks', 'view_all', 'edit_all']
         },
         {
           label: 'Qualifications',
           route: '/dashboard/qualifications',
-          requiredPermission: 'manage_qualifications'
+          allowedPermissions: ['manage_qualifications', 'view_all', 'edit_all'],
+          requiredRole: 'HR'
         }
       ]
     },
@@ -97,6 +99,24 @@ export class MenuService {
           requiredRole: 'Admin'
         },
         {
+          label: 'Docks',
+          route: '/dashboard/docks',
+          allowedPermissions: ['view_docks', 'edit_docks', 'manage_docks', 'view_all', 'edit_all'],
+          requiredRole: 'Admin'
+        },
+        {
+          label: 'Vessel Visit Notifications',
+          route: '/dashboard/vessel-visit-notifications',
+          allowedPermissions: ['view_notifications', 'create_notifications', 'approve_notifications'],
+          requiredRole: 'Admin'
+        },
+        {
+          label: 'Qualifications',
+          route: '/dashboard/qualifications',
+          allowedPermissions: ['manage_qualifications', 'view_all', 'edit_all'],
+          requiredRole: 'Admin'
+        },
+        {
           label: 'Planning Scheduling',
           route: '/planning',
           requiredRole: 'Admin'
@@ -135,6 +155,12 @@ export class MenuService {
     const isAdmin = !!role && role.toLowerCase() === 'admin';
     console.log('[MenuService] filterMenuByPermissions - isAdmin:', isAdmin, 'role:', role, 'items count:', items.length);
 
+    const hasAnyPermission = (required: string | string[] | undefined): boolean => {
+      if (!required) return false;
+      const requiredArr = Array.isArray(required) ? required : [required];
+      return requiredArr.some(p => (permissions || []).includes(p));
+    };
+
     const result = items.map(item => {
       // Create a proper deep clone including children array
       const clonedItem: MenuItem = {
@@ -167,6 +193,11 @@ export class MenuService {
         return true;
       }
 
+      // If allowedPermissions present, allow when user has any
+      if (item.allowedPermissions && hasAnyPermission(item.allowedPermissions)) {
+        return true;
+      }
+
       // If no permission required and no role required, item is visible
       if (!item.requiredPermission && !item.requiredRole) {
         return true;
@@ -174,7 +205,7 @@ export class MenuService {
 
       // If permission required, check permissions
       if (item.requiredPermission) {
-        return (permissions || []).includes(item.requiredPermission);
+        return hasAnyPermission(item.requiredPermission);
       }
 
       // Default: don't include

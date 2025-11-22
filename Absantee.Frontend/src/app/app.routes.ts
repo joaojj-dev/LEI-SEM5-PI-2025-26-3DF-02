@@ -159,7 +159,7 @@ export const routes: Routes = [
     title: 'Edit Physical Resource'
   },
 
-  /* Docks */
+  // Docks
   {
     path: 'dashboard/docks',
     loadComponent: () => import('./admin/dock/dock-list.component').then(m => m.DockListComponent),
@@ -167,7 +167,7 @@ export const routes: Routes = [
     title: 'Docks'
   },
 
-  /* Vessel Visit Notifications */
+  // Vessel Visit Notifications
   {
     path: 'dashboard/vessel-visit-notifications',
     loadComponent: () => import('./admin/vessel-visit-notification/vessel-visit-notification.component').then(m => m.VesselVisitNotificationComponent),
@@ -175,7 +175,7 @@ export const routes: Routes = [
     title: 'Vessel Visit Notifications'
   },
 
-  /* Qualifications */
+  // Qualifications
   {
     path: 'dashboard/qualifications',
     loadComponent: () => import('./admin/qualification').then(m => m.QualificationListComponent),

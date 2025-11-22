@@ -1,0 +1,90 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">US 2.2.12</p>
+      <h1>Qualifications</h1>
+      <p class="lede">Gerir qualificacoes para recursos e staff.</p>
+    </div>
+    <button *ngIf="canManage" class="primary" type="button" (click)="toggleCreate()">
+      {{ showCreate ? 'Fechar' : 'Nova Qualification' }}
+    </button>
+  </header>
+
+  <div class="card filter-bar">
+    <div class="filter-grid">
+      <label>
+        <span>Pesquisa</span>
+        <input placeholder="Code ou Name" [(ngModel)]="search" (keyup.enter)="load()" />
+      </label>
+    </div>
+    <div class="filter-actions">
+      <button class="ghost" type="button" (click)="search=''; load();">Limpar</button>
+      <button class="primary" type="button" (click)="load()">Procurar</button>
+    </div>
+  </div>
+
+  <div *ngIf="showCreate" class="card create-panel">
+    <h2>Criar Qualification</h2>
+    <div class="form-grid">
+      <label>
+        <span>Code*</span>
+        <input [(ngModel)]="createModel.code" [class.invalid]="createSubmitted && !createModel.code" />
+      </label>
+      <label>
+        <span>Name*</span>
+        <input [(ngModel)]="createModel.name" [class.invalid]="createSubmitted && !createModel.name" />
+      </label>
+      <label class="full-row">
+        <span>Description</span>
+        <textarea rows="3" [(ngModel)]="createModel.description"></textarea>
+      </label>
+    </div>
+    <div class="form-actions">
+      <button class="ghost" type="button" (click)="toggleCreate()">Cancelar</button>
+      <button class="primary" type="button" (click)="create()">Criar</button>
+    </div>
+    <p *ngIf="createError" class="error">{{ createError }}</p>
+  </div>
+
+  <div *ngIf="errorMessage" class="card error">{{ errorMessage }}</div>
+  <div *ngIf="loading" class="card muted">A carregar qualifications...</div>
+
+  <div class="card table-card" *ngIf="!loading">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Name</th>
+          <th>Description</th>
+          <th>Criado</th>
+          <th>Atualizado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let q of items">
+          <td>{{ q.code }}</td>
+          <td>
+            <span *ngIf="editingCode !== q.code">{{ q.name }}</span>
+            <input *ngIf="editingCode === q.code" [(ngModel)]="editModel.name" />
+          </td>
+          <td>
+            <span *ngIf="editingCode !== q.code">{{ q.description }}</span>
+            <input *ngIf="editingCode === q.code" [(ngModel)]="editModel.description" />
+          </td>
+          <td>{{ q.createdTime | date:'short' }}</td>
+          <td>{{ q.updatedTime | date:'short' }}</td>
+          <td class="actions">
+            <ng-container *ngIf="canManage">
+              <button *ngIf="editingCode !== q.code" type="button" (click)="startEdit(q)">Editar</button>
+              <button *ngIf="editingCode === q.code" type="button" class="primary" (click)="saveEdit()">Guardar</button>
+              <button *ngIf="editingCode === q.code" type="button" class="ghost" (click)="cancelEdit()">Cancelar</button>
+              <button *ngIf="editingCode !== q.code" type="button" class="danger ghost" (click)="delete(q.code)">Eliminar</button>
+            </ng-container>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="editError" class="error inline-error">{{ editError }}</p>
+  </div>
+</section>

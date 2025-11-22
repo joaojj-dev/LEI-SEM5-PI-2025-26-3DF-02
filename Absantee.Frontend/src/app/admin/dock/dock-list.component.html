@@ -1,0 +1,145 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">US 2.2.3</p>
+      <h1>Docks</h1>
+      <p class="lede">List, search, create and update docks with allowed vessel types.</p>
+    </div>
+    <button *ngIf="canManage" class="primary" type="button" (click)="toggleCreate()">
+      {{ showCreatePanel ? 'Fechar' : 'Novo Dock' }}
+    </button>
+  </header>
+
+  <div class="card filter-bar">
+    <div class="filter-grid">
+      <label>
+        <span>Nome</span>
+        <input placeholder="Filtrar por nome" [(ngModel)]="filter.name" />
+      </label>
+      <label>
+        <span>Localizacao</span>
+        <input placeholder="Filtrar por localizacao" [(ngModel)]="filter.location" />
+      </label>
+      <label>
+        <span>Vessel Type</span>
+        <input placeholder="Filtrar por vessel type" [(ngModel)]="filter.vesselTypeName" />
+      </label>
+      <label>
+        <span>Pesquisa rapida</span>
+        <input placeholder="Nome, localizacao ou vessel type" [(ngModel)]="filter.searchText" (input)="applySearchFilter()" />
+      </label>
+    </div>
+    <div class="filter-actions">
+      <button class="ghost" type="button" (click)="filter = {name:'', location:'', vesselTypeName:'', searchText:''}; load();">Limpar</button>
+      <button class="primary" type="button" (click)="load()">Aplicar filtros</button>
+    </div>
+  </div>
+
+  <div *ngIf="showCreatePanel" class="card create-panel">
+    <h2>Criar Dock</h2>
+    <div class="form-grid">
+      <label>
+        <span>Nome*</span>
+        <input [(ngModel)]="createModel.name" [class.invalid]="createSubmitted && !createModel.name" />
+      </label>
+      <label>
+        <span>Localizacao*</span>
+        <input [(ngModel)]="createModel.location" [class.invalid]="createSubmitted && !createModel.location" />
+      </label>
+      <label>
+        <span>Length (m)*</span>
+        <input type="number" step="0.1" [(ngModel)]="createModel.length" [class.invalid]="createSubmitted && (!createModel.length || createModel.length <= 0)" />
+      </label>
+      <label>
+        <span>Depth (m)*</span>
+        <input type="number" step="0.1" [(ngModel)]="createModel.depth" [class.invalid]="createSubmitted && (!createModel.depth || createModel.depth <= 0)" />
+      </label>
+      <label>
+        <span>Max Draft (m)*</span>
+        <input type="number" step="0.1" [(ngModel)]="createModel.maxDraft" [class.invalid]="createSubmitted && (!createModel.maxDraft || createModel.maxDraft <= 0)" />
+      </label>
+      <div class="allowed-types">
+        <span>Vessel Types permitidos*</span>
+        <div class="checkbox-grid">
+          <label *ngFor="let vt of availableVesselTypes">
+            <input type="checkbox" [checked]="(createModel.allowedVesselTypeNames || []).includes(vt)" (change)="toggleAllowedType(vt, 'create', $any($event).target.checked)" />
+            {{ vt }}
+          </label>
+          <p *ngIf="!availableVesselTypes.length" class="hint">Nenhum vessel type carregado.</p>
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="ghost" type="button" (click)="toggleCreate()">Cancelar</button>
+      <button class="primary" type="button" (click)="create()">Criar</button>
+    </div>
+    <p *ngIf="createError" class="error">{{ createError }}</p>
+    <p *ngIf="createSuccess" class="success">{{ createSuccess }}</p>
+  </div>
+
+  <div *ngIf="errorMessage" class="error card">{{ errorMessage }}</div>
+  <div *ngIf="loading" class="card muted">A carregar docks...</div>
+
+  <div class="card table-card" *ngIf="!loading">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nome</th>
+          <th>Localizacao</th>
+          <th>Length</th>
+          <th>Depth</th>
+          <th>Max Draft</th>
+          <th>Vessel Types</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let dock of filteredDocks">
+          <td>{{ dock.id }}</td>
+          <td>
+            <span *ngIf="editingId !== dock.id">{{ dock.name }}</span>
+            <input *ngIf="editingId === dock.id" [(ngModel)]="editModel.name" />
+          </td>
+          <td>
+            <span *ngIf="editingId !== dock.id">{{ dock.location }}</span>
+            <input *ngIf="editingId === dock.id" [(ngModel)]="editModel.location" />
+          </td>
+          <td>
+            <span *ngIf="editingId !== dock.id">{{ dock.length }}</span>
+            <input *ngIf="editingId === dock.id" type="number" [(ngModel)]="editModel.length" />
+          </td>
+          <td>
+            <span *ngIf="editingId !== dock.id">{{ dock.depth }}</span>
+            <input *ngIf="editingId === dock.id" type="number" [(ngModel)]="editModel.depth" />
+          </td>
+          <td>
+            <span *ngIf="editingId !== dock.id">{{ dock.maxDraft }}</span>
+            <input *ngIf="editingId === dock.id" type="number" [(ngModel)]="editModel.maxDraft" />
+          </td>
+          <td>
+            <div *ngIf="editingId !== dock.id" class="pill-row">
+              <span class="pill" *ngFor="let t of dock.allowedVesselTypeNames">{{ t }}</span>
+            </div>
+            <div *ngIf="editingId === dock.id" class="checkbox-grid compact">
+              <label *ngFor="let vt of availableVesselTypes">
+                <input type="checkbox" [checked]="(editModel.allowedVesselTypeNames || []).includes(vt)" (change)="toggleAllowedType(vt, 'edit', $any($event).target.checked)" />
+                {{ vt }}
+              </label>
+            </div>
+          </td>
+          <td class="actions">
+            <ng-container *ngIf="canManage">
+              <button *ngIf="editingId !== dock.id" type="button" (click)="startEdit(dock)">Editar</button>
+              <button *ngIf="editingId === dock.id" type="button" class="primary" (click)="saveEdit()">Guardar</button>
+              <button *ngIf="editingId === dock.id" type="button" class="ghost" (click)="cancelEdit()">Cancelar</button>
+              <button *ngIf="editingId !== dock.id" type="button" class="danger ghost" (click)="deleteDock(dock.id)">Eliminar</button>
+            </ng-container>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p *ngIf="!filteredDocks.length && !loading" class="muted">Sem resultados.</p>
+    <p *ngIf="editError" class="error inline-error">{{ editError }}</p>
+  </div>
+</section>
