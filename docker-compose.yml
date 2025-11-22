@@ -99,6 +99,24 @@ services:
       - absantee-network
     restart: unless-stopped
 
+  # Prolog Scheduling Server
+  prolog:
+    build:
+      context: ./prolog
+      dockerfile: Dockerfile
+    container_name: absantee-prolog
+    ports:
+      - "5000:5000"
+    networks:
+      - absantee-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5000/api/pp/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
   # Frontend (Angular)
   frontend:
     build:

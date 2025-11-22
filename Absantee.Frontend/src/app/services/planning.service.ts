@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PlanningService {
-  private baseUrl = 'http://localhost:5001/api/Planning';
+  private baseUrl = `${environment.planningApiBaseUrl}/api/Planning`;
 
   constructor(private http: HttpClient) {}
 

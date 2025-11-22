@@ -46,10 +46,7 @@ builder.Services.AddCors(options =>
     });
 });
 
-builder.WebHost.ConfigureKestrel(options =>
-{
-    options.ListenLocalhost(5001); // Planning API na porta 5001
-});
+// ❌ REMOVIDO: builder.WebHost.ConfigureKestrel(...) - Deixar Docker gerir portas
 
 var app = builder.Build();
 

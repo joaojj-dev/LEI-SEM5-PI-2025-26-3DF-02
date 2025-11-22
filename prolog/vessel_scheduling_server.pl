@@ -344,4 +344,9 @@ update_list([H|T], Id, EndTime, [H2|T2]) :-
     ),
     update_list(T, Id, EndTime, T2).
 
-:- http_server(http_dispatch, [port(5000)]).
+start_server :-
+    http_server(http_dispatch, [port(5000)]),
+    write('% Started server at http://localhost:5000/'), nl,
+    thread_get_message(_).
+
+:- initialization(start_server).
