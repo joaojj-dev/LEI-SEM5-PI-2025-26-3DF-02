@@ -6,7 +6,7 @@ import {ThreeEnvironment} from '../three-environment/three-environment';
 export class Vessel implements ThreeObject{
   scene: THREE.Scene;
   mesh: THREE.Object3D;
-  position = { x: 0, y: 0, z: 0 };
+  position: {x:number, y:number, z:number} = { x: 0, y: 0, z: 0 };
   rotation: number = 0;
 
   constructor(
@@ -24,17 +24,25 @@ export class Vessel implements ThreeObject{
     switch (this.vesselData.type) {
       case 'cargo':
         ThreeEnvironment.getGLTFLoader().load('cargo_ship/scene.gltf', this.meshLoaded.bind(this));
+        this.rotation += Math.PI / 2;
+        this.position.y -= 6;
         break;
       case 'tanker':
         ThreeEnvironment.getGLTFLoader().load('tanker_ship/scene.gltf', this.meshLoaded.bind(this));
+        this.position.y -= 2;
         break;
       case 'container':
         ThreeEnvironment.getGLTFLoader().load('cargo_ship/scene.gltf', this.meshLoaded.bind(this));
+        this.rotation += Math.PI / 2;
+        this.position.y -= 6;
         break;
     }
   }
 
+  modelLoaded: boolean = false;
+
   meshLoaded(gltf: any): void {
+    this.modelLoaded = true;
     this.mesh = gltf.scene;
     this.mesh.position.set(this.position.x, this.position.y, this.position.z);
     this.mesh.rotateY(this.rotation);
@@ -44,7 +52,7 @@ export class Vessel implements ThreeObject{
 
 
   update(deltaTime: number): void {
-    if (this.mesh) {
+    if (this.mesh && !this.modelLoaded) {
       this.mesh.position.y = this.position.y + Math.sin(Date.now() * 0.001) * 0.2;
     }
   }

@@ -25,6 +25,7 @@ export class Floor {
       color: 0x0000ff,
       displacementMap: this.dispMap,
       displacementScale: 1.5,
+      bumpMap: this.dispMap,
       roughness: 0,
       metalness: 0.1
     });

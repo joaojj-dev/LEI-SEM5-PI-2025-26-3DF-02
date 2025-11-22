@@ -83,8 +83,10 @@ export class AmbientLight implements ThreeObject {
   }
 
   sunModel : THREE.Object3D;
+  sunLoaded : boolean = false;
 
   onLoad(gltf: any): void {
+    this.sunLoaded = true;
     this.sunModel = gltf.scene;
     this.sunModel.scale.set(0.5, 0.5, 0.5);
     this.sunModel.position.set(this.lightPosition.x, this.lightPosition.y, this.lightPosition.z);
@@ -92,6 +94,7 @@ export class AmbientLight implements ThreeObject {
   }
 
   update(delta: number): void {
+    if (!this.sunLoaded) return;
     this.sunModel.rotateY(delta * (1 / 60));
   }
 

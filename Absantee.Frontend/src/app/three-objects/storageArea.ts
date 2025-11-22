@@ -5,6 +5,7 @@ import {ThreeObject} from '../three-environment/threeObject';
 export class storageArea implements ThreeObject {
   scene: THREE.Scene;
   position: { x: number; y: number; z: number } = { x: 0, y: 0, z: 0 };
+  rotation: number = 0;
   mesh: THREE.Object3D;
   static loader : GLTFLoader = new GLTFLoader();
 
@@ -19,6 +20,9 @@ export class storageArea implements ThreeObject {
     const areaModel = gltf.scene;
     this.mesh = gltf.scene;
     this.mesh.position.set(this.position.x, this.position.y, this.position.z);
+    this.mesh.rotateY(this.rotation)
+    this.mesh.position.y -= 0.75;
+    this.mesh.rotateX(Math.PI / 8)
     this.scene.add(areaModel);
   }
 
