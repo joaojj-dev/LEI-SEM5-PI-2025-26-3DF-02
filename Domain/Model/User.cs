@@ -83,5 +83,17 @@ public class User
         Name = name;
         UpdatedAt = DateTime.UtcNow;
     }
+
+    /// <summary>
+    /// Update the external ID (used during activation to link Keycloak user)
+    /// </summary>
+    public void UpdateExternalId(string newExternalId)
+    {
+        if (string.IsNullOrWhiteSpace(newExternalId))
+            throw new ArgumentException("External ID cannot be empty", nameof(newExternalId));
+
+        ExternalId = newExternalId;
+        UpdatedAt = DateTime.UtcNow;
+    }
 }
 

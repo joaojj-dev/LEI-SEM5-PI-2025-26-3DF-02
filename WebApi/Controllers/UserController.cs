@@ -1,4 +1,4 @@
-﻿﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Application.Services.User;
@@ -132,30 +132,42 @@ public class UserController : ControllerBase
             _logger.LogInformation("User {ExternalId} created successfully", userRole.ExternalId);
 
             // 2. Generate activation token
-            var token = await activationService.GenerateActivationTokenAsync(
-                userRole.UserId,
-                userRole.ExternalId,
-                expirationHours: 24
-            );
+            string token = "";
+            string activationLink = "";
+            bool emailSent = false;
 
-            // 3. Generate activation link
-            var frontendUrl = Configuration["Frontend:Url"] ?? "http://localhost:4200";
-            var activationLink = activationService.GenerateActivationLink(token, frontendUrl);
-
-            // 4. Send activation email automatically
-            var emailSent = await emailService.SendActivationEmailAsync(
-                userRole.Email,
-                userRole.Name ?? "User",
-                activationLink
-            );
-
-            if (emailSent)
+            try
             {
-                _logger.LogInformation("Activation email sent to {Email}", userRole.Email);
+                token = await activationService.GenerateActivationTokenAsync(
+                    userRole.UserId,
+                    userRole.ExternalId,
+                    expirationHours: 24
+                );
+
+                // 3. Generate activation link
+                var frontendUrl = Configuration["Frontend:Url"] ?? "http://localhost:4200";
+                activationLink = activationService.GenerateActivationLink(token, frontendUrl);
+
+                // 4. Send activation email automatically
+                emailSent = await emailService.SendActivationEmailAsync(
+                    userRole.Email,
+                    userRole.Name ?? "User",
+                    activationLink
+                );
+
+                if (emailSent)
+                {
+                    _logger.LogInformation("✅ Activation email sent to {Email}", userRole.Email);
+                }
+                else
+                {
+                    _logger.LogWarning("⚠️ Failed to send activation email to {Email}, but user was created", userRole.Email);
+                }
             }
-            else
+            catch (Exception emailEx)
             {
-                _logger.LogWarning("Failed to send activation email to {Email}, but user was created", userRole.Email);
+                _logger.LogError(emailEx, "❌ Error during activation email process for {Email}. User was created successfully.", userRole.Email);
+                // Don't throw - user was created successfully
             }
 
             // 5. Return user data with activation info
@@ -163,10 +175,10 @@ public class UserController : ControllerBase
             {
                 user = userRole,
                 activationEmailSent = emailSent,
-                activationLink = activationLink,
+                activationLink = !string.IsNullOrEmpty(activationLink) ? activationLink : "Email failed - generate link manually",
                 message = emailSent
                     ? "User created and activation email sent successfully"
-                    : "User created but email failed - check console for activation link"
+                    : "User created successfully. Email failed - use manual activation link generation."
             });
         }
         catch (InvalidOperationException ex)

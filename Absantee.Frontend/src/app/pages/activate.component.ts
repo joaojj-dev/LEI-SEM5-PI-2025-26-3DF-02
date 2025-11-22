@@ -202,6 +202,11 @@ export class ActivateComponent implements OnInit {
     // Get activation token from query params or session storage
     this.activationToken = this.route.snapshot.queryParamMap.get('token') || sessionStorage.getItem('activation_token');
 
+    console.log(' [Activate] Checking for token...');
+    console.log('   - From URL:', this.route.snapshot.queryParamMap.get('token'));
+    console.log('   - From sessionStorage:', sessionStorage.getItem('activation_token'));
+    console.log('   - Final token:', this.activationToken);
+
     if (!this.activationToken) {
       this.showError('Link de ativação inválido', 'Token de ativação não encontrado na URL');
       return;
@@ -213,12 +218,15 @@ export class ActivateComponent implements OnInit {
       // Check if user is authenticated via project's AuthService
       const isAuthenticated = this.authService.isAuthenticated();
 
+      console.log('🔐 Authentication status:', isAuthenticated);
+
       if (!isAuthenticated) {
         this.statusMessage = 'Redirecionando para autenticação...';
         console.log('⚠️ User not authenticated, redirecting to login...');
 
         // Store token in sessionStorage before redirect so we can resume after login
         sessionStorage.setItem('activation_token', this.activationToken);
+        console.log('💾 Stored activation_token in sessionStorage');
 
         // Redirect to login (OAuth code flow handled by AuthService)
         this.authService.login();
@@ -247,17 +255,23 @@ export class ActivateComponent implements OnInit {
       const tokenFromStorage = sessionStorage.getItem('activation_token');
       const activationToken = this.activationToken ?? tokenFromStorage;
 
+      console.log('🔑 [CompleteActivation] Using token:', activationToken);
+
       if (!activationToken) {
         throw new Error('Token de ativação não encontrado (sessionStorage)');
       }
 
       const accessToken = this.authService.getAccessToken();
 
+      console.log('🎫 [CompleteActivation] Access token present:', !!accessToken);
+
       if (!accessToken) {
         throw new Error('Token de autenticação não encontrado');
       }
 
-      console.log('📡 Calling backend /api/activate/complete...');
+      console.log('📡 Calling backend /activate/complete...');
+      console.log('   - URL:', `${environment.apiUrl}/activate/complete`);
+      console.log('   - Token length:', activationToken.length);
 
       const headers = new HttpHeaders({
         'Authorization': `Bearer ${accessToken}`,
@@ -265,7 +279,7 @@ export class ActivateComponent implements OnInit {
       });
 
       const response: any = await this.http.post(
-        `${environment.apiUrl}/api/activate/complete`,
+        `${environment.apiUrl}/activate/complete`,
         { token: activationToken },
         { headers }
       ).toPromise();
@@ -279,6 +293,7 @@ export class ActivateComponent implements OnInit {
 
         // Clear stored token
         sessionStorage.removeItem('activation_token');
+        console.log('🧹 Cleared activation_token from sessionStorage');
 
         // Optionally trigger loading of user role/profile
         // (the app APP_INITIALIZER may already have loaded role on startup)
@@ -288,6 +303,9 @@ export class ActivateComponent implements OnInit {
 
     } catch (error: any) {
       console.error('❌ Activation API error:', error);
+      console.error('   - Status:', error.status);
+      console.error('   - Error object:', error.error);
+      console.error('   - Message:', error.message);
 
       let errorMsg = 'Ocorreu um erro ao ativar a conta';
       let details = '';
@@ -307,6 +325,9 @@ export class ActivateComponent implements OnInit {
       } else if (error.status === 401) {
         errorMsg = 'Autenticação inválida';
         details = 'Por favor, faça login novamente.';
+      } else if (error.status === 0) {
+        errorMsg = 'Erro de conexão';
+        details = 'Não foi possível conectar ao servidor. Verifique sua conexão ou se o servidor está em execução.';
       } else {
         errorMsg = error.error?.message || error.message || errorMsg;
       }

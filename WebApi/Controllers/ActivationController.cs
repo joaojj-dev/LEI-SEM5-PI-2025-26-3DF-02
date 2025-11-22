@@ -154,12 +154,15 @@ public class ActivationController : ControllerBase
             var externalId = ExtractSubFromIdToken(tokenResponse.IdToken);
             var email = ExtractEmailFromIdToken(tokenResponse.IdToken);
 
+            _logger.LogInformation("🔍 Extracted from id_token: ExternalId={ExternalId}, Email={Email}",
+                externalId ?? "(null)", email ?? "(null)");
+
             if (string.IsNullOrWhiteSpace(externalId) && string.IsNullOrWhiteSpace(email))
             {
+                _logger.LogError("❌ Failed to extract both externalId and email from id_token");
                 return BadRequest(new { error = "invalid_id_token", message = "Could not extract user identity from token" });
             }
 
-            _logger.LogInformation("Extracted external ID {ExternalId} and email {Email} from id_token", externalId, email);
 
             // Complete activation (pass email if available)
             var result = await _activationService.CompleteActivationAsync(request.Token, externalId ?? string.Empty, email);

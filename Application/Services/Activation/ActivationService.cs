@@ -125,25 +125,13 @@ public class ActivationService : IActivationService
         }
 
         // === CORREÇÃO CRÍTICA: Atualizar ExternalId se foi validado por Email ===
-        // Se a propriedade na classe User for 'ExternalId', usa-se isso:
         if (user.ExternalId != authenticatedExternalId)
         {
             _logger.LogInformation("Linking User {Email} to new ExternalId '{New}' (was '{Old}')",
                 user.Email, authenticatedExternalId, user.ExternalId);
 
-            // Tenta atualizar via Reflection caso o setter seja privado
-            // AQUI ESTAVAM OS ERROS: Mudei de UserExternalId para ExternalId
-            var externalIdProp = typeof(User).GetProperty("ExternalId");
-
-            if (externalIdProp != null && externalIdProp.CanWrite)
-            {
-                 externalIdProp.SetValue(user, authenticatedExternalId);
-            }
-            else
-            {
-                 // Se não tiver setter público, forçamos via backing field ou assumimos que o EF Core trata
-                 // Se tiveres um método UpdateExternalId(id) no user, usa-o aqui.
-            }
+            // Use the public method to update ExternalId
+            user.UpdateExternalId(authenticatedExternalId);
         }
 
         // Ativa o utilizador

@@ -80,8 +80,9 @@ public class EmailService : IEmailService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ Failed to send activation email to {Email}", toEmail);
-            throw; // Re-throw para o controller tratar o erro
+            _logger.LogError(ex, "❌ Failed to send activation email to {Email}. Error: {ErrorMessage}", toEmail, ex.Message);
+            // Return false instead of throwing - don't block user creation if email fails
+            return false;
         }
     }
 
