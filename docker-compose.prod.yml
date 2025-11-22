@@ -50,6 +50,13 @@ services:
       ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};Database=${POSTGRES_DB}"
       Keycloak__Authority: ${KEYCLOAK_URL}/realms/absantee
       Keycloak__RequireHttpsMetadata: "false"
+      Frontend__Url: ${FRONTEND_URL}
+      Email__SmtpHost: ${EMAIL_SMTP_HOST}
+      Email__SmtpPort: ${EMAIL_SMTP_PORT}
+      Email__SmtpUser: ${EMAIL_SMTP_USER}
+      Email__SmtpPassword: ${EMAIL_SMTP_PASSWORD}
+      Email__FromEmail: ${EMAIL_FROM_EMAIL}
+      Email__FromName: ${EMAIL_FROM_NAME}
     depends_on:
       postgres:
         condition: service_started

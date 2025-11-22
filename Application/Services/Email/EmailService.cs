@@ -37,11 +37,18 @@ public class EmailService : IEmailService
             // Validação: SMTP deve estar configurado
             if (string.IsNullOrWhiteSpace(smtpHost))
             {
-                _logger.LogError("SMTP configuration is missing. Cannot send email to {Email}", toEmail);
-                throw new InvalidOperationException("SMTP server is not configured. Please configure Email settings in appsettings.json");
+                _logger.LogError("❌ SMTP configuration is missing. Cannot send email to {Email}", toEmail);
+                _logger.LogError("📋 Email Configuration Status:");
+                _logger.LogError("   SmtpHost: {Host}", string.IsNullOrWhiteSpace(smtpHost) ? "NOT SET" : smtpHost);
+                _logger.LogError("   SmtpUser: {User}", string.IsNullOrWhiteSpace(smtpUser) ? "NOT SET" : "***configured***");
+                _logger.LogError("   FromEmail: {From}", string.IsNullOrWhiteSpace(fromEmail) ? "NOT SET" : fromEmail);
+                return false;
             }
 
-            _logger.LogInformation("Sending activation email to {Email} via {SmtpHost}:{SmtpPort}", toEmail, smtpHost, smtpPort);
+            _logger.LogInformation("📧 Preparing to send activation email to {Email}", toEmail);
+            _logger.LogDebug("   SMTP Server: {SmtpHost}:{SmtpPort}", smtpHost, smtpPort);
+            _logger.LogDebug("   From: {FromEmail} ({FromName})", fromEmail, fromName);
+            _logger.LogDebug("   Authentication: {Auth}", string.IsNullOrWhiteSpace(smtpUser) ? "No" : "Yes");
 
             // Suporta SMTP com ou sem autenticação
             var smtpClient = new SmtpClient(smtpHost, smtpPort);
