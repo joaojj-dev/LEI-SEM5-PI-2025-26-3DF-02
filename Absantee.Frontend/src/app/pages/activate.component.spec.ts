@@ -46,16 +46,24 @@ describe('ActivateComponent (US 3.2.6)', () => {
     try { localStorage.removeItem('activation_token'); } catch { /* ignore */ }
   });
 
-  it('should show invalid link message when no token provided', () => {
-    // Create component via TestBed and directly exercise showError to avoid ngOnInit timing/DI flakiness
-    const fixture = TestBed.createComponent(ActivateComponent);
-    const comp = fixture.componentInstance;
+  it('should show invalid link message when no token provided', async () => {
+    // Manually instantiate component to avoid DI/provider interference and ensure clean storage
+    const route = makeActivatedRoute(null) as any;
+    const router = { navigate: jasmine.createSpy('navigate') } as any;
+    const http = { post: jasmine.createSpy('post') } as any;
+    // ensure no activation token is present
+    try { sessionStorage.removeItem('activation_token'); } catch {}
+    try { localStorage.removeItem('activation_token'); } catch {}
 
-    // Simulate the component receiving an invalid link condition
-    comp['showError']('Link de ativação inválido', 'Token de ativação não encontrado na URL');
+    const mockAuth = new MockAuthService();
+    mockAuth.setAuthenticated(false);
 
-    expect(comp.errorMessage).toContain('Link de ativação inválido');
-    expect(comp.loading).toBeFalse();
+    component = new ActivateComponent(route, router, http as any, mockAuth as any);
+
+    await component.ngOnInit();
+
+    expect(component.errorMessage).toContain('Link de ativação inválido');
+    expect(component.loading).toBeFalse();
   });
 
   it('should store token and redirect to login when not authenticated', async () => {

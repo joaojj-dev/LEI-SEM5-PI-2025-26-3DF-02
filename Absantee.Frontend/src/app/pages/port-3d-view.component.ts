@@ -7,13 +7,11 @@ import { AmbientLight } from '../three-objects/ambientLight';
 import { PortLayoutService } from '../services/port-layout.service';
 import { Floor } from '../three-objects/floor';
 import { Sky } from '../three-objects/Sky';
-import * as THREE from 'three';
 import {Camera} from '../three-objects/Camera';
 import {TextureConfigService} from '../services/texture-config.service';
 import {Vessel} from '../three-objects/vessel';
 import {Crane} from '../three-objects/crane';
 import {Land} from '../three-objects/Land';
-import {Vector3} from 'three';
 
 @Component({
   selector: 'app-port-3d-view',
@@ -90,26 +88,32 @@ export class Port3DViewComponent implements OnInit {
 
     Promise.all([
       this.portLayoutService.getDocks().toPromise(),
-      this.portLayoutService.getStorageAreas().toPromise()
+      this.portLayoutService.getStorageAreas().toPromise(),
+      this.portLayoutService.getVessels().toPromise(),
+      this.portLayoutService.getCranes().toPromise()
     ])
-      .then(([docks, areas]) => {
+      .then(([docks, areas, vessels, cranes]) => {
         console.log('[Port3DView] Docks loaded:', docks);
         console.log('[Port3DView] Storage areas loaded:', areas);
+        console.log('[Port3DView] Vessels loaded:', vessels);
+        console.log('[Port3DView] Cranes loaded:', cranes);
 
         this.docks = docks || [];
         this.areas = areas || [];
+        this.vessels = vessels || [];
+        this.cranes = cranes || [];
 
-        this.buildPortScene(this.docks, this.areas);
+        this.buildPortScene(this.docks, this.areas, this.vessels, this.cranes);
         this.loading = false;
       })
       .catch((err) => {
         console.error('[Port3DView] Error loading port layout:', err);
-        this.error = `Failed to load docks: ${err.message || 'Unknown error'}`;
+        this.error = `Failed to load port layout: ${err.message || 'Unknown error'}`;
         this.loading = false;
       });
   }
 
-  private buildPortScene(docks: any[], areas: any[]): void {
+  private buildPortScene(docks: any[], areas: any[], vessels: any[], cranes: any[]): void {
     console.log('[Port3DView] Building 3D scene with enhanced materials and textures...');
 
     // Add lighting
@@ -139,21 +143,19 @@ export class Port3DViewComponent implements OnInit {
       this.objects.push(areaObj);
     });
 
-    // Create vessels (demonstration - 3 vessels at different docks)
-    // Note: Vessels use simple materials without async loading for compatibility
-    this.vessels = this.createDemoVessels(docks, layout);
-    this.vessels.forEach(vesselData => {
-      const vessel = new Vessel(vesselData.data, vesselData.index, this.textureService);
+    // Create vessels from database
+    const vesselPositions = this.calculateVesselPositions(vessels, docks, layout);
+    vesselPositions.forEach((vesselData, index) => {
+      const vessel = new Vessel(vesselData.data, index, this.textureService);
       vessel.position = vesselData.position;
       vessel.rotation = vesselData.rotation;
       this.objects.push(vessel);
     });
 
-    // Create cranes (demonstration - 2 cranes near storage areas)
-    // Note: Cranes use simple materials without async loading for compatibility
-    this.cranes = this.createDemoCranes();
-    this.cranes.forEach(craneData => {
-      const crane = new Crane(craneData.data, craneData.index, this.textureService);
+    // Create cranes from database
+    const cranePositions = this.calculateCranePositions(cranes, areas, layout);
+    cranePositions.forEach((craneData, index) => {
+      const crane = new Crane(craneData.data, index, this.textureService);
       crane.position = craneData.position;
       crane.rotation = craneData.rotation;
       this.objects.push(crane);
@@ -161,98 +163,111 @@ export class Port3DViewComponent implements OnInit {
 
     console.log('[Port3DView] Scene built successfully with distinct textures per object type');
     console.log('[Port3DView] Materials include: color maps, roughness maps, and bump maps');
-    console.log(`[Port3DView] Objects: ${docks.length} docks, ${areas.length} storage areas, ${this.vessels.length} vessels, ${this.cranes.length} cranes`);
   }
 
-  private createDemoVessels(docks: any[], layout: any): any[] {
-    const vessels = [];
+  private calculateVesselPositions(vessels: any[], docks: any[], layout: any): any[] {
+    const vesselPositions: any[] = [];
     const vesselTypes = ['cargo', 'tanker', 'container'];
 
-    // Add 3 vessels at different dock positions
-    for (let i = 0; i < Math.min(3, docks.length); i++) {
-      const dockPos = layout.dockPositions[i];
-      const vesselType = vesselTypes[i % vesselTypes.length];
+    // Position vessels at available docks
+    vessels.forEach((vessel, i) => {
+      if (i >= docks.length) return; // Skip if more vessels than docks
 
+      const dockPos = layout.dockPositions[i];
+      const vesselType = vessel.type?.toLowerCase() || vesselTypes[i % vesselTypes.length];
+
+      let position, rotation;
       switch(vesselType) {
         case 'cargo':
-          vessels.push({
-            data: {
-              id: i + 1,
-              name: `${vesselType.charAt(0).toUpperCase() + vesselType.slice(1)} Ship ${i + 1}`,
-              type: vesselType
-            },
-            index: i,
-            position: {
-              x: dockPos.x * 1.3,
-              y: dockPos.y - 8,
-              z: dockPos.z * 1.3
-            },
-            rotation: dockPos.rotation + Math.PI / 2
-          });
+          position = {
+            x: dockPos.x * 1.3,
+            y: dockPos.y - 8,
+            z: dockPos.z * 1.3
+          };
+          rotation = dockPos.rotation + Math.PI / 2;
           break;
         case 'tanker':
-          vessels.push({
-            data: {
-              id: i + 1,
-              name: `${vesselType.charAt(0).toUpperCase() + vesselType.slice(1)} Ship ${i + 1}`,
-              type: vesselType
-            },
-            index: i,
-            position: {
-              x: dockPos.x * 1.3,
-              y: dockPos.y - 1,
-              z: dockPos.z * 1.3
-            },
-            rotation: dockPos.rotation
-          });
+          position = {
+            x: dockPos.x * 1.3,
+            y: dockPos.y - 1,
+            z: dockPos.z * 1.3
+          };
+          rotation = dockPos.rotation;
           break;
         case 'container':
-          vessels.push({
-            data: {
-              id: i + 1,
-              name: `${vesselType.charAt(0).toUpperCase() + vesselType.slice(1)} Ship ${i + 1}`,
-              type: vesselType
-            },
-            index: i,
-            position: {
-              x: dockPos.x * 1.3,
-              y: dockPos.y - 8,
-              z: dockPos.z * 1.3
-            },
-            rotation: dockPos.rotation + Math.PI / 2
-          });
+        default:
+          position = {
+            x: dockPos.x * 1.3,
+            y: dockPos.y - 8,
+            z: dockPos.z * 1.3
+          };
+          rotation = dockPos.rotation + Math.PI / 2;
           break;
       }
-    }
 
-    return vessels;
+      vesselPositions.push({
+        data: {
+          id: vessel.id,
+          name: vessel.name,
+          type: vesselType,
+          imoNumber: vessel.imoNumber,
+          operator: vessel.operator
+        },
+        index: i,
+        position,
+        rotation
+      });
+    });
+
+    return vesselPositions;
   }
 
-  private createDemoCranes(): any[] {
-    const cranes = [];
+  private calculateCranePositions(cranes: any[], areas: any[], layout: any): any[] {
+    const cranePositions: any[] = [];
 
-    // Add 2 cranes at strategic positions
-    cranes.push({
-      data: { id: 1, name: 'Crane 1' },
-      index: 0,
-      position: { x: -20, y: 0, z: -30 },
-      rotation: Math.PI / 4
+    // Position cranes near storage areas or at strategic positions
+    cranes.forEach((crane, i) => {
+      let position, rotation;
+
+      if (i < areas.length && layout.areaPositions[i]) {
+        // Position near storage area
+        const areaPos = layout.areaPositions[i];
+        position = {
+          x: areaPos.x + 10,
+          y: 0,
+          z: areaPos.z + 5
+        };
+        rotation = Math.PI / 4;
+      } else {
+        // Use default strategic positions
+        const angle = (i * Math.PI * 2) / Math.max(cranes.length, 4);
+        position = {
+          x: Math.cos(angle) * 30,
+          y: 0,
+          z: Math.sin(angle) * 30
+        };
+        rotation = angle;
+      }
+
+      cranePositions.push({
+        data: {
+          id: crane.id,
+          name: crane.name || crane.code,
+          code: crane.code,
+          capacity: crane.capacity,
+          status: crane.status
+        },
+        index: i,
+        position,
+        rotation
+      });
     });
 
-    cranes.push({
-      data: { id: 2, name: 'Crane 2' },
-      index: 1,
-      position: { x: 20, y: 0, z: 25 },
-      rotation: -Math.PI / 4
-    });
-
-    return cranes;
+    return cranePositions;
   }
 
   private calculateLayout(docks: any[], areas: any[]): any {
-    const dockSpacing = 15;
     const areaSpacing = 15;
-    const dockToAreaDistance = 35;
 
     const dockPositions: { x: number; y: number; z: number; rotation?: number }[] = [];
     const areaPositions: { x: number; y: number; z: number }[] = [];
