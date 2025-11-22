@@ -153,7 +153,7 @@ export class Port3DViewComponent implements OnInit {
     // Create vessels from database
     const vesselPositions = layout.vesselPositions;
     vesselPositions.forEach((vessels:any[], index:number) => {
-      const vessel = new Vessel(vessels[index], index, this.textureService);
+      const vessel = new Vessel({type: 'cargo'}, index, this.textureService);
       vessel.position = vesselPositions[index].position;
       vessel.rotation = vesselPositions[index].rotation;
       this.objects.push(vessel);
