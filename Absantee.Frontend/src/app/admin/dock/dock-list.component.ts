@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { DockDto, DockService } from './dock.service';
 import { VesselTypeService } from '../vessel-type/vessel-type.service';
 import { AuthorizationService } from '../../auth/authorization.service';
@@ -46,7 +47,8 @@ export class DockListComponent implements OnInit {
     private dockSvc: DockService,
     private vesselTypeSvc: VesselTypeService,
     private authz: AuthorizationService,
-    private feedback: FeedbackService
+    private feedback: FeedbackService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -100,102 +102,12 @@ export class DockListComponent implements OnInit {
     );
   }
 
-  toggleCreate(): void {
-    this.showCreatePanel = !this.showCreatePanel;
-    this.createSubmitted = false;
-    this.createError = '';
-    this.createSuccess = '';
-    this.createModel = { name: '', location: '', allowedVesselTypeNames: [] };
+  goCreate(): void {
+    this.router.navigate(['/dashboard/docks/new']);
   }
 
-  toggleAllowedType(name: string, mode: 'create' | 'edit', checked: boolean): void {
-    const target = mode === 'create' ? this.createModel : this.editModel;
-    const list = target.allowedVesselTypeNames ? [...target.allowedVesselTypeNames] : [];
-    if (checked) {
-      if (!list.includes(name)) list.push(name);
-    } else {
-      const idx = list.indexOf(name);
-      if (idx !== -1) list.splice(idx, 1);
-    }
-    target.allowedVesselTypeNames = list;
-  }
-
-  create(): void {
-    this.createSubmitted = true;
-    this.createError = '';
-    this.createSuccess = '';
-
-    const errors = this.validateDock(this.createModel);
-    if (errors.length) {
-      this.createError = errors.join(' ');
-      return;
-    }
-
-    const dto = {
-      name: (this.createModel.name || '').trim(),
-      location: (this.createModel.location || '').trim(),
-      length: Number(this.createModel.length),
-      depth: Number(this.createModel.depth),
-      maxDraft: Number(this.createModel.maxDraft),
-      allowedVesselTypeNames: this.createModel.allowedVesselTypeNames || []
-    };
-
-    this.dockSvc.create(dto).subscribe({
-      next: () => {
-        this.feedback.showSuccess('Dock criado com sucesso');
-        this.createSuccess = 'Dock criado com sucesso.';
-        this.showCreatePanel = false;
-        this.createSubmitted = false;
-        this.load();
-      },
-      error: err => {
-        console.error('[DockList] create error', err);
-        this.createError = err?.error?.error || err?.message || 'Erro ao criar dock.';
-      }
-    });
-  }
-
-  startEdit(dock: DockDto): void {
-    if (!this.canManage) return;
-    this.editingId = dock.id;
-    this.editModel = { ...dock, allowedVesselTypeNames: [...(dock.allowedVesselTypeNames || [])] };
-    this.editError = '';
-  }
-
-  cancelEdit(): void {
-    this.editingId = null;
-    this.editModel = {};
-    this.editError = '';
-  }
-
-  saveEdit(): void {
-    if (this.editingId == null) return;
-    const errors = this.validateDock(this.editModel);
-    if (errors.length) {
-      this.editError = errors.join(' ');
-      return;
-    }
-
-    const dto = {
-      name: (this.editModel.name || '').trim(),
-      location: (this.editModel.location || '').trim(),
-      length: Number(this.editModel.length),
-      depth: Number(this.editModel.depth),
-      maxDraft: Number(this.editModel.maxDraft),
-      allowedVesselTypeNames: this.editModel.allowedVesselTypeNames || []
-    };
-
-    this.dockSvc.update(this.editingId, dto).subscribe({
-      next: () => {
-        this.feedback.showSuccess('Dock atualizado');
-        this.cancelEdit();
-        this.load();
-      },
-      error: err => {
-        console.error('[DockList] update error', err);
-        this.editError = err?.error?.error || err?.message || 'Erro ao atualizar dock.';
-      }
-    });
+  goEdit(id: number): void {
+    this.router.navigate(['/dashboard/docks', id, 'edit']);
   }
 
   deleteDock(id: number): void {
@@ -215,16 +127,4 @@ export class DockListComponent implements OnInit {
     });
   }
 
-  private validateDock(model: Partial<DockDto>): string[] {
-    const errors: string[] = [];
-    if (!model.name || !model.name.trim()) errors.push('Nome is required.');
-    if (!model.location || !model.location.trim()) errors.push('Location is required.');
-    if (model.length == null || Number(model.length) <= 0) errors.push('Length must be > 0.');
-    if (model.depth == null || Number(model.depth) <= 0) errors.push('Depth must be > 0.');
-    if (model.maxDraft == null || Number(model.maxDraft) <= 0) errors.push('Max Draft must be > 0.');
-    if (!model.allowedVesselTypeNames || model.allowedVesselTypeNames.length === 0) {
-      errors.push('Select at least one allowed vessel type.');
-    }
-    return errors;
-  }
 }

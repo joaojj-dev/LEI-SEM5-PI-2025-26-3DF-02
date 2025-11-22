@@ -1,0 +1,40 @@
+<section class="form-page">
+  <h1>{{ id ? 'Editar Dock' : 'Criar Dock' }}</h1>
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="grid">
+      <label>
+        <span>Nome*</span>
+        <input type="text" formControlName="name" />
+      </label>
+      <label>
+        <span>Localizacao*</span>
+        <input type="text" formControlName="location" />
+      </label>
+      <label>
+        <span>Length (m)*</span>
+        <input type="number" step="0.1" formControlName="length" />
+      </label>
+      <label>
+        <span>Depth (m)*</span>
+        <input type="number" step="0.1" formControlName="depth" />
+      </label>
+      <label>
+        <span>Max Draft (m)*</span>
+        <input type="number" step="0.1" formControlName="maxDraft" />
+      </label>
+      <label class="full">
+        <span>Vessel Types permitidos (separados por vírgula)*</span>
+        <input type="text" formControlName="allowedVesselTypeNamesCsv" placeholder="Ex: Container, Bulk, RoRo" />
+      </label>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="ghost" (click)="cancel()">Cancelar</button>
+      <button type="submit" class="primary" [disabled]="loading">{{ id ? 'Guardar' : 'Criar' }}</button>
+    </div>
+
+    <p *ngIf="formError" class="error">{{ formError }}</p>
+    <p *ngIf="successMessage" class="success">{{ successMessage }}</p>
+  </form>
+</section>

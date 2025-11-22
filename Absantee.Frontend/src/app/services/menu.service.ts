@@ -50,28 +50,6 @@ export class MenuService {
         }
       ]
     },
-    {
-      label: 'Operations',
-      route: '/dashboard/vessel-visit-notifications',
-      children: [
-        {
-          label: 'Vessel Visit Notifications',
-          route: '/dashboard/vessel-visit-notifications',
-          allowedPermissions: ['create_notifications', 'approve_notifications']
-        },
-        {
-          label: 'Docks',
-          route: '/dashboard/docks',
-          allowedPermissions: ['edit_docks', 'manage_docks', 'view_all', 'edit_all']
-        },
-        {
-          label: 'Qualifications',
-          route: '/dashboard/qualifications',
-          allowedPermissions: ['manage_qualifications', 'view_all', 'edit_all'],
-          requiredRole: 'HR'
-        }
-      ]
-    },
     // Dashboard parent menu (formerly Management) groups admin resources
     {
       label: 'Dashboard',
