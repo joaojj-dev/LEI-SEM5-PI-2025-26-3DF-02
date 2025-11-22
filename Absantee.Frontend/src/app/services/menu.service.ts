@@ -27,6 +27,27 @@ export class MenuService {
    * Menu items are filtered based on user's actual permissions
    */
   private allMenuItems: MenuItem[] = [
+    {
+      label: 'Operations',
+      route: '/dashboard/vessel-visit-notifications',
+      children: [
+        {
+          label: 'Vessel Visit Notifications',
+          route: '/dashboard/vessel-visit-notifications',
+          requiredPermission: 'view_notifications'
+        },
+        {
+          label: 'Docks',
+          route: '/dashboard/docks',
+          requiredPermission: 'view_docks'
+        },
+        {
+          label: 'Qualifications',
+          route: '/dashboard/qualifications',
+          requiredPermission: 'manage_qualifications'
+        }
+      ]
+    },
     // Dashboard parent menu (formerly Management) groups admin resources
     {
       label: 'Dashboard',
@@ -130,6 +151,11 @@ export class MenuService {
 
       return clonedItem;
     }).filter(item => {
+      // Remove parent items if no children remain visible
+      if (item.children && item.children.length === 0) {
+        return false;
+      }
+
       // If user is Admin treat as having all permissions
       if (isAdmin) {
         console.log('[MenuService] Admin user - including item:', item.label);

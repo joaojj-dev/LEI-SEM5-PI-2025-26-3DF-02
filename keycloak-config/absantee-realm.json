@@ -2,7 +2,7 @@
   "realm": "absantee",
   "enabled": true,
   "sslRequired": "none",
-  "registrationAllowed": false,
+  "registrationAllowed": true,
   "loginWithEmailAllowed": true,
   "duplicateEmailsAllowed": false,
   "resetPasswordAllowed": true,
@@ -84,6 +84,16 @@
       { "name": "dock_manager", "description": "Dock manager role" },
       { "name": "vessel_manager", "description": "Vessel manager role" }
     ]
+  },
+  "defaultRole": {
+    "name": "default-roles-absantee",
+    "description": "Default roles",
+    "composite": true,
+    "clientRole": false,
+    "containerId": "absantee",
+    "composites": {
+      "realm": ["user"]
+    }
   },
   "users": [
     {

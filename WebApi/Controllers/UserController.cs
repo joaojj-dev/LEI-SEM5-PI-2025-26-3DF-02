@@ -11,7 +11,7 @@ namespace WebApi.Controllers;
 /// </summary>
 [Route("api/user")]
 [ApiController]
-[Authorize] // Require authentication
+//[Authorize] Require authentication
 public class UserController : ControllerBase
 {
     private readonly IUserService _userService;
