@@ -148,25 +148,52 @@ jobs:
         run: |
           cp -r keycloak-config /home/github/deploy/absantee/
 
-      - name: Ensure .env file exists
+      - name: Ensure .env file exists with Email configuration
         run: |
           cd /home/github/deploy/absantee
           if [ ! -f .env ]; then
-            echo "Creating .env file with default values..."
+            echo "Creating .env file with default values including Email configuration..."
             cat > .env << 'EOF'
           POSTGRES_USER=postgres
           POSTGRES_PASSWORD=postgres
           POSTGRES_DB=absantee_prod
           KEYCLOAK_ADMIN=admin
           KEYCLOAK_ADMIN_PASSWORD=admin
-          KEYCLOAK_URL=http://keycloak:8080
+          KEYCLOAK_URL=http://10.9.10.31:8080
           DOCKERHUB_USER=joaomilhomens
           BACKEND_TAG=latest
           FRONTEND_TAG=latest
           PLANNING_TAG=latest
+          
+          # Email Configuration (Gmail SMTP)
+          EMAIL_SMTP_HOST=smtp.gmail.com
+          EMAIL_SMTP_PORT=587
+          EMAIL_SMTP_USER=portmanagement02@gmail.com
+          EMAIL_SMTP_PASSWORD=miqw hqye uprl khcp
+          EMAIL_FROM_EMAIL=portmanagement02@gmail.com
+          EMAIL_FROM_NAME=Port Management
+          
+          # Frontend URL (for activation links)
+          FRONTEND_URL=http://10.9.10.31:4200
           EOF
           else
-            echo ".env file already exists, keeping it:"
+            echo ".env file already exists, checking for Email variables..."
+            # Check and add missing Email variables
+            if ! grep -q "^EMAIL_SMTP_HOST=" .env; then
+              echo "" >> .env
+              echo "# Email Configuration (Gmail SMTP)" >> .env
+              echo "EMAIL_SMTP_HOST=smtp.gmail.com" >> .env
+              echo "EMAIL_SMTP_PORT=587" >> .env
+              echo "EMAIL_SMTP_USER=portmanagement02@gmail.com" >> .env
+              echo "EMAIL_SMTP_PASSWORD=miqw hqye uprl khcp" >> .env
+              echo "EMAIL_FROM_EMAIL=portmanagement02@gmail.com" >> .env
+              echo "EMAIL_FROM_NAME=Port Management" >> .env
+              echo "" >> .env
+              echo "# Frontend URL (for activation links)" >> .env
+              echo "FRONTEND_URL=http://10.9.10.31:4200" >> .env
+              echo "✅ Email configuration added to existing .env"
+            fi
+            echo "Current .env content:"
             cat .env
           fi
 
