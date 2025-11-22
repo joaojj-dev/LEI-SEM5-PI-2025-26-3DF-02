@@ -49,7 +49,6 @@ export class Sky implements ThreeObject {
   }
 
   update(delta: number): void {
-    this.map.offset.x += delta * (1/60);
   }
 
 }
