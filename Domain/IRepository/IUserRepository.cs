@@ -41,5 +41,9 @@ public interface IUserRepository
     /// Check if a user exists by external ID.
     /// </summary>
     Task<bool> ExistsByExternalIdAsync(string externalId);
-}
 
+    /// <summary>
+    /// Permanently remove a user by their external IAM ID.
+    /// </summary>
+    Task DeleteByExternalIdAsync(string externalId);
+}

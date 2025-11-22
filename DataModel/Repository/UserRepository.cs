@@ -1,5 +1,6 @@
 ﻿namespace DataModel.Repository;
 
+using System;
 using Microsoft.EntityFrameworkCore;
 using DataModel.Model;
 using Domain.Model;
@@ -133,5 +134,25 @@ public class UserRepository : IUserRepository
             throw;
         }
     }
-}
 
+    public async Task DeleteByExternalIdAsync(string externalId)
+    {
+        try
+        {
+            var userDataModel = await _context.Set<UserDataModel>()
+                .FirstOrDefaultAsync(u => u.ExternalId == externalId);
+
+            if (userDataModel == null)
+            {
+                throw new InvalidOperationException($"User with ExternalId {externalId} not found");
+            }
+
+            _context.Set<UserDataModel>().Remove(userDataModel);
+            await _context.SaveChangesAsync();
+        }
+        catch
+        {
+            throw;
+        }
+    }
+}

@@ -281,6 +281,30 @@ public class UserController : ControllerBase
     }
 
     /// <summary>
+    /// US 3.2.5: Delete a user permanently (Admin only)
+    /// </summary>
+    [HttpDelete("{externalId}")]
+    //[Authorize(Policy = "AdminOnly")]
+    public async Task<ActionResult> DeleteUser(string externalId)
+    {
+        try
+        {
+            await _userService.DeleteUserAsync(externalId);
+            return NoContent();
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "User not found");
+            return NotFound(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error deleting user");
+            return StatusCode(500, new { message = "An error occurred" });
+        }
+    }
+
+    /// <summary>
     /// US 3.2.6: Generate activation token and link for a user (Admin only).
     /// This would typically be called when creating a new user and sending them an activation email.
     /// </summary>

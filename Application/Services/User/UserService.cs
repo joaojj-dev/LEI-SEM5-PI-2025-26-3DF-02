@@ -201,5 +201,21 @@
             var users = await _userRepository.GetAllAsync();
             return users.Select(u => _userMapper.ToRoleDTO(u));
         }
+
+        /// <summary>
+        /// Delete a user account permanently (Admin only).
+        /// </summary>
+        public async Task DeleteUserAsync(string externalId)
+        {
+            if (string.IsNullOrWhiteSpace(externalId))
+                throw new ArgumentException("External ID cannot be empty", nameof(externalId));
+
+            var existing = await _userRepository.GetByExternalIdAsync(externalId);
+            if (existing == null)
+                throw new InvalidOperationException($"User with external ID {externalId} not found.");
+
+            await _userRepository.DeleteByExternalIdAsync(externalId);
+            _logger.LogInformation("Deleted user {ExternalId} ({Email})", externalId, existing.Email);
+        }
     }
 }

@@ -45,5 +45,10 @@
         Task<bool> UserExistsAsync(string externalId);
 
         Task<IEnumerable<UserRoleDTO>> GetAllUsersAsync();
+
+        /// <summary>
+        /// Permanently delete a user (Admin action).
+        /// </summary>
+        Task DeleteUserAsync(string externalId);
     }
 }
