@@ -75,6 +75,14 @@
             </PendingDiffInfo>
           </value>
         </entry>
+        <entry key="$PROJECT_DIR$/scripts/README-DB-FIX-SCRIPTS.md">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/scripts/README-DB-FIX-SCRIPTS.md" />
+              <option name="updatedContent" value="# Database Fix Scripts&#10;&#10;## ⚠️ Scripts de Correção Pontual&#10;&#10;Estes scripts foram criados para corrigir problemas pontuais na base de dados de produção.&#10;&#10;### fix-activation-tokens-table.sql / fix-activation-tokens-table.sh&#10;&#10;**Problema resolvido:**&#10;- A tabela `ActivationTokens` no PostgreSQL de produção foi criada com tipos de dados incorretos&#10;- `IsConsumed` estava como `INTEGER` em vez de `BOOLEAN`&#10;- Outros campos também estavam incorretos (text em vez de timestamp)&#10;&#10;**Quando usar:**&#10;- **NÃO usar em condições normais!**&#10;- Apenas se a tabela ActivationTokens estiver com estrutura incorreta&#10;- O script **apaga e recria** a tabela (perde dados de tokens existentes)&#10;&#10;**Já foi executado:**&#10;- ✅ Executado em 22/11/2025 no servidor de produção (10.9.10.31)&#10;- ✅ Problema resolvido&#10;&#10;**Nota:**&#10;- As migrations do Entity Framework já têm a estrutura correta&#10;- Este problema foi causado por criação manual incorreta da tabela ou uso de migrations antigas do SQLite&#10;- Novos deploys devem usar as migrations corretas automaticamente&#10;&#10;---&#10;&#10;## Verificar estrutura da tabela&#10;&#10;Se precisares verificar a estrutura da tabela no futuro:&#10;&#10;```bash&#10;docker exec absantee-postgres psql -U postgres -d absantee_prod -c &quot;\d \&quot;ActivationTokens\&quot;&quot;&#10;```&#10;&#10;**Estrutura esperada:**&#10;```&#10;IsConsumed     | boolean                  | not null | false&#10;ExpiresAt      | timestamp with time zone | not null |&#10;CreatedAt      | timestamp with time zone | not null | now()&#10;```&#10;" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
       </map>
     </option>
   </component>

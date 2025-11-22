@@ -28,6 +28,28 @@ export class MenuService {
    * Menu items are filtered based on user's actual permissions
    */
   private allMenuItems: MenuItem[] = [
+    // Viewer menu - read-only access
+    {
+      label: 'View',
+      route: '/dashboard',
+      children: [
+        {
+          label: 'Vessels',
+          route: '/dashboard/vessels',
+          allowedPermissions: ['view_vessels']
+        },
+        {
+          label: 'Docks',
+          route: '/dashboard/docks',
+          allowedPermissions: ['view_docks']
+        },
+        {
+          label: 'Notifications',
+          route: '/dashboard/vessel-visit-notifications',
+          allowedPermissions: ['view_notifications']
+        }
+      ]
+    },
     {
       label: 'Operations',
       route: '/dashboard/vessel-visit-notifications',
@@ -35,12 +57,12 @@ export class MenuService {
         {
           label: 'Vessel Visit Notifications',
           route: '/dashboard/vessel-visit-notifications',
-          allowedPermissions: ['view_notifications', 'create_notifications', 'approve_notifications']
+          allowedPermissions: ['create_notifications', 'approve_notifications']
         },
         {
           label: 'Docks',
           route: '/dashboard/docks',
-          allowedPermissions: ['view_docks', 'edit_docks', 'manage_docks', 'view_all', 'edit_all']
+          allowedPermissions: ['edit_docks', 'manage_docks', 'view_all', 'edit_all']
         },
         {
           label: 'Qualifications',
