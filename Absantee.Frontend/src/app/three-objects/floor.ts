@@ -24,10 +24,10 @@ export class Floor {
     this.material = new THREE.MeshPhysicalMaterial({
       color: 0x0000ff,
       displacementMap: this.dispMap,
-      displacementScale: 1.5,
-      bumpMap: this.dispMap,
+      displacementScale: 2,
+      normalMap: this.dispMap,
       roughness: 0,
-      metalness: 0.1
+      metalness: 0.2
     });
 
     this.mesh = new THREE.Mesh(geometry, this.material);
