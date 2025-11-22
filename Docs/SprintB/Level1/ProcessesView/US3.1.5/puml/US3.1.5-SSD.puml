@@ -1,0 +1,41 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "Arial"
+
+title System Sequence Diagram (SSD) - US 3.1.5 - SPA pages and forms for authorized actions (Level 1)
+
+autonumber
+
+actor "System User" as User
+participant ":System" as System
+
+activate User
+
+User -> System: 1. Request access to SPA pages/forms for authorized functions
+activate System
+    System -> System: 2. Validate authenticated session and user identity
+    System -> System: 3. Load user role and permissions
+    System -> System: 4. Determine available functions and corresponding pages/forms
+    System --> User: 5. Show role-based menu with available functions
+
+deactivate System
+
+User -> System: 6. Select a specific function from the role-based menu
+activate System
+    System -> System: 7. Validate that the function is allowed for the user's role
+    System -> System: 8. Load required domain data
+    System -> System: 9. Prepare form/list view with validation rules and filters
+
+    alt Authorized and data loaded successfully
+        System --> User: 10. Display appropriate page/form and list views
+    else Not authorized or validation fails
+        System --> User: 10a. Display error/forbidden page and do not execute the action
+    end
+
+deactivate System
+
+deactivate User
+
+@enduml

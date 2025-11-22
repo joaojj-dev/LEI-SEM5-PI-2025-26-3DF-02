@@ -1,0 +1,72 @@
+@startuml
+' Level 2 - Simple System Diagram for US 3.1.5
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName "Arial"
+
+skinparam sequence {
+  ArrowColor Black
+  LifeLineBorderColor Black
+  LifeLineBackgroundColor White
+}
+
+title System Diagram (SD) - US 3.1.5 - SPA pages and forms for authorized actions (Level 2)
+
+autonumber
+
+actor "System User" as User
+participant "SPA Shell\n(AppComponent)" as App
+participant "Auth Service" as Auth
+participant "Router" as Router
+participant "Menu Service" as MenuSvc
+participant "Domain Feature UI\n(Pages & Forms)" as FeatureUI
+participant "Backend API" as Backend
+
+User -> App: 1. Open SPA
+activate App
+
+App -> Auth: 2. Check authentication / get access token
+activate Auth
+Auth --> App: 3. Authenticated user with token
+deactivate Auth
+
+App -> MenuSvc: 4. Load role-based menus
+activate MenuSvc
+MenuSvc -> Backend: 5. GET /api/user/permissions\nAuthorization: Bearer token
+activate Backend
+Backend --> MenuSvc: 6. 200 OK [roles, permissions]
+deactivate Backend
+MenuSvc --> App: 7. Role-based menu structure
+deactivate MenuSvc
+
+User -> Router: 8. Select function from menu (VVNs / Storage Areas / Physical Resources / Docks / Vessels / Shipping Agents)
+activate Router
+Router -> Backend: 9. GET /api/<domain-entity> (list/search)
+activate Backend
+Backend --> Router: 10. 200 OK [data]
+deactivate Backend
+
+Router --> FeatureUI: 11. Navigate to page/form with loaded data
+activate FeatureUI
+FeatureUI --> User: 12. Render list and forms with validation and filters
+
+User -> FeatureUI: 13. Interact with form (fill fields, search, filter)
+FeatureUI -> Backend: 14. POST/PUT/DELETE /api/<domain-entity>/...\nwith validated data
+activate Backend
+Backend --> FeatureUI: 15. 200 OK / error
+
+alt Operation successful
+  FeatureUI --> User: 16. Show success feedback and updated lists
+else Validation/API error
+  FeatureUI --> User: 16a. Show validation and error messages
+end
+
+deactivate Backend
+deactivate FeatureUI
+deactivate Router
+deactivate App
+
+@enduml
+

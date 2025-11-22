@@ -1,0 +1,150 @@
+@startuml
+' Level 4 - Detailed Class Diagram for US 3.1.5
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName "Arial"
+
+title Class Diagram (CD) - US 3.1.5 - SPA pages and forms for authorized actions (Level 4)
+
+package "Angular Frontend" {
+  class AppComponent {
+    -menus: MenuItem[]
+    -isLoading: boolean
+    +ngOnInit(): void
+    +loadMenus(): void
+  }
+
+  class MenuService {
+    -http: HttpClient
+    -apiUrl: string
+    +getMenusForUser(): Observable<MenuItem[]>
+  }
+
+  class FeaturePageComponent {
+    -items: DomainDto[]
+    -filter: string
+    -isSubmitting: boolean
+    -errorMessage: string
+    +ngOnInit(): void
+    +loadData(): void
+    +onSubmit(): void
+    +onSearch(filter: string): void
+    +onFilter(criteria: any): void
+    +handleError(message: string): void
+  }
+
+  class DomainFeatureService {
+    -http: HttpClient
+    -apiUrl: string
+    +getAll(filter: string): Observable<DomainDto[]>
+    +create(dto: DomainDto): Observable<DomainDto>
+    +update(dto: DomainDto): Observable<DomainDto>
+    +delete(id: string): Observable<void>
+  }
+
+  class AuthService {
+    -isAuthenticatedSubject: BehaviorSubject<boolean>
+    -accessToken: string
+    +isAuthenticated(): boolean
+    +getAccessToken(): string
+    +setAccessToken(token: string): void
+    +authenticationChanges(): Observable<boolean>
+  }
+
+  class AuthorizationService {
+    -currentUserRoleSubject: BehaviorSubject<UserRole>
+    +getCurrentUserRole(): UserRole
+    +setCurrentUserRole(role: UserRole): void
+    +hasPermission(permission: string): boolean
+    +roleChanges(): Observable<UserRole>
+  }
+
+  class AuthGuard {
+    +canActivate(): boolean
+  }
+
+  class RoleGuard {
+    +canActivate(requiredPermissions: string[]): boolean
+  }
+
+  interface MenuItem {
+    +id: string
+    +label: string
+    +route: string
+    +requiredPermissions: string[]
+  }
+
+  interface DomainDto {
+    +id: string
+    +code: string
+    +description: string
+  }
+
+  class UserRole {
+    +id: string
+    +name: string
+    +permissions: string[]
+  }
+}
+
+package "External IAM / OAuth" {
+  class OAuthService <<integration>> {
+    +getAccessToken(): string
+  }
+}
+
+package "Angular Framework" {
+  class HttpClient {
+    +get<T>(url: string, options): Observable<T>
+    +post<T>(url: string, body: any, options): Observable<T>
+    +put<T>(url: string, body: any, options): Observable<T>
+    +delete<T>(url: string, options): Observable<T>
+  }
+
+  class BehaviorSubject<T> {
+    +value: T
+    +next(value: T): void
+    +asObservable(): Observable<T>
+  }
+
+  interface Observable<T>
+}
+
+package "Backend API (ASP.NET Core)" {
+  class DomainController <<API Controller>> {
+    +GetAll(filter: string): ActionResult<IEnumerable<DomainDto>>
+    +Create(dto: DomainDto): ActionResult<DomainDto>
+    +Update(dto: DomainDto): ActionResult<DomainDto>
+    +Delete(id: string): ActionResult
+  }
+}
+
+' Relationships
+AppComponent --> MenuService
+AppComponent --> AuthService
+AppComponent --> AuthorizationService
+
+MenuService --> HttpClient
+DomainFeatureService --> HttpClient
+
+FeaturePageComponent --> DomainFeatureService
+FeaturePageComponent --> AuthorizationService
+
+DomainFeatureService --> AuthService
+DomainFeatureService --> DomainController
+
+AuthService --> OAuthService
+AuthorizationService --> AuthService
+AuthorizationService --> BehaviorSubject
+AuthService --> BehaviorSubject
+
+AuthGuard --> AuthService
+RoleGuard --> AuthorizationService
+
+DomainController --> DomainDto
+UserRole --> "*" DomainDto : manages
+
+@enduml
+

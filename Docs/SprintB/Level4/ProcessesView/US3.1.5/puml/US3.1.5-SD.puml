@@ -1,0 +1,126 @@
+@startuml
+' Level 4 - Implementation System Diagram for US 3.1.5
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName "Arial"
+
+skinparam sequence {
+  ArrowColor Black
+  LifeLineBorderColor Black
+  LifeLineBackgroundColor White
+}
+
+title System Diagram (SD) - US 3.1.5 - SPA pages and forms for authorized actions (Level 4)
+
+autonumber
+
+actor "System User" as User
+participant ":AppComponent" as App
+participant "authService: AuthService" as AuthSvc
+participant "authorizationService: AuthorizationService" as AuthzSvc
+participant "router: Router" as Router
+participant "authGuard: CanActivateFn" as AuthGuard
+participant "roleGuard: CanActivateFn" as RoleGuard
+participant ":FeaturePageComponent" as FeatureCmp
+participant "featureService: DomainFeatureService" as FeatureSvc
+participant "http: HttpClient" as Http
+participant "Backend API\nDomainController" as Backend
+
+User -> App: 1. Open SPA
+activate App
+
+App -> AuthSvc: 2. isAuthenticated()
+activate AuthSvc
+AuthSvc --> App: 3. true
+deactivate AuthSvc
+
+App -> AuthzSvc: 4. initializeUserRole()
+activate AuthzSvc
+AuthzSvc -> AuthSvc: 5. getAccessToken()
+AuthSvc --> AuthzSvc: 6. token
+
+AuthzSvc -> Http: 7. GET "http://localhost:5005/api/user/permissions"\nAuthorization: Bearer token
+activate Http
+Http -> Backend: 8. <<HTTP>> GET /api/user/permissions
+activate Backend
+Backend --> Http: 9. 200 OK [roles, permissions]
+Http --> AuthzSvc: 10. Observable<UserRole>
+deactivate Backend
+deactivate Http
+AuthzSvc --> App: 11. User role and permissions loaded
+deactivate AuthzSvc
+
+User -> Router: 12. Navigate to feature route
+activate Router
+Router -> AuthGuard: 13. canActivate(route, state)
+activate AuthGuard
+AuthGuard -> AuthSvc: 14. isAuthenticated()
+AuthSvc --> AuthGuard: 15. true
+AuthGuard --> Router: 16. allow
+deactivate AuthGuard
+
+Router -> RoleGuard: 17. canActivate(route, state)
+activate RoleGuard
+RoleGuard -> AuthzSvc: 18. hasPermission(requiredPermissions)
+AuthzSvc --> RoleGuard: 19. true / false
+
+alt Authorized
+  RoleGuard --> Router: 20. allow
+  Router --> FeatureCmp: 21. Activate feature page
+  activate FeatureCmp
+  FeatureCmp -> FeatureSvc: 22. loadData(filter?)
+  activate FeatureSvc
+  FeatureSvc -> AuthSvc: 23. getAccessToken()
+  AuthSvc --> FeatureSvc: 24. token
+
+  FeatureSvc -> Http: 25. GET "http://localhost:5005/api/<domain-entity>?filter=..."\nAuthorization: Bearer token
+  activate Http
+  Http -> Backend: 26. <<HTTP>> GET /api/<domain-entity>?filter=...
+  activate Backend
+  Backend --> Http: 27. 200 OK [DomainDto[]]
+  Http --> FeatureSvc: 28. Observable<DomainDto[]>
+  deactivate Backend
+  deactivate Http
+
+  FeatureSvc --> FeatureCmp: 29. DomainDto[]
+  deactivate FeatureSvc
+  FeatureCmp --> User: 30. Render list and forms with validation
+
+  User -> FeatureCmp: 31. Submit form / apply filter
+  FeatureCmp -> FeatureSvc: 32. create/update/delete/filter(...)
+  activate FeatureSvc
+  FeatureSvc -> AuthSvc: 33. getAccessToken()
+  AuthSvc --> FeatureSvc: 34. token
+
+  FeatureSvc -> Http: 35. POST/PUT/DELETE "http://localhost:5005/api/<domain-entity>"\nAuthorization: Bearer token, body: DomainDto
+  activate Http
+  Http -> Backend: 36. <<HTTP>> POST/PUT/DELETE /api/<domain-entity>
+  activate Backend
+  Backend --> Http: 37. 200 OK / error
+  Http --> FeatureSvc: 38. Observable<any>
+  deactivate Backend
+  deactivate Http
+
+  FeatureSvc --> FeatureCmp: 39. Operation result
+  deactivate FeatureSvc
+
+  alt Success
+    FeatureCmp --> User: 40. Show success feedback and refresh list
+  else API/validation error
+    FeatureCmp --> User: 40a. Show validation and error messages
+  end
+
+  deactivate FeatureCmp
+else Not authorized
+  RoleGuard --> Router: 20a. deny (redirect to /access-denied)
+  Router --> User: 21a. Show access denied page
+end
+
+deactivate RoleGuard
+deactivate Router
+deactivate App
+
+@enduml
+

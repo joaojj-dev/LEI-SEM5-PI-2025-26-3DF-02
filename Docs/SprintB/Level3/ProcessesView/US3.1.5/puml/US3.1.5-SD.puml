@@ -1,0 +1,113 @@
+@startuml
+' Level 3 - Detailed System Diagram for US 3.1.5
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName "Arial"
+
+skinparam sequence {
+  ArrowColor Black
+  LifeLineBorderColor Black
+  LifeLineBackgroundColor White
+}
+
+title System Diagram (SD) - US 3.1.5 - SPA pages and forms for authorized actions (Level 3)
+
+autonumber
+
+actor "System User" as User
+participant ":AppComponent" as App
+participant ":AuthService" as AuthSvc
+participant ":AuthorizationService" as AuthzSvc
+participant ":Router" as Router
+participant ":AuthGuard" as AuthGuard
+participant ":RoleGuard" as RoleGuard
+participant ":FeaturePageComponent" as FeatureCmp
+participant ":DomainFeatureService" as FeatureSvc
+participant "Backend API\n:DomainController" as Backend
+
+User -> App: 1. Open SPA
+activate App
+
+App -> AuthSvc: 2. isAuthenticated()
+activate AuthSvc
+AuthSvc --> App: 3. true / false
+deactivate AuthSvc
+
+App -> AuthzSvc: 4. initializeUserRole()
+activate AuthzSvc
+AuthzSvc -> Backend: 5. GET /api/user/permissions
+activate Backend
+Backend --> AuthzSvc: 6. 200 OK [roles, permissions]
+deactivate Backend
+AuthzSvc --> App: 7. User role and permissions loaded
+deactivate AuthzSvc
+
+User -> Router: 8. Navigate to feature route (based on menu)
+activate Router
+Router -> AuthGuard: 9. canActivate(route, state)
+activate AuthGuard
+AuthGuard -> AuthSvc: 10. isAuthenticated()
+AuthSvc --> AuthGuard: 11. true / false
+
+alt Not authenticated
+  AuthGuard --> Router: 12a. navigation denied (redirect to login)
+  Router --> User: 13a. Redirect to login page
+  deactivate AuthGuard
+  deactivate Router
+  deactivate App
+else Authenticated
+  AuthGuard --> Router: 12. proceed
+end
+
+deactivate AuthGuard
+
+Router -> RoleGuard: 13. canActivate(route, state)
+activate RoleGuard
+RoleGuard -> AuthzSvc: 14. hasPermission(requiredPermissions)
+activate AuthzSvc
+AuthzSvc --> RoleGuard: 15. true / false
+deactivate AuthzSvc
+
+alt Authorized
+  RoleGuard --> Router: 16. proceed
+  Router --> FeatureCmp: 17. Activate feature page
+  activate FeatureCmp
+  FeatureCmp -> FeatureSvc: 18. loadData(filter?)
+  activate FeatureSvc
+  FeatureSvc -> Backend: 19. GET /api/<domain-entity>?filter=...
+  activate Backend
+  Backend --> FeatureSvc: 20. 200 OK [data]
+  deactivate Backend
+  FeatureSvc --> FeatureCmp: 21. List of domain DTOs
+  deactivate FeatureSvc
+  FeatureCmp --> User: 22. Render list and forms with validation
+
+  User -> FeatureCmp: 23. Submit form / apply filter
+  FeatureCmp -> FeatureSvc: 24. create/update/delete/filter(...)
+  activate FeatureSvc
+  FeatureSvc -> Backend: 25. POST/PUT/DELETE /api/<domain-entity>/...
+  activate Backend
+  Backend --> FeatureSvc: 26. 200 OK / error
+  deactivate Backend
+  FeatureSvc --> FeatureCmp: 27. Operation result
+  deactivate FeatureSvc
+
+  alt Success
+    FeatureCmp --> User: 28. Show success feedback and refresh list
+  else API/validation error
+    FeatureCmp --> User: 28a. Show validation and error messages
+  end
+
+  deactivate FeatureCmp
+else Not authorized
+  RoleGuard --> Router: 16a. navigation denied (redirect to /access-denied)
+  Router --> User: 17a. Show access denied page
+end
+
+deactivate RoleGuard
+deactivate Router
+deactivate App
+
+@enduml

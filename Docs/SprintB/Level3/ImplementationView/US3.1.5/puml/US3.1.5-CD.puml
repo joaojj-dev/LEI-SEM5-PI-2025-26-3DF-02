@@ -1,0 +1,108 @@
+@startuml
+' Level 3 - Simple Class Diagram for US 3.1.5
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName "Arial"
+
+title Class Diagram (CD) - US 3.1.5 - SPA pages and forms for authorized actions (Level 3)
+
+package "Angular Frontend" {
+  class AppComponent {
+    +ngOnInit(): void
+  }
+
+  class MenuService {
+    +getMenusForUser(): Observable<MenuItem[]>
+  }
+
+  class FeaturePageComponent {
+    +ngOnInit(): void
+    +loadData(): void
+    +onSubmit(): void
+    +onSearch(filter: string): void
+    +onFilter(criteria: any): void
+  }
+
+  class AuthService {
+    +isAuthenticated(): boolean
+    +getAccessToken(): string
+  }
+
+  class AuthorizationService {
+    +getCurrentUserRole(): UserRole
+    +hasPermission(permission: string): boolean
+  }
+
+  class DomainFeatureService {
+    +getAll(filter: string): Observable<DomainDto[]>
+    +create(dto: DomainDto): Observable<DomainDto>
+    +update(dto: DomainDto): Observable<DomainDto>
+    +delete(id: string): Observable<void>
+  }
+
+  class AuthGuard {
+    +canActivate(): boolean
+  }
+
+  class RoleGuard {
+    +canActivate(requiredPermissions: string[]): boolean
+  }
+
+  interface MenuItem {
+    +id: string
+    +label: string
+    +route: string
+    +requiredPermissions: string[]
+  }
+
+  interface DomainDto {
+    +id: string
+    +code: string
+    +description: string
+  }
+
+  class UserRole {
+    +id: string
+    +name: string
+    +permissions: string[]
+  }
+}
+
+package "External IAM / OAuth" {
+  class OAuthService <<integration>> {
+    +getAccessToken(): string
+  }
+}
+
+package "Backend API (ASP.NET Core)" {
+  class DomainController <<integration>> {
+    +GetAll(filter: string): ActionResult<IEnumerable<DomainDto>>
+    +Create(dto: DomainDto): ActionResult<DomainDto>
+    +Update(dto: DomainDto): ActionResult<DomainDto>
+    +Delete(id: string): ActionResult
+  }
+}
+
+' Relationships
+AppComponent --> MenuService
+AppComponent --> AuthService
+AppComponent --> AuthorizationService
+
+FeaturePageComponent --> DomainFeatureService
+FeaturePageComponent --> AuthorizationService
+
+DomainFeatureService --> AuthService
+DomainFeatureService --> DomainController
+
+AuthService --> OAuthService
+AuthorizationService --> AuthService
+AuthGuard --> AuthService
+RoleGuard --> AuthorizationService
+
+DomainController --> DomainDto
+UserRole --> "*" DomainDto : manages
+
+@enduml
+
