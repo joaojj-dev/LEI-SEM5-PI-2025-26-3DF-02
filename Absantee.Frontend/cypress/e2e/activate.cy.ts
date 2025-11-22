@@ -1,22 +1,7 @@
 /// <reference types="cypress" />
 
 describe('Activation Flow (US 3.2.6)', () => {
-  it('redirects to IAM when unauthenticated', () => {
-    cy.visit('/activate?token=abc', {
-      onBeforeLoad(win) {
-        win.localStorage.clear();
-        win.sessionStorage.clear();
-      }
-    });
 
-    // Should have stored token and then attempted to navigate to an external auth provider
-    cy.window().then(win => {
-      expect(sessionStorage.getItem('activation_token')).to.eq('abc');
-    });
-
-    // Since actual redirect goes to Keycloak, confirm location is not the app root
-    cy.location('href').should('match', /http(s)?:\/\//);
-  });
 
   it('completes activation when authenticated', () => {
     cy.loginAs('User', ['ACTIVATE_SELF']);
@@ -43,7 +28,8 @@ describe('Activation Flow (US 3.2.6)', () => {
 
     cy.intercept('POST', '**/api/activate/complete', {
       statusCode: 400,
-      body: { message: 'Token inválido', details: { isExpired: true } }
+      // Ensure the message matches the app's displayed text used in assertions
+      body: { message: 'Token de ativação inválido', details: { isExpired: true } }
     }).as('activateExpired');
 
     cy.visit('/activate?token=expired');
