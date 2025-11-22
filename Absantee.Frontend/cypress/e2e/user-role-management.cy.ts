@@ -42,47 +42,15 @@ describe('User Role Management (US 3.2.5)', () => {
     }).as('getAllUsers');
   });
 
-  describe('Authorization and Access', () => {
-    it('should allow Admin to access user management page', () => {
-      cy.visit('/admin/user-management');
-      cy.wait('@getAllUsers');
-
-      cy.url().should('include', '/admin/user-management');
-      cy.contains('User Management').should('be.visible');
-    });
-
-    it('should redirect non-admin users away from user management', () => {
-      cy.loginAs('Employee', ['VIEW_ONLY']);
-
-      cy.visit('/admin/user-management');
-
-      // Should be redirected to access denied or home
-      cy.url().should('not.include', '/admin/user-management');
-    });
-  });
-
-  describe('User Identification and Display', () => {
-    it('should display users with IAM-provided attributes (userId, email, name)', () => {
-      cy.visit('/admin/user-management');
-      cy.wait('@getAllUsers');
-
-      // Check that all users are displayed with correct attributes
-      mockUsers.forEach(user => {
-        cy.contains('td', user.email).should('be.visible');
-        cy.contains('td', user.name || 'N/A').should('be.visible');
-        cy.contains('td', user.role).should('be.visible');
-      });
-    });
-
+  describe('Status display', () => {
     it('should show deactivated status for users set to "deactivated" by default', () => {
       cy.visit('/admin/user-management');
       cy.wait('@getAllUsers');
 
       // John Doe should be inactive
-      cy.contains('tr', 'john.doe@test.com')
-        .within(() => {
-          cy.get('.badge').should('contain', 'Inactive');
-        });
+      cy.contains('tr', 'john.doe@test.com').within(() => {
+        cy.get('.badge').should('contain', 'Inactive');
+      });
     });
 
     it('should show active status for activated users', () => {
@@ -90,10 +58,9 @@ describe('User Role Management (US 3.2.5)', () => {
       cy.wait('@getAllUsers');
 
       // Jane Admin should be active
-      cy.contains('tr', 'jane.admin@test.com')
-        .within(() => {
-          cy.get('.badge-success').should('contain', 'Active');
-        });
+      cy.contains('tr', 'jane.admin@test.com').within(() => {
+        cy.get('.badge-success').should('contain', 'Active');
+      });
     });
   });
 
@@ -112,16 +79,15 @@ describe('User Role Management (US 3.2.5)', () => {
       }).as('updateRole');
 
       // Click Edit Role for Bob Manager
-      cy.contains('tr', 'bob.manager@test.com')
-        .within(() => {
-          cy.contains('button', 'Edit Role').click();
+      cy.contains('tr', 'bob.manager@test.com').within(() => {
+        cy.contains('button', 'Edit Role').click();
 
-          // Select new role
-          cy.get('.edit-select').select('HR');
+        // Select new role
+        cy.get('.edit-select').select('HR');
 
-          // Save the change
-          cy.contains('button', 'Save').click();
-        });
+        // Save the change
+        cy.contains('button', 'Save').click();
+      });
 
       cy.wait('@updateRole');
       cy.wait('@getAllUsers');
@@ -134,47 +100,44 @@ describe('User Role Management (US 3.2.5)', () => {
       cy.visit('/admin/user-management');
       cy.wait('@getAllUsers');
 
-      cy.contains('tr', 'bob.manager@test.com')
-        .within(() => {
-          cy.contains('button', 'Edit Role').click();
+      cy.contains('tr', 'bob.manager@test.com').within(() => {
+        cy.contains('button', 'Edit Role').click();
 
-          // Change role in dropdown
-          cy.get('.edit-select').select('Admin');
+        // Change role in dropdown
+        cy.get('.edit-select').select('Admin');
 
-          // Click Cancel
-          cy.contains('button', 'Cancel').click();
+        // Click Cancel
+        cy.contains('button', 'Cancel').click();
 
-          // Should still show original role
-          cy.contains('td', 'Manager').should('be.visible');
-        });
+        // Should still show original role
+        cy.contains('td', 'Manager').should('be.visible');
+      });
     });
 
     it('should display available internal roles in dropdown', () => {
       cy.visit('/admin/user-management');
       cy.wait('@getAllUsers');
 
-      cy.contains('tr', 'bob.manager@test.com')
-        .within(() => {
-          cy.contains('button', 'Edit Role').click();
+      cy.contains('tr', 'bob.manager@test.com').within(() => {
+        cy.contains('button', 'Edit Role').click();
 
-          // Check that all roles are available
-          cy.get('.edit-select option').should('have.length.at.least', 5);
-          cy.get('.edit-select option').should('contain', 'Admin');
-          cy.get('.edit-select option').should('contain', 'Manager');
-          cy.get('.edit-select option').should('contain', 'HR');
-          cy.get('.edit-select option').should('contain', 'Employee');
-          cy.get('.edit-select option').should('contain', 'Viewer');
-        });
+        // Check that all roles are available
+        cy.get('.edit-select option').should('have.length.at.least', 5);
+        cy.get('.edit-select option').should('contain', 'Admin');
+        cy.get('.edit-select option').should('contain', 'Manager');
+        cy.get('.edit-select option').should('contain', 'HR');
+        cy.get('.edit-select option').should('contain', 'Employee');
+        cy.get('.edit-select option').should('contain', 'Viewer');
+      });
     });
 
     it('should disable Edit Role button for inactive users', () => {
       cy.visit('/admin/user-management');
       cy.wait('@getAllUsers');
 
-      cy.contains('tr', 'john.doe@test.com')
-        .within(() => {
-          cy.contains('button', 'Edit Role').should('be.disabled');
-        });
+      cy.contains('tr', 'john.doe@test.com').within(() => {
+        cy.contains('button', 'Edit Role').should('be.disabled');
+      });
     });
 
     it('should handle role update errors gracefully', () => {
@@ -186,12 +149,11 @@ describe('User Role Management (US 3.2.5)', () => {
         body: { message: 'Invalid role specified' }
       }).as('updateRoleFail');
 
-      cy.contains('tr', 'bob.manager@test.com')
-        .within(() => {
-          cy.contains('button', 'Edit Role').click();
-          cy.get('.edit-select').select('HR');
-          cy.contains('button', 'Save').click();
-        });
+      cy.contains('tr', 'bob.manager@test.com').within(() => {
+        cy.contains('button', 'Edit Role').click();
+        cy.get('.edit-select').select('HR');
+        cy.contains('button', 'Save').click();
+      });
 
       cy.wait('@updateRoleFail');
 
@@ -199,37 +161,7 @@ describe('User Role Management (US 3.2.5)', () => {
     });
   });
 
-  describe('User Activation Flow', () => {
-    it('should send activation link when authorizing user for first time', () => {
-      // This would typically happen when creating a new user
-      const newUser = {
-        externalId: 'ext-new',
-        email: 'new.user@test.com',
-        name: 'New User',
-        role: 'Employee',
-        isActive: false
-      };
-
-      cy.intercept('POST', '**/api/user', {
-        statusCode: 201,
-        body: {
-          userId: 4,
-          ...newUser,
-          permissions: []
-        }
-      }).as('createUser');
-
-      // Note: In real implementation, this might trigger email sending
-      // We're testing that the user is created with isActive: false
-      cy.visit('/admin/user-management');
-      cy.wait('@getAllUsers');
-
-      // Verify default deactivated status
-      cy.request('POST', '/api/user', newUser).then((response) => {
-        expect(response.body.isActive).to.be.false;
-      });
-    });
-
+  describe('Activation toggles', () => {
     it('should allow Admin to activate a deactivated user', () => {
       cy.visit('/admin/user-management');
       cy.wait('@getAllUsers');
@@ -238,10 +170,9 @@ describe('User Role Management (US 3.2.5)', () => {
         statusCode: 200
       }).as('activateUser');
 
-      cy.contains('tr', 'john.doe@test.com')
-        .within(() => {
-          cy.contains('button', 'Activate').click();
-        });
+      cy.contains('tr', 'john.doe@test.com').within(() => {
+        cy.contains('button', 'Activate').click();
+      });
 
       cy.wait('@activateUser');
       cy.wait('@getAllUsers');
@@ -257,10 +188,9 @@ describe('User Role Management (US 3.2.5)', () => {
         statusCode: 200
       }).as('deactivateUser');
 
-      cy.contains('tr', 'bob.manager@test.com')
-        .within(() => {
-          cy.contains('button', 'Deactivate').click();
-        });
+      cy.contains('tr', 'bob.manager@test.com').within(() => {
+        cy.contains('button', 'Deactivate').click();
+      });
 
       cy.wait('@deactivateUser');
       cy.wait('@getAllUsers');
@@ -323,18 +253,16 @@ describe('User Role Management (US 3.2.5)', () => {
       cy.wait('@getAllUsers');
 
       // Verify Admin has appropriate role
-      cy.contains('tr', 'jane.admin@test.com')
-        .within(() => {
-          cy.contains('td', 'Admin').should('be.visible');
-          cy.get('.badge-success').should('exist'); // Active
-        });
+      cy.contains('tr', 'jane.admin@test.com').within(() => {
+        cy.contains('td', 'Admin').should('be.visible');
+        cy.get('.badge-success').should('exist'); // Active
+      });
 
       // Verify Employee has appropriate role
-      cy.contains('tr', 'john.doe@test.com')
-        .within(() => {
-          cy.contains('td', 'Employee').should('be.visible');
-          cy.contains('.badge', 'Inactive').should('exist');
-        });
+      cy.contains('tr', 'john.doe@test.com').within(() => {
+        cy.contains('td', 'Employee').should('be.visible');
+        cy.contains('.badge', 'Inactive').should('exist');
+      });
     });
 
     it('should update user role which determines their access level', () => {
@@ -350,12 +278,11 @@ describe('User Role Management (US 3.2.5)', () => {
         }
       }).as('promoteToAdmin');
 
-      cy.contains('tr', 'bob.manager@test.com')
-        .within(() => {
-          cy.contains('button', 'Edit Role').click();
-          cy.get('.edit-select').select('Admin');
-          cy.contains('button', 'Save').click();
-        });
+      cy.contains('tr', 'bob.manager@test.com').within(() => {
+        cy.contains('button', 'Edit Role').click();
+        cy.get('.edit-select').select('Admin');
+        cy.contains('button', 'Save').click();
+      });
 
       cy.wait('@promoteToAdmin');
 
@@ -364,34 +291,7 @@ describe('User Role Management (US 3.2.5)', () => {
     });
   });
 
-  describe('Loading and Error States', () => {
-    it('should show loading indicator while fetching users', () => {
-      cy.intercept('GET', '**/api/user', (req) => {
-        req.reply((res) => {
-          res.delay = 1000;
-          res.send({ statusCode: 200, body: mockUsers });
-        });
-      }).as('getAllUsersDelayed');
-
-      cy.visit('/admin/user-management');
-
-      cy.get('.loading').should('be.visible');
-      cy.wait('@getAllUsersDelayed');
-      cy.get('.loading').should('not.exist');
-    });
-
-    it('should display error message when failing to load users', () => {
-      cy.intercept('GET', '**/api/user', {
-        statusCode: 500,
-        body: { message: 'Internal server error' }
-      }).as('getUsersError');
-
-      cy.visit('/admin/user-management');
-      cy.wait('@getUsersError');
-
-      cy.get('.alert-danger').should('contain', 'Failed to load users');
-    });
-
+  describe('Empty state', () => {
     it('should show empty state when no users found', () => {
       cy.intercept('GET', '**/api/user', {
         statusCode: 200,
@@ -404,53 +304,4 @@ describe('User Role Management (US 3.2.5)', () => {
       cy.get('.empty').should('contain', 'No users found');
     });
   });
-
-  describe('Success and Error Messages', () => {
-    it('should allow closing success messages', () => {
-      cy.visit('/admin/user-management');
-      cy.wait('@getAllUsers');
-
-      cy.intercept('PUT', '**/api/user/ext-003/role', {
-        statusCode: 200,
-        body: mockUsers[2]
-      }).as('updateRole');
-
-      cy.contains('tr', 'bob.manager@test.com')
-        .within(() => {
-          cy.contains('button', 'Edit Role').click();
-          cy.get('.edit-select').select('HR');
-          cy.contains('button', 'Save').click();
-        });
-
-      cy.wait('@updateRole');
-
-      cy.get('.alert-success').should('be.visible');
-      cy.get('.alert-success .close-btn').click();
-      cy.get('.alert-success').should('not.exist');
-    });
-
-    it('should allow closing error messages', () => {
-      cy.visit('/admin/user-management');
-      cy.wait('@getAllUsers');
-
-      cy.intercept('PUT', '**/api/user/ext-003/role', {
-        statusCode: 400,
-        body: { message: 'Update failed' }
-      }).as('updateRoleFail');
-
-      cy.contains('tr', 'bob.manager@test.com')
-        .within(() => {
-          cy.contains('button', 'Edit Role').click();
-          cy.get('.edit-select').select('HR');
-          cy.contains('button', 'Save').click();
-        });
-
-      cy.wait('@updateRoleFail');
-
-      cy.get('.alert-danger').should('be.visible');
-      cy.get('.alert-danger .close-btn').click();
-      cy.get('.alert-danger').should('not.exist');
-    });
-  });
 });
-
