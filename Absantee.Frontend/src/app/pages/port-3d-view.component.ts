@@ -126,7 +126,7 @@ export class Port3DViewComponent implements OnInit {
     // Add lighting
     this.objects.push(new AmbientLight());
 
-    const layout = this.calculateLayout(docks, areas);
+    const layout = this.calculateLayout(docks, areas, cranes, vessels);
 
     // Add floor
     this.objects.push(new Floor(2000, 2000));
@@ -151,20 +151,20 @@ export class Port3DViewComponent implements OnInit {
     });
 
     // Create vessels from database
-    const vesselPositions = this.calculateVesselPositions(vessels, docks, layout);
-    vesselPositions.forEach((vesselData, index) => {
-      const vessel = new Vessel(vesselData.data, index, this.textureService);
-      vessel.position = vesselData.position;
-      vessel.rotation = vesselData.rotation;
+    const vesselPositions = layout.vesselPositions;
+    vesselPositions.forEach((vessels:any[], index:number) => {
+      const vessel = new Vessel(vessels[index], index, this.textureService);
+      vessel.position = vesselPositions[index].position;
+      vessel.rotation = vesselPositions[index].rotation;
       this.objects.push(vessel);
     });
 
     // Create cranes from database
-    const cranePositions = this.calculateCranePositions(cranes, areas, layout);
-    cranePositions.forEach((craneData, index) => {
-      const crane = new Crane(craneData.data, index, this.textureService);
-      crane.position = craneData.position;
-      crane.rotation = craneData.rotation;
+    const cranePositions: any[] = layout.areaPositions;
+    cranePositions.forEach((cranes, index) => {
+      const crane = new Crane(cranes, index, this.textureService);
+      crane.position = cranePositions[index].position;
+      crane.rotation = cranePositions[index].rotation;
       this.objects.push(crane);
     });
 
@@ -172,112 +172,13 @@ export class Port3DViewComponent implements OnInit {
     console.log('[Port3DView] Materials include: color maps, roughness maps, and bump maps');
   }
 
-  private calculateVesselPositions(vessels: any[], docks: any[], layout: any): any[] {
-    const vesselPositions: any[] = [];
-    const vesselTypes = ['cargo', 'tanker', 'container'];
-
-    // Position vessels at available docks
-    vessels.forEach((vessel, i) => {
-      if (i >= docks.length) return; // Skip if more vessels than docks
-
-      const dockPos = layout.dockPositions[i];
-      const vesselType = vessel.type?.toLowerCase() || vesselTypes[i % vesselTypes.length];
-
-      let position, rotation;
-      switch(vesselType) {
-        case 'cargo':
-          position = {
-            x: dockPos.x * 1.3,
-            y: dockPos.y - 8,
-            z: dockPos.z * 1.3
-          };
-          rotation = dockPos.rotation + Math.PI / 2;
-          break;
-        case 'tanker':
-          position = {
-            x: dockPos.x * 1.3,
-            y: dockPos.y - 1,
-            z: dockPos.z * 1.3
-          };
-          rotation = dockPos.rotation;
-          break;
-        case 'container':
-        default:
-          position = {
-            x: dockPos.x * 1.3,
-            y: dockPos.y - 8,
-            z: dockPos.z * 1.3
-          };
-          rotation = dockPos.rotation + Math.PI / 2;
-          break;
-      }
-
-      vesselPositions.push({
-        data: {
-          id: vessel.id,
-          name: vessel.name,
-          type: vesselType,
-          imoNumber: vessel.imoNumber,
-          operator: vessel.operator
-        },
-        index: i,
-        position,
-        rotation
-      });
-    });
-
-    return vesselPositions;
-  }
-
-  private calculateCranePositions(cranes: any[], areas: any[], layout: any): any[] {
-    const cranePositions: any[] = [];
-
-    // Position cranes near storage areas or at strategic positions
-    cranes.forEach((crane, i) => {
-      let position, rotation;
-
-      if (i < areas.length && layout.areaPositions[i]) {
-        // Position near storage area
-        const areaPos = layout.areaPositions[i];
-        position = {
-          x: areaPos.x + 10,
-          y: 0,
-          z: areaPos.z + 5
-        };
-        rotation = Math.PI / 4;
-      } else {
-        // Use default strategic positions
-        const angle = (i * Math.PI * 2) / Math.max(cranes.length, 4);
-        position = {
-          x: Math.cos(angle) * 30,
-          y: 0,
-          z: Math.sin(angle) * 30
-        };
-        rotation = angle;
-      }
-
-      cranePositions.push({
-        data: {
-          id: crane.id,
-          name: crane.name || crane.code,
-          code: crane.code,
-          capacity: crane.capacity,
-          status: crane.status
-        },
-        index: i,
-        position,
-        rotation
-      });
-    });
-
-    return cranePositions;
-  }
-
-  private calculateLayout(docks: any[], areas: any[]): any {
+  private calculateLayout(docks: any[], areas: any[], cranes: any[], vessels:any[]): any {
     const areaSpacing = 15;
 
     const dockPositions: { x: number; y: number; z: number; rotation?: number }[] = [];
-    const areaPositions: { x: number; y: number; z: number }[] = [];
+    const areaPositions: { x: number; y: number; z: number; rotation?: number }[] = [];
+    const cranesPositions: { x: number; y: number; z: number; rotation?: number }[] = [];
+    const vesselPositions: { x: number; y: number; z: number; rotation?: number }[] = [];
 
     const Docks = docks.length;
 
@@ -290,18 +191,39 @@ export class Port3DViewComponent implements OnInit {
       });
     }
 
+    for (let i = 0; i < areas.length; i++) {
+      areaPositions.push({
+        x: Math.cos(i * Math.PI / 180 * 15) * 75,
+        y: 3,
+        z: Math.sin(i * Math.PI / 180 * 15) * 75,
+        rotation: Math.PI / 2 - i * Math.PI / 180 * 15,
+      });
+    }
+
+    for (let i = 0; i < cranes.length; i++) {
+      cranesPositions.push({
+        x: Math.cos(i * Math.PI / 180 * 20) * 82,
+        y: 1.5,
+        z: Math.sin(i * Math.PI / 180 * 20) * 82,
+        rotation: Math.PI / 2 - i * Math.PI / 180 * 20,
+      });
+    }
+
+    for (let i = 0; i < vessels.length; i++) {
+      vesselPositions.push({
+        x: Math.cos(i * Math.PI / 180 * 20) * 90,
+        y: 0.5,
+        z: Math.sin(i * Math.PI / 180 * 20) * 90,
+        rotation: Math.PI / 2 - i * Math.PI / 180 * 20,
+      });
+    }
+
     const areasPerRow = Math.ceil(Math.sqrt(areas.length));
     areas.forEach((area, i) => {
       const row = Math.floor(i / areasPerRow);
       const col = i % areasPerRow;
-
-      areaPositions.push({
-        x: col * areaSpacing - (areasPerRow * areaSpacing) / 2,
-        y: 0,
-        z: row * areaSpacing - (Math.ceil(areas.length / areasPerRow) * areaSpacing) / 2
-      });
     });
 
-    return { dockPositions, areaPositions };
+    return { dockPositions , areaPositions, cranesPositions, vesselPositions};
   }
 }
