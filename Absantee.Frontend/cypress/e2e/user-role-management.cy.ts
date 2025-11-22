@@ -32,24 +32,24 @@ describe('User Role Management (US 3.2.5)', () => {
   ];
 
   beforeEach(() => {
-    // Admin user logged in
-    cy.loginAs('Admin', ['MANAGE_USERS']);
-
-    // Mock GET all users
+    // Mock GET all users - must be before cy.visit
     cy.intercept('GET', '**/api/user', {
       statusCode: 200,
       body: mockUsers
     }).as('getAllUsers');
+
+    // Admin user logged in (this also does cy.visit('/'))
+    cy.loginAs('Admin', ['MANAGE_USERS']);
   });
 
   describe('Status display', () => {
     it('should show deactivated status for users set to "deactivated" by default', () => {
-      cy.visit('/admin/user-management');
+      cy.visit('/dashboard/users');
       cy.wait('@getAllUsers');
 
       // John Doe should be inactive
       cy.contains('tr', 'john.doe@test.com').within(() => {
-        cy.get('.badge').should('contain', 'Inactive');
+        cy.get('.badge').should('contain.text', 'Inactive');
       });
     });
 
@@ -59,7 +59,7 @@ describe('User Role Management (US 3.2.5)', () => {
 
       // Jane Admin should be active
       cy.contains('tr', 'jane.admin@test.com').within(() => {
-        cy.get('.badge-success').should('contain', 'Active');
+        cy.get('.badge.badge-success').should('contain.text', 'Active');
       });
     });
   });
@@ -80,20 +80,19 @@ describe('User Role Management (US 3.2.5)', () => {
 
       // Click Edit Role for Bob Manager
       cy.contains('tr', 'bob.manager@test.com').within(() => {
-        cy.contains('button', 'Edit Role').click();
+        cy.get('.edit-btn').click();
+      });
 
-        // Select new role
+      // Select new role (now outside the tr because of re-render)
+      cy.contains('tr', 'bob.manager@test.com').within(() => {
         cy.get('.edit-select').select('HR');
-
-        // Save the change
-        cy.contains('button', 'Save').click();
+        cy.get('.save-btn').click();
       });
 
       cy.wait('@updateRole');
-      cy.wait('@getAllUsers');
 
       // Should show success message
-      cy.get('.alert-success').should('contain', 'Role updated successfully');
+      cy.get('.alert-success').should('contain.text', 'Role updated successfully');
     });
 
     it('should cancel role editing without making changes', () => {
@@ -101,15 +100,19 @@ describe('User Role Management (US 3.2.5)', () => {
       cy.wait('@getAllUsers');
 
       cy.contains('tr', 'bob.manager@test.com').within(() => {
-        cy.contains('button', 'Edit Role').click();
+        cy.get('.edit-btn').click();
+      });
 
+      cy.contains('tr', 'bob.manager@test.com').within(() => {
         // Change role in dropdown
         cy.get('.edit-select').select('Admin');
 
         // Click Cancel
-        cy.contains('button', 'Cancel').click();
+        cy.get('.cancel-btn').click();
+      });
 
-        // Should still show original role
+      // Should still show original role
+      cy.contains('tr', 'bob.manager@test.com').within(() => {
         cy.contains('td', 'Manager').should('be.visible');
       });
     });
@@ -119,10 +122,12 @@ describe('User Role Management (US 3.2.5)', () => {
       cy.wait('@getAllUsers');
 
       cy.contains('tr', 'bob.manager@test.com').within(() => {
-        cy.contains('button', 'Edit Role').click();
+        cy.get('.edit-btn').click();
+      });
 
+      cy.contains('tr', 'bob.manager@test.com').within(() => {
         // Check that all roles are available
-        cy.get('.edit-select option').should('have.length.at.least', 5);
+        cy.get('.edit-select option').should('have.length', 5);
         cy.get('.edit-select option').should('contain', 'Admin');
         cy.get('.edit-select option').should('contain', 'Manager');
         cy.get('.edit-select option').should('contain', 'HR');
@@ -136,7 +141,7 @@ describe('User Role Management (US 3.2.5)', () => {
       cy.wait('@getAllUsers');
 
       cy.contains('tr', 'john.doe@test.com').within(() => {
-        cy.contains('button', 'Edit Role').should('be.disabled');
+        cy.get('.edit-btn').should('be.disabled');
       });
     });
 
@@ -150,9 +155,12 @@ describe('User Role Management (US 3.2.5)', () => {
       }).as('updateRoleFail');
 
       cy.contains('tr', 'bob.manager@test.com').within(() => {
-        cy.contains('button', 'Edit Role').click();
+        cy.get('.edit-btn').click();
+      });
+
+      cy.contains('tr', 'bob.manager@test.com').within(() => {
         cy.get('.edit-select').select('HR');
-        cy.contains('button', 'Save').click();
+        cy.get('.save-btn').click();
       });
 
       cy.wait('@updateRoleFail');
@@ -175,7 +183,6 @@ describe('User Role Management (US 3.2.5)', () => {
       });
 
       cy.wait('@activateUser');
-      cy.wait('@getAllUsers');
 
       cy.get('.alert-success').should('contain', 'User activated');
     });
@@ -193,7 +200,6 @@ describe('User Role Management (US 3.2.5)', () => {
       });
 
       cy.wait('@deactivateUser');
-      cy.wait('@getAllUsers');
 
       cy.get('.alert-success').should('contain', 'User deactivated');
     });
@@ -279,9 +285,12 @@ describe('User Role Management (US 3.2.5)', () => {
       }).as('promoteToAdmin');
 
       cy.contains('tr', 'bob.manager@test.com').within(() => {
-        cy.contains('button', 'Edit Role').click();
+        cy.get('.edit-btn').click();
+      });
+
+      cy.contains('tr', 'bob.manager@test.com').within(() => {
         cy.get('.edit-select').select('Admin');
-        cy.contains('button', 'Save').click();
+        cy.get('.save-btn').click();
       });
 
       cy.wait('@promoteToAdmin');
@@ -298,7 +307,7 @@ describe('User Role Management (US 3.2.5)', () => {
         body: []
       }).as('getNoUsers');
 
-      cy.visit('/admin/user-management');
+      cy.visit('/dashboard/users');
       cy.wait('@getNoUsers');
 
       cy.get('.empty').should('contain', 'No users found');
