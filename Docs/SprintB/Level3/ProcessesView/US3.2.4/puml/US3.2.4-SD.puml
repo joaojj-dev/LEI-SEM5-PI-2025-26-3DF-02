@@ -1,0 +1,128 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Diagram (SD) - Level 3 - US3.2.4 - Role-Based Access Control
+
+autonumber
+
+actor "System User" as User
+participant "Angular Router" as Router
+participant "authGuard" as AuthGuard
+participant "roleGuard" as RoleGuard
+participant "AuthService" as AuthService
+participant "AuthorizationService" as AuthzService
+participant "HTTP Interceptor" as Interceptor
+participant "API Controller" as Controller
+participant "Authorization\nHandler" as Handler
+
+activate User
+
+User -> Router : navigate to /admin/users
+
+activate Router
+
+Router -> AuthGuard : canActivate(route, state)
+
+activate AuthGuard
+
+AuthGuard -> AuthService : isAuthenticated()
+
+activate AuthService
+
+alt not authenticated
+    AuthService --> AuthGuard : false
+    deactivate AuthService
+
+    AuthGuard -> AuthGuard : log unauthorized attempt
+    AuthGuard -> AuthService : login()
+    deactivate AuthGuard
+
+    activate AuthService
+    AuthService --> User : redirect to IAM
+    deactivate AuthService
+    deactivate Router
+else authenticated
+    AuthService --> AuthGuard : true
+    deactivate AuthService
+
+    AuthGuard --> Router : true
+    deactivate AuthGuard
+
+    Router -> RoleGuard : canActivate(route, state)
+
+    activate RoleGuard
+
+    RoleGuard -> AuthzService : getUserRole()
+
+    activate AuthzService
+    AuthzService --> RoleGuard : UserRole {role: "employee", isActive: true}
+    deactivate AuthzService
+
+    RoleGuard -> RoleGuard : check if role in allowedRoles\n['Admin']
+
+    alt role not allowed
+        RoleGuard -> RoleGuard : log access denied
+        RoleGuard -> Router : navigate('/access-denied')
+        deactivate RoleGuard
+
+        Router --> User : AccessDeniedComponent
+        deactivate Router
+    else role allowed
+        RoleGuard --> Router : true
+        deactivate RoleGuard
+
+        Router --> User : render protected component
+        deactivate Router
+
+        User -> Router : performs action (e.g., create user)
+
+        activate Router
+        Router -> Interceptor : HTTP POST /api/users
+
+        activate Interceptor
+        Interceptor -> Interceptor : attach JWT token to headers
+
+        Interceptor -> Controller : POST /api/users\nAuthorization: Bearer <token>
+        deactivate Interceptor
+
+        activate Controller
+
+        Controller -> Controller : extract user claims from token
+
+        Controller -> Handler : HandleRequirementAsync(context, requirement)
+
+        activate Handler
+
+        Handler -> Handler : extract role claim
+        Handler -> Handler : check if role in required roles
+
+        alt role not authorized
+            Handler --> Controller : Fail()
+            deactivate Handler
+
+            Controller -> Controller : log unauthorized attempt
+            Controller --> Router : HTTP 403 Forbidden
+            deactivate Controller
+
+            Router --> User : display error message
+            deactivate Router
+        else role authorized
+            Handler --> Controller : Succeed()
+            deactivate Handler
+
+            Controller -> Controller : execute business logic
+            Controller --> Router : HTTP 200 OK
+            deactivate Controller
+
+            Router --> User : display success message
+            deactivate Router
+        end
+    end
+end
+
+deactivate User
+
+@enduml
+

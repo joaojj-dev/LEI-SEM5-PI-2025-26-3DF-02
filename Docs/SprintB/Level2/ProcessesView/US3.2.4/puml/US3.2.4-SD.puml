@@ -1,0 +1,106 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Diagram (SD) - Level 2 - US3.2.4 - Role-Based Access Control
+
+autonumber
+
+actor "System User" as User
+participant "Angular SPA" as SPA
+participant "Route Guard" as Guard
+participant "Auth Service" as AuthService
+participant "REST API" as API
+participant "Authorization\nMiddleware" as AuthZ
+participant "IAM Provider\n(Keycloak)" as IAM
+
+activate User
+
+User -> SPA : navigates to protected route\n(e.g., /admin/users)
+
+activate SPA
+
+SPA -> Guard : canActivate()
+
+activate Guard
+
+Guard -> AuthService : isAuthenticated()
+
+activate AuthService
+
+alt user not authenticated
+    AuthService --> Guard : false
+    deactivate AuthService
+
+    Guard -> IAM : redirect to login
+    deactivate Guard
+
+    activate IAM
+    IAM --> User : display login page
+    deactivate IAM
+    deactivate SPA
+else user authenticated
+    AuthService --> Guard : true
+    deactivate AuthService
+
+    Guard -> AuthService : getUserRole()
+
+    activate AuthService
+    AuthService --> Guard : userRole (e.g., "employee")
+    deactivate AuthService
+
+    Guard -> Guard : check if userRole in allowedRoles
+
+    alt role not authorized
+        Guard -> SPA : navigate('/access-denied')
+        deactivate Guard
+
+        SPA --> User : display access denied page
+        deactivate SPA
+    else role authorized
+        Guard --> SPA : true (allow navigation)
+        deactivate Guard
+
+        SPA -> API : HTTP Request\n(GET/POST/PUT/DELETE)\nwith Authorization header
+
+        activate API
+
+        API -> AuthZ : validate JWT token
+
+        activate AuthZ
+
+        AuthZ -> AuthZ : extract role claims
+
+        AuthZ -> AuthZ : check role against policy
+
+        alt role not authorized for endpoint
+            AuthZ --> API : 403 Forbidden
+            deactivate AuthZ
+
+            API -> API : log unauthorized attempt
+
+            API --> SPA : HTTP 403 Response
+            deactivate API
+
+            SPA --> User : display error message
+            deactivate SPA
+        else role authorized for endpoint
+            AuthZ --> API : authorized
+            deactivate AuthZ
+
+            API -> API : execute business logic
+
+            API --> SPA : HTTP 200 Response\n(success)
+            deactivate API
+
+            SPA --> User : display requested data/confirmation
+            deactivate SPA
+        end
+    end
+end
+
+deactivate User
+
+@enduml
+

@@ -1,0 +1,271 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+title Class Diagram (CD) - Level 4 - US3.2.4 - Role-Based Access Control (Detailed)
+
+package "Frontend - Angular SPA" {
+
+  package "Guards" {
+    class authGuard <<CanActivateFn>> {
+      +canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree
+      {static} -inject(AuthService): AuthService
+    }
+
+    class roleGuard <<CanActivateFn Factory>> {
+      +{static} roleGuard(allowedRoles: string[]): CanActivateFn
+      -canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree
+      {static} -inject(AuthorizationService): AuthorizationService
+      {static} -inject(Router): Router
+    }
+  }
+
+  package "Services" {
+    class AuthService {
+      -keycloakService: KeycloakService
+      -router: Router
+      -authConfig: KeycloakConfig
+      +isAuthenticated(): boolean
+      +login(): void
+      +logout(): void
+      +getToken(): string
+      +getUserProfile(): Observable<KeycloakProfile>
+      +handleCallback(): void
+    }
+
+    class AuthorizationService {
+      -http: HttpClient
+      -currentUserRole: BehaviorSubject<UserRole | null>
+      -userRole$: Observable<UserRole | null>
+      +getUserRole(): UserRole | null
+      +loadUserRole(): Observable<UserRole>
+      +clearUserRole(): void
+      +hasRole(role: string): boolean
+      +hasPermission(permission: string): boolean
+      +hasAnyRole(roles: string[]): boolean
+    }
+  }
+
+  package "Models" {
+    class UserRole {
+      +id: number
+      +externalId: string
+      +email: string
+      +name?: string
+      +role: string
+      +isActive: boolean
+      +permissions: string[]
+    }
+  }
+
+  package "Interceptors" {
+    class AuthInterceptor {
+      -authService: AuthService
+      +intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>>
+      -addAuthToken(req: HttpRequest<any>, token: string): HttpRequest<any>
+    }
+  }
+
+  package "Components" {
+    class AccessDeniedComponent {
+      -router: Router
+      -route: ActivatedRoute
+      -authzService: AuthorizationService
+      +attemptedUrl?: string
+      +requiredRoles?: string
+      +userRole?: string
+      +reason?: string
+      +ngOnInit(): void
+      +goHome(): void
+    }
+  }
+
+  package "Routing" {
+    class AppRoutes {
+      {static} +routes: Route[]
+    }
+
+    class Route {
+      +path: string
+      +component: Type<any>
+      +canActivate?: CanActivateFn[]
+      +data?: any
+    }
+  }
+}
+
+package "Backend - ASP.NET Core WebApi" {
+
+  package "Controllers" {
+    class UserController {
+      -userService: IUserService
+      -logger: ILogger<UserController>
+      +[Authorize(Policy = "AdminOnly")]
+      +CreateUser(dto: CreateUserDTO): Task<IActionResult>
+      +[Authorize(Policy = "AdminManager")]
+      +UpdateUser(id: int, dto: UpdateUserDTO): Task<IActionResult>
+      +[Authorize(Policy = "AllRoles")]
+      +GetCurrentUser(): Task<IActionResult>
+    }
+
+    class VesselVisitNotificationController {
+      -service: IVesselVisitNotificationService
+      -logger: ILogger
+      +[Authorize(Policy = "AdminManagerEmployee")]
+      +Create(dto: CreateVesselVisitNotificationDTO): Task<IActionResult>
+      +[Authorize(Policy = "AdminManagerEmployeeViewer")]
+      +GetAll(): Task<IActionResult>
+    }
+  }
+
+  package "Authorization" {
+    class RoleAuthorizationHandler {
+      -logger: ILogger<RoleAuthorizationHandler>
+      +RoleAuthorizationHandler(logger: ILogger)
+      #HandleRequirementAsync(context: AuthorizationHandlerContext, requirement: RoleRequirement): Task
+    }
+
+    class RoleRequirement {
+      +Roles: string[]
+      +RoleRequirement(params roles: string[])
+    }
+
+    class ClaimsTransformation {
+      -authorizationService: IAuthorizationService
+      -logger: ILogger<ClaimsTransformation>
+      +ClaimsTransformation(authorizationService, logger)
+      +TransformAsync(principal: ClaimsPrincipal): Task<ClaimsPrincipal>
+      -AddInternalRoleClaim(identity, externalId): Task
+    }
+  }
+
+  package "Application Layer" {
+    interface IAuthorizationService {
+      +GetUserRoleAsync(externalId: string): Task<UserRoleDTO>
+      +ValidateUserPermissionAsync(externalId: string, permission: string): Task<bool>
+    }
+
+    class AuthorizationService {
+      -userRepository: IUserRepository
+      -userMapper: IUserMapper
+      -logger: ILogger<AuthorizationService>
+      +AuthorizationService(userRepository, userMapper, logger)
+      +GetUserRoleAsync(externalId: string): Task<UserRoleDTO>
+      +ValidateUserPermissionAsync(externalId, permission): Task<bool>
+      -MapPermissions(role: string): List<string>
+    }
+
+    class UserRoleDTO {
+      +UserId: int
+      +ExternalId: string
+      +Email: string
+      +Name?: string
+      +Role: string
+      +IsActive: bool
+      +Permissions: List<string>
+    }
+  }
+
+  package "Domain Layer" {
+    class User <<Entity>> {
+      +Id: int <<get, private set>>
+      +ExternalId: string <<get, private set>>
+      +Email: string <<get, private set>>
+      +Name?: string <<get, private set>>
+      +Role: string <<get, private set>>
+      +IsActive: bool <<get, private set>>
+      +GetRole(): string
+      +IsInRole(role: string): bool
+      +Activate(): void
+      +Deactivate(): void
+    }
+
+    interface IUserRepository {
+      +GetByExternalIdAsync(externalId: string): Task<User?>
+      +GetByIdAsync(id: int): Task<User?>
+      +AddAsync(user: User): Task<User>
+      +UpdateAsync(user: User): Task<User>
+    }
+  }
+
+  package "Configuration" {
+    class Program {
+      {static} +ConfigureAuthorization(builder: WebApplicationBuilder): void
+      {static} +ConfigureAuthentication(builder: WebApplicationBuilder): void
+      {static} -HasAnyRole(user: ClaimsPrincipal, params roles: string[]): bool
+    }
+
+    class AuthorizationPolicies {
+      {static} +AdminOnly: string
+      {static} +AdminManager: string
+      {static} +AdminManagerEmployee: string
+      {static} +AdminManagerEmployeeViewer: string
+      {static} +AllRoles: string
+    }
+  }
+}
+
+package "External - IAM Provider" {
+  class Keycloak {
+    +ValidateToken(token: string): TokenValidationResult
+    +GetUserInfo(token: string): UserInfo
+    +GetPublicKeys(): JsonWebKeySet
+  }
+
+  class TokenValidationResult {
+    +IsValid: bool
+    +Claims: Dictionary<string, object>
+  }
+}
+
+' Frontend Relationships
+authGuard --> AuthService : injects
+roleGuard --> AuthorizationService : injects
+roleGuard --> Router : injects
+AuthService --> Keycloak : authenticates via
+AuthorizationService --> UserRole : manages
+AuthorizationService ..> UserController : HTTP calls to
+AccessDeniedComponent --> AuthorizationService : uses
+AuthInterceptor --> AuthService : gets token from
+AppRoutes --> Route : contains
+Route --> authGuard : uses
+Route --> roleGuard : uses
+
+' Backend Relationships
+UserController ..> RoleAuthorizationHandler : protected by
+VesselVisitNotificationController ..> RoleAuthorizationHandler : protected by
+RoleAuthorizationHandler --> RoleRequirement : validates against
+RoleAuthorizationHandler --> ILogger : logs to
+ClaimsTransformation --> IAuthorizationService : uses
+ClaimsTransformation ..> User : retrieves role from
+AuthorizationService ..|> IAuthorizationService : implements
+AuthorizationService --> IUserRepository : uses
+AuthorizationService --> UserRoleDTO : returns
+IUserRepository ..> User : manages
+Program --> AuthorizationPolicies : configures
+Program --> RoleAuthorizationHandler : registers
+Program --> ClaimsTransformation : registers
+Keycloak ..> ClaimsTransformation : provides claims to
+
+' Cross-package relationships
+AuthInterceptor ..> Keycloak : sends token from
+RoleAuthorizationHandler ..> Keycloak : validates token from
+
+note right of RoleAuthorizationHandler
+  US 3.2.4: Enforce RBAC on backend routes
+  - Extracts role from claims
+  - Validates against requirement
+  - Logs unauthorized attempts
+end note
+
+note left of roleGuard
+  US 3.2.4: Frontend route protection
+  - Checks authentication first
+  - Validates user role
+  - Prevents direct URL access
+  - Redirects to access-denied page
+end note
+
+@enduml
+

@@ -1,0 +1,243 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title System Diagram (SD) - Level 4 - US3.2.4 - Role-Based Access Control (Detailed)
+
+autonumber
+
+actor "System User" as User
+participant ":Angular Router" as Router
+participant ":authGuard" as AuthGuard
+participant ":roleGuard" as RoleGuard
+participant ":AuthService" as AuthService
+participant ":AuthorizationService" as AuthzService
+participant ":HttpClient" as HttpClient
+participant ":AuthInterceptor" as Interceptor
+participant ":UserController" as Controller
+participant ":RoleAuthorizationHandler" as Handler
+participant ":ILogger" as Logger
+participant ":ClaimsPrincipal" as Claims
+
+activate User
+
+User -> Router : navigate('/admin/users')
+
+activate Router
+
+Router -> Router : resolve route configuration\n{path: 'admin/users', canActivate: [authGuard, roleGuard(['Admin'])]}
+
+Router -> AuthGuard : canActivate(route: ActivatedRouteSnapshot,\nstate: RouterStateSnapshot)
+
+activate AuthGuard
+
+AuthGuard -> AuthService : isAuthenticated(): boolean
+
+activate AuthService
+
+AuthService -> AuthService : check if keycloakService.isLoggedIn()
+
+alt user not authenticated
+    AuthService --> AuthGuard : false
+    deactivate AuthService
+
+    AuthGuard -> Logger : console.warn('Unauthorized access attempt to:', state.url)
+    activate Logger
+    Logger --> AuthGuard
+    deactivate Logger
+
+    AuthGuard -> AuthGuard : sessionStorage.setItem('redirectUrl', state.url)
+
+    AuthGuard -> AuthService : login()
+    deactivate AuthGuard
+
+    activate AuthService
+    AuthService -> AuthService : keycloakService.login()\nredirectUri: window.location.origin + '/auth/callback'
+    AuthService --> User : HTTP 302 Redirect to Keycloak
+    deactivate AuthService
+    deactivate Router
+else user is authenticated
+    AuthService --> AuthGuard : true
+    deactivate AuthService
+
+    AuthGuard --> Router : true
+    deactivate AuthGuard
+
+    Router -> RoleGuard : canActivate(route: ActivatedRouteSnapshot,\nstate: RouterStateSnapshot)
+
+    activate RoleGuard
+
+    note right of RoleGuard: allowedRoles = ['Admin']\nfrom route configuration
+
+    RoleGuard -> AuthzService : getUserRole(): UserRole | null
+
+    activate AuthzService
+
+    AuthzService -> AuthzService : retrieve cached userRole from\nprivate currentUserRole: BehaviorSubject
+
+    alt userRole not found
+        AuthzService --> RoleGuard : null
+        deactivate AuthzService
+
+        RoleGuard -> Logger : console.warn('No user role found - access denied to:', state.url)
+        activate Logger
+        Logger --> RoleGuard
+        deactivate Logger
+
+        RoleGuard -> Router : navigate(['/access-denied'],\n{queryParams: {attemptedUrl: state.url}})
+        deactivate RoleGuard
+
+        Router --> User : render AccessDeniedComponent
+        deactivate Router
+    else userRole found
+        AuthzService --> RoleGuard : UserRole {id: 5, externalId: 'user@example.com',\nrole: 'Employee', isActive: true}
+        deactivate AuthzService
+
+        RoleGuard -> RoleGuard : check if userRole.isActive === true
+
+        alt user is inactive
+            RoleGuard -> Logger : console.warn('User role is inactive - access denied')
+            activate Logger
+            Logger --> RoleGuard
+            deactivate Logger
+
+            RoleGuard -> Router : navigate(['/access-denied'],\n{queryParams: {attemptedUrl: state.url, reason: 'inactive'}})
+            deactivate RoleGuard
+
+            Router --> User : render AccessDeniedComponent
+            deactivate Router
+        else user is active
+            RoleGuard -> RoleGuard : check if allowedRoles.includes(userRole.role)\n['Admin'].includes('Employee') = false
+
+            alt role not in allowedRoles
+                RoleGuard -> Logger : console.warn(`User role 'Employee' not allowed for: ${state.url}`)
+                activate Logger
+                Logger --> RoleGuard
+                deactivate Logger
+
+                RoleGuard -> Router : navigate(['/access-denied'],\n{queryParams: {\n  attemptedUrl: state.url,\n  requiredRoles: 'Admin',\n  userRole: 'Employee'\n}})
+                deactivate RoleGuard
+
+                Router --> User : render AccessDeniedComponent\nwith details
+                deactivate Router
+            else role is allowed (Admin accessing admin route)
+                RoleGuard -> Logger : console.log('Access granted to:', state.url, '- User role:', 'Admin')
+                activate Logger
+                Logger --> RoleGuard
+                deactivate Logger
+
+                RoleGuard --> Router : true
+                deactivate RoleGuard
+
+                Router --> User : render UserManagementComponent
+                deactivate Router
+
+                User -> User : fills create user form\nand clicks submit
+
+                User -> Router : component calls userService.createUser(userData)
+
+                activate Router
+
+                Router -> HttpClient : post<User>('/api/users', userData)
+
+                activate HttpClient
+
+                HttpClient -> Interceptor : intercept(req: HttpRequest, next: HttpHandler)
+
+                activate Interceptor
+
+                Interceptor -> AuthService : getToken(): string
+
+                activate AuthService
+                AuthService -> AuthService : keycloakService.getToken()
+                AuthService --> Interceptor : "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9..."
+                deactivate AuthService
+
+                Interceptor -> Interceptor : clone request with Authorization header:\nreq.clone({\n  setHeaders: {\n    Authorization: `Bearer ${token}`\n  }\n})
+
+                Interceptor -> Controller : HTTP POST /api/users\nAuthorization: Bearer eyJhbGc...
+                deactivate Interceptor
+
+                activate Controller
+
+                note right of Controller: [Authorize(Policy = "AdminOnly")]\nattribute on controller action
+
+                Controller -> Controller : ASP.NET Core Authorization Middleware\nextracts JWT token from header
+
+                Controller -> Controller : validate JWT signature and claims\nusing Keycloak public key
+
+                Controller -> Claims : extract claims from validated token
+                activate Claims
+                Claims --> Controller : ClaimsPrincipal with claims:\n- sub: "user@example.com"\n- preferred_username: "admin_user"\n- realm_access.roles: ["admin"]
+                deactivate Claims
+
+                Controller -> Handler : HandleRequirementAsync(\n  AuthorizationHandlerContext context,\n  RoleRequirement requirement)
+
+                activate Handler
+
+                note right of Handler: requirement.Roles = ["admin"]\nfrom "AdminOnly" policy
+
+                Handler -> Claims : FindFirst("internal_role") ?? FindFirst(ClaimTypes.Role)
+
+                activate Claims
+                Claims --> Handler : Claim {Type: "internal_role", Value: "employee"}
+                deactivate Claims
+
+                Handler -> Handler : check if requirement.Roles.Contains("employee")\n["admin"].Contains("employee") = false
+
+                alt role not authorized
+                    Handler -> Logger : LogWarning("User with role 'employee' not authorized.\nRequired: admin")
+                    activate Logger
+                    Logger --> Handler
+                    deactivate Logger
+
+                    Handler -> Handler : context.Fail()
+
+                    Handler --> Controller : authorization failed
+                    deactivate Handler
+
+                    Controller -> Logger : log unauthorized attempt:\n"User 'user@example.com' (role: employee) attempted\nto access POST /api/users (requires: admin)"
+                    activate Logger
+                    Logger --> Controller
+                    deactivate Logger
+
+                    Controller --> HttpClient : HTTP 403 Forbidden\n{"error": "Access denied. Insufficient permissions."}
+                    deactivate Controller
+
+                    HttpClient --> Router : throw HttpErrorResponse (403)
+                    deactivate HttpClient
+
+                    Router --> User : display error notification:\n"Access Denied: You do not have permission\nto perform this action"
+                    deactivate Router
+                else role is authorized (Admin case)
+                    Handler -> Logger : LogInformation("User with role 'admin' authorized")
+                    activate Logger
+                    Logger --> Handler
+                    deactivate Logger
+
+                    Handler -> Handler : context.Succeed(requirement)
+
+                    Handler --> Controller : authorization succeeded
+                    deactivate Handler
+
+                    Controller -> Controller : execute CreateUser business logic:\n- validate input\n- create user in database\n- send activation email
+
+                    Controller --> HttpClient : HTTP 201 Created\n{id: 10, email: "newuser@example.com", ...}
+                    deactivate Controller
+
+                    HttpClient --> Router : User object
+                    deactivate HttpClient
+
+                    Router --> User : display success notification:\n"User created successfully"
+                    deactivate Router
+                end
+            end
+        end
+    end
+end
+
+deactivate User
+
+@enduml
+

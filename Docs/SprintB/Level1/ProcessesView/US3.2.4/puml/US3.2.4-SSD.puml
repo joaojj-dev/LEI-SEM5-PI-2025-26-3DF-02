@@ -1,0 +1,42 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - US3.2.4 - Role-Based Access Control
+
+autonumber
+
+actor "System User" as User
+participant ":System" as System
+
+activate User
+
+User -> System : attempts to access protected resource/feature
+
+activate System
+
+System -> System : authenticate user (via IAM)
+
+alt user is not authenticated
+    System --> User : HTTP 401 Unauthorized\n(redirect to login)
+    deactivate System
+else user is authenticated
+    System -> System : extract user role from token/claims
+
+    System -> System : verify role permissions for requested action
+
+    alt user role not authorized
+        System --> User : HTTP 403 Forbidden\n(access denied message)
+        System -> System : log unauthorized access attempt
+        deactivate System
+    else user role authorized
+        System -> System : execute requested action
+        System --> User : success response\n(resource/feature access granted)
+        deactivate System
+    end
+end
+
+deactivate User
+
+@enduml
+

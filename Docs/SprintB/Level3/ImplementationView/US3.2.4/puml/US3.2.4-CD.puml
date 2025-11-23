@@ -1,0 +1,104 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+
+title Class Diagram (CD) - Level 3 - US3.2.4 - Role-Based Access Control
+
+package "Frontend (Angular SPA)" {
+
+  class authGuard <<CanActivateFn>> {
+    +canActivate(route, state): boolean
+  }
+
+  class roleGuard <<CanActivateFn>> {
+    +canActivate(route, state): boolean
+  }
+
+  class AuthService {
+    -keycloakService: KeycloakService
+    +isAuthenticated(): boolean
+    +login(): void
+    +logout(): void
+    +getToken(): string
+  }
+
+  class AuthorizationService {
+    -currentUserRole: BehaviorSubject<UserRole>
+    +getUserRole(): UserRole | null
+    +loadUserRole(): void
+    +hasPermission(permission): boolean
+  }
+
+  class UserRole {
+    +id: number
+    +externalId: string
+    +role: string
+    +isActive: boolean
+    +permissions: string[]
+  }
+
+  class AccessDeniedComponent {
+    +attemptedUrl: string
+    +requiredRoles: string
+    +userRole: string
+    +reason: string
+    +goHome(): void
+  }
+
+  class AuthInterceptor {
+    +intercept(req, next): Observable
+  }
+}
+
+package "Backend (ASP.NET Core)" {
+
+  class Controller <<ApiController>> {
+    +{method}[Authorize(Policy)]
+  }
+
+  class RoleAuthorizationHandler {
+    -logger: ILogger
+    #HandleRequirementAsync(context, requirement): Task
+  }
+
+  class RoleRequirement {
+    +Roles: string[]
+  }
+
+  class ClaimsTransformation {
+    +TransformAsync(principal): Task<ClaimsPrincipal>
+  }
+
+  interface IAuthorizationService {
+    +GetUserRoleAsync(externalId): Task<UserRoleDTO>
+  }
+
+  class AuthorizationServiceImpl {
+    -userRepository: IUserRepository
+    +GetUserRoleAsync(externalId): Task<UserRoleDTO>
+  }
+
+  class UserRoleDTO {
+    +UserId: int
+    +ExternalId: string
+    +Role: string
+    +IsActive: bool
+    +Permissions: List<string>
+  }
+}
+
+' Relationships
+authGuard --> AuthService : uses
+roleGuard --> AuthorizationService : uses
+roleGuard --> AccessDeniedComponent : navigates to
+AuthorizationService --> UserRole : manages
+AuthInterceptor --> AuthService : uses
+Controller --> RoleAuthorizationHandler : protected by
+RoleAuthorizationHandler --> RoleRequirement : validates
+RoleAuthorizationHandler ..> ClaimsTransformation : uses claims from
+AuthorizationServiceImpl ..|> IAuthorizationService : implements
+AuthorizationServiceImpl --> UserRoleDTO : returns
+
+@enduml
+
