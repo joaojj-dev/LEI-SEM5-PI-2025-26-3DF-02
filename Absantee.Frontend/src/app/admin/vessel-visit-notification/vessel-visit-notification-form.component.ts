@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DockService } from '../dock/dock.service';
@@ -21,6 +21,10 @@ export class VesselVisitNotificationFormComponent implements OnInit {
   form!: FormGroup;
 
   id: number | null = null;
+  @Input() idOverride?: number | null;
+  @Input() initialModel?: any;
+  @Output() saved = new EventEmitter<void>();
+  @Output() cancelled = new EventEmitter<void>();
   loading = false;
   formError: string | null = null;
   successMessage: string | null = null;
@@ -54,9 +58,23 @@ export class VesselVisitNotificationFormComponent implements OnInit {
     });
 
     this.loadOptions();
-    const idParam = this.route.snapshot.paramMap.get('id');
-    if (idParam) {
+    const idParam = this.idOverride ?? this.route.snapshot.paramMap.get('id');
+    if (idParam != null) {
       this.id = Number(idParam);
+    }
+
+    if (this.initialModel) {
+      this.form.patchValue({
+        vesselId: this.initialModel.vesselId,
+        representativeId: this.initialModel.representativeId,
+        preferredDockId: this.initialModel.preferredDockId,
+        estimatedArrival: this.initialModel.estimatedArrival,
+        estimatedDeparture: this.initialModel.estimatedDeparture
+      });
+      (this.initialModel.cargoManifest?.containersToUnload || []).forEach((c: any) => this.addContainer('unload', c));
+      (this.initialModel.cargoManifest?.containersToLoad || []).forEach((c: any) => this.addContainer('load', c));
+      (this.initialModel.crewList || []).forEach((c: any) => this.addCrew(c));
+    } else if (this.id != null) {
       this.load(this.id);
     }
   }
@@ -168,7 +186,11 @@ export class VesselVisitNotificationFormComponent implements OnInit {
         this.loading = false;
         this.successMessage = this.id ? 'Notification atualizada' : 'Notification criada';
         this.feedback.showSuccess(this.successMessage ?? 'Operação concluída.');
-        setTimeout(() => this.router.navigate(['/dashboard/vessel-visit-notifications']), 800);
+        if (this.saved.observers && this.saved.observers.length) {
+          this.saved.emit();
+        } else {
+          setTimeout(() => this.router.navigate(['/dashboard/vessel-visit-notifications']), 800);
+        }
       },
       error: (err: any) => {
         console.error('[VVN Form] save error', err);
@@ -180,6 +202,10 @@ export class VesselVisitNotificationFormComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/dashboard/vessel-visit-notifications']);
+    if (this.cancelled.observers && this.cancelled.observers.length) {
+      this.cancelled.emit();
+    } else {
+      this.router.navigate(['/dashboard/vessel-visit-notifications']);
+    }
   }
 }

@@ -1,30 +1,31 @@
 :host {
   display: block;
-  padding: 2rem;
+  padding: 1rem;
   font-family: Arial, Helvetica, sans-serif;
+  color: #1a202c;
 }
 
 .vessel-form-container {
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  min-height: 60vh;
 }
 
 .form-card {
   background: #ffffff;
-  padding: 2rem;
-  border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  padding: 1.25rem;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
   width: 100%;
-  max-width: 600px;
+  max-width: 680px;
   position: relative;
+  border: 1px solid #e2e8f0;
 }
 
 h2 {
-  margin: 0 0 1.5rem 0;
-  color: #1f2937;
-  font-size: 1.5rem;
+  margin: 0 0 1rem 0;
+  color: #2d3748;
+  font-size: 1.4rem;
   font-weight: 700;
 }
 
@@ -36,120 +37,95 @@ h2 {
   color: #6b7280;
 }
 
-form {
+.vessel-form {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.2rem;
 }
 
 label {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: #374151;
 }
 
-input,
-select,
-textarea {
-  padding: 0.65rem;
-  border: 1px solid #d1d5db;
+input {
+  padding: 0.55rem 0.6rem;
+  border: 1px solid #cbd5e0;
   border-radius: 6px;
   font-size: 0.95rem;
   font-family: inherit;
   transition: border-color 150ms ease, box-shadow 150ms ease;
+  background: #fff;
 }
 
-input:focus,
-select:focus,
-textarea:focus {
+input:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: #3182ce;
+  box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.12);
 }
 
-/* US 3.1.4: Style for invalid input fields */
-input.invalid,
-select.invalid,
-textarea.invalid {
+input.invalid {
   border-color: #ef4444;
   background-color: #fff5f5;
 }
 
-input:disabled {
-  background-color: #f3f4f6;
-  cursor: not-allowed;
-}
-
-/* US 3.1.4: Style for field error messages */
 .field-error {
-  display: block;
-  color: #c53030;
-  font-size: 0.8rem;
+  background: #fff5f5;
+  border-left: 3px solid #f56565;
+  padding: 0.35rem 0.5rem;
   margin-top: 0.25rem;
-  margin-bottom: 0.5rem;
-  font-weight: 500;
-  min-height: 1rem;
-}
-
-small.error {
-  color: #ef4444;
-  font-size: 0.8rem;
-  margin-top: -0.25rem;
+  color: #c53030;
+  font-size: 0.78rem;
+  border-radius: 4px;
 }
 
 .form-actions {
   display: flex;
-  gap: 0.75rem;
-  margin-top: 1rem;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+  justify-content: flex-end;
 }
 
 .form-actions button {
-  flex: 1;
-  padding: 0.7rem 1rem;
+  padding: 0.55rem 0.9rem;
   border: none;
   border-radius: 6px;
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  transition: background 150ms ease, transform 100ms ease;
 }
 
-.form-actions button[type="submit"] {
-  background: linear-gradient(90deg, #3b82f6, #2563eb);
-  color: white;
+.btn-save {
+  background: #16a34a;
+  color: #ffffff;
 }
+.btn-save:hover:not([disabled]) { background: #15803d; }
+.btn-save[disabled] { opacity: 0.6; cursor: not-allowed; }
 
-.form-actions button[type="submit"]:hover:not(:disabled) {
-  background: linear-gradient(90deg, #2563eb, #1d4ed8);
-  transform: translateY(-1px);
+.btn-cancel {
+  background: #dc2626;
+  color: #ffffff;
 }
-
-.form-actions button[type="submit"]:disabled {
-  background: #9ca3af;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.form-actions button[type="button"] {
-  background: #6b7280;
-  color: white;
-}
-
-.form-actions button[type="button"]:hover:not(:disabled) {
-  background: #4b5563;
-}
+.btn-cancel:hover:not([disabled]) { background: #b91c1c; }
 
 .alert {
   padding: 0.75rem 1rem;
   border-radius: 6px;
   font-size: 0.9rem;
-  margin-top: 1rem;
+  margin-top: 0.75rem;
 }
 
 .alert-error {
@@ -164,43 +140,9 @@ small.error {
   border: 1px solid #a7f3d0;
 }
 
-textarea {
-  min-height: 100px;
-  resize: vertical;
-  font-family: inherit;
-}
-
-/* US 3.1.4: Field-specific error styling */
-.field-error {
-  background: #fff5f5;
-  border-left: 3px solid #f56565;
-  padding: 0.35rem 0.5rem;
-  margin-top: 0.25rem;
-  color: #c53030;
-  font-size: 0.75rem;
-  border-radius: 4px;
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.field-error::before {
-  content: '⚠';
-  font-size: 0.9rem;
-}
-
-/* Responsive */
 @media (max-width: 768px) {
-  :host {
-    padding: 1rem;
-  }
-
-  .form-card {
-    padding: 1.5rem;
-  }
-
-  .form-actions {
-    flex-direction: column;
-  }
+  .form-card { padding: 1rem; }
+  .form-actions { flex-direction: column-reverse; }
+  .form-actions button { width: 100%; }
 }
 

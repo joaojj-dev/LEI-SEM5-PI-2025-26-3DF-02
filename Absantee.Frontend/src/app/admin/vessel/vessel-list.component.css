@@ -5,34 +5,45 @@
   color: #1f2937;
 }
 
-.vessel-list {
+.vessel-page {
   display: flex;
   gap: 1rem;
   align-items: flex-start;
+  width: 100%;
+  transition: width 160ms ease;
 }
 
-.vessel-list .list-panel {
-  flex: 1;
+.vessel-list-panel {
   background: #ffffff;
-  padding: 1rem;
   border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-  min-width: 0;
+  padding: 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  width: 100%;
+  flex: 1;
+  border: 1px solid #e5e7eb;
+  transition: width 180ms ease;
 }
 
 .vessel-side-panel {
-  width: 320px;
+  width: 420px;
   background: #f8fafc;
   padding: 1rem;
   border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e2e8f0;
   flex-shrink: 0;
   transition: transform 180ms ease, opacity 180ms ease;
+  transform: translateX(8px);
+  opacity: 0;
 }
 
-.vessel-side-panel[hidden] {
-  transform: translateX(10px);
-  opacity: 0;
+.vessel-page.has-side .vessel-side-panel {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.vessel-page:not(.has-side) .vessel-side-panel {
+  display: none;
 }
 
 .header {
@@ -56,9 +67,8 @@
   max-width: 40vw;
 }
 
-.create-toggle,
-.create-btn {
-  background: linear-gradient(90deg, #16a34a, #059669);
+.create-toggle {
+  background: #16a34a;
   border: none;
   color: white;
   padding: 0.5rem 0.75rem;
@@ -67,26 +77,23 @@
   font-weight: 700;
 }
 
-.create-btn {
-  background: #2b6cb0;
-  font-weight: 600;
-}
-
-.create-toggle:hover,
-.create-btn:hover {
+.create-toggle:hover {
   opacity: 0.95;
 }
 
 .table-wrap {
   overflow: auto;
-  max-height: 60vh;
+  max-height: 70vh;
   margin-top: 0.5rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #fff;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  background: transparent;
+  background: #fff;
 }
 
 thead {
@@ -94,54 +101,80 @@ thead {
   position: sticky;
   top: 0;
   z-index: 2;
+  border-bottom: 1px solid #e5e7eb;
 }
 
 th,
 td {
   padding: 0.6rem;
   text-align: left;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #eef2f7;
+  vertical-align: middle;
+  font-size: 0.95rem;
+  color: #1a202c;
 }
 
 th {
   font-weight: 700;
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  color: #4a5568;
-  letter-spacing: 0.05em;
-}
-
-tbody tr {
-  transition: background 120ms ease;
 }
 
 tbody tr:hover {
-  background: #f7fafc;
+  background: #f8fafc;
 }
 
-tbody td {
-  color: #1a202c;
-}
-
-button {
-  background: #3b82f6;
-  color: white;
-  border: none;
+.actions button {
   padding: 0.4rem 0.6rem;
-  border-radius: 5px;
+  border-radius: 6px;
+  border: none;
+  background: #2b6cb0;
+  color: #fff;
   cursor: pointer;
-  font-size: 0.875rem;
   font-weight: 600;
-  transition: background 150ms ease;
+  margin-right: 0.4rem;
 }
 
-button:hover {
-  background: #2563eb;
+.actions .primary {
+  background: #2b6cb0;
 }
 
-button:disabled {
-  background: #94a3b8;
-  cursor: not-allowed;
+.actions .danger {
+  background: linear-gradient(90deg, #ef4444, #dc2626);
+}
+
+.actions .ghost {
+  background: #ffffff;
+  color: #1f2937;
+  border: 1px solid #cbd5e0;
+}
+
+.primary {
+  background: #2b6cb0;
+  color: #ffffff;
+  border: none;
+  padding: 0.42rem 0.65rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.danger {
+  background: linear-gradient(90deg, #ef4444, #dc2626);
+  color: #ffffff;
+  border: none;
+  padding: 0.42rem 0.65rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.ghost {
+  background: #ffffff;
+  color: #1f2937;
+  border: 1px solid #cbd5e0;
+  padding: 0.42rem 0.65rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
 }
 
 .pagination {
@@ -154,36 +187,56 @@ button:disabled {
 
 .pagination button {
   padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid #cbd5e0;
+  background: #ffffff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.pagination button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .error-message {
-  background: #fee;
+  background: #fff5f5;
   padding: 0.75rem;
   border-radius: 6px;
   margin: 0.75rem 0;
-  border: 1px solid #fcc;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.error-message p {
+  margin: 0 0 0.35rem 0;
+  font-weight: 600;
 }
 
 .error-message button {
-  margin-top: 0.5rem;
-  background: #b71c1c;
+  background: #dc2626;
+  color: #fff;
+  border-radius: 6px;
+  border: none;
+  padding: 0.4rem 0.65rem;
+  cursor: pointer;
 }
 
 input {
   padding: 0.5rem;
   border: 1px solid #cbd5e0;
-  border-radius: 4px;
+  border-radius: 6px;
   font-size: 0.95rem;
   font-family: inherit;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
 }
 
 input:focus {
   outline: none;
   border-color: #3b82f6;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.12);
 }
 
-/* Create form styles */
 .create-form {
   display: flex;
   flex-direction: column;
@@ -194,7 +247,7 @@ input:focus {
   font-weight: 600;
   font-size: 0.875rem;
   color: #374151;
-  margin-bottom: -0.5rem;
+  margin-bottom: -0.35rem;
 }
 
 .create-form input {
@@ -210,33 +263,43 @@ input:focus {
 
 .form-actions button {
   flex: 1;
+  border: none;
+  border-radius: 6px;
+  padding: 0.45rem 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.form-actions button[type="button"] {
-  background: #6b7280;
+.form-actions .primary {
+  background: #16a34a;
+  color: #fff;
 }
 
-.form-actions button[type="button"]:hover {
-  background: #4b5563;
+.form-actions .ghost {
+  background: #e5e7eb;
+  color: #111827;
 }
 
 .error {
-  background: #fee;
-  color: #b71c1c;
+  background: #fee2e2;
+  color: #b91c1c;
   padding: 0.5rem;
   border-radius: 4px;
   font-size: 0.875rem;
-  border: 1px solid #fcc;
+  border: 1px solid #fecaca;
 }
 
 .success {
-  background: #efe;
+  background: #d1fae5;
   color: #166534;
   padding: 0.5rem;
   border-radius: 4px;
   font-size: 0.875rem;
-  border: 1px solid #cfc;
+  border: 1px solid #bbf7d0;
 }
+
+.loading { color: #4b5563; }
+.empty { color: #6b7280; margin-top: 0.5rem; }
 
 
 input.invalid,

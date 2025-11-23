@@ -99,7 +99,12 @@
     "DELETE_CONFIRM": "Tem a certeza que deseja eliminar este item?",
     "SUCCESS": "Operação bem-sucedida",
     "ERROR": "Ocorreu um erro",
-    "REQUIRED": "Este campo é obrigatório"
+    "REQUIRED": "Este campo é obrigatório",
+    "SAVE": "Guardar",
+    "CANCEL": "Cancelar",
+    "CLEAR": "Limpar",
+    "CLOSE": "Fechar",
+    "RETRY": "Tentar novamente"
   },
   "FOOTER": {
     "TITLE": "GESTÃO PORTUÁRIA",
@@ -319,4 +324,3 @@
     "REJECT": "Rejeitar"
   }
 }
-

@@ -1,5 +1,5 @@
-<section class="form-page">
-  <h1>{{ id ? 'Editar Vessel Visit Notification' : 'Criar Vessel Visit Notification' }}</h1>
+<section class="vvn-form">
+  <h2>{{ id ? 'Editar Vessel Visit Notification' : 'Criar Vessel Visit Notification' }}</h2>
 
   <form [formGroup]="form" (ngSubmit)="save()">
     <div class="grid">
@@ -37,7 +37,7 @@
     <div class="subsection">
       <div class="subsection-head">
         <h3>Containers a descarregar</h3>
-        <button class="ghost" type="button" (click)="addContainer('unload')">Adicionar</button>
+        <button class="btn-clear" type="button" (click)="addContainer('unload')">Adicionar</button>
       </div>
       <div class="mini-list" formArrayName="containersToUnload">
         <div class="mini-form" *ngFor="let c of unload.controls; let i=index" [formGroupName]="i">
@@ -47,7 +47,7 @@
           <input type="number" placeholder="Bay" formControlName="bay" />
           <input type="number" placeholder="Row" formControlName="row" />
           <input type="number" placeholder="Tier" formControlName="tier" />
-          <button class="ghost danger" type="button" (click)="removeContainer('unload', i)">Remover</button>
+          <button class="btn-cancel" type="button" (click)="removeContainer('unload', i)">Remover</button>
         </div>
       </div>
     </div>
@@ -55,7 +55,7 @@
     <div class="subsection">
       <div class="subsection-head">
         <h3>Containers a carregar</h3>
-        <button class="ghost" type="button" (click)="addContainer('load')">Adicionar</button>
+        <button class="btn-clear" type="button" (click)="addContainer('load')">Adicionar</button>
       </div>
       <div class="mini-list" formArrayName="containersToLoad">
         <div class="mini-form" *ngFor="let c of loadList.controls; let i=index" [formGroupName]="i">
@@ -65,7 +65,7 @@
           <input type="number" placeholder="Bay" formControlName="bay" />
           <input type="number" placeholder="Row" formControlName="row" />
           <input type="number" placeholder="Tier" formControlName="tier" />
-          <button class="ghost danger" type="button" (click)="removeContainer('load', i)">Remover</button>
+          <button class="btn-cancel" type="button" (click)="removeContainer('load', i)">Remover</button>
         </div>
       </div>
     </div>
@@ -73,21 +73,21 @@
     <div class="subsection">
       <div class="subsection-head">
         <h3>Crew</h3>
-        <button class="ghost" type="button" (click)="addCrew()">Adicionar</button>
+        <button class="btn-clear" type="button" (click)="addCrew()">Adicionar</button>
       </div>
       <div class="mini-list" formArrayName="crewList">
         <div class="mini-form" *ngFor="let c of crew.controls; let i=index" [formGroupName]="i">
           <input placeholder="Name" formControlName="name" />
           <input placeholder="CitizenId" formControlName="citizenId" />
           <input placeholder="Nationality" formControlName="nationality" />
-          <button class="ghost danger" type="button" (click)="removeCrew(i)">Remover</button>
+          <button class="btn-cancel" type="button" (click)="removeCrew(i)">Remover</button>
         </div>
       </div>
     </div>
 
     <div class="actions">
-      <button type="button" class="ghost" (click)="cancel()">Cancelar</button>
-      <button type="submit" class="primary" [disabled]="loading">{{ id ? 'Guardar' : 'Criar' }}</button>
+      <button type="submit" class="btn-save" [disabled]="loading">{{ id ? 'Guardar' : 'Criar' }}</button>
+      <button type="button" class="btn-cancel" (click)="cancel()">Cancelar</button>
     </div>
 
     <p *ngIf="formError" class="error">{{ formError }}</p>

@@ -1,25 +1,25 @@
-<section class="form-page">
-  <h1>{{ codeParam ? 'Editar Qualification' : 'Criar Qualification' }}</h1>
+<section class="qualification-form">
+  <h2>{{ codeParam ? 'Editar Qualification' : 'Criar Qualification' }}</h2>
 
   <form [formGroup]="form" (ngSubmit)="save()">
     <div class="grid">
-      <label>
+      <label class="field">
         <span>Code*</span>
         <input type="text" formControlName="code" />
       </label>
-      <label>
+      <label class="field">
         <span>Name*</span>
         <input type="text" formControlName="name" />
       </label>
-      <label class="full">
+      <label class="field full">
         <span>Description</span>
         <textarea rows="3" formControlName="description"></textarea>
       </label>
     </div>
 
     <div class="actions">
-      <button type="button" class="ghost" (click)="cancel()">Cancelar</button>
-      <button type="submit" class="primary" [disabled]="loading">{{ codeParam ? 'Guardar' : 'Criar' }}</button>
+      <button type="submit" class="btn-save" [disabled]="loading">{{ codeParam ? 'Guardar' : 'Criar' }}</button>
+      <button type="button" class="btn-cancel" (click)="cancel()">Cancelar</button>
     </div>
 
     <p *ngIf="formError" class="error">{{ formError }}</p>

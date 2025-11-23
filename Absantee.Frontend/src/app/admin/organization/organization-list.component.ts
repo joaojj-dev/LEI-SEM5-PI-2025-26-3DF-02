@@ -7,11 +7,12 @@ import { Organization } from './organization.model';
 import { OrganizationService } from './organization.service';
 import { AuthorizationService } from '../../auth/authorization.service';
 import { FeedbackService } from '../../services/feedback.service';
+import { OrganizationFormComponent } from './organization-form.component';
 
 @Component({
   selector: 'app-organization-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslateModule, OrganizationFormComponent],
   templateUrl: './organization-list.component.html',
   styleUrls: ['./organization-list.component.css']
 })
@@ -21,6 +22,7 @@ export class OrganizationListComponent implements OnInit {
   search = '';
   loading = false;
   errorMessage = '';
+  showCreatePanel = false;
 
   constructor(
     private svc: OrganizationService,
@@ -48,7 +50,15 @@ export class OrganizationListComponent implements OnInit {
     this.filtered = this.items.filter(o => (o.legalName||'').toLowerCase().includes(q) || (o.alternateName||'').toLowerCase().includes(q) || (o.taxNumber||'').toLowerCase().includes(q));
   }
 
-  goCreate(): void { this.router.navigate(['/dashboard/organizations/new']); }
+  toggleCreate(): void {
+    this.showCreatePanel = !this.showCreatePanel;
+  }
+
+  onCreateSaved(): void {
+    this.showCreatePanel = false;
+    this.load();
+  }
+
   goEdit(id: number | undefined): void { if (id!=null) this.router.navigate([`/dashboard/organizations/${id}/edit`]); }
 
   delete(id: number | undefined): void {

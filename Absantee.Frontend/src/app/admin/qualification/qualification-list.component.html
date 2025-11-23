@@ -1,65 +1,68 @@
-<section class="page">
-  <header class="page-header">
-    <div>
-      <p class="eyebrow">US 2.2.12</p>
-      <h1>Qualifications</h1>
-      <p class="lede">Gerir qualificacoes para recursos e staff.</p>
+<div class="qualification-page" [class.has-side]="showCreatePanel">
+  <div class="qualification-list-panel">
+    <div class="header">
+      <h2>{{ 'QUALIFICATION.TITLE' | translate }}</h2>
+      <div class="controls">
+        <input
+          [placeholder]="'QUALIFICATION.SEARCH' | translate"
+          [(ngModel)]="search"
+          (ngModelChange)="load()"
+        />
+        <button
+          class="create-toggle"
+          *ngIf="canManage"
+          type="button"
+          (click)="toggleCreate()"
+        >
+          {{ (showCreatePanel ? 'COMMON.CLOSE' : 'QUALIFICATION.NEW') | translate }}
+        </button>
+      </div>
     </div>
-    <button *ngIf="canManage" class="primary" type="button" (click)="goCreate()">Nova Qualification</button>
-  </header>
 
-  <div class="entity-list">
-    <div class="list-panel">
-      <div class="header">
-        <h2>{{ 'QUALIFICATION.TITLE' | translate }}</h2>
-        <div class="controls">
-          <input
-            [placeholder]="'QUALIFICATION.SEARCH' | translate"
-            [(ngModel)]="search"
-            (ngModelChange)="load()"
-          />
-          <button
-            class="create-toggle"
-            *ngIf="canManage"
-            type="button"
-            (click)="goCreate()"
-          >
-            {{ 'QUALIFICATION.NEW' | translate }}
-          </button>
-        </div>
-      </div>
-
-      <div class="error-message" *ngIf="errorMessage">
-        <p>{{ errorMessage }}</p>
-      </div>
-
-      <div *ngIf="loading">{{ 'QUALIFICATION.LOADING' | translate }}</div>
-
-      <div class="table-wrap" *ngIf="!loading && items.length">
-        <table>
-          <thead>
-            <tr>
-              <th>{{ 'QUALIFICATION.ID' | translate }}</th>
-              <th>{{ 'QUALIFICATION.NAME' | translate }}</th>
-              <th>{{ 'QUALIFICATION.DESCRIPTION' | translate }}</th>
-              <th>{{ 'QUALIFICATION.ACTIONS' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let item of items">
-              <td>{{ item.code }}</td>
-              <td>{{ item.name }}</td>
-              <td>{{ item.description }}</td>
-              <td class="actions" *ngIf="canManage">
-                <button (click)="goEdit(item.code)">{{ 'QUALIFICATION.EDIT' | translate }}</button>
-                <button (click)="delete(item.code)" class="danger ghost">{{ 'QUALIFICATION.DELETE' | translate }}</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div *ngIf="!loading && !items.length">{{ 'QUALIFICATION.NO_QUALIFICATIONS' | translate }}</div>
+    <div class="error" *ngIf="errorMessage">
+      <p>{{ errorMessage }}</p>
     </div>
+
+    <div class="loading" *ngIf="loading">{{ 'QUALIFICATION.LOADING' | translate }}</div>
+
+    <div class="table-wrap" *ngIf="!loading && items.length">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ 'QUALIFICATION.ID' | translate }}</th>
+            <th>{{ 'QUALIFICATION.NAME' | translate }}</th>
+            <th>{{ 'QUALIFICATION.DESCRIPTION' | translate }}</th>
+            <th>{{ 'QUALIFICATION.ACTIONS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of items" [class.editing]="isEditing(item)">
+            <td>{{ item.code }}</td>
+            <td>
+              <span *ngIf="!isEditing(item)">{{ item.name }}</span>
+              <input *ngIf="isEditing(item)" [(ngModel)]="editingQualification!.name" />
+            </td>
+            <td>
+              <span *ngIf="!isEditing(item)">{{ item.description }}</span>
+              <input *ngIf="isEditing(item)" [(ngModel)]="editingQualification!.description" />
+            </td>
+            <td class="actions" *ngIf="canManage">
+              <button *ngIf="!isEditing(item)" (click)="startEdit(item)">{{ 'QUALIFICATION.EDIT' | translate }}</button>
+              <button *ngIf="!isEditing(item)" class="danger" (click)="delete(item.code)">{{ 'QUALIFICATION.DELETE' | translate }}</button>
+              <span *ngIf="isEditing(item)">
+                <button class="btn-save" (click)="applyUpdate()">{{ 'COMMON.SAVE' | translate }}</button>
+                <button class="btn-cancel" (click)="cancelEdit()">{{ 'COMMON.CANCEL' | translate }}</button>
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="!loading && !items.length" class="empty">{{ 'QUALIFICATION.NO_QUALIFICATIONS' | translate }}</div>
   </div>
-</section>
+
+  <aside *ngIf="showCreatePanel" class="qualification-side-panel">
+    <app-qualification-form (saved)="onCreateSaved()" (cancelled)="toggleCreate()"></app-qualification-form>
+  </aside>
+</div>
