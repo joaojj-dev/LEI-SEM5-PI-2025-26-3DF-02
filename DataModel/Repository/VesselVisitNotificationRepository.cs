@@ -69,9 +69,14 @@ public class VesselVisitNotificationRepository : IVesselVisitNotificationReposit
     public async Task<IEnumerable<VesselVisitNotification>> GetAll()
     {
         var dataModels = await _context.VesselVisitNotifications.ToListAsync();
-        var tasks = dataModels.Select(dm => VesselVisitNotificationMapper.ToDomainAsync(
-            dm, _vesselRepository, _representativeRepository, _dockRepository));
-        return await Task.WhenAll(tasks.ToArray());
+        var result = new List<VesselVisitNotification>(dataModels.Count);
+        foreach (var dm in dataModels)
+        {
+            // Execute sequentially to avoid concurrent operations on the same DbContext instance
+            result.Add(await VesselVisitNotificationMapper.ToDomainAsync(
+                dm, _vesselRepository, _representativeRepository, _dockRepository));
+        }
+        return result;
     }
 
     public async Task<IEnumerable<VesselVisitNotification>> GetByStatus(NotificationStatus status)
@@ -79,9 +84,13 @@ public class VesselVisitNotificationRepository : IVesselVisitNotificationReposit
         var dataModels = await _context.VesselVisitNotifications
             .Where(n => n.Status == (int)status)
             .ToListAsync();
-        var tasks = dataModels.Select(dm => VesselVisitNotificationMapper.ToDomainAsync(
-            dm, _vesselRepository, _representativeRepository, _dockRepository));
-        return await Task.WhenAll(tasks.ToArray());
+        var result = new List<VesselVisitNotification>(dataModels.Count);
+        foreach (var dm in dataModels)
+        {
+            result.Add(await VesselVisitNotificationMapper.ToDomainAsync(
+                dm, _vesselRepository, _representativeRepository, _dockRepository));
+        }
+        return result;
     }
 
     public async Task<IEnumerable<VesselVisitNotification>> GetByVesselId(int vesselId)
@@ -89,9 +98,13 @@ public class VesselVisitNotificationRepository : IVesselVisitNotificationReposit
         var dataModels = await _context.VesselVisitNotifications
             .Where(n => n.VesselId == vesselId)
             .ToListAsync();
-        var tasks = dataModels.Select(dm => VesselVisitNotificationMapper.ToDomainAsync(
-            dm, _vesselRepository, _representativeRepository, _dockRepository));
-        return await Task.WhenAll(tasks.ToArray());
+        var result = new List<VesselVisitNotification>(dataModels.Count);
+        foreach (var dm in dataModels)
+        {
+            result.Add(await VesselVisitNotificationMapper.ToDomainAsync(
+                dm, _vesselRepository, _representativeRepository, _dockRepository));
+        }
+        return result;
     }
 
     public async Task<IEnumerable<VesselVisitNotification>> GetByRepresentativeId(long representativeId)
@@ -99,8 +112,12 @@ public class VesselVisitNotificationRepository : IVesselVisitNotificationReposit
         var dataModels = await _context.VesselVisitNotifications
             .Where(n => n.RepresentativeId == representativeId)
             .ToListAsync();
-        var tasks = dataModels.Select(dm => VesselVisitNotificationMapper.ToDomainAsync(
-            dm, _vesselRepository, _representativeRepository, _dockRepository));
-        return await Task.WhenAll(tasks.ToArray());
+        var result = new List<VesselVisitNotification>(dataModels.Count);
+        foreach (var dm in dataModels)
+        {
+            result.Add(await VesselVisitNotificationMapper.ToDomainAsync(
+                dm, _vesselRepository, _representativeRepository, _dockRepository));
+        }
+        return result;
     }
 }
