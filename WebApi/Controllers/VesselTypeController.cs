@@ -7,10 +7,11 @@ namespace WebApi.Controllers;
 
 [Route("api/vessel-type")]
 [ApiController]
-[Authorize(Policy = "AdminOnly")]
+[Authorize] // fallback auth; method-level policies below
 public class VesselTypeController(IVesselTypeService vesselTypeService) : ControllerBase
 {
     [HttpGet]
+    [Authorize(Policy = "AllRoles")]
     public async Task<ActionResult<IEnumerable<VesselTypeDto>>> GetVesselTypes()
     {
         var vesselTypes = await vesselTypeService.GetAllVesselTypes();
@@ -18,6 +19,7 @@ public class VesselTypeController(IVesselTypeService vesselTypeService) : Contro
     }
 
     [HttpGet("{id}")]
+    [Authorize(Policy = "AllRoles")]
     public async Task<ActionResult<VesselTypeDto>> GetVesselTypeById(int id)
     {
         var vesselType = await vesselTypeService.GetVesselTypeById(id);
@@ -29,6 +31,7 @@ public class VesselTypeController(IVesselTypeService vesselTypeService) : Contro
     }
 
     [HttpGet("search")]
+    [Authorize(Policy = "AllRoles")]
     public async Task<ActionResult<IEnumerable<VesselTypeDto>>> SearchVesselTypes([FromQuery] string? nameOrDescription)
     {
         var vesselTypes = await vesselTypeService.SearchVesselTypes(nameOrDescription);
@@ -36,6 +39,7 @@ public class VesselTypeController(IVesselTypeService vesselTypeService) : Contro
     }
 
     [HttpPost]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<ActionResult<VesselTypeDto>> CreateVesselType([FromBody] CreateVesselTypeDto createVesselTypeDto)
     {
         if (!ModelState.IsValid)
@@ -62,6 +66,7 @@ public class VesselTypeController(IVesselTypeService vesselTypeService) : Contro
     }
 
     [HttpPut("update")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> UpdateVesselType(int id, [FromBody] UpdateVesselTypeDto updateVesselTypeDto)
     {
         if (!ModelState.IsValid)
