@@ -1,0 +1,34 @@
+<div class="list-container">
+  <h2>Organizations</h2>
+  <div class="toolbar">
+    <input type="text" placeholder="Search" [(ngModel)]="search" (input)="applySearch()" />
+    <button (click)="goCreate()">Create</button>
+  </div>
+  <div class="error-message" *ngIf="errorMessage">{{ errorMessage }}</div>
+  <table *ngIf="filtered.length > 0; else empty">
+    <thead>
+      <tr>
+        <th>Legal Name</th>
+        <th>Alternate Name</th>
+        <th>Tax Number</th>
+        <th>Id SAO</th>
+        <th>Representatives</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let org of filtered">
+        <td>{{ org.legalName }}</td>
+        <td>{{ org.alternateName }}</td>
+        <td>{{ org.taxNumber }}</td>
+        <td>{{ org.idSao }}</td>
+        <td>{{ org.representatives?.length || 0 }}</td>
+        <td>
+          <button (click)="goEdit(org.id)">Edit</button>
+          <button *ngIf="canManage" (click)="delete(org.id)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <ng-template #empty><p>No organizations found.</p></ng-template>
+</div>

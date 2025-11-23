@@ -75,6 +75,12 @@ export class MenuService {
           requiredRole: 'Admin'
         },
         {
+          label: 'Organizations',
+          route: '/dashboard/organizations',
+          allowedPermissions: ['manage_organizations', 'view_all', 'edit_all'],
+          requiredRole: 'Admin'
+        },
+        {
           label: 'Representatives',
           route: '/dashboard/representatives',
           requiredPermission: 'MANAGE_REPRESENTATIVES',
@@ -126,7 +132,6 @@ export class MenuService {
           route: '/port-3d-view',
           requiredRole: 'Admin',
         }
-
       ]
     },
   ];

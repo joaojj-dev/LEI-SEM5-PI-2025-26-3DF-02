@@ -232,6 +232,26 @@ export const routes: Routes = [
     canActivate: [roleGuard(['Admin'])]
   },
 
+  // Organizations
+  {
+    path: 'dashboard/organizations',
+    loadComponent: () => import('./admin/organization').then(m => m.OrganizationListComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'Organizations'
+  },
+  {
+    path: 'dashboard/organizations/new',
+    loadComponent: () => import('./admin/organization').then(m => m.OrganizationFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'New Organization'
+  },
+  {
+    path: 'dashboard/organizations/:id/edit',
+    loadComponent: () => import('./admin/organization').then(m => m.OrganizationFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'Edit Organization'
+  },
+
   // Fallback route
   {
     path: '**',

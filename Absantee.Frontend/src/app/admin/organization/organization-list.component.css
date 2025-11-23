@@ -1,0 +1,15 @@
+.page { display:flex; flex-direction:column; gap:16px; }
+.entity-list { display:flex; justify-content:center; padding:24px 0; }
+.list-panel { background:#ffffff; border-radius:16px; padding:24px; width:100%; max-width:1200px; box-shadow:0 12px 40px rgba(15,23,42,0.18); }
+.header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.header h2 { margin:0; }
+.controls { display:flex; gap:12px; }
+input { padding:8px 10px; border:1px solid #d1d5db; border-radius:8px; }
+.create-btn { background:#0f62fe; color:#fff; padding:8px 16px; border:none; border-radius:999px; cursor:pointer; font-weight:600; }
+.table-card { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+th, td { padding:10px 8px; text-align:left; border-bottom:1px solid #e5e7eb; }
+th { font-size:14px; color:#4b5563; }
+.actions button { margin-right:6px; }
+.error-message { color:#b91c1c; margin-top:8px; }
+
