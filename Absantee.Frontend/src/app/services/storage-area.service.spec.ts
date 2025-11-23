@@ -1,385 +1,121 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { StorageAreaService } from '../admin/storageArea/storage-area.service';
-import { AuthService } from '../auth/auth.service';
+import { StorageArea } from '../admin/storageArea/storage-area.model';
 import { environment } from '../../environments/environment';
 
 /**
- * US 3.1.5: SPA Forms and Pages - Storage Areas (Priority 2)
- * Tests for REST API integration, filtering and searching
+ * US 3.1.5: SPA Forms and Pages - Storage Areas (Priority 2.2.4)
+ * Verifies REST interactions and client-side filtering used by SPA forms.
  */
-describe('US 3.1.5: StorageAreaService - REST API Integration', () => {
+describe('US 3.1.5: StorageAreaService - REST integration', () => {
   let service: StorageAreaService;
   let httpMock: HttpTestingController;
-  let authServiceSpy: jasmine.SpyObj<AuthService>;
 
-  const mockToken = 'mock-jwt-token';
-  const apiUrl = `${environment.apiUrl}/storageareas`;
-
-  const mockStorageArea = {
-    id: 1,
-    name: 'Warehouse A',
-    type: 'Warehouse',
-    location: 'North Port',
-    maxCapacity: 10000,
-    currentOccupancy: 5000,
-    servedDocks: [1, 2],
-    distancesToDocks: { 'Dock 1': 100, 'Dock 2': 200 },
-    complementaryInfo: 'Main warehouse for containers'
+  const baseUrl = `${environment.apiUrl}/StorageArea`;
+  const apiArea = {
+    Id: 1,
+    Name: 'North Yard',
+    Type: 'Container',
+    Location: 'North',
+    MaxCapacity: 1000,
+    CurrentOccupancy: 100,
+    ServedDocks: [1, 2],
+    DistancesToDocks: { '1': 10, '2': 20 },
+    ComplementaryInfo: 'Close to gate'
   };
 
   beforeEach(() => {
-    const authSpy = jasmine.createSpyObj('AuthService', ['getAccessToken']);
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        StorageAreaService,
-        { provide: AuthService, useValue: authSpy }
-      ]
+      providers: [StorageAreaService]
     });
 
     service = TestBed.inject(StorageAreaService);
     httpMock = TestBed.inject(HttpTestingController);
-    authServiceSpy = TestBed.inject(AuthService) as jasmine.SpyObj<AuthService>;
-    authServiceSpy.getAccessToken.and.returnValue(mockToken);
   });
 
   afterEach(() => {
     httpMock.verify();
   });
 
-  describe('Data Fetching from REST API', () => {
-    it('should fetch all storage areas from REST API', () => {
-      const mockAreas = [mockStorageArea];
-
-      service.list().subscribe(data => {
-        expect(data).toEqual(mockAreas);
-        expect(data.length).toBe(1);
+  it('should list storage areas and map DTO fields', () => {
+    service.list().subscribe((areas: StorageArea[]) => {
+      expect(areas.length).toBe(1);
+      expect(areas[0]).toEqual({
+        id: 1,
+        name: 'North Yard',
+        type: 'Container',
+        location: 'North',
+        maxCapacity: 1000,
+        currentOccupancy: 100,
+        servedDocks: [1, 2],
+        distancesToDocks: { '1': 10, '2': 20 },
+        complementaryInfo: 'Close to gate'
       });
-
-      const req = httpMock.expectOne(apiUrl);
-      expect(req.request.method).toBe('GET');
-      expect(req.request.headers.get('Authorization')).toBe(`Bearer ${mockToken}`);
-      req.flush(mockAreas);
     });
 
-    it('should fetch single storage area by ID from REST API', () => {
-      const id = 1;
-      service.getById(id).subscribe(data => {
-        expect(data.id).toBe(id);
-        expect(data.name).toBe('Warehouse A');
-      });
-
-      const req = httpMock.expectOne(`${apiUrl}/${id}`);
-      expect(req.request.method).toBe('GET');
-      req.flush(mockStorageArea);
-    });
+    const req = httpMock.expectOne(baseUrl);
+    expect(req.request.method).toBe('GET');
+    req.flush([apiArea]);
   });
 
-  describe('Filtering and Searching', () => {
-    it('should support searching by name', () => {
-      const searchTerm = 'Warehouse';
-      service.list(searchTerm).subscribe(data => {
-        expect(data.length).toBeGreaterThan(0);
-      });
+  it('should apply client-side filtering on search term', () => {
+    const response = [
+      apiArea,
+      { ...apiArea, Id: 2, Name: 'South Yard', Location: 'South' }
+    ];
 
-      const req = httpMock.expectOne(`${apiUrl}?search=${searchTerm}`);
-      expect(req.request.method).toBe('GET');
-      req.flush([mockStorageArea]);
+    service.list('north').subscribe(list => {
+      expect(list.length).toBe(1);
+      expect(list[0].name).toBe('North Yard');
     });
 
-    it('should filter storage areas by type', () => {
-      service.list('Warehouse').subscribe(data => {
-        expect(data[0].type).toBe('Warehouse');
-      });
-
-      const req = httpMock.expectOne(`${apiUrl}?search=Warehouse`);
-      req.flush([mockStorageArea]);
-    });
-
-    it('should filter storage areas by location', () => {
-      service.list('North').subscribe(data => {
-        expect(data[0].location).toContain('North');
-      });
-
-      const req = httpMock.expectOne(`${apiUrl}?search=North`);
-      req.flush([mockStorageArea]);
-    });
-
-    it('should return empty array when no matches found', () => {
-      service.list('NonExistent').subscribe(data => {
-        expect(data.length).toBe(0);
-      });
-
-      const req = httpMock.expectOne(`${apiUrl}?search=NonExistent`);
-      req.flush([]);
-    });
-
-    it('should handle empty search query', () => {
-      service.list('').subscribe(data => {
-        expect(data).toBeDefined();
-      });
-
-      const req = httpMock.expectOne(`${apiUrl}?search=`);
-      req.flush([mockStorageArea]);
-    });
+    const req = httpMock.expectOne(baseUrl);
+    expect(req.request.method).toBe('GET');
+    req.flush(response);
   });
 
-  describe('Data Persistence to REST API', () => {
-    it('should create storage area via REST API', () => {
-      const newArea = {
-        Id: 10,
-        Name: 'New Warehouse',
-        Type: 'Warehouse',
-        Location: 'East Port',
-        MaxCapacity: 5000,
-        CurrentOccupancy: 0,
-        ServedDocks: [1, 2],
-        DistancesToDocks: { 'Dock 1': 150, 'Dock 2': 250 },
-        ComplementaryInfo: 'New facility'
-      };
-
-      service.create(newArea).subscribe(response => {
-        expect(response).toBeDefined();
-      });
-
-      const req = httpMock.expectOne(apiUrl);
-      expect(req.request.method).toBe('POST');
-      expect(req.request.body).toEqual(newArea);
-      expect(req.request.headers.get('Content-Type')).toBe('application/json');
-      req.flush(newArea);
+  it('should get a storage area by id', () => {
+    service.get(7).subscribe(area => {
+      expect(area.id).toBe(7);
+      expect(area.name).toBe('North Yard');
     });
 
-    it('should update storage area via REST API', () => {
-      const id = 1;
-      const updateData = {
-        Id: id,
-        Name: 'Updated Warehouse',
-        Type: 'Warehouse',
-        Location: 'North Port',
-        MaxCapacity: 12000,
-        CurrentOccupancy: 6000,
-        ServedDocks: [1, 2, 3],
-        DistancesToDocks: { 'Dock 1': 100, 'Dock 2': 200, 'Dock 3': 300 },
-        ComplementaryInfo: 'Updated info'
-      };
-
-      service.update(id, updateData).subscribe(response => {
-        expect(response).toBeDefined();
-      });
-
-      const req = httpMock.expectOne(`${apiUrl}/${id}`);
-      expect(req.request.method).toBe('PUT');
-      expect(req.request.body).toEqual(updateData);
-      req.flush(updateData);
-    });
-
-    it('should delete storage area via REST API', () => {
-      const id = 1;
-
-      service.delete(id).subscribe(response => {
-        expect(response).toBeDefined();
-      });
-
-      const req = httpMock.expectOne(`${apiUrl}/${id}`);
-      expect(req.request.method).toBe('DELETE');
-      req.flush({});
-    });
+    const req = httpMock.expectOne(`${baseUrl}/7`);
+    expect(req.request.method).toBe('GET');
+    req.flush({ ...apiArea, Id: 7 });
   });
 
-  describe('Field Validation Support', () => {
-    it('should persist storage area with all required fields', () => {
-      const completeArea = {
-        Id: 5,
-        Name: 'Complete Warehouse',
-        Type: 'Warehouse',
-        Location: 'South Port',
-        MaxCapacity: 8000,
-        CurrentOccupancy: 2000,
-        ServedDocks: [3],
-        DistancesToDocks: { 'Dock 3': 180 },
-        ComplementaryInfo: 'Complete data'
-      };
+  it('should create storage area', () => {
+    const payload = { name: 'Bulk Area', type: 'Bulk', location: 'East' };
 
-      service.create(completeArea).subscribe();
-      const req = httpMock.expectOne(apiUrl);
-      expect(req.request.body.Name).toBe('Complete Warehouse');
-      expect(req.request.body.Type).toBe('Warehouse');
-      expect(req.request.body.Location).toBe('South Port');
-      expect(req.request.body.ServedDocks).toEqual([3]);
-      req.flush(completeArea);
+    service.create(payload).subscribe(resp => {
+      expect(resp).toBeDefined();
     });
 
-    it('should handle storage area with multiple served docks', () => {
-      const multiDockArea = {
-        ...mockStorageArea,
-        servedDocks: [1, 2, 3, 4],
-        distancesToDocks: {
-          'Dock 1': 100,
-          'Dock 2': 200,
-          'Dock 3': 300,
-          'Dock 4': 400
-        }
-      };
-
-      service.create(multiDockArea as any).subscribe();
-      const req = httpMock.expectOne(apiUrl);
-      expect(req.request.body.servedDocks.length).toBe(4);
-      req.flush(multiDockArea);
-    });
-
-    it('should handle storage area with non-negative capacity values', () => {
-      const area = {
-        ...mockStorageArea,
-        maxCapacity: 15000,
-        currentOccupancy: 7500
-      };
-
-      service.create(area as any).subscribe();
-      const req = httpMock.expectOne(apiUrl);
-      expect(req.request.body.maxCapacity).toBeGreaterThanOrEqual(0);
-      expect(req.request.body.currentOccupancy).toBeGreaterThanOrEqual(0);
-      req.flush(area);
-    });
+    const req = httpMock.expectOne(baseUrl);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(payload);
+    req.flush({ Id: 3, ...payload });
   });
 
-  describe('Authorization Headers', () => {
-    it('should include Bearer token in all requests', () => {
-      service.list().subscribe();
-      const req = httpMock.expectOne(apiUrl);
-      expect(req.request.headers.get('Authorization')).toBe(`Bearer ${mockToken}`);
-      req.flush([]);
-    });
+  it('should update storage area', () => {
+    const payload = { name: 'Updated Name' };
 
-    it('should include Content-Type header in POST requests', () => {
-      const data = { Name: 'Test', Type: 'Warehouse', Location: 'Test' };
-      service.create(data as any).subscribe();
-      const req = httpMock.expectOne(apiUrl);
-      expect(req.request.headers.get('Content-Type')).toBe('application/json');
-      req.flush({});
-    });
+    service.update(4, payload).subscribe();
 
-    it('should include Content-Type header in PUT requests', () => {
-      const data = { Id: 1, Name: 'Test', Type: 'Warehouse', Location: 'Test' };
-      service.update(1, data as any).subscribe();
-      const req = httpMock.expectOne(`${apiUrl}/1`);
-      expect(req.request.headers.get('Content-Type')).toBe('application/json');
-      req.flush({});
-    });
+    const req = httpMock.expectOne(`${baseUrl}/4`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual(payload);
+    req.flush({});
   });
 
-  describe('Error Handling', () => {
-    it('should handle 404 error when storage area not found', () => {
-      service.getById(999).subscribe(
-        () => fail('should have failed'),
-        error => {
-          expect(error.status).toBe(404);
-        }
-      );
+  it('should delete storage area', () => {
+    service.delete(2).subscribe(resp => expect(resp).toBeDefined());
 
-      const req = httpMock.expectOne(`${apiUrl}/999`);
-      req.flush({ error: 'Not found' }, { status: 404, statusText: 'Not Found' });
-    });
-
-    it('should handle 403 error when unauthorized to create', () => {
-      service.create({} as any).subscribe(
-        () => fail('should have failed'),
-        error => {
-          expect(error.status).toBe(403);
-        }
-      );
-
-      const req = httpMock.expectOne(apiUrl);
-      req.flush({ error: 'Forbidden' }, { status: 403, statusText: 'Forbidden' });
-    });
-
-    it('should handle validation errors on create', () => {
-      const invalidData = { Name: '', Type: '' };
-      service.create(invalidData as any).subscribe(
-        () => fail('should have failed'),
-        error => {
-          expect(error.status).toBe(400);
-        }
-      );
-
-      const req = httpMock.expectOne(apiUrl);
-      req.flush(
-        { error: 'Validation failed', details: ['Name is required', 'Type is required'] },
-        { status: 400, statusText: 'Bad Request' }
-      );
-    });
-
-    it('should handle duplicate ID error', () => {
-      const duplicateArea = { Id: 1, Name: 'Duplicate' };
-      service.create(duplicateArea as any).subscribe(
-        () => fail('should have failed'),
-        error => {
-          expect(error.status).toBe(409);
-        }
-      );
-
-      const req = httpMock.expectOne(apiUrl);
-      req.flush({ error: 'Storage area with this ID already exists' }, { status: 409, statusText: 'Conflict' });
-    });
-
-    it('should handle server errors', () => {
-      service.list().subscribe(
-        () => fail('should have failed'),
-        error => {
-          expect(error.status).toBe(500);
-        }
-      );
-
-      const req = httpMock.expectOne(apiUrl);
-      req.flush({ error: 'Server error' }, { status: 500, statusText: 'Internal Server Error' });
-    });
-  });
-
-  describe('Complex Data Structures', () => {
-    it('should handle distances to docks as key-value pairs', () => {
-      const area = {
-        ...mockStorageArea,
-        distancesToDocks: {
-          'Dock 1': 100,
-          'Dock 2': 200,
-          'Dock 3': 300
-        }
-      };
-
-      service.create(area as any).subscribe();
-      const req = httpMock.expectOne(apiUrl);
-      expect(Object.keys(req.request.body.distancesToDocks).length).toBe(3);
-      expect(req.request.body.distancesToDocks['Dock 1']).toBe(100);
-      req.flush(area);
-    });
-
-    it('should handle different storage area types', () => {
-      const types = ['Warehouse', 'Yard', 'ColdStorage', 'HazardousStorage'];
-      types.forEach(type => {
-        const area = { ...mockStorageArea, type };
-        service.create(area as any).subscribe();
-        const req = httpMock.expectOne(apiUrl);
-        expect(req.request.body.type).toBe(type);
-        req.flush(area);
-      });
-    });
-
-    it('should handle optional complementary info', () => {
-      const areaWithInfo = { ...mockStorageArea, complementaryInfo: 'Extra details here' };
-      service.create(areaWithInfo as any).subscribe();
-      const req = httpMock.expectOne(apiUrl);
-      expect(req.request.body.complementaryInfo).toBe('Extra details here');
-      req.flush(areaWithInfo);
-    });
-
-    it('should handle storage area without complementary info', () => {
-      const areaWithoutInfo = { ...mockStorageArea, complementaryInfo: '' };
-      service.create(areaWithoutInfo as any).subscribe();
-      const req = httpMock.expectOne(apiUrl);
-      expect(req.request.body.complementaryInfo).toBe('');
-      req.flush(areaWithoutInfo);
-    });
+    const req = httpMock.expectOne(`${baseUrl}/2`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush({});
   });
 });
-

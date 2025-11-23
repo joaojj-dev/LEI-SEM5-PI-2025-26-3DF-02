@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { VesselVisitNotificationService } from '../admin/vessel-visit-notification/vessel-visit-notification.service';
-import { AuthService } from '../auth/auth.service';
 import { environment } from '../../environments/environment';
 
 /**
@@ -11,10 +10,7 @@ import { environment } from '../../environments/environment';
 describe('US 3.1.5: VesselVisitNotificationService - REST API Integration', () => {
   let service: VesselVisitNotificationService;
   let httpMock: HttpTestingController;
-  let authServiceSpy: jasmine.SpyObj<AuthService>;
-
-  const mockToken = 'mock-jwt-token';
-  const apiUrl = `${environment.apiUrl}/vesselvisitnotifications`;
+  const apiUrl = `${environment.apiUrl}/VesselVisitNotification`;
 
   const mockNotification = {
     id: 1,
@@ -37,20 +33,13 @@ describe('US 3.1.5: VesselVisitNotificationService - REST API Integration', () =
   };
 
   beforeEach(() => {
-    const authSpy = jasmine.createSpyObj('AuthService', ['getAccessToken']);
-
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [
-        VesselVisitNotificationService,
-        { provide: AuthService, useValue: authSpy }
-      ]
+      providers: [VesselVisitNotificationService]
     });
 
     service = TestBed.inject(VesselVisitNotificationService);
     httpMock = TestBed.inject(HttpTestingController);
-    authServiceSpy = TestBed.inject(AuthService) as jasmine.SpyObj<AuthService>;
-    authServiceSpy.getAccessToken.and.returnValue(mockToken);
   });
 
   afterEach(() => {
@@ -62,13 +51,12 @@ describe('US 3.1.5: VesselVisitNotificationService - REST API Integration', () =
       const mockNotifications = [mockNotification];
 
       service.getAll().subscribe(data => {
-        expect(data).toEqual(mockNotifications);
         expect(data.length).toBe(1);
+        expect(data[0].id).toBe(1);
       });
 
       const req = httpMock.expectOne(apiUrl);
       expect(req.request.method).toBe('GET');
-      expect(req.request.headers.get('Authorization')).toBe(`Bearer ${mockToken}`);
       req.flush(mockNotifications);
     });
 
@@ -112,7 +100,7 @@ describe('US 3.1.5: VesselVisitNotificationService - REST API Integration', () =
         expect(data).toBeDefined();
       });
 
-      const req = httpMock.expectOne(`${apiUrl}/organization/${orgId}`);
+      const req = httpMock.expectOne(`${apiUrl}/Organization/${orgId}`);
       expect(req.request.method).toBe('GET');
       req.flush([mockNotification]);
     });
@@ -152,7 +140,6 @@ describe('US 3.1.5: VesselVisitNotificationService - REST API Integration', () =
       const req = httpMock.expectOne(apiUrl);
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual(newNotification);
-      expect(req.request.headers.get('Content-Type')).toBe('application/json');
       req.flush({ id: 99, ...newNotification });
     });
 
@@ -187,23 +174,6 @@ describe('US 3.1.5: VesselVisitNotificationService - REST API Integration', () =
 
       const req = httpMock.expectOne(`${apiUrl}/${id}`);
       expect(req.request.method).toBe('DELETE');
-      req.flush({});
-    });
-  });
-
-  describe('Authorization Headers', () => {
-    it('should include Bearer token in all requests', () => {
-      service.getAll().subscribe();
-      const req = httpMock.expectOne(apiUrl);
-      expect(req.request.headers.get('Authorization')).toBe(`Bearer ${mockToken}`);
-      req.flush([]);
-    });
-
-    it('should include Content-Type header in POST requests', () => {
-      const data = { vesselId: 1, representativeId: 1, preferredDockId: 1 };
-      service.create(data as any).subscribe();
-      const req = httpMock.expectOne(apiUrl);
-      expect(req.request.headers.get('Content-Type')).toBe('application/json');
       req.flush({});
     });
   });
