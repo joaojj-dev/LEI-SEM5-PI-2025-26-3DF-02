@@ -8,7 +8,7 @@ namespace WebApi.Controllers;
 
 [ApiController]
 [Route("api/representative")]
-[Authorize(Policy = "AdminOnly")]
+[Authorize] // default auth; method-level policies below
 public class RepresentativeController : ControllerBase
 {
     private readonly IRepresentativeService _service;
@@ -19,12 +19,14 @@ public class RepresentativeController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize(Policy = "AllRoles")] // allow viewers to read reps for filters
     public IActionResult GetAll()
     {
         return Ok(_service.GetAll());
     }
 
     [HttpGet("{id}")]
+    [Authorize(Policy = "AllRoles")]
     public IActionResult GetById(long id)
     {
         var rep = _service.GetById(id);
@@ -33,6 +35,7 @@ public class RepresentativeController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = "AdminOnly")]
     public IActionResult Create([FromBody] CreateRepresentativeDTO dto)
     {
         if (string.IsNullOrWhiteSpace(dto.Email) || !Regex.IsMatch(dto.Email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
@@ -52,6 +55,7 @@ public class RepresentativeController : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [Authorize(Policy = "AdminOnly")]
     public IActionResult Update(long id, [FromBody] UpdateRepresentativeDTO dto)
     {
         var errorMessages = new List<string>();
@@ -66,6 +70,7 @@ public class RepresentativeController : ControllerBase
     }
 
     [HttpPatch("{id}/deactivate")]
+    [Authorize(Policy = "AdminOnly")]
     public IActionResult Deactivate(long id)
     {
         var errorMessages = new List<string>();
