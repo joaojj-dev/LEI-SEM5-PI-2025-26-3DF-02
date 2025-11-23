@@ -6,6 +6,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
+// Add HttpContextAccessor to allow services to read incoming request headers (Authorization forwarding)
+builder.Services.AddHttpContextAccessor();
+
 // Configure Swagger/OpenAPI for API documentation
 builder.Services.AddSwaggerGen(options =>
 {
@@ -46,7 +49,7 @@ builder.Services.AddCors(options =>
     });
 });
 
-// ❌ REMOVIDO: builder.WebHost.ConfigureKestrel(...) - Deixar Docker gerir portas
+// REMOVIDO: builder.WebHost.ConfigureKestrel(...) - Deixar Docker gerir portas
 
 var app = builder.Build();
 

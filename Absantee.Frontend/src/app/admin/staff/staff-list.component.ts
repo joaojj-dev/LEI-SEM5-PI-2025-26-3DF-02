@@ -5,6 +5,7 @@ import { StaffService } from './staff.service';
 import { Staff } from './staff.model';
 import { FormsModule } from '@angular/forms';
 import { StaffFormComponent } from './staff-form.component';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-staff-list',
@@ -109,14 +110,24 @@ export class StaffListComponent implements OnInit, AfterViewInit, OnDestroy {
     return Array.from(new Set(out));
   }
 
-  constructor(private svc: StaffService) {}
+  constructor(private svc: StaffService, private authService: AuthService) {}
 
   @ViewChild('tableWrap', { static: false }) tableWrapRef?: ElementRef<HTMLDivElement>;
 
   ngOnInit(): void {
-    this.load();
-    // load qualifications from service (centralized)
-    this.svc.getQualifications().subscribe({ next: (data) => { this.qualifications = data || []; this.filteredQualifications = [...this.qualifications]; }, error: (err) => { console.error('Failed to load qualifications', err); } });
+    // Wait for authentication before calling protected endpoints
+    if (this.authService.isAuthenticated()) {
+      this.load();
+      this.svc.getQualifications().subscribe({ next: (data) => { this.qualifications = data || []; this.filteredQualifications = [...this.qualifications]; }, error: (err) => { console.error('Failed to load qualifications', err); } });
+    } else {
+      const sub = this.authService.isAuthenticated$.subscribe(isAuth => {
+        if (isAuth) {
+          this.load();
+          this.svc.getQualifications().subscribe({ next: (data) => { this.qualifications = data || []; this.filteredQualifications = [...this.qualifications]; }, error: (err) => { console.error('Failed to load qualifications', err); } });
+          sub.unsubscribe();
+        }
+      });
+    }
   }
 
   ngAfterViewInit(): void {

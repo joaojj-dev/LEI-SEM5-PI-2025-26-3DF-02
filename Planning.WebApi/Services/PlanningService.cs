@@ -2,6 +2,7 @@
 using System.Text.Json;
 using Planning.WebApi.Models;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Http;
 
 namespace Planning.WebApi.Services;
 
@@ -10,15 +11,44 @@ public class PlanningService : IPlanningService
     private readonly HttpClient _httpClient;
     private readonly IConfiguration _configuration;
     private readonly ILogger<PlanningService> _logger;
+    private readonly IHttpContextAccessor _httpContextAccessor; // added
 
     public PlanningService(
         HttpClient httpClient,
         IConfiguration configuration,
-        ILogger<PlanningService> logger)
+        ILogger<PlanningService> logger,
+        IHttpContextAccessor httpContextAccessor) // added
     {
         _httpClient = httpClient;
         _configuration = configuration;
         _logger = logger;
+        _httpContextAccessor = httpContextAccessor; // added
+    }
+
+    private void ForwardAuthorizationHeader(HttpRequestMessage request)
+    {
+        var authHeader = _httpContextAccessor.HttpContext?.Request?.Headers["Authorization"].FirstOrDefault();
+        if (!string.IsNullOrWhiteSpace(authHeader))
+        {
+            // Only add if not already present
+            if (!request.Headers.Contains("Authorization"))
+            {
+                request.Headers.Add("Authorization", authHeader);
+            }
+        }
+    }
+
+    private async Task<HttpResponseMessage> SendWithAuthAsync(HttpMethod method, string url, HttpContent? content = null)
+    {
+        var request = new HttpRequestMessage(method, url);
+        if (content != null) request.Content = content;
+        ForwardAuthorizationHeader(request);
+        var response = await _httpClient.SendAsync(request);
+        if ((int)response.StatusCode == 401)
+        {
+            _logger.LogWarning("Received 401 from external service: {Url}", url);
+        }
+        return response;
     }
 
     public async Task<PlanningResponse> ComputePlanningAsync(PlanningRequest request)
@@ -163,7 +193,7 @@ public class PlanningService : IPlanningService
             _logger.LogInformation("Sending request to Prolog ({Algorithm}): {Request}", algorithm, jsonContent);
 
             var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
-            var response = await _httpClient.PostAsync(prologUrl, content);
+            var response = await SendWithAuthAsync(HttpMethod.Post, prologUrl, content);
             response.EnsureSuccessStatusCode();
 
             var responseJson = await response.Content.ReadAsStringAsync();
@@ -239,8 +269,7 @@ public class PlanningService : IPlanningService
 
         var url = _configuration["ExternalApis:VesselVisitService"];
         _logger.LogInformation("Fetching vessel visit notifications from: {Url}", url);
-
-        var response = await _httpClient.GetAsync(url);
+        var response = await SendWithAuthAsync(HttpMethod.Get, url);
         response.EnsureSuccessStatusCode();
 
         var json = await response.Content.ReadAsStringAsync();
@@ -262,7 +291,7 @@ public class PlanningService : IPlanningService
     public async Task<List<DockDto>> GetDocksAsync()
     {
         var url = _configuration["ExternalApis:DockService"];
-        var response = await _httpClient.GetAsync(url);
+        var response = await SendWithAuthAsync(HttpMethod.Get, url);
         response.EnsureSuccessStatusCode();
 
         var json = await response.Content.ReadAsStringAsync();
@@ -273,7 +302,7 @@ public class PlanningService : IPlanningService
     public async Task<List<ResourceDto>> GetCranesAsync()
     {
         var url = _configuration["ExternalApis:ResourceService"];
-        var response = await _httpClient.GetAsync(url);
+        var response = await SendWithAuthAsync(HttpMethod.Get, url);
         response.EnsureSuccessStatusCode();
 
         var json = await response.Content.ReadAsStringAsync();
@@ -286,7 +315,7 @@ public class PlanningService : IPlanningService
     public async Task<List<StaffDto>> GetStaffAsync()
     {
         var url = _configuration["ExternalApis:StaffService"];
-        var response = await _httpClient.GetAsync(url);
+        var response = await SendWithAuthAsync(HttpMethod.Get, url);
         response.EnsureSuccessStatusCode();
 
         var json = await response.Content.ReadAsStringAsync();
@@ -297,7 +326,7 @@ public class PlanningService : IPlanningService
     public async Task<List<StorageAreaDto>> GetStorageAreasAsync()
     {
         var url = _configuration["ExternalApis:StorageAreaService"];
-        var response = await _httpClient.GetAsync(url);
+        var response = await SendWithAuthAsync(HttpMethod.Get, url);
         response.EnsureSuccessStatusCode();
 
         var json = await response.Content.ReadAsStringAsync();
