@@ -1,19 +1,18 @@
-<section class="page">
-  <div class="entity-list">
-    <div class="list-panel">
-      <div class="header">
-        <h2>{{ 'DOCK.TITLE' | translate }}</h2>
-        <div class="controls">
-          <input
-            [placeholder]="'DOCK.SEARCH_PLACEHOLDER' | translate"
-            [(ngModel)]="filter.searchText"
-            (ngModelChange)="applySearchFilter()"
-          />
-          <button class="create-toggle" *ngIf="canManage" type="button" (click)="goCreate()">
-            {{ 'DOCK.NEW' | translate }}
-          </button>
-        </div>
+<div class="dock-page" [class.has-side]="showCreatePanel">
+  <div class="dock-list-panel">
+    <div class="header">
+      <h2>{{ 'DOCK.TITLE' | translate }}</h2>
+      <div class="controls">
+        <input
+          [placeholder]="'DOCK.SEARCH_PLACEHOLDER' | translate"
+          [(ngModel)]="filter.searchText"
+          (ngModelChange)="applySearchFilter()"
+        />
+        <button class="create-toggle" *ngIf="canManage" type="button" (click)="toggleCreate()">
+          {{ (showCreatePanel ? 'COMMON.CLOSE' : 'DOCK.NEW') | translate }}
+        </button>
       </div>
+    </div>
 
       <div class="filters-row">
         <div class="filter-item">
@@ -40,46 +39,70 @@
         </div>
       </div>
 
-      <div class="error-message" *ngIf="errorMessage">
-        <p>{{ errorMessage }}</p>
-      </div>
-
-      <div *ngIf="loading">{{ 'DOCK.LOADING' | translate }}</div>
-
-      <div class="table-wrap" *ngIf="!loading">
-        <table *ngIf="filteredDocks.length">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>{{ 'DOCK.NAME' | translate }}</th>
-              <th>{{ 'DOCK.LOCATION' | translate }}</th>
-              <th>{{ 'DOCK.LENGTH' | translate }}</th>
-              <th>{{ 'DOCK.DEPTH' | translate }}</th>
-              <th>{{ 'DOCK.MAX_DRAFT' | translate }}</th>
-              <th>{{ 'DOCK.VESSEL_TYPES' | translate }}</th>
-              <th>{{ 'USER_MANAGEMENT.ACTIONS' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let dock of filteredDocks">
-              <td>{{ dock.id }}</td>
-              <td>{{ dock.name }}</td>
-              <td>{{ dock.location }}</td>
-              <td>{{ dock.length }}</td>
-              <td>{{ dock.depth }}</td>
-              <td>{{ dock.maxDraft }}</td>
-              <td>
-                <span class="pill" *ngFor="let t of dock.allowedVesselTypeNames">{{ t }}</span>
-              </td>
-              <td class="actions" *ngIf="canManage">
-                <button type="button" (click)="goEdit(dock.id)">{{ 'USER_MANAGEMENT.EDIT' | translate }}</button>
-                <button type="button" class="danger ghost" (click)="deleteDock(dock.id)">{{ 'USER_MANAGEMENT.DELETE' | translate }}</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <div *ngIf="!filteredDocks.length">{{ 'DOCK.NO_DOCKS' | translate }}</div>
-      </div>
+    <div class="error" *ngIf="errorMessage">
+      <p>{{ errorMessage }}</p>
     </div>
+
+    <div class="loading" *ngIf="loading">{{ 'DOCK.LOADING' | translate }}</div>
+
+    <div class="table-wrap" *ngIf="!loading && filteredDocks.length">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>{{ 'DOCK.NAME' | translate }}</th>
+            <th>{{ 'DOCK.LOCATION' | translate }}</th>
+            <th>{{ 'DOCK.LENGTH' | translate }}</th>
+            <th>{{ 'DOCK.DEPTH' | translate }}</th>
+            <th>{{ 'DOCK.MAX_DRAFT' | translate }}</th>
+            <th>{{ 'DOCK.VESSEL_TYPES' | translate }}</th>
+            <th>{{ 'USER_MANAGEMENT.ACTIONS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let dock of filteredDocks" [class.editing]="editingDock && editingDock.id === dock.id">
+            <td>{{ dock.id }}</td>
+            <td>
+              <span *ngIf="!isEditing(dock)">{{ dock.name }}</span>
+              <input *ngIf="isEditing(dock)" [(ngModel)]="editingDock!.name" />
+            </td>
+            <td>
+              <span *ngIf="!isEditing(dock)">{{ dock.location }}</span>
+              <input *ngIf="isEditing(dock)" [(ngModel)]="editingDock!.location" />
+            </td>
+            <td>
+              <span *ngIf="!isEditing(dock)">{{ dock.length }}</span>
+              <input *ngIf="isEditing(dock)" type="number" step="0.1" [(ngModel)]="editingDock!.length" />
+            </td>
+            <td>
+              <span *ngIf="!isEditing(dock)">{{ dock.depth }}</span>
+              <input *ngIf="isEditing(dock)" type="number" step="0.1" [(ngModel)]="editingDock!.depth" />
+            </td>
+            <td>
+              <span *ngIf="!isEditing(dock)">{{ dock.maxDraft }}</span>
+              <input *ngIf="isEditing(dock)" type="number" step="0.1" [(ngModel)]="editingDock!.maxDraft" />
+            </td>
+            <td>
+              <span class="pill" *ngFor="let t of (isEditing(dock) ? parseCsv(allowedVesselTypesCsv) : dock.allowedVesselTypeNames)">{{ t }}</span>
+              <input *ngIf="isEditing(dock)" [(ngModel)]="allowedVesselTypesCsv" placeholder="Type names comma separated" />
+            </td>
+            <td class="actions" *ngIf="canManage">
+              <button *ngIf="!isEditing(dock)" type="button" (click)="startEdit(dock)">{{ 'USER_MANAGEMENT.EDIT' | translate }}</button>
+              <button *ngIf="!isEditing(dock)" type="button" class="danger" (click)="deleteDock(dock.id)">{{ 'USER_MANAGEMENT.DELETE' | translate }}</button>
+              <span *ngIf="isEditing(dock)">
+                <button class="btn-save" type="button" (click)="applyUpdate()">{{ 'COMMON.SAVE' | translate }}</button>
+                <button class="btn-cancel" type="button" (click)="cancelEdit()">{{ 'COMMON.CANCEL' | translate }}</button>
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="!loading && !filteredDocks.length" class="empty">{{ 'DOCK.NO_DOCKS' | translate }}</div>
   </div>
-</section>
+
+  <aside *ngIf="showCreatePanel" class="dock-side-panel">
+    <app-dock-form (saved)="onCreateSaved()" (cancelled)="toggleCreate()"></app-dock-form>
+  </aside>
+</div>

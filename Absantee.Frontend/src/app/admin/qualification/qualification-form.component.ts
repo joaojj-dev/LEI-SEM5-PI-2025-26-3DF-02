@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FeedbackService } from '../../services/feedback.service';
@@ -17,6 +17,10 @@ export class QualificationFormComponent implements OnInit {
   form!: FormGroup;
 
   codeParam: string | null = null;
+  @Input() codeOverride?: string | null;
+  @Input() initialModel?: any;
+  @Output() saved = new EventEmitter<void>();
+  @Output() cancelled = new EventEmitter<void>();
   loading = false;
   formError: string | null = null;
   successMessage: string | null = null;
@@ -37,8 +41,18 @@ export class QualificationFormComponent implements OnInit {
       description: ['']
     });
 
-    this.codeParam = this.route.snapshot.paramMap.get('code');
-    if (this.codeParam) {
+    this.codeParam = this.codeOverride ?? this.route.snapshot.paramMap.get('code');
+
+    if (this.initialModel) {
+      this.form.patchValue({
+        code: this.initialModel.code,
+        name: this.initialModel.name,
+        description: this.initialModel.description
+      });
+      if (this.initialModel.code) {
+        this.form.get('code')?.disable();
+      }
+    } else if (this.codeParam) {
       this.form.get('code')?.disable();
       this.load(this.codeParam);
     }
@@ -101,7 +115,11 @@ export class QualificationFormComponent implements OnInit {
           this.loading = false;
           this.successMessage = 'Qualification atualizada';
           this.feedback.showSuccess(this.successMessage);
-          setTimeout(() => this.router.navigate(['/dashboard/qualifications']), 800);
+          if (this.saved.observers && this.saved.observers.length) {
+            this.saved.emit();
+          } else {
+            setTimeout(() => this.router.navigate(['/dashboard/qualifications']), 800);
+          }
         },
         error: onError
       });
@@ -111,7 +129,11 @@ export class QualificationFormComponent implements OnInit {
           this.loading = false;
           this.successMessage = 'Qualification criada';
           this.feedback.showSuccess(this.successMessage);
-          setTimeout(() => this.router.navigate(['/dashboard/qualifications']), 800);
+          if (this.saved.observers && this.saved.observers.length) {
+            this.saved.emit();
+          } else {
+            setTimeout(() => this.router.navigate(['/dashboard/qualifications']), 800);
+          }
         },
         error: onError
       });
@@ -119,6 +141,10 @@ export class QualificationFormComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/dashboard/qualifications']);
+    if (this.cancelled.observers && this.cancelled.observers.length) {
+      this.cancelled.emit();
+    } else {
+      this.router.navigate(['/dashboard/qualifications']);
+    }
   }
 }

@@ -1,37 +1,37 @@
-<section class="form-page">
-  <h1>{{ (id ? 'DOCK.EDIT_TITLE' : 'DOCK.CREATE_TITLE') | translate }}</h1>
+<section class="dock-form">
+  <h2>{{ (id ? 'DOCK.EDIT_TITLE' : 'DOCK.CREATE_TITLE') | translate }}</h2>
 
   <form [formGroup]="form" (ngSubmit)="save()">
     <div class="grid">
-      <label>
+      <label class="field">
         <span>{{ 'DOCK.NAME' | translate }}*</span>
         <input type="text" formControlName="name" />
       </label>
-      <label>
+      <label class="field">
         <span>{{ 'DOCK.LOCATION' | translate }}*</span>
         <input type="text" formControlName="location" />
       </label>
-      <label>
+      <label class="field">
         <span>{{ 'DOCK.LENGTH' | translate }} (m)*</span>
         <input type="number" step="0.1" formControlName="length" />
       </label>
-      <label>
+      <label class="field">
         <span>{{ 'DOCK.DEPTH' | translate }} (m)*</span>
         <input type="number" step="0.1" formControlName="depth" />
       </label>
-      <label>
+      <label class="field">
         <span>{{ 'DOCK.MAX_DRAFT' | translate }} (m)*</span>
         <input type="number" step="0.1" formControlName="maxDraft" />
       </label>
-      <label class="full">
+      <label class="field full">
         <span>{{ 'DOCK.ALLOWED_VESSEL_TYPES' | translate }}*</span>
         <input type="text" formControlName="allowedVesselTypeNamesCsv" [placeholder]="'DOCK.ALLOWED_VESSEL_TYPES_PLACEHOLDER' | translate" />
       </label>
     </div>
 
     <div class="actions">
-      <button type="button" class="ghost" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</button>
-      <button type="submit" class="primary" [disabled]="loading">{{ (id ? 'COMMON.SAVE' : 'DOCK.CREATE_TITLE') | translate }}</button>
+      <button type="submit" class="btn-save" [disabled]="loading">{{ (id ? 'COMMON.SAVE' : 'DOCK.CREATE_TITLE') | translate }}</button>
+      <button type="button" class="btn-cancel" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</button>
     </div>
 
     <p *ngIf="formError" class="error">{{ formError }}</p>

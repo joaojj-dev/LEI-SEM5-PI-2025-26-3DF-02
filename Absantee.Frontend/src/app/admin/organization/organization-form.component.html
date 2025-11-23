@@ -1,23 +1,31 @@
-<div class="form-container">
+<div class="org-form">
   <h2>{{ idParam ? 'Edit Organization' : 'Create Organization' }}</h2>
-  <div class="error-message" *ngIf="formError">{{ formError }}</div>
+
+  <div class="messages">
+    <div class="error" *ngIf="formError">{{ formError }}</div>
+  </div>
+
   <form [formGroup]="form" (ngSubmit)="save()">
-    <div class="row">
+    <div class="field">
       <label>Legal Name</label>
       <input formControlName="legalName" />
     </div>
-    <div class="row">
+
+    <div class="field">
       <label>Alternate Name</label>
       <input formControlName="alternateName" />
     </div>
-    <div class="row">
+
+    <div class="field">
       <label>Tax Number</label>
       <input formControlName="taxNumber" />
     </div>
-    <div class="row">
+
+    <div class="field">
       <label>Id SAO</label>
       <input formControlName="idSao" />
     </div>
+
     <fieldset formArrayName="representatives" class="reps">
       <legend>Representatives</legend>
       <div class="rep" *ngFor="let r of reps.controls; index as i" [formGroupName]="i">
@@ -26,13 +34,14 @@
         <input placeholder="Nationality" formControlName="nationality" />
         <input placeholder="Email" formControlName="email" />
         <input placeholder="Phone" formControlName="phone" />
-        <button type="button" (click)="removeRepresentative(i)">Remove</button>
+        <button type="button" class="btn-cancel" (click)="removeRepresentative(i)">Remove</button>
       </div>
-      <button type="button" (click)="addRepresentative()">Add Representative</button>
+      <button type="button" class="btn-save" (click)="addRepresentative()">Add Representative</button>
     </fieldset>
+
     <div class="actions">
-      <button type="submit" [disabled]="loading">Save</button>
-      <button type="button" (click)="cancel()">Cancel</button>
+      <button type="submit" class="btn-save" [disabled]="loading">Save</button>
+      <button type="button" class="btn-cancel" (click)="cancel()">Cancel</button>
     </div>
   </form>
 </div>

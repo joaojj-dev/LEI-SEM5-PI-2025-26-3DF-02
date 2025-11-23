@@ -1,10 +1,10 @@
-<div class="org-page">
+<div class="org-page" [class.has-side]="showCreatePanel">
   <div class="org-list-panel">
     <div class="header">
       <h2>{{ 'ORGANIZATION.TITLE' | translate }}</h2>
       <div class="controls">
         <input [placeholder]="'ORGANIZATION.SEARCH' | translate" [(ngModel)]="search" (ngModelChange)="applySearch()" />
-        <button class="create-toggle" (click)="goCreate()">{{ 'ORGANIZATION.NEW' | translate }}</button>
+        <button class="create-toggle" (click)="toggleCreate()">{{ (showCreatePanel ? 'COMMON.CLOSE' : 'ORGANIZATION.NEW') | translate }}</button>
       </div>
     </div>
 
@@ -29,11 +29,9 @@
             <td>{{ org.taxNumber }}</td>
             <td>{{ org.alternateName }}</td>
             <td class="actions">
-              <ng-container *ngIf="canManage; else noActions">
-                <button (click)="goEdit(org.id)">{{ 'ORGANIZATION.EDIT' | translate }}</button>
-                <button class="danger ghost" (click)="delete(org.id!)">{{ 'ORGANIZATION.DELETE' | translate }}</button>
-              </ng-container>
-              <ng-template #noActions></ng-template>
+              <ng-container *ngIf="canManage"></ng-container>
+              <button *ngIf="canManage" (click)="goEdit(org.id)">{{ 'ORGANIZATION.EDIT' | translate }}</button>
+              <button *ngIf="canManage" class="danger ghost" (click)="delete(org.id!)">{{ 'ORGANIZATION.DELETE' | translate }}</button>
             </td>
           </tr>
         </tbody>
@@ -42,4 +40,8 @@
 
     <div *ngIf="!loading && !filtered.length" class="empty">{{ 'ORGANIZATION.NO_ORGANIZATIONS' | translate }}</div>
   </div>
+
+  <aside *ngIf="showCreatePanel" class="org-side-panel">
+    <app-organization-form (saved)="onCreateSaved()" (cancelled)="toggleCreate()"></app-organization-form>
+  </aside>
 </div>

@@ -14,11 +14,12 @@ import {
   VesselVisitNotification,
   VesselVisitNotificationService
 } from './vessel-visit-notification.service';
+import { VesselVisitNotificationFormComponent } from './vessel-visit-notification-form.component';
 
 @Component({
   selector: 'app-vessel-visit-notification',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslateModule, VesselVisitNotificationFormComponent],
   templateUrl: './vessel-visit-notification.component.html',
   styleUrls: ['./vessel-visit-notification.component.css']
 })
@@ -38,17 +39,6 @@ export class VesselVisitNotificationComponent implements OnInit {
   actionError = '';
 
   showCreate = false;
-  createSubmitted = false;
-  createModel = {
-    vesselId: null as number | null,
-    representativeId: null as number | null,
-    preferredDockId: null as number | null,
-    estimatedArrival: '',
-    estimatedDeparture: '',
-    cargoManifest: { containersToUnload: [] as ContainerDto[], containersToLoad: [] as ContainerDto[] },
-    crewList: [] as CrewMemberDto[]
-  };
-  createError = '';
 
   editingId: number | null = null;
   editModel: any = {};
@@ -88,12 +78,12 @@ export class VesselVisitNotificationComponent implements OnInit {
     return this.canCreate || this.canApprove;
   }
 
-  goCreate(): void {
-    this.router.navigate(['/dashboard/vessel-visit-notifications/new']);
-  }
-
   goEdit(id: number): void {
     this.router.navigate(['/dashboard/vessel-visit-notifications', id, 'edit']);
+  }
+
+  toggleCreate(): void {
+    this.showCreate = !this.showCreate;
   }
 
   loadOptions(): void {
@@ -143,60 +133,6 @@ export class VesselVisitNotificationComponent implements OnInit {
       String(n.status || '').toLowerCase().includes(q) ||
       String(n.representativeId || '').toLowerCase().includes(q)
     );
-  }
-
-  toggleCreate(): void {
-    this.showCreate = !this.showCreate;
-    this.createSubmitted = false;
-    this.createError = '';
-    this.createModel = {
-      vesselId: null,
-      representativeId: null,
-      preferredDockId: null,
-      estimatedArrival: '',
-      estimatedDeparture: '',
-      cargoManifest: { containersToUnload: [], containersToLoad: [] },
-      crewList: []
-    };
-  }
-
-  addContainer(list: 'containersToUnload' | 'containersToLoad'): void {
-    this.createModel.cargoManifest[list].push({ containerId: '', type: '', weightKg: 0, bay: 0, row: 0, tier: 0 });
-  }
-
-  removeContainer(list: 'containersToUnload' | 'containersToLoad', idx: number): void {
-    this.createModel.cargoManifest[list].splice(idx, 1);
-  }
-
-  addCrew(): void {
-    this.createModel.crewList.push({ name: '', citizenId: '', nationality: '' });
-  }
-
-  removeCrew(idx: number): void {
-    this.createModel.crewList.splice(idx, 1);
-  }
-
-  create(): void {
-    this.createSubmitted = true;
-    this.createError = '';
-    const errors = this.validateNotification(this.createModel);
-    if (errors.length) {
-      this.createError = errors.join(' ');
-      return;
-    }
-
-    const payload = this.toPayload(this.createModel);
-    this.svc.create(payload).subscribe({
-      next: () => {
-        this.feedback.showSuccess('Vessel visit notification criada');
-        this.showCreate = false;
-        this.loadNotifications();
-      },
-      error: err => {
-        console.error('[VVN] create error', err);
-        this.createError = err?.error?.error || err?.message || 'Erro ao criar notificacao.';
-      }
-    });
   }
 
   startEdit(item: VesselVisitNotification): void {
@@ -310,6 +246,11 @@ export class VesselVisitNotificationComponent implements OnInit {
         this.actionError = err?.error?.error || err?.message || 'Erro ao atualizar estado.';
       }
     });
+  }
+
+  onCreateSaved(): void {
+    this.showCreate = false;
+    this.loadNotifications();
   }
 
   canEdit(notification: VesselVisitNotification): boolean {

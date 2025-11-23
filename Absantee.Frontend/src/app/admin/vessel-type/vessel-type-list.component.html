@@ -82,11 +82,13 @@
               <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.maxTEUCapacity}}</span>
               <input *ngIf="editingModel && editingModel.id === it.id" type="number" [(ngModel)]="editingModel.maxTEUCapacity" (click)="$event.stopPropagation()" />
             </td>
-            <td>
-              <button *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">{{ 'VESSEL_TYPE.EDIT' | translate }}</button>
+            <td class="actions">
+              <button *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">
+                {{ 'VESSEL_TYPE.EDIT' | translate }}
+              </button>
               <span *ngIf="editingModel && editingModel.id === it.id">
-                <button (click)="$event.stopPropagation(); applyUpdate()">{{ 'COMMON.SAVE' | translate }}</button>
-                <button (click)="$event.stopPropagation(); cancelEdit()">{{ 'COMMON.CANCEL' | translate }}</button>
+                <button class="btn-save" (click)="$event.stopPropagation(); applyUpdate()">{{ 'COMMON.SAVE' | translate }}</button>
+                <button class="btn-cancel" (click)="$event.stopPropagation(); cancelEdit()">{{ 'COMMON.CANCEL' | translate }}</button>
               </span>
             </td>
           </tr>

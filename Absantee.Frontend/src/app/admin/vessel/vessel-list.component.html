@@ -1,5 +1,5 @@
-<div class="vessel-list">
-  <div class="list-panel">
+<div class="vessel-page" [class.has-side]="showCreatePanel">
+  <div class="vessel-list-panel">
     <div class="header">
       <h2>{{ 'VESSEL.TITLE' | translate }}</h2>
       <div class="controls">
@@ -9,15 +9,15 @@
     </div>
 
     <div class="error-message" *ngIf="errorMessage">
-      <p style="color: #b71c1c; font-weight: 600;">{{ errorMessage }}</p>
-      <button (click)="load()">Retry</button>
-      <small>Ver console para detalhes técnicos.</small>
+      <p>{{ errorMessage }}</p>
+      <button class="danger" (click)="load()">{{ 'COMMON.RETRY' | translate }}</button>
+      <small>{{ 'VESSEL.CHECK_CONSOLE' | translate }}</small>
     </div>
 
-    <div *ngIf="loading">{{ 'VESSEL.LOADING' | translate }}</div>
+    <div class="loading" *ngIf="loading">{{ 'VESSEL.LOADING' | translate }}</div>
 
-    <div class="table-wrap">
-      <table *ngIf="!loading && items.length">
+    <div class="table-wrap" *ngIf="!loading && items.length">
+      <table>
         <thead>
           <tr>
             <th>ID</th>
@@ -44,24 +44,26 @@
               <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.operator}}</span>
               <input *ngIf="editingModel && editingModel.id === it.id" [(ngModel)]="editingModel.operator" (click)="$event.stopPropagation()" />
             </td>
-            <td>
-              <button *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">{{ 'USER_MANAGEMENT.EDIT' | translate }}</button>
+            <td class="actions">
+              <button *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">
+                {{ 'USER_MANAGEMENT.EDIT' | translate }}
+              </button>
               <span *ngIf="editingModel && editingModel.id === it.id">
-                <button (click)="$event.stopPropagation(); applyUpdate()">{{ 'COMMON.SAVE' | translate }}</button>
-                <button (click)="$event.stopPropagation(); cancelEdit()">{{ 'COMMON.CANCEL' | translate }}</button>
+                <button class="primary" (click)="$event.stopPropagation(); applyUpdate()">{{ 'COMMON.SAVE' | translate }}</button>
+                <button class="danger" (click)="$event.stopPropagation(); cancelEdit()">{{ 'COMMON.CANCEL' | translate }}</button>
               </span>
             </td>
           </tr>
         </tbody>
       </table>
+    </div>
 
-      <div *ngIf="!loading && !items.length">{{ 'VESSEL.NO_VESSELS' | translate }}</div>
+    <div *ngIf="!loading && !items.length" class="empty">{{ 'VESSEL.NO_VESSELS' | translate }}</div>
 
-      <div class="pagination" *ngIf="total > pageSize">
-        <button (click)="prevPage()" [disabled]="page === 0">{{ 'VESSEL.PREV' | translate }}</button>
-        <span>{{ 'VESSEL.PAGE' | translate }} {{page + 1}} / {{ totalPages }}</span>
-        <button (click)="nextPage()" [disabled]="(page + 1) * pageSize >= total">{{ 'VESSEL.NEXT' | translate }}</button>
-      </div>
+    <div class="pagination" *ngIf="total > pageSize">
+      <button class="ghost" (click)="prevPage()" [disabled]="page === 0">{{ 'VESSEL.PREV' | translate }}</button>
+      <span>{{ 'VESSEL.PAGE' | translate }} {{page + 1}} / {{ totalPages }}</span>
+      <button class="ghost" (click)="nextPage()" [disabled]="(page + 1) * pageSize >= total">{{ 'VESSEL.NEXT' | translate }}</button>
     </div>
   </div>
 
@@ -76,30 +78,30 @@
         {{ 'VESSEL.IMO_REQUIRED' | translate }}
       </div>
 
-      <label>Name*</label>
+      <label>{{ 'VESSEL.NAME' | translate }}*</label>
       <input [(ngModel)]="createModel.name" name="name" required
              [class.invalid]="createSubmitted && (!createModel.name || createModel.name.trim() === '')" />
       <div class="field-error" *ngIf="createSubmitted && (!createModel.name || createModel.name.trim() === '')">
-        Name is required
+        {{ 'VESSEL.NAME_REQUIRED' | translate }}
       </div>
 
-      <label>Type*</label>
+      <label>{{ 'VESSEL.TYPE' | translate }}*</label>
       <input [(ngModel)]="createModel.type" name="type" required
              [class.invalid]="createSubmitted && (!createModel.type || createModel.type.trim() === '')" />
       <div class="field-error" *ngIf="createSubmitted && (!createModel.type || createModel.type.trim() === '')">
-        Type is required
+        {{ 'VESSEL.TYPE_REQUIRED' | translate }}
       </div>
 
-      <label>Operator*</label>
+      <label>{{ 'VESSEL.OPERATOR' | translate }}*</label>
       <input [(ngModel)]="createModel.operator" name="operator" required
              [class.invalid]="createSubmitted && (!createModel.operator || createModel.operator.trim() === '')" />
       <div class="field-error" *ngIf="createSubmitted && (!createModel.operator || createModel.operator.trim() === '')">
-        Operator is required
+        {{ 'VESSEL.OPERATOR_REQUIRED' | translate }}
       </div>
 
       <div class="form-actions">
-        <button type="submit" [disabled]="createLoading">Create</button>
-        <button type="button" (click)="createModel = { imoNumber: '', name: '', type: '', operator: '' }">Clear</button>
+        <button class="primary" type="submit" [disabled]="createLoading">{{ 'VESSEL.CREATE' | translate }}</button>
+        <button class="ghost" type="button" (click)="createModel = { imoNumber: '', name: '', type: '', operator: '' }">{{ 'COMMON.CLEAR' | translate }}</button>
       </div>
 
       <div *ngIf="createError" class="error">{{createError}}</div>
@@ -107,4 +109,3 @@
     </form>
   </aside>
 </div>
-

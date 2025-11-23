@@ -7,11 +7,12 @@ import { DockDto, DockService } from './dock.service';
 import { VesselTypeService } from '../vessel-type/vessel-type.service';
 import { AuthorizationService } from '../../auth/authorization.service';
 import { FeedbackService } from '../../services/feedback.service';
+import { DockFormComponent } from './dock-form.component';
 
 @Component({
   selector: 'app-dock-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslateModule, DockFormComponent],
   templateUrl: './dock-list.component.html',
   styleUrls: ['./dock-list.component.css']
 })
@@ -29,18 +30,8 @@ export class DockListComponent implements OnInit {
   };
 
   showCreatePanel = false;
-  createModel: Partial<DockDto> = {
-    name: '',
-    location: '',
-    allowedVesselTypeNames: []
-  };
-  createSubmitted = false;
-  createError = '';
-  createSuccess = '';
-
-  editingId: number | null = null;
-  editModel: Partial<DockDto> = {};
-  editError = '';
+  editingDock: DockDto | null = null;
+  allowedVesselTypesCsv = '';
 
   availableVesselTypes: string[] = [];
 
@@ -69,6 +60,8 @@ export class DockListComponent implements OnInit {
   }
 
   load(): void {
+    this.editingDock = null;
+    this.allowedVesselTypesCsv = '';
     this.loading = true;
     this.errorMessage = '';
 
@@ -103,12 +96,8 @@ export class DockListComponent implements OnInit {
     );
   }
 
-  goCreate(): void {
-    this.router.navigate(['/dashboard/docks/new']);
-  }
-
-  goEdit(id: number): void {
-    this.router.navigate(['/dashboard/docks', id, 'edit']);
+  toggleCreate(): void {
+    this.showCreatePanel = !this.showCreatePanel;
   }
 
   deleteDock(id: number): void {
@@ -128,4 +117,57 @@ export class DockListComponent implements OnInit {
     });
   }
 
+  isEditing(dock: DockDto): boolean {
+    return !!this.editingDock && this.editingDock.id === dock.id;
+  }
+
+  startEdit(dock: DockDto): void {
+    if (!this.canManage) return;
+    this.editingDock = { ...dock, allowedVesselTypeNames: [...(dock.allowedVesselTypeNames || [])] };
+    this.allowedVesselTypesCsv = (this.editingDock.allowedVesselTypeNames || []).join(', ');
+  }
+
+  cancelEdit(): void {
+    this.editingDock = null;
+    this.allowedVesselTypesCsv = '';
+  }
+
+  applyUpdate(): void {
+    if (!this.editingDock) return;
+    const payload: any = {
+      name: this.editingDock.name?.trim(),
+      location: this.editingDock.location?.trim(),
+      length: Number(this.editingDock.length),
+      depth: Number(this.editingDock.depth),
+      maxDraft: Number(this.editingDock.maxDraft),
+      allowedVesselTypeNames: (this.allowedVesselTypesCsv || '')
+        .split(',')
+        .map(v => v.trim())
+        .filter(v => !!v)
+    };
+
+    this.dockSvc.update(this.editingDock.id, payload).subscribe({
+      next: () => {
+        this.feedback.showSuccess('Dock atualizado');
+        this.cancelEdit();
+        this.load();
+      },
+      error: err => {
+        console.error('[DockList] update error', err);
+        this.feedback.showError('Erro ao atualizar dock');
+      }
+    });
+  }
+
+  onCreateSaved(): void {
+    this.showCreatePanel = false;
+    this.load();
+  }
+
+  parseCsv(value: string): string[] {
+    return (value || '')
+      .split(',')
+      .map(v => v.trim())
+      .filter(v => !!v);
+  }
 }

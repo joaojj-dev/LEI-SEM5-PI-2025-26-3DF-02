@@ -7,11 +7,12 @@ import { AuthorizationService } from '../../auth/authorization.service';
 import { FeedbackService } from '../../services/feedback.service';
 import { Qualification } from './qualification.model';
 import { QualificationService } from './qualification.service';
+import { QualificationFormComponent } from './qualification-form.component';
 
 @Component({
   selector: 'app-qualification-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslateModule, QualificationFormComponent],
   templateUrl: './qualification-list.component.html',
   styleUrls: ['./qualification-list.component.css']
 })
@@ -21,13 +22,8 @@ export class QualificationListComponent implements OnInit {
   loading = false;
   errorMessage = '';
 
-  showCreate = false;
-  createSubmitted = false;
-  createModel: Partial<Qualification> = { code: '', name: '', description: '' };
-  createError = '';
-
-  editingCode: string | null = null;
-  editModel: Partial<Qualification> = {};
+  showCreatePanel = false;
+  editingQualification: Qualification | null = null;
   editError = '';
 
   constructor(
@@ -46,6 +42,7 @@ export class QualificationListComponent implements OnInit {
   }
 
   load(): void {
+    this.editingQualification = null;
     this.loading = true;
     this.errorMessage = '';
     this.svc.list(this.search).subscribe({
@@ -61,12 +58,8 @@ export class QualificationListComponent implements OnInit {
     });
   }
 
-  goCreate(): void {
-    this.router.navigate(['/dashboard/qualifications/new']);
-  }
-
-  goEdit(code: string): void {
-    this.router.navigate(['/dashboard/qualifications', code, 'edit']);
+  toggleCreate(): void {
+    this.showCreatePanel = !this.showCreatePanel;
   }
 
   delete(code: string): void {
@@ -84,5 +77,42 @@ export class QualificationListComponent implements OnInit {
             this.errorMessage = err?.error?.error || err?.message || 'Erro ao eliminar qualification.';
       }
     });
+  }
+
+  isEditing(item: Qualification): boolean {
+    return !!this.editingQualification && this.editingQualification.code === item.code;
+  }
+
+  startEdit(item: Qualification): void {
+    if (!this.canManage) return;
+    this.editingQualification = { ...item };
+  }
+
+  cancelEdit(): void {
+    this.editingQualification = null;
+  }
+
+  applyUpdate(): void {
+    if (!this.editingQualification) return;
+    this.svc.update(this.editingQualification.code, {
+      name: this.editingQualification.name,
+      description: this.editingQualification.description
+    }).subscribe({
+      next: () => {
+        this.feedback.showSuccess('Qualification atualizada');
+        this.cancelEdit();
+        this.load();
+      },
+      error: err => {
+        console.error('[QualificationList] update error', err);
+        this.editError = 'Erro ao atualizar qualification';
+        this.feedback.showError(this.editError);
+      }
+    });
+  }
+
+  onCreateSaved(): void {
+    this.showCreatePanel = false;
+    this.load();
   }
 }

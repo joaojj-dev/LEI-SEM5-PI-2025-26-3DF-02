@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -18,6 +18,10 @@ export class DockFormComponent implements OnInit {
   form!: FormGroup;
 
   id: number | null = null;
+  @Input() idOverride?: number | null;
+  @Input() initialModel?: any;
+  @Output() saved = new EventEmitter<void>();
+  @Output() cancelled = new EventEmitter<void>();
   loading = false;
   formError: string | null = null;
   successMessage: string | null = null;
@@ -41,9 +45,25 @@ export class DockFormComponent implements OnInit {
       allowedVesselTypeNamesCsv: ['', Validators.required]
     });
 
-    const idParam = this.route.snapshot.paramMap.get('id');
-    if (idParam) {
-      this.id = Number(idParam);
+    if (this.idOverride != null) {
+      this.id = this.idOverride;
+    } else {
+      const idParam = this.route.snapshot.paramMap.get('id');
+      if (idParam) {
+        this.id = Number(idParam);
+      }
+    }
+
+    if (this.initialModel) {
+      this.form.patchValue({
+        name: this.initialModel.name,
+        location: this.initialModel.location,
+        length: this.initialModel.length,
+        depth: this.initialModel.depth,
+        maxDraft: this.initialModel.maxDraft,
+        allowedVesselTypeNamesCsv: (this.initialModel.allowedVesselTypeNames || []).join(', ')
+      });
+    } else if (this.id != null) {
       this.load(this.id);
     }
   }
@@ -104,7 +124,11 @@ export class DockFormComponent implements OnInit {
         this.loading = false;
         this.successMessage = this.id ? 'Dock atualizado' : 'Dock criado';
         this.feedback.showSuccess(this.successMessage ?? 'Operação concluída.');
-        setTimeout(() => this.router.navigate(['/dashboard/docks']), 800);
+        if (this.saved.observers && this.saved.observers.length) {
+          this.saved.emit();
+        } else {
+          setTimeout(() => this.router.navigate(['/dashboard/docks']), 800);
+        }
       },
       error: err => {
         console.error('[DockForm] save error', err);
@@ -116,6 +140,10 @@ export class DockFormComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/dashboard/docks']);
+    if (this.cancelled.observers && this.cancelled.observers.length) {
+      this.cancelled.emit();
+    } else {
+      this.router.navigate(['/dashboard/docks']);
+    }
   }
 }

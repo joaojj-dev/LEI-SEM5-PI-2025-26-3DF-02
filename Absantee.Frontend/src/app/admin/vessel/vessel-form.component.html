@@ -6,74 +6,62 @@
       <p>{{ 'VESSEL.LOADING' | translate }}</p>
     </div>
 
-    <form [formGroup]="form" (ngSubmit)="save()" *ngIf="!loading">
-      <div class="form-group">
-        <label for="imoNumber">{{ 'VESSEL.IMO_NUMBER' | translate }}*</label>
-        <input
-          id="imoNumber"
-          formControlName="imoNumber"
-          placeholder="e.g., IMO1234567"
-          [class.invalid]="form.get('imoNumber')?.invalid && form.get('imoNumber')?.touched" />
-        <div class="field-error" *ngIf="form.get('imoNumber')?.invalid && form.get('imoNumber')?.touched">
-          <span *ngIf="form.get('imoNumber')?.errors?.['required']">{{ 'VESSEL.IMO_REQUIRED' | translate }}</span>
+    <form [formGroup]="form" (ngSubmit)="save()" *ngIf="!loading" class="vessel-form">
+      <div class="grid">
+        <div class="form-group">
+          <label for="imoNumber">{{ 'VESSEL.IMO_NUMBER' | translate }}*</label>
+          <input
+            id="imoNumber"
+            formControlName="imoNumber"
+            placeholder="IMO1234567"
+            [class.invalid]="form.get('imoNumber')?.invalid && form.get('imoNumber')?.touched" />
+          <div class="field-error" *ngIf="form.get('imoNumber')?.invalid && form.get('imoNumber')?.touched">
+            <span *ngIf="form.get('imoNumber')?.errors?.['required']">{{ 'VESSEL.IMO_REQUIRED' | translate }}</span>
+          </div>
         </div>
-      </div>
 
-      <div class="form-group">
-        <label for="name">{{ 'VESSEL.NAME' | translate }}*</label>
-        <input
-          id="name"
-          formControlName="name"
-          placeholder="Vessel name"
-          [class.invalid]="form.get('name')?.invalid && form.get('name')?.touched" />
-        <div class="field-error" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">
-          <span *ngIf="form.get('name')?.errors?.['required']">{{ 'VESSEL.NAME_REQUIRED' | translate }}</span>
+        <div class="form-group">
+          <label for="name">{{ 'VESSEL.NAME' | translate }}*</label>
+          <input
+            id="name"
+            formControlName="name"
+            placeholder="Vessel name"
+            [class.invalid]="form.get('name')?.invalid && form.get('name')?.touched" />
+          <div class="field-error" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">
+            <span *ngIf="form.get('name')?.errors?.['required']">{{ 'VESSEL.NAME_REQUIRED' | translate }}</span>
+          </div>
         </div>
-      </div>
 
-      <div class="form-group">
-        <label for="type">{{ 'VESSEL.TYPE' | translate }}*</label>
-        <input
-          id="type"
-          formControlName="type"
-          placeholder="e.g., Container Ship"
-          [class.invalid]="form.get('type')?.invalid && form.get('type')?.touched" />
-        <div class="field-error" *ngIf="form.get('type')?.invalid && form.get('type')?.touched">
-          <span *ngIf="form.get('type')?.errors?.['required']">{{ 'VESSEL.TYPE_REQUIRED' | translate }}</span>
+        <div class="form-group">
+          <label for="type">{{ 'VESSEL.TYPE' | translate }}*</label>
+          <input
+            id="type"
+            formControlName="type"
+            placeholder="Container Ship"
+            [class.invalid]="form.get('type')?.invalid && form.get('type')?.touched" />
+          <div class="field-error" *ngIf="form.get('type')?.invalid && form.get('type')?.touched">
+            <span *ngIf="form.get('type')?.errors?.['required']">{{ 'VESSEL.TYPE_REQUIRED' | translate }}</span>
+          </div>
         </div>
-      </div>
 
-      <div class="form-group">
-        <label for="operator">{{ 'VESSEL.OPERATOR' | translate }}*</label>
-        <input
-          id="operator"
-          formControlName="operator"
-          placeholder="Operating company"
-          [class.invalid]="form.get('operator')?.invalid && form.get('operator')?.touched" />
-        <div class="field-error" *ngIf="form.get('operator')?.invalid && form.get('operator')?.touched">
-          <span *ngIf="form.get('operator')?.errors?.['required']">{{ 'VESSEL.OPERATOR_REQUIRED' | translate }}</span>
+        <div class="form-group">
+          <label for="operator">{{ 'VESSEL.OPERATOR' | translate }}*</label>
+          <input
+            id="operator"
+            formControlName="operator"
+            placeholder="Operating company"
+            [class.invalid]="form.get('operator')?.invalid && form.get('operator')?.touched" />
+          <div class="field-error" *ngIf="form.get('operator')?.invalid && form.get('operator')?.touched">
+            <span *ngIf="form.get('operator')?.errors?.['required']">{{ 'VESSEL.OPERATOR_REQUIRED' | translate }}</span>
+          </div>
         </div>
       </div>
 
       <div class="form-actions">
-        <button type="submit" [disabled]="loading">
+        <button class="btn-save" type="submit" [disabled]="loading">
           {{ (id ? 'VESSEL.UPDATE' : 'VESSEL.CREATE') | translate }}
         </button>
-        <button type="button" (click)="onCancel()" [disabled]="loading">{{ 'COMMON.CANCEL' | translate }}</button>
-      </div>
-
-      <!-- US 3.1.4: Botão de teste temporário para debug -->
-      <div style="margin-top: 1rem; padding: 1rem; background: #fffbea; border: 2px dashed #f59e0b;">
-        <p style="margin: 0 0 0.5rem 0; font-weight: bold; color: #92400e;">🔧 DEBUG - US 3.1.4 (remover depois)</p>
-        <button type="button" (click)="testFeedback()" style="margin-right: 0.5rem; padding: 0.5rem 1rem; background: #10b981; color: white; border: none; border-radius: 4px; cursor: pointer;">
-          Test Success Popup
-        </button>
-        <button type="button" (click)="testError()" style="padding: 0.5rem 1rem; background: #ef4444; color: white; border: none; border-radius: 4px; cursor: pointer;">
-          Test Error Popup
-        </button>
-        <button type="button" (click)="testValidation()" style="margin-left: 0.5rem; padding: 0.5rem 1rem; background: #f59e0b; color: white; border: none; border-radius: 4px; cursor: pointer;">
-          Test Validation Display
-        </button>
+        <button class="btn-cancel" type="button" (click)="onCancel()" [disabled]="loading">{{ 'COMMON.CANCEL' | translate }}</button>
       </div>
 
       <div *ngIf="formError" class="alert alert-error">
@@ -86,4 +74,3 @@
     </form>
   </div>
 </div>
-
