@@ -1,6 +1,7 @@
 import { NgFor, NgSwitch, NgSwitchCase, NgSwitchDefault } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MenuBar } from './menu-bar/menu-bar';
 import { AuthService } from './auth/auth.service';
 import { AuthorizationService } from './auth/authorization.service';
@@ -16,7 +17,7 @@ import {LoadingComponent} from './components/loading.component';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgFor, NgSwitch, NgSwitchCase, NgSwitchDefault, MenuBar, LoadingComponent], //imports: [RouterOutlet, MenuBar, ThreeEnvironment],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgFor, NgSwitch, NgSwitchCase, NgSwitchDefault, MenuBar, LoadingComponent, TranslateModule], //imports: [RouterOutlet, MenuBar, ThreeEnvironment],
   templateUrl: './app.html',
   styleUrls: ['./app.css']
 })
@@ -24,30 +25,64 @@ export class AppComponent implements OnInit {
   menuButtons: string[] = [];
   currentYear = new Date().getFullYear();
   footerContent = {
-    tagline: 'PORT MANAGEMENT',
-    description: 'Plan, control, and approve critical decisions on a single dashboard.',
-    visitUs: 'Address',
-    reservations: 'Support Channels',
-    socials: 'Digital Presence',
-    addressLines: ['R. Dr. António Bernardino de Almeida 431,', '4249-015 Porto'],
-    contacts: ['team@portmanagement.com'],
-    rights: 'All rights reserved.'
+    tagline: '',
+    description: '',
+    visitUs: '',
+    reservations: '',
+    socials: '',
+    addressLines: ['', ''],
+    contacts: [''],
+    rights: ''
   };
   socialLinks = [
-    { href: 'https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DF-02', label: 'GitHub', icon: 'github' as const },
-    { href: 'mailto:team@portmanagement.com', label: 'Email', icon: 'mail' as const }
+    { href: 'https://github.com/Departamento-de-Engenharia-Informatica/LEI-SEM5-PI-2025-26-3DF-02', labelKey: 'FOOTER.GITHUB', icon: 'github' as const },
+    { href: 'mailto:team@portmanagement.com', labelKey: 'FOOTER.EMAIL_CONTACT', icon: 'mail' as const }
   ];
-  quickLinks: Array<{ route: string; label: string }> = [];
+  quickLinks: Array<{ route: string; labelKey: string }> = [];
 
   constructor(
     private router: Router,
     private authService: AuthService,
     private authzService: AuthorizationService,
     private userService: UserService,
-    private menuService: MenuService
-  ) {}
+    private menuService: MenuService,
+    private translate: TranslateService
+  ) {
+    // Subscribe to language changes
+    this.translate.onLangChange.subscribe(() => {
+      this.updateFooterTranslations();
+    });
+  }
+
+  private updateFooterTranslations(): void {
+    this.translate.get([
+      'FOOTER.TITLE',
+      'FOOTER.DESCRIPTION',
+      'FOOTER.ADDRESS',
+      'FOOTER.SUPPORT_CHANNELS',
+      'FOOTER.DIGITAL_PRESENCE',
+      'FOOTER.ADDRESS_LINE1',
+      'FOOTER.ADDRESS_LINE2',
+      'FOOTER.EMAIL',
+      'FOOTER.COPYRIGHT'
+    ]).subscribe(translations => {
+      this.footerContent = {
+        tagline: translations['FOOTER.TITLE'],
+        description: translations['FOOTER.DESCRIPTION'],
+        visitUs: translations['FOOTER.ADDRESS'],
+        reservations: translations['FOOTER.SUPPORT_CHANNELS'],
+        socials: translations['FOOTER.DIGITAL_PRESENCE'],
+        addressLines: [translations['FOOTER.ADDRESS_LINE1'], translations['FOOTER.ADDRESS_LINE2']],
+        contacts: [translations['FOOTER.EMAIL']],
+        rights: translations['FOOTER.COPYRIGHT'].replace(/^©\s*\d{4}\s*/, '')
+      };
+    });
+  }
 
   ngOnInit(): void {
+    // Initialize footer translations
+    this.updateFooterTranslations();
+
     // US 3.1.3: Subscribe to authentication changes
     this.authService.isAuthenticated$.subscribe((isAuthenticated) => {
       if (isAuthenticated) {
@@ -124,9 +159,9 @@ export class AppComponent implements OnInit {
   private updateMenu(): void {
     const buttons = ['Home'];
     const baseQuickLinks = [
-      { route: '/', label: 'Home' },
-      { route: '/planning', label: 'Planning' },
-      { route: '/port-3d-view', label: 'Port Management 3D View' }
+      { route: '/', labelKey: 'FOOTER.HOME' },
+      { route: '/planning', labelKey: 'FOOTER.PLANNING' },
+      { route: '/port-3d-view', labelKey: 'FOOTER.PORT_3D_VIEW' }
     ];
 
     if (this.authService.isAuthenticated()) {
@@ -134,10 +169,10 @@ export class AppComponent implements OnInit {
         buttons.push('Dashboard');
         buttons.push('User Management');
         this.quickLinks = [
-          { route: '/', label: 'Home' },
-          { route: '/dashboard', label: 'Dashboard' },
-          { route: '/planning', label: 'Planning' },
-          { route: '/port-3d-view', label: 'Port Management 3D View' }
+          { route: '/', labelKey: 'FOOTER.HOME' },
+          { route: '/dashboard', labelKey: 'Dashboard' },
+          { route: '/planning', labelKey: 'FOOTER.PLANNING' },
+          { route: '/port-3d-view', labelKey: 'FOOTER.PORT_3D_VIEW' }
         ];
       } else {
         // Authenticated but no Admin role (e.g., 403) – hide Dashboard link

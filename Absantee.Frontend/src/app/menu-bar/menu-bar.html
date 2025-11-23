@@ -26,6 +26,30 @@
     </div>
 
     <div class="menu-right">
+      <!-- Language Selector -->
+      <div class="language-selector" [class.open]="showLanguageDropdown">
+        <button
+          class="language-btn"
+          type="button"
+          (click)="toggleLanguageDropdown($event)"
+          [attr.aria-label]="'Select language'">
+          <span class="lang-flag">{{ getLanguageFlag(currentLanguage) }}</span>
+          <span class="lang-code">{{ currentLanguage.toUpperCase() }}</span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="language-dropdown" [class.open]="showLanguageDropdown">
+          <button
+            *ngFor="let lang of availableLanguages"
+            type="button"
+            class="language-option"
+            [class.active]="lang.code === currentLanguage"
+            (click)="changeLanguage(lang.code)">
+            <span class="lang-flag">{{ getLanguageFlag(lang.code) }}</span>
+            <span class="lang-name">{{ lang.name }}</span>
+          </button>
+        </div>
+      </div>
+
       <span class="role-badge" *ngIf="isAuthenticated && userRole">
         {{ userRole }}
       </span>
@@ -35,7 +59,7 @@
         class="menu-cta login"
         type="button"
         (click)="login()">
-        Login
+        {{ 'MENU.LOGIN' | translate }}
         <img src="login.png" alt="" class="cta-icon login-icon" aria-hidden="true" />
       </button>
 
@@ -45,12 +69,12 @@
         type="button"
         (click)="logout()">
         <img src="logout.png" alt="" class="cta-icon logout-icon" aria-hidden="true" />
-        Logout
+        {{ 'MENU.LOGOUT' | translate }}
       </button>
     </div>
   </div>
 
   <div class="no-items-message" *ngIf="isAuthenticated && menuItems.length === 0">
-    <p>No menu items available for your role</p>
+    <p>{{ 'MENU.NO_ITEMS' | translate }}</p>
   </div>
 </nav>

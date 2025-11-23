@@ -1,13 +1,14 @@
 ﻿import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { AuthService } from '../auth/auth.service';
 import { AuthorizationService, UserRole } from '../auth/authorization.service';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslateModule],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css']
 })
@@ -18,16 +19,16 @@ export class HomeComponent implements OnInit {
   subClaim = '';
   loading = false;
 
-  dashboardOptions = [
-    { label: 'User Management', route: '/dashboard/users' },
-    { label: 'Vessel Types', route: '/dashboard/vessel-types' },
-    { label: 'Vessels', route: '/dashboard/vessels' },
-    { label: 'Representatives', route: '/dashboard/representatives' },
-    { label: 'Staff', route: '/dashboard/staff' },
-    { label: 'Physical Resources', route: '/dashboard/physical-resources' },
-    { label: 'Storage Areas', route: '/dashboard/storage-areas' },
-    { label: 'Planning Scheduling', route: '/planning' },
-    { label: 'Port 3D View', route: '/port-3d-view' }
+  dashboardOptions: Array<{ labelKey: string; route: string }> = [
+    { labelKey: 'DASHBOARD.USER_MANAGEMENT', route: '/dashboard/users' },
+    { labelKey: 'DASHBOARD.VESSEL_TYPES', route: '/dashboard/vessel-types' },
+    { labelKey: 'DASHBOARD.VESSELS', route: '/dashboard/vessels' },
+    { labelKey: 'DASHBOARD.REPRESENTATIVES', route: '/dashboard/representatives' },
+    { labelKey: 'DASHBOARD.STAFF', route: '/dashboard/staff' },
+    { labelKey: 'DASHBOARD.PHYSICAL_RESOURCES', route: '/dashboard/physical-resources' },
+    { labelKey: 'DASHBOARD.STORAGE_AREAS', route: '/dashboard/storage-areas' },
+    { labelKey: 'DASHBOARD.PLANNING_SCHEDULING', route: '/planning' },
+    { labelKey: 'DASHBOARD.PORT_3D_VIEW', route: '/port-3d-view' }
   ];
 
   get filteredDashboardOptions() {

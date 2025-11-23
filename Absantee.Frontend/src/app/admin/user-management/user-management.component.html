@@ -1,10 +1,10 @@
 <div class="um-page">
   <div class="um-list-panel">
-    <h2>User Management</h2>
+    <h2>{{ 'USER_MANAGEMENT.TITLE' | translate }}</h2>
 
     <div class="controls">
       <input
-        placeholder="Search"
+        [placeholder]="'USER_MANAGEMENT.SEARCH' | translate"
         [(ngModel)]="search"
         (ngModelChange)="applyFilter()"
       />
@@ -19,25 +19,25 @@
       <button type="button" class="close-btn" (click)="closeError()">×</button>
     </div>
 
-    <div *ngIf="loading" class="loading">Loading...</div>
+    <div *ngIf="loading" class="loading">{{ 'USER_MANAGEMENT.LOADING' | translate }}</div>
 
     <div class="table-wrap" *ngIf="!loading && filteredUsers.length">
       <table>
         <thead>
         <tr>
-          <th>ID</th>
-          <th>Email</th>
-          <th>Name</th>
-          <th>Role</th>
-          <th>Status</th>
-          <th>Actions</th>
+          <th>{{ 'USER_MANAGEMENT.ID' | translate }}</th>
+          <th>{{ 'USER_MANAGEMENT.EMAIL' | translate }}</th>
+          <th>{{ 'USER_MANAGEMENT.NAME' | translate }}</th>
+          <th>{{ 'USER_MANAGEMENT.ROLE' | translate }}</th>
+          <th>{{ 'USER_MANAGEMENT.STATUS' | translate }}</th>
+          <th>{{ 'USER_MANAGEMENT.ACTIONS' | translate }}</th>
         </tr>
         </thead>
         <tbody>
         <tr *ngFor="let user of filteredUsers" [class.editing]="editingUser?.userId === user.userId">
           <td>{{ user.userId }}</td>
           <td>{{ user.email }}</td>
-          <td>{{ user.name || 'N/A' }}</td>
+          <td>{{ user.name || ('USER_MANAGEMENT.N_A' | translate) }}</td>
           <td>
             <span *ngIf="editingUser?.userId !== user.userId">{{ user.role }}</span>
             <select *ngIf="editingUser?.userId === user.userId" [(ngModel)]="editRole.role" class="edit-select">
@@ -46,7 +46,7 @@
           </td>
           <td>
             <span [class.badge-success]="user.isActive" [class.badge-secondary]="!user.isActive" class="badge">
-              {{ user.isActive ? 'Active' : 'Inactive' }}
+              {{ (user.isActive ? 'USER_MANAGEMENT.ACTIVE' : 'USER_MANAGEMENT.INACTIVE') | translate }}
             </span>
           </td>
           <td>
@@ -55,18 +55,18 @@
                 (click)="startEditRole(user)"
                 class="edit-btn"
                 [disabled]="!user.isActive">
-                Edit Role
+                {{ 'USER_MANAGEMENT.EDIT_ROLE' | translate }}
               </button>
               <button
                 (click)="toggleUserStatus(user)"
                 [class]="user.isActive ? 'delete-btn' : 'save-btn'">
-                {{ user.isActive ? 'Deactivate' : 'Activate' }}
+                {{ (user.isActive ? 'USER_MANAGEMENT.DEACTIVATE' : 'USER_MANAGEMENT.ACTIVATE') | translate }}
               </button>
             </div>
 
             <div class="action-buttons" *ngIf="editingUser?.userId === user.userId">
-              <button class="save-btn" (click)="updateRole()">Save</button>
-              <button class="cancel-btn" (click)="cancelEditRole()">Cancel</button>
+              <button class="save-btn" (click)="updateRole()">{{ 'USER_MANAGEMENT.SAVE' | translate }}</button>
+              <button class="cancel-btn" (click)="cancelEditRole()">{{ 'USER_MANAGEMENT.CANCEL' | translate }}</button>
             </div>
           </td>
         </tr>
@@ -74,6 +74,6 @@
       </table>
     </div>
 
-    <div *ngIf="!loading && !filteredUsers.length" class="empty">No users found.</div>
+    <div *ngIf="!loading && !filteredUsers.length" class="empty">{{ 'USER_MANAGEMENT.NO_USERS' | translate }}</div>
   </div>
 </div>

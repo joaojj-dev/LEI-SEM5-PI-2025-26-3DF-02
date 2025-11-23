@@ -2,6 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators, FormGroup } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { VesselService } from './vessel.service';
 import { FeedbackService } from '../../services/feedback.service';
 import { ValidationService } from '../../services/validation.service';
@@ -9,7 +10,7 @@ import { ValidationService } from '../../services/validation.service';
 @Component({
   selector: 'app-vessel-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslateModule],
   templateUrl: './vessel-form.component.html',
   styleUrls: ['./vessel-form.component.css']
 })

@@ -38,6 +38,7 @@
               [href]="social.href"
               target="_blank"
               rel="noreferrer"
+              [attr.aria-label]="social.labelKey | translate"
             >
               <span class="footer-social-icon" [ngSwitch]="social.icon">
                 <svg
@@ -74,7 +75,7 @@
                   <circle cx="12" cy="12" r="9" />
                 </svg>
               </span>
-              {{ social.label }}
+              {{ social.labelKey | translate }}
             </a>
           </div>
         </div>
@@ -84,7 +85,7 @@
 
   <div class="footer-lower">
     <div class="footer-inner footer-lower-inner">
-      <p>© {{ currentYear }} Port Management Platform. {{ footerContent.rights }}</p>
+      <p>{{ 'FOOTER.COPYRIGHT' | translate }}</p>
       <div class="footer-links">
         <a
           *ngFor="let link of quickLinks"
@@ -92,7 +93,7 @@
           [routerLink]="link.route"
           routerLinkActive="active"
         >
-          {{ link.label }}
+          {{ link.labelKey | translate }}
         </a>
       </div>
     </div>

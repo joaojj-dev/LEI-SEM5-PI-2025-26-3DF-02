@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { VesselService } from './vessel.service';
 import { Vessel } from './vessel.model';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +10,7 @@ import { FeedbackService } from '../../services/feedback.service';
 @Component({
   selector: 'app-vessel-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslateModule],
   templateUrl: './vessel-list.component.html',
   styleUrls: ['./vessel-list.component.css']
 })

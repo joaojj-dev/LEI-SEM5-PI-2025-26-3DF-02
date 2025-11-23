@@ -31,6 +31,8 @@
     "@angular/material": "^20.0.0",
     "@angular/platform-browser": "^20.0.0",
     "@angular/router": "^20.0.0",
+    "@ngx-translate/core": "^17.0.0",
+    "@ngx-translate/http-loader": "^17.0.0",
     "angular-oauth2-oidc": "^20.0.2",
     "rxjs": "~7.8.0",
     "three": "^0.181.0",

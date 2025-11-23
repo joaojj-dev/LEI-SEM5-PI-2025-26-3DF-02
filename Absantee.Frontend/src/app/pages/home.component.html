@@ -4,14 +4,14 @@
       <div class="hero-badge">
         <img src="logo-wb.png" alt="Absantee logo" />
         <div>
-          <p class="eyebrow">Port Management</p>
-          <p class="brand-subtitle">Simplified solutions.</p>
+          <p class="eyebrow">{{ 'HOME.SUBTITLE' | translate }}</p>
+          <p class="brand-subtitle">{{ 'HOME.BRAND_SUBTITLE' | translate }}</p>
         </div>
       </div>
-      <h1>Plan, control, and approve critical decisions on a single dashboard.</h1>
-      <p class="lede">Login secured by Keycloak.</p>
+      <h1>{{ 'HOME.TITLE' | translate }}</h1>
+      <p class="lede">{{ 'HOME.LEDE' | translate }}</p>
       <button class="btn primary" (click)="login()">
-        Login
+        {{ 'MENU.LOGIN' | translate }}
         <img src="login.png" alt="" class="btn-icon icon-right" aria-hidden="true" />
       </button>
     </section>
@@ -20,33 +20,33 @@
   <ng-template #authenticatedState>
     <section *ngIf="isAuthenticated && loading" class="app-card state-card loading-card">
       <div class="spinner"></div>
-      <p>Loading your profile.</p>
+      <p>{{ 'HOME.LOADING' | translate }}</p>
     </section>
 
     <section *ngIf="isAuthenticated && !loading && userRole" class="app-card state-card">
       <div class="user-summary">
         <div class="avatar">{{ (userRole.name || userRole.email)?.charAt(0) }}</div>
         <div>
-          <p class="eyebrow">Profile</p>
+          <p class="eyebrow">{{ 'HOME.PROFILE' | translate }}</p>
           <h2>{{ userRole.name || userRole.email }}</h2>
         </div>
         <span class="status-pill" [class.active]="userRole.isActive" [class.inactive]="!userRole.isActive">
-          {{ userRole.isActive ? 'Active' : 'Inactive' }}
+          {{ (userRole.isActive ? 'HOME.ACTIVE' : 'HOME.INACTIVE') | translate }}
         </span>
       </div>
 
       <div class="details-grid">
         <div>
-          <p class="label">Email</p>
+          <p class="label">{{ 'HOME.EMAIL' | translate }}</p>
           <p class="value">{{ userRole.email }}</p>
         </div>
         <div>
-          <p class="label">Role</p>
+          <p class="label">{{ 'HOME.ROLE' | translate }}</p>
           <p class="value">{{ userRole.role }}</p>
         </div>
         <div>
-          <p class="label">Status</p>
-          <p class="value">{{ userRole.isActive ? 'Active' : 'Inactive' }}</p>
+          <p class="label">{{ 'HOME.STATUS' | translate }}</p>
+          <p class="value">{{ (userRole.isActive ? 'HOME.ACTIVE' : 'HOME.INACTIVE') | translate }}</p>
         </div>
       </div>
 
@@ -57,18 +57,18 @@
         <div class="dashboard-actions">
           <ng-container *ngIf="filteredDashboardOptions.length > 0; else noAccess">
             <button *ngFor="let option of filteredDashboardOptions" type="button" class="dashboard-btn" (click)="navigateTo(option.route)">
-              {{ option.label }}
+              {{ option.labelKey | translate }}
             </button>
           </ng-container>
           <ng-template #noAccess>
-            <p class="label">No menu items available for your role</p>
+            <p class="label">{{ 'MENU.NO_ITEMS' | translate }}</p>
           </ng-template>
         </div>
       </div>
 
       <button class="btn ghost" (click)="logout()">
         <img src="logout.png" alt="" class="btn-icon icon-left" aria-hidden="true" />
-        Sign out
+        {{ 'MENU.LOGOUT' | translate }}
       </button>
     </section>
 
@@ -82,7 +82,7 @@
         <button class="btn primary" (click)="showSubClaim()" *ngIf="!subClaim">Show SUB</button>
         <button class="btn ghost" (click)="logout()">
           <img src="logout.png" alt="" class="btn-icon icon-left" aria-hidden="true" />
-          Sign out
+          {{ 'MENU.LOGOUT' | translate }}
         </button>
       </div>
 

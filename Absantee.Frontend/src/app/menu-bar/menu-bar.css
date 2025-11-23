@@ -148,6 +148,105 @@
   margin-left: auto;
 }
 
+/* Language Selector Styles */
+.language-selector {
+  position: relative;
+  display: inline-block;
+}
+
+.language-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  color: #f7f7fb;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.language-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+.lang-flag {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.lang-code {
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+.language-btn .chev {
+  font-size: 0.7rem;
+  margin-left: 0.15rem;
+  transition: transform 0.22s ease;
+}
+
+.language-selector.open .language-btn .chev {
+  transform: rotate(180deg);
+}
+
+.language-dropdown {
+  position: absolute;
+  top: 110%;
+  right: 0;
+  padding: 0.35rem;
+  background: rgba(11, 12, 34, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1rem;
+  box-shadow: 0 14px 35px rgba(11, 12, 34, 0.55);
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+  transform-origin: top right;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  min-width: 140px;
+  z-index: 1000;
+}
+
+.language-dropdown.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.language-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 0.7rem;
+  padding: 0.5rem 0.8rem;
+  color: #f7f7fb;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  text-align: left;
+}
+
+.language-option:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.language-option.active {
+  background: rgba(165, 168, 255, 0.15);
+  color: #a5a8ff;
+}
+
+.lang-name {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
 .role-badge {
   text-transform: uppercase;
   letter-spacing: 0.1em;

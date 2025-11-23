@@ -1,12 +1,13 @@
 ﻿import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { AuthorizationService } from '../auth/authorization.service';
 
 @Component({
   selector: 'app-access-denied',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslateModule],
   templateUrl: './access-denied.component.html',
   styleUrls: ['./access-denied.component.css']
 })

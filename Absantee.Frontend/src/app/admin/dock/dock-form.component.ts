@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { DockService } from './dock.service';
 import { FeedbackService } from '../../services/feedback.service';
 import { ValidationService } from '../../services/validation.service';
@@ -9,7 +10,7 @@ import { ValidationService } from '../../services/validation.service';
 @Component({
   selector: 'app-dock-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslateModule],
   templateUrl: './dock-form.component.html',
   styleUrls: ['./dock-form.component.css']
 })

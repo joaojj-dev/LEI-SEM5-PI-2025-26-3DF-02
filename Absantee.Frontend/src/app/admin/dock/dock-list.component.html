@@ -2,31 +2,31 @@
   <div class="entity-list">
     <div class="list-panel">
       <div class="header">
-        <h2>Docks</h2>
+        <h2>{{ 'DOCK.TITLE' | translate }}</h2>
         <div class="controls">
           <input
-            placeholder="Search by name, location or vessel type"
+            [placeholder]="'DOCK.SEARCH_PLACEHOLDER' | translate"
             [(ngModel)]="filter.searchText"
             (ngModelChange)="applySearchFilter()"
           />
           <button class="create-toggle" *ngIf="canManage" type="button" (click)="goCreate()">
-            New Dock
+            {{ 'DOCK.NEW' | translate }}
           </button>
         </div>
       </div>
 
       <div class="filters-row">
         <div class="filter-item">
-          <label>Name</label>
-          <input placeholder="Filter by name" [(ngModel)]="filter.name" />
+          <label>{{ 'DOCK.NAME' | translate }}</label>
+          <input [placeholder]="'DOCK.FILTER_NAME' | translate" [(ngModel)]="filter.name" />
         </div>
         <div class="filter-item">
-          <label>Location</label>
-          <input placeholder="Filter by location" [(ngModel)]="filter.location" />
+          <label>{{ 'DOCK.LOCATION' | translate }}</label>
+          <input [placeholder]="'DOCK.FILTER_LOCATION' | translate" [(ngModel)]="filter.location" />
         </div>
         <div class="filter-item">
-          <label>Vessel Type</label>
-          <input placeholder="Filter by vessel type" [(ngModel)]="filter.vesselTypeName" />
+          <label>{{ 'DOCK.VESSEL_TYPES' | translate }}</label>
+          <input [placeholder]="'DOCK.FILTER_VESSEL_TYPE' | translate" [(ngModel)]="filter.vesselTypeName" />
         </div>
         <div class="filter-actions">
           <button
@@ -34,9 +34,9 @@
             class="ghost"
             (click)="filter = { name: '', location: '', vesselTypeName: '', searchText: '' }; load();"
           >
-            Clear
+            {{ 'DOCK.CLEAR' | translate }}
           </button>
-          <button type="button" class="primary" (click)="load()">Apply</button>
+          <button type="button" class="primary" (click)="load()">{{ 'DOCK.APPLY' | translate }}</button>
         </div>
       </div>
 
@@ -44,20 +44,20 @@
         <p>{{ errorMessage }}</p>
       </div>
 
-      <div *ngIf="loading">Loading docks...</div>
+      <div *ngIf="loading">{{ 'DOCK.LOADING' | translate }}</div>
 
       <div class="table-wrap" *ngIf="!loading">
         <table *ngIf="filteredDocks.length">
           <thead>
             <tr>
               <th>ID</th>
-              <th>Name</th>
-              <th>Location</th>
-              <th>Length</th>
-              <th>Depth</th>
-              <th>Max Draft</th>
-              <th>Vessel Types</th>
-              <th>Actions</th>
+              <th>{{ 'DOCK.NAME' | translate }}</th>
+              <th>{{ 'DOCK.LOCATION' | translate }}</th>
+              <th>{{ 'DOCK.LENGTH' | translate }}</th>
+              <th>{{ 'DOCK.DEPTH' | translate }}</th>
+              <th>{{ 'DOCK.MAX_DRAFT' | translate }}</th>
+              <th>{{ 'DOCK.VESSEL_TYPES' | translate }}</th>
+              <th>{{ 'USER_MANAGEMENT.ACTIONS' | translate }}</th>
             </tr>
           </thead>
           <tbody>
@@ -72,13 +72,13 @@
                 <span class="pill" *ngFor="let t of dock.allowedVesselTypeNames">{{ t }}</span>
               </td>
               <td class="actions" *ngIf="canManage">
-                <button type="button" (click)="goEdit(dock.id)">Edit</button>
-                <button type="button" class="danger ghost" (click)="deleteDock(dock.id)">Delete</button>
+                <button type="button" (click)="goEdit(dock.id)">{{ 'USER_MANAGEMENT.EDIT' | translate }}</button>
+                <button type="button" class="danger ghost" (click)="deleteDock(dock.id)">{{ 'USER_MANAGEMENT.DELETE' | translate }}</button>
               </td>
             </tr>
           </tbody>
         </table>
-        <div *ngIf="!filteredDocks.length">No docks found.</div>
+        <div *ngIf="!filteredDocks.length">{{ 'DOCK.NO_DOCKS' | translate }}</div>
       </div>
     </div>
   </div>

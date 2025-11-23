@@ -1,8 +1,10 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection, APP_INITIALIZER } from '@angular/core';
+import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection, APP_INITIALIZER, importProvidersFrom } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
 import { provideHttpClient, HTTP_INTERCEPTORS, withInterceptorsFromDi } from '@angular/common/http';
 import { provideOAuthClient } from 'angular-oauth2-oidc';
 import { provideAnimations } from '@angular/platform-browser/animations';
+import { TranslateModule } from '@ngx-translate/core';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { routes } from './app.routes';
 import { AuthService } from './auth/auth.service';
@@ -10,6 +12,7 @@ import { AuthorizationService } from './auth/authorization.service';
 import { AuthInterceptor } from './auth/auth.interceptor';
 import { LoadingInterceptor } from './interceptors/loading.interceptor';
 import { ErrorInterceptor } from './interceptors/error.interceptor';
+
 
 /**
  * Initialize authentication on app startup
@@ -54,6 +57,9 @@ export const appConfig: ApplicationConfig = {
     // US 3.1.4: Provide animations for Angular Material
     provideAnimations(),
 
+    // i18n: Provide TranslateModule for multi-language support
+    importProvidersFrom(TranslateModule.forRoot()),
+    provideTranslateHttpLoader(),
 
     // US 3.2.1: Provide OAuth client for Keycloak integration
     provideOAuthClient(),

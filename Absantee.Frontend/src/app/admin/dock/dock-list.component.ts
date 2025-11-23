@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { DockDto, DockService } from './dock.service';
 import { VesselTypeService } from '../vessel-type/vessel-type.service';
 import { AuthorizationService } from '../../auth/authorization.service';
@@ -10,7 +11,7 @@ import { FeedbackService } from '../../services/feedback.service';
 @Component({
   selector: 'app-dock-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslateModule],
   templateUrl: './dock-list.component.html',
   styleUrls: ['./dock-list.component.css']
 })

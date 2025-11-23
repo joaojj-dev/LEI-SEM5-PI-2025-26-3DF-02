@@ -1,10 +1,10 @@
 <div class="vessel-list">
   <div class="list-panel">
     <div class="header">
-      <h2>Vessels</h2>
+      <h2>{{ 'VESSEL.TITLE' | translate }}</h2>
       <div class="controls">
-        <input placeholder="Search by IMO, name, type or operator" [(ngModel)]="search" (ngModelChange)="onSearchChange($event)" />
-        <button class="create-toggle" (click)="toggleCreate()">{{ showCreatePanel ? 'Close' : 'Create' }}</button>
+        <input [placeholder]="'VESSEL.SEARCH_PLACEHOLDER' | translate" [(ngModel)]="search" (ngModelChange)="onSearchChange($event)" />
+        <button class="create-toggle" (click)="toggleCreate()">{{ (showCreatePanel ? 'VESSEL.CLOSE' : 'VESSEL.CREATE') | translate }}</button>
       </div>
     </div>
 
@@ -14,18 +14,18 @@
       <small>Ver console para detalhes técnicos.</small>
     </div>
 
-    <div *ngIf="loading">Loading...</div>
+    <div *ngIf="loading">{{ 'VESSEL.LOADING' | translate }}</div>
 
     <div class="table-wrap">
       <table *ngIf="!loading && items.length">
         <thead>
           <tr>
             <th>ID</th>
-            <th>IMO Number</th>
-            <th>Name</th>
-            <th>Type</th>
-            <th>Operator</th>
-            <th>Actions</th>
+            <th>{{ 'VESSEL.IMO_NUMBER' | translate }}</th>
+            <th>{{ 'VESSEL.NAME' | translate }}</th>
+            <th>{{ 'VESSEL.TYPE' | translate }}</th>
+            <th>{{ 'VESSEL.OPERATOR' | translate }}</th>
+            <th>{{ 'USER_MANAGEMENT.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -45,35 +45,35 @@
               <input *ngIf="editingModel && editingModel.id === it.id" [(ngModel)]="editingModel.operator" (click)="$event.stopPropagation()" />
             </td>
             <td>
-              <button *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">Edit</button>
+              <button *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">{{ 'USER_MANAGEMENT.EDIT' | translate }}</button>
               <span *ngIf="editingModel && editingModel.id === it.id">
-                <button (click)="$event.stopPropagation(); applyUpdate()">Save</button>
-                <button (click)="$event.stopPropagation(); cancelEdit()">Cancel</button>
+                <button (click)="$event.stopPropagation(); applyUpdate()">{{ 'COMMON.SAVE' | translate }}</button>
+                <button (click)="$event.stopPropagation(); cancelEdit()">{{ 'COMMON.CANCEL' | translate }}</button>
               </span>
             </td>
           </tr>
         </tbody>
       </table>
 
-      <div *ngIf="!loading && !items.length">No vessels found.</div>
+      <div *ngIf="!loading && !items.length">{{ 'VESSEL.NO_VESSELS' | translate }}</div>
 
       <div class="pagination" *ngIf="total > pageSize">
-        <button (click)="prevPage()" [disabled]="page === 0">Prev</button>
-        <span>Page {{page + 1}} / {{ totalPages }}</span>
-        <button (click)="nextPage()" [disabled]="(page + 1) * pageSize >= total">Next</button>
+        <button (click)="prevPage()" [disabled]="page === 0">{{ 'VESSEL.PREV' | translate }}</button>
+        <span>{{ 'VESSEL.PAGE' | translate }} {{page + 1}} / {{ totalPages }}</span>
+        <button (click)="nextPage()" [disabled]="(page + 1) * pageSize >= total">{{ 'VESSEL.NEXT' | translate }}</button>
       </div>
     </div>
   </div>
 
   <!-- Inline create side panel -->
   <aside *ngIf="showCreatePanel" class="vessel-side-panel">
-    <h3>Create Vessel</h3>
+    <h3>{{ 'VESSEL.CREATE_TITLE' | translate }}</h3>
     <form (ngSubmit)="create()" class="create-form">
-      <label>IMO Number*</label>
+      <label>{{ 'VESSEL.IMO_NUMBER' | translate }}*</label>
       <input [(ngModel)]="createModel.imoNumber" name="imoNumber" required
              [class.invalid]="createSubmitted && (!createModel.imoNumber || createModel.imoNumber.trim() === '')" />
       <div class="field-error" *ngIf="createSubmitted && (!createModel.imoNumber || createModel.imoNumber.trim() === '')">
-        IMO Number is required
+        {{ 'VESSEL.IMO_REQUIRED' | translate }}
       </div>
 
       <label>Name*</label>
