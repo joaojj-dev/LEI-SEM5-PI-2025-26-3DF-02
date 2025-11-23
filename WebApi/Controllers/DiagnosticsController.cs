@@ -15,7 +15,12 @@ public class DiagnosticsController : ControllerBase
         try
         {
             var claims = User.Claims.Select(c => new { c.Type, c.Value }).ToList();
-            return Ok(new { authenticated = User.Identity?.IsAuthenticated ?? false, claims });
+            var roles = claims
+                .Where(c => c.Type == System.Security.Claims.ClaimTypes.Role || c.Type == "roles")
+                .Select(c => c.Value)
+                .ToList();
+            var normalizedRoles = roles.Select(r => r.Replace("-", string.Empty).Replace("_", string.Empty).ToLowerInvariant()).ToList();
+            return Ok(new { authenticated = User.Identity?.IsAuthenticated ?? false, roles, normalizedRoles, claims });
         }
         catch (System.Exception ex)
         {
@@ -23,4 +28,3 @@ public class DiagnosticsController : ControllerBase
         }
     }
 }
-
