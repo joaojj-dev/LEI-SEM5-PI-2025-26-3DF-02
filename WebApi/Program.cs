@@ -382,6 +382,12 @@ app.Use(async (context, next) =>
 
         if (!string.IsNullOrEmpty(externalId) && roles.Any())
         {
+            // Normalize roles to avoid case-sensitivity issues coming from Keycloak token casing
+            var normalizedRoles = roles
+                .Where(r => !string.IsNullOrWhiteSpace(r))
+                .Select(r => r.Trim().ToLowerInvariant())
+                .ToList();
+
             using var scope = context.RequestServices.CreateScope();
             var dbContext = scope.ServiceProvider.GetRequiredService<AbsanteeContext>();
 
@@ -389,14 +395,18 @@ app.Use(async (context, next) =>
             
             // Determine highest role
             string highestRoleStr;
-            if (roles.Contains("admin"))
+            if (normalizedRoles.Contains("admin"))
                 highestRoleStr = "Admin";
-            else if (roles.Contains("hr"))
+            else if (normalizedRoles.Contains("hr"))
                 highestRoleStr = "HR";
-            else if (roles.Contains("manager"))
+            else if (normalizedRoles.Contains("manager") || normalizedRoles.Contains("dock_manager") || normalizedRoles.Contains("vessel_manager"))
                 highestRoleStr = "Manager";
+            else if (normalizedRoles.Contains("employee"))
+                highestRoleStr = "Employee";
             else
                 highestRoleStr = "Viewer";
+
+            logger?.LogInformation("[UserSync] ExternalId {ExternalId} roles {Roles} mapped to {HighestRole}", externalId, string.Join(",", normalizedRoles), highestRoleStr);
 
             if (userDataModel == null)
             {
@@ -420,17 +430,21 @@ app.Use(async (context, next) =>
             }
             else
             {
-                // Update role using direct SQL query for reliability
-                try
+                // Only update when the stored role differs to avoid unnecessary writes
+                if (!string.Equals(userDataModel.Role, highestRoleStr, StringComparison.Ordinal))
                 {
-                    await dbContext.Database.ExecuteSqlRawAsync(
-                        "UPDATE Users SET Role = {0}, UpdatedAt = {1} WHERE ExternalId = {2}",
-                        highestRoleStr, DateTime.UtcNow, externalId
-                    );
-                }
-                catch (Exception ex)
-                {
-                    logger?.LogError(ex, $"[UserSync] SQL update failed for user {externalId}");
+                    // Update role using direct SQL query for reliability
+                    try
+                    {
+                        await dbContext.Database.ExecuteSqlRawAsync(
+                            "UPDATE Users SET Role = {0}, UpdatedAt = {1} WHERE ExternalId = {2}",
+                            highestRoleStr, DateTime.UtcNow, externalId
+                        );
+                    }
+                    catch (Exception ex)
+                    {
+                        logger?.LogError(ex, $"[UserSync] SQL update failed for user {externalId}");
+                    }
                 }
             }
         }
