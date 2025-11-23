@@ -11,13 +11,52 @@
         required>
     </div>
 
-    <button type="submit" [disabled]="loading || form.invalid">
+    <div class="form-group">
+      <label>Scheduling Algorithm:</label>
+      <div class="algorithm-selector">
+        <div *ngFor="let algo of algorithms" class="algorithm-option">
+          <input
+            type="radio"
+            [id]="'algo-' + algo.value"
+            [value]="algo.value"
+            formControlName="algorithm">
+          <label [for]="'algo-' + algo.value" class="algorithm-label">
+            <div class="algorithm-info">
+              <strong>{{ algo.label }}</strong>
+              <p class="algorithm-description">{{ algo.description }}</p>
+            </div>
+          </label>
+        </div>
+      </div>
+      <div *ngIf="selectedAlgorithm" class="algorithm-help">
+        <p class="info-text">
+          <strong>When to use {{ selectedAlgorithm.label }}:</strong>
+        </p>
+        <ul class="help-list">
+          <ng-container *ngIf="selectedAlgorithm.value === 'optimal'">
+            <li>•Small to medium problem size (&lt; 20 vessels)</li>
+            <li>•Solution quality is critical</li>
+            <li>•Computation time is not a constraint</li>
+            <li>•Minimizing delays is top priority</li>
+          </ng-container>
+          <ng-container *ngIf="selectedAlgorithm.value === 'greedy'">
+            <li>•Large problem size (&gt; 20 vessels)</li>
+            <li>•Quick response time needed</li>
+            <li>•Good (not perfect) solution acceptable</li>
+            <li>•Real-time decision support required</li>
+          </ng-container>
+        </ul>
+      </div>
+    </div>
+
+    <button type="submit" [disabled]="loading || form.invalid" class="submit-btn">
       {{ loading ? 'Computing...' : 'Generate Schedule' }}
     </button>
   </form>
 
   <div *ngIf="loading" class="loading">
-    <p>Computing optimal schedule...</p>
+    <div class="spinner"></div>
+    <p>Computing schedule using {{ selectedAlgorithm?.label }}...</p>
   </div>
 
   <div *ngIf="error" class="error">
@@ -28,13 +67,47 @@
     <h3>Scheduling Results</h3>
 
     <div class="summary">
-      <p><strong>Status:</strong> {{ result.status }}</p>
-      <p><strong>Total Delay:</strong> {{ result.totalDelay | number:'1.2-2' }} minutes</p>
-      <p><strong>Feasible:</strong> {{ result.isFeasible ? 'Yes' : 'No' }}</p>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span class="summary-label">Status:</span>
+          <span class="summary-value" [class.status-success]="result.status === 'Success'"
+                [class.status-warning]="result.status === 'Warning'"
+                [class.status-failed]="result.status === 'Failed'">
+            {{ result.status }}
+          </span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Algorithm:</span>
+          <span class="summary-value">{{ result.algorithm || 'N/A' }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Total Delay:</span>
+          <span class="summary-value" [class.has-delay]="result.totalDelay > 0">
+            {{ result.totalDelay | number:'1.0-0' }} minutes
+          </span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Computation Time:</span>
+          <span class="summary-value computation-time">
+            {{ result.computationTimeSeconds ? (result.computationTimeSeconds | number:'1.4-4') + ' seconds' : 'N/A' }}
+          </span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Feasible:</span>
+          <span class="summary-value" [class.feasible-yes]="result.isFeasible"
+                [class.feasible-no]="!result.isFeasible">
+            {{ result.isFeasible ? 'Yes' : 'No' }}
+          </span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Tasks Scheduled:</span>
+          <span class="summary-value">{{ result.schedule?.length || 0 }}</span>
+        </div>
+      </div>
     </div>
 
     <div *ngIf="result.warnings && result.warnings.length > 0" class="warnings">
-      <h4>Warnings:</h4>
+      <h4>⚠️ Warnings:</h4>
       <ul>
         <li *ngFor="let warning of result.warnings">{{ warning }}</li>
       </ul>
@@ -45,6 +118,7 @@
       <table class="schedule-table">
         <thead>
         <tr>
+          <th>Task ID</th>
           <th>Vessel</th>
           <th>Dock</th>
           <th>Crane</th>
@@ -58,22 +132,28 @@
         </thead>
         <tbody>
         <tr *ngFor="let task of result.schedule">
-          <td>{{ task.vesselName }}</td>
+          <td>{{ task.taskId }}</td>
+          <td>{{ task.vesselName || 'Vessel ' + task.vesselId }}</td>
           <td>Dock {{ task.dockId }}</td>
-          <td>{{ task.craneId }}</td>
-          <td>{{ task.staffId }}</td>
+          <td>Crane {{ task.craneId }}</td>
+          <td>Staff {{ task.staffId }}</td>
           <td>Area {{ task.storageAreaId }}</td>
           <td>{{ task.startTime | date:'short' }}</td>
           <td>{{ task.endTime | date:'short' }}</td>
-          <td>{{ task.operationType }}</td>
-          <td>{{ task.delayMinutes | number:'1.0-0' }}</td>
+          <td><span class="operation-badge" [class.operation-loading]="task.operationType === 'loading'"
+                    [class.operation-unloading]="task.operationType === 'unloading'">
+            {{ task.operationType }}
+          </span></td>
+          <td [class.has-delay]="task.delayMinutes > 0">
+            {{ task.delayMinutes | number:'1.0-0' }}
+          </td>
         </tr>
         </tbody>
       </table>
     </div>
 
     <div *ngIf="!result.schedule || result.schedule.length === 0">
-      <p>No operations scheduled for this date.</p>
+      <p class="no-data">No operations scheduled for this date.</p>
     </div>
   </div>
 </div>

@@ -9,6 +9,7 @@
 
 :- http_handler('/api/pp/health', handle_health, []).
 :- http_handler('/api/pp/vessel-scheduling', handle_vessel_schedule, []).
+:- http_handler('/api/pp/vessel-scheduling-greedy', handle_vessel_schedule_greedy, []).
 
 handle_health(_Request) :-
     cors_enable,
@@ -30,9 +31,39 @@ handle_vessel_schedule(Request) :-
     Staff = Data.get(staff),
     StorageAreas = Data.get(storage_areas),
 
+    get_time(StartTime),
     optimize_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Result),
+    get_time(EndTime),
+    ComputationTime is EndTime - StartTime,
 
-    reply_json(Result).
+    ResultWithTime = Result.put(_{
+        computation_time_seconds: ComputationTime,
+        algorithm: "EDD-Based Optimal"
+    }),
+
+    reply_json(ResultWithTime).
+
+handle_vessel_schedule_greedy(Request) :-
+    cors_enable(Request, [methods([post])]),
+    http_read_json_dict(Request, Data),
+
+    Vessels = Data.get(vessels),
+    Docks = Data.get(docks),
+    Cranes = Data.get(cranes),
+    Staff = Data.get(staff),
+    StorageAreas = Data.get(storage_areas),
+
+    get_time(StartTime),
+    greedy_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Result),
+    get_time(EndTime),
+    ComputationTime is EndTime - StartTime,
+
+    ResultWithTime = Result.put(_{
+        computation_time_seconds: ComputationTime,
+        algorithm: "FCFS Greedy"
+    }),
+
+    reply_json(ResultWithTime).
 
 optimize_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Response) :-
     validate_resources(Docks, Cranes, Staff, StorageAreas, ValidationWarnings),
@@ -77,6 +108,264 @@ optimize_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Response) :-
             schedule: Schedule
         }
     ).
+
+% ============================================================================
+% GREEDY SCHEDULING ALGORITHM (FCFS - First Come First Served)
+% ============================================================================
+% This algorithm prioritizes computational efficiency over optimality.
+% It schedules vessels in order of arrival (FCFS) and assigns the first
+% available resources that meet requirements, without backtracking or
+% optimization.
+% ============================================================================
+
+greedy_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Response) :-
+    validate_resources(Docks, Cranes, Staff, StorageAreas, ValidationWarnings),
+
+    (   ValidationWarnings \= []
+    ->  Response = _{
+            status: "Failed",
+            message: "Insufficient resources for scheduling",
+            is_feasible: false,
+            warnings: ValidationWarnings,
+            total_delay: 0,
+            schedule: []
+        }
+    ;   sort_by_arrival(Vessels, SortedVessels),
+        initialize_resource_state(Docks, Cranes, Staff, ResourceState),
+        assign_resources_greedy(
+            SortedVessels,
+            ResourceState,
+            StorageAreas,
+            [],
+            Schedule,
+            0,
+            TotalDelay,
+            DetailedWarnings
+        ),
+
+        (   DetailedWarnings = []
+        ->  Status = "Success",
+            IsFeasible = true,
+            Message = "Greedy scheduling completed successfully"
+        ;   Status = "Warning",
+            IsFeasible = true,
+            Message = "Greedy scheduling completed with some warnings"
+        ),
+
+        Response = _{
+            status: Status,
+            message: Message,
+            is_feasible: IsFeasible,
+            warnings: DetailedWarnings,
+            total_delay: TotalDelay,
+            schedule: Schedule
+        }
+    ).
+
+% Sort vessels by arrival time (FCFS approach)
+sort_by_arrival(Vessels, Sorted) :-
+    predsort(compare_arrival, Vessels, Sorted).
+
+compare_arrival(<, V1, V2) :-
+    parse_time(V1.arrival, iso_8601, T1),
+    parse_time(V2.arrival, iso_8601, T2),
+    T1 < T2.
+compare_arrival(>, _, _).
+
+% Greedy resource assignment - assigns first available resources
+assign_resources_greedy([], _, _, Schedule, Schedule, Delay, Delay, []).
+
+assign_resources_greedy(
+    [Vessel|Rest],
+    ResourceState,
+    StorageAreas,
+    AccSchedule,
+    FinalSchedule,
+    AccDelay,
+    TotalDelay,
+    AllWarnings
+) :-
+    Operations = Vessel.get(operations, []),
+    assign_vessel_operations_greedy(
+        Vessel,
+        Operations,
+        ResourceState,
+        StorageAreas,
+        AccSchedule,
+        NewSchedule,
+        AccDelay,
+        NewDelay,
+        OperationWarnings,
+        NewResourceState
+    ),
+
+    assign_resources_greedy(
+        Rest,
+        NewResourceState,
+        StorageAreas,
+        NewSchedule,
+        FinalSchedule,
+        NewDelay,
+        TotalDelay,
+        RestWarnings
+    ),
+
+    append(OperationWarnings, RestWarnings, AllWarnings).
+
+% Greedy operation assignment for a vessel
+assign_vessel_operations_greedy(_, [], ResourceState, _, Schedule, Schedule, Delay, Delay, [], ResourceState).
+
+assign_vessel_operations_greedy(
+    Vessel,
+    [Op|RestOps],
+    ResourceState,
+    StorageAreas,
+    AccSchedule,
+    FinalSchedule,
+    AccDelay,
+    TotalDelay,
+    AllWarnings,
+    FinalResourceState
+) :-
+    Duration = Op.get(duration, 0),
+    StorageAreaId = Op.get(storage_area_id, 1),
+    OperationType = Op.get(type, "unloading"),
+
+    parse_time(Vessel.arrival, iso_8601, ArrivalTime),
+    parse_time(Vessel.desired_departure, iso_8601, DesiredDep),
+
+    % Get served docks for the storage area
+    (   member(SA, StorageAreas),
+        SA.id = StorageAreaId,
+        SA.get(capacity, 0) > 0
+    ->  ServedDocks = SA.get(served_docks, [])
+    ;   ServedDocks = []
+    ),
+
+    % Greedy approach: find FIRST available resource set (no optimization)
+    find_first_available_resources(
+        ResourceState,
+        ServedDocks,
+        ArrivalTime,
+        Duration,
+        DockState,
+        CraneState,
+        StaffState,
+        CanSchedule
+    ),
+
+    (   CanSchedule = true
+    ->  DockId = DockState.id,
+        CraneId = CraneState.id,
+        StaffId = StaffState.id,
+        SetupTime = CraneState.get(setup_time, 0),
+
+        % Calculate start time as max of all availability times
+        max_list([
+            ArrivalTime,
+            DockState.available_from,
+            CraneState.available_from,
+            StaffState.available_from
+        ], EarliestStart),
+
+        StartTime is EarliestStart + (SetupTime * 60),
+        EndTime is StartTime + (Duration * 60),
+        Delay is max(0, EndTime - DesiredDep),
+
+        format_time(atom(StartISO), '%Y-%m-%dT%H:%M:%SZ', StartTime),
+        format_time(atom(EndISO), '%Y-%m-%dT%H:%M:%SZ', EndTime),
+
+        VesselId = Vessel.get(vessel_id, 0),
+        TaskId is AccDelay + 1,
+
+        Task = _{
+            task_id: TaskId,
+            vessel_id: VesselId,
+            dock_id: DockId,
+            crane_id: CraneId,
+            staff_id: StaffId,
+            storage_area_id: StorageAreaId,
+            start_time: StartISO,
+            end_time: EndISO,
+            operation_type: OperationType,
+            delay_minutes: Delay
+        },
+
+        append(AccSchedule, [Task], NewAccSchedule),
+
+        % Update resource availability
+        update_resource_state(
+            ResourceState,
+            DockId,
+            CraneId,
+            StaffId,
+            EndTime,
+            VesselId,
+            NewResourceState
+        ),
+
+        NewAccDelay is AccDelay + Delay,
+
+        assign_vessel_operations_greedy(
+            Vessel,
+            RestOps,
+            NewResourceState,
+            StorageAreas,
+            NewAccSchedule,
+            FinalSchedule,
+            NewAccDelay,
+            TotalDelay,
+            RestWarnings,
+            FinalResourceState
+        ),
+
+        AllWarnings = RestWarnings
+
+    ;   % Cannot schedule - add warning and continue
+        format(atom(Warning),
+            'Operation ~w for vessel ~w could not be scheduled',
+            [OperationType, Vessel.get(vessel_id, 0)]),
+
+        assign_vessel_operations_greedy(
+            Vessel,
+            RestOps,
+            ResourceState,
+            StorageAreas,
+            AccSchedule,
+            FinalSchedule,
+            AccDelay,
+            TotalDelay,
+            RestWarnings,
+            FinalResourceState
+        ),
+
+        AllWarnings = [Warning|RestWarnings]
+    ).
+
+% Find FIRST available resources (greedy - no optimization)
+% This is faster than exhaustive search as it stops at first match
+find_first_available_resources(ResourceState, ServedDocks, RequiredTime, _Duration, Dock, Crane, Staff, true) :-
+    % Find first available dock
+    member(Dock, ResourceState.docks),
+    member(Dock.id, ServedDocks),
+    Dock.available_from =< RequiredTime,
+    Dock.current_vessel = null,
+
+    % Find first available crane
+    member(Crane, ResourceState.cranes),
+    Crane.available_from =< RequiredTime,
+
+    % Find first available qualified staff
+    member(Staff, ResourceState.staff),
+    Staff.available_from =< RequiredTime,
+    has_crane_operator_qualification(Staff),
+    !. % Cut here for greedy approach - take first match
+
+find_first_available_resources(_, _, _, _, _, _, _, false).
+
+% ============================================================================
+% END OF GREEDY ALGORITHM
+% ============================================================================
 
 validate_resources(Docks, Cranes, Staff, StorageAreas, Warnings) :-
     findall(W, (

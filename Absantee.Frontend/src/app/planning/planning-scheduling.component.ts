@@ -16,6 +16,20 @@ export class PlanningSchedulingComponent implements OnInit {
   error: string | null = null;
   result: any = null;
 
+  // Algorithm options
+  algorithms = [
+    {
+      value: 'optimal',
+      label: 'EDD-Based Optimal',
+      description: 'Best solution quality, may take longer for large datasets'
+    },
+    {
+      value: 'greedy',
+      label: 'FCFS Greedy',
+      description: 'Fast computation, good solution quality'
+    }
+  ];
+
   constructor(
     private fb: FormBuilder,
     private planningService: PlanningService
@@ -23,7 +37,8 @@ export class PlanningSchedulingComponent implements OnInit {
 
   ngOnInit(): void {
     this.form = this.fb.group({
-      targetDate: ['', Validators.required]
+      targetDate: ['', Validators.required],
+      algorithm: ['optimal', Validators.required]
     });
   }
 
@@ -35,9 +50,11 @@ export class PlanningSchedulingComponent implements OnInit {
     this.result = null;
 
     const targetDate = new Date(this.form.value.targetDate);
+    const algorithm = this.form.value.algorithm;
 
     const req = {
-      targetDate: targetDate.toISOString()
+      targetDate: targetDate.toISOString(),
+      algorithm: algorithm
     };
 
     this.planningService.computeSchedule(req).subscribe({
@@ -54,5 +71,14 @@ export class PlanningSchedulingComponent implements OnInit {
         this.loading = false;
       }
     });
+  }
+
+  get selectedAlgorithm() {
+    const algorithmValue = this.form.get('algorithm')?.value;
+    return this.algorithms.find(a => a.value === algorithmValue);
+  }
+
+  getRecommendedAlgorithm(): string {
+    return 'greedy';
   }
 }

@@ -10,10 +10,21 @@ public class PlanningResponse
     public List<ScheduledTaskDetail> Schedule { get; set; } = new();
     public List<string> Warnings { get; set; } = new();
     public bool IsFeasible { get; set; } = true;
+
+    /// <summary>
+    /// Algorithm used for scheduling
+    /// </summary>
+    public string? Algorithm { get; set; }
+
+    /// <summary>
+    /// Computation time in seconds
+    /// </summary>
+    public double? ComputationTimeSeconds { get; set; }
 }
 
 public class ScheduledTaskDetail
 {
+    public int TaskId { get; set; }
     public int NotificationId { get; set; }
     public int VesselId { get; set; }
     public string VesselName { get; set; } = default!;

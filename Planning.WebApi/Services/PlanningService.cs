@@ -136,14 +136,31 @@ public class PlanningService : IPlanningService
             }
 
             // 4. Enviar para o Prolog
-            var prologUrl = _configuration["PrologService:Url"];
+            var prologBaseUrl = _configuration["PrologService:Url"];
+
+            // Determine which algorithm endpoint to use
+            var algorithm = request.Algorithm?.ToLower() ?? "optimal";
+            string prologUrl;
+
+            if (algorithm == "greedy")
+            {
+                prologUrl = prologBaseUrl?.Replace("/vessel-scheduling", "/vessel-scheduling-greedy")
+                    ?? "http://localhost:5000/api/pp/vessel-scheduling-greedy";
+                _logger.LogInformation("Using GREEDY algorithm (FCFS)");
+            }
+            else
+            {
+                prologUrl = prologBaseUrl ?? "http://localhost:5000/api/pp/vessel-scheduling";
+                _logger.LogInformation("Using OPTIMAL algorithm (EDD-based)");
+            }
+
             var jsonContent = JsonSerializer.Serialize(prologRequest, new JsonSerializerOptions
             {
                 PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
                 WriteIndented = true
             });
 
-            _logger.LogInformation("Sending request to Prolog: {Request}", jsonContent);
+            _logger.LogInformation("Sending request to Prolog ({Algorithm}): {Request}", algorithm, jsonContent);
 
             var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
             var response = await _httpClient.PostAsync(prologUrl, content);
@@ -171,6 +188,7 @@ public class PlanningService : IPlanningService
 
                 return new ScheduledTaskDetail
                 {
+                    TaskId = task.TaskId,
                     NotificationId = notification?.Id ?? 0,
                     VesselId = task.VesselId,
                     VesselName = notification?.VesselName ?? $"Unknown Vessel {task.VesselId}",
@@ -195,7 +213,9 @@ public class PlanningService : IPlanningService
                 IsFeasible = prologResponse.IsFeasible,
                 TotalDelay = prologResponse.TotalDelay,
                 Schedule = schedule,
-                Warnings = prologResponse.Warnings
+                Warnings = prologResponse.Warnings,
+                Algorithm = prologResponse.Algorithm,
+                ComputationTimeSeconds = prologResponse.ComputationTimeSeconds
             };
         }
         catch (Exception ex)
@@ -319,6 +339,12 @@ public class PlanningService : IPlanningService
 
         [JsonPropertyName("schedule")]
         public List<PrologScheduledTask> Schedule { get; set; } = new();
+
+        [JsonPropertyName("algorithm")]
+        public string? Algorithm { get; set; }
+
+        [JsonPropertyName("computation_time_seconds")]
+        public double? ComputationTimeSeconds { get; set; }
     }
 
     private class PrologScheduledTask
