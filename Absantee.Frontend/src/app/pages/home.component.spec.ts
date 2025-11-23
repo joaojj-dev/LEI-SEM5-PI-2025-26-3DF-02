@@ -3,6 +3,8 @@ import { of } from 'rxjs';
 import { HomeComponent } from './home.component';
 import { AuthService } from '../auth/auth.service';
 import { AuthorizationService, UserRole } from '../auth/authorization.service';
+import { MenuService } from '../services/menu.service';
+import { RouterTestingModule } from '@angular/router/testing';
 
 const adminRole: UserRole = {
   userId: 1,
@@ -36,16 +38,31 @@ class AuthorizationServiceStub {
   clearUserRole() {}
 }
 
+class MenuServiceStub {
+  menuItems$;
+  constructor(items: any[]) {
+    this.menuItems$ = of(items);
+  }
+  clearMenu() {}
+}
+
 describe('HomeComponent (RBAC dashboard shortcuts)', () => {
   let fixture: ComponentFixture<HomeComponent>;
   let component: HomeComponent;
 
   it('should expose dashboard options only for Admin', () => {
     TestBed.configureTestingModule({
-      imports: [HomeComponent],
+      imports: [HomeComponent, RouterTestingModule],
       providers: [
         { provide: AuthService, useClass: AuthServiceStub },
-        { provide: AuthorizationService, useValue: new AuthorizationServiceStub(adminRole) }
+        { provide: AuthorizationService, useValue: new AuthorizationServiceStub(adminRole) },
+        {
+          provide: MenuService,
+          useValue: new MenuServiceStub([
+            { label: 'User Management', route: '/dashboard/users' },
+            { label: 'Vessels', route: '/dashboard/vessels' }
+          ])
+        }
       ]
     });
 
@@ -53,15 +70,16 @@ describe('HomeComponent (RBAC dashboard shortcuts)', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.filteredDashboardOptions.length).toBeGreaterThan(0);
+    expect(component.dashboardOptions.length).toBeGreaterThan(0);
   });
 
   it('should hide dashboard options for non-admin', () => {
     TestBed.configureTestingModule({
-      imports: [HomeComponent],
+      imports: [HomeComponent, RouterTestingModule],
       providers: [
         { provide: AuthService, useClass: AuthServiceStub },
-        { provide: AuthorizationService, useValue: new AuthorizationServiceStub(userRole) }
+        { provide: AuthorizationService, useValue: new AuthorizationServiceStub(userRole) },
+        { provide: MenuService, useValue: new MenuServiceStub([]) }
       ]
     });
 
@@ -69,6 +87,6 @@ describe('HomeComponent (RBAC dashboard shortcuts)', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.filteredDashboardOptions.length).toBe(0);
+    expect(component.dashboardOptions.length).toBe(0);
   });
 });

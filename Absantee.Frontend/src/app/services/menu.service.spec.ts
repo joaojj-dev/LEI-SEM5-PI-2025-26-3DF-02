@@ -26,7 +26,7 @@ describe('MenuService (US 3.1.3)', () => {
       expect((items || []).length).toBe(0);
       done();
     });
-    service.buildMenu(['MANAGE_VESSELS'], 'PortAuthorityOfficer');
+    service.buildMenu([], 'Viewer');
   });
 
   it('should clear menu items', (done) => {

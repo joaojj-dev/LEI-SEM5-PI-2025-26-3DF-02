@@ -68,7 +68,7 @@ describe('HasRoleDirective (US 3.2.4)', () => {
   });
 
   it('should render multi-role content when role matches any', () => {
-    authz.setRole('Manager');
+    authz.setRole('PortAuthorityOfficer');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('#multiRole')).toBeTruthy();
   });
