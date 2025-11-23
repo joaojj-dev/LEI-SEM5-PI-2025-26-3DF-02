@@ -159,7 +159,7 @@ describe('User Management Component', () => {
     cy.get('@usersController').then((ctrl: any) => {
       ctrl.setUsers([]);
     });
-
+9
     cy.visit('/admin/user-management');
     cy.wait('@getAllUsers');
 
