@@ -114,7 +114,7 @@ export class UserManagementComponent implements OnInit {
     action.subscribe({
       next: () => {
         this.successMessage = user.isActive ? 'User deactivated' : 'User activated';
-        this.loadUsers(); // recarrega e re-aplica filtro
+        this.loadUsers();
       },
       error: (error) => {
         this.errorMessage = error.error?.message || 'Failed to update user status';
