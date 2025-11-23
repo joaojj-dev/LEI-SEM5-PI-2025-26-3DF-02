@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { AuthService } from '../auth/auth.service';
 import { AuthorizationService, UserRole } from '../auth/authorization.service';
+import { MenuService, MenuItem } from '../services/menu.service';
 
 @Component({
   selector: 'app-home',
@@ -19,30 +20,13 @@ export class HomeComponent implements OnInit {
   subClaim = '';
   loading = false;
 
-  dashboardOptions: Array<{ labelKey: string; route: string }> = [
-    { labelKey: 'DASHBOARD.USER_MANAGEMENT', route: '/dashboard/users' },
-    { labelKey: 'DASHBOARD.VESSEL_TYPES', route: '/dashboard/vessel-types' },
-    { labelKey: 'DASHBOARD.VESSELS', route: '/dashboard/vessels' },
-    { labelKey: 'DASHBOARD.REPRESENTATIVES', route: '/dashboard/representatives' },
-    { labelKey: 'DASHBOARD.STAFF', route: '/dashboard/staff' },
-    { labelKey: 'DASHBOARD.PHYSICAL_RESOURCES', route: '/dashboard/physical-resources' },
-    { labelKey: 'DASHBOARD.STORAGE_AREAS', route: '/dashboard/storage-areas' },
-    { labelKey: 'DASHBOARD.PLANNING_SCHEDULING', route: '/planning' },
-    { labelKey: 'DASHBOARD.PORT_3D_VIEW', route: '/port-3d-view' }
-  ];
-
-  get filteredDashboardOptions() {
-    // Only Admin role sees dashboard shortcuts
-    if (!this.userRole || this.userRole.role.toLowerCase() !== 'admin') {
-      return [];
-    }
-    return this.dashboardOptions;
-  }
+  dashboardOptions: Array<{ label: string; route: string }> = [];
 
   constructor(
     private authService: AuthService,
     private authzService: AuthorizationService,
-    private router: Router
+    private router: Router,
+    private menuService: MenuService
   ) {}
 
   ngOnInit(): void {
@@ -58,6 +42,29 @@ export class HomeComponent implements OnInit {
         this.loading = false;
       });
     }
+
+    // Espelha os itens filtrados do menu (permite mostrar exatamente o que aparece no dropdown)
+    this.menuService.menuItems$.subscribe(items => {
+      this.dashboardOptions = this.flattenMenu(items);
+    });
+  }
+
+  private flattenMenu(items: MenuItem[]): Array<{ label: string; route: string }> {
+    const result: Array<{ label: string; route: string }> = [];
+
+    const walk = (list: MenuItem[]) => {
+      list.forEach(item => {
+        if (item.route) {
+          result.push({ label: item.label, route: item.route });
+        }
+        if (item.children && item.children.length) {
+          walk(item.children);
+        }
+      });
+    };
+
+    walk(items);
+    return result;
   }
 
   showSubClaim(): void {

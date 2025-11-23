@@ -43,7 +43,7 @@ export const routes: Routes = [
   {
     path: 'planning',
     component: PlanningSchedulingComponent,
-    canActivate: [authGuard, roleGuard(['Admin'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
     title: 'Planning Scheduling'
   },
 
@@ -58,7 +58,7 @@ export const routes: Routes = [
   // Admin area renamed to Dashboard - Admin role only
   {
     path: 'dashboard',
-    canActivate: [authGuard, roleGuard(['Admin'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer', 'ShippingAgentRepresentative', 'LogisticsOperator', 'Viewer'])],
     loadComponent: () => import('./admin/admin-panel.component').then(m => m.AdminPanelComponent),
     title: 'Dashboard'
   },
@@ -66,19 +66,19 @@ export const routes: Routes = [
   {
     path: 'dashboard/vessel-types',
     loadComponent: () => import('./admin/vessel-type/vessel-type-list.component').then(m => m.VesselTypeListComponent),
-    canActivate: [authGuard, roleGuard(['Admin'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
     title: 'Vessel Types'
   },
   {
     path: 'dashboard/vessel-types/new',
     loadComponent: () => import('./admin/vessel-type/vessel-type-form.component').then(m => m.VesselTypeFormComponent),
-    canActivate: [authGuard, roleGuard(['Admin'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
     title: 'New Vessel Type'
   },
   {
     path: 'dashboard/vessel-types/:id/edit',
     loadComponent: () => import('./admin/vessel-type/vessel-type-form.component').then(m => m.VesselTypeFormComponent),
-    canActivate: [authGuard, roleGuard(['Admin'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
     title: 'Edit Vessel Type'
   },
   /* Vessels Management */
@@ -203,26 +203,26 @@ export const routes: Routes = [
   {
     path: 'dashboard/qualifications',
     loadComponent: () => import('./admin/qualification').then(m => m.QualificationListComponent),
-    canActivate: [authGuard, roleGuard(['Admin', 'HR'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
     title: 'Qualifications'
   },
   {
     path: 'dashboard/qualifications/new',
     loadComponent: () => import('./admin/qualification').then(m => m.QualificationFormComponent),
-    canActivate: [authGuard, roleGuard(['Admin', 'HR'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
     title: 'New Qualification'
   },
   {
     path: 'dashboard/qualifications/:code/edit',
     loadComponent: () => import('./admin/qualification').then(m => m.QualificationFormComponent),
-    canActivate: [authGuard, roleGuard(['Admin', 'HR'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
     title: 'Edit Qualification'
   },
 
   {
     path: 'dashboard/storage-areas',
     loadComponent: () => import('./admin/storageArea/storage-area-list.component').then(m => m.StorageAreaListComponent),
-    canActivate: [authGuard, roleGuard(['Admin'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
     title: 'Storage Areas'
   },
 

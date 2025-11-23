@@ -46,7 +46,12 @@ export class MenuService {
         {
           label: 'Notifications',
           route: '/dashboard/vessel-visit-notifications',
-          allowedPermissions: ['view_notifications', 'create_notifications', 'approve_notifications', 'view_all']
+          allowedPermissions: [
+            'create_visit_notifications',
+            'update_visit_notifications',
+            'view_own_notifications',
+            'view_all'
+          ]
         }
       ]
     },
@@ -64,8 +69,7 @@ export class MenuService {
         {
           label: 'Vessel Types',
           route: '/dashboard/vessel-types',
-          requiredPermission: 'manage_vessel_types',
-          requiredRole: 'Admin'
+          allowedPermissions: ['manage_vessel_types', 'view_all', 'edit_all']
         },
         {
           label: 'Vessels',
@@ -85,12 +89,20 @@ export class MenuService {
         {
           label: 'Staff',
           route: '/dashboard/staff',
-          allowedPermissions: ['view_staff', 'edit_staff', 'view_all', 'edit_all']
+          allowedPermissions: [
+            'manage_staff',
+            'view_all',
+            'edit_all'
+          ]
         },
         {
           label: 'Physical Resources',
           route: '/dashboard/physical-resources',
-          allowedPermissions: ['manage_physical_resources', 'view_all', 'edit_all']
+          allowedPermissions: [
+            'manage_physical_resources',
+            'view_all',
+            'edit_all'
+          ]
         },
         {
           label: 'Storage Areas',
@@ -105,17 +117,31 @@ export class MenuService {
         {
           label: 'Vessel Visit Notifications',
           route: '/dashboard/vessel-visit-notifications',
-          allowedPermissions: ['view_notifications', 'create_notifications', 'approve_notifications', 'view_all']
+          allowedPermissions: [
+            'create_visit_notifications',
+            'update_visit_notifications',
+            'view_own_notifications',
+            'approve_visit_notifications',
+            'view_all'
+          ]
         },
         {
           label: 'Qualifications',
           route: '/dashboard/qualifications',
-          allowedPermissions: ['manage_qualifications', 'view_all', 'edit_all']
+          allowedPermissions: [
+            'manage_qualifications',
+            'view_all',
+            'edit_all'
+          ]
         },
         {
           label: 'Planning Scheduling',
           route: '/planning',
-          requiredRole: 'Admin'
+          allowedPermissions: [
+            'run_scheduling',
+            'view_schedules',
+            'view_all'
+          ]
         },
         {
           label: 'View Port in 3D',

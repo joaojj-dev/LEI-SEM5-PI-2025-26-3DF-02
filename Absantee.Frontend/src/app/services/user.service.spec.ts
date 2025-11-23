@@ -71,7 +71,7 @@ describe('UserService (US 3.2.5)', () => {
           externalId: 'ext-002',
           email: 'user2@test.com',
           name: 'User Two',
-          role: 'Employee',
+          role: 'ShippingAgentRepresentative',
           isActive: false,
           permissions: []
         }
@@ -124,7 +124,7 @@ describe('UserService (US 3.2.5)', () => {
         externalId: 'ext-001',
         email: 'user@test.com',
         name: 'Test User',
-        role: 'Manager',
+        role: 'PortAuthorityOfficer',
         isActive: true,
         permissions: ['VIEW_REPORTS']
       };
@@ -158,7 +158,7 @@ describe('UserService (US 3.2.5)', () => {
         externalId: 'ext-new',
         email: 'newuser@test.com',
         name: 'New User',
-        role: 'Employee',
+        role: 'ShippingAgentRepresentative',
         isActive: false
       };
 
@@ -244,7 +244,7 @@ describe('UserService (US 3.2.5)', () => {
     });
 
     it('should allow updating role to different internal roles', () => {
-      const roles = ['Admin', 'Manager', 'HR', 'Employee', 'Viewer'];
+      const roles = ['Admin', 'PortAuthorityOfficer', 'ShippingAgentRepresentative', 'LogisticsOperator', 'Viewer'];
 
       roles.forEach((role, index) => {
         const updateDto: UpdateRoleDto = { role };
@@ -318,7 +318,7 @@ describe('UserService (US 3.2.5)', () => {
         externalId: 'ext-new',
         email: 'newuser@test.com',
         name: 'New User',
-        role: 'Employee',
+        role: 'Viewer',
         isActive: false // Default deactivated
       };
 
@@ -456,7 +456,7 @@ describe('UserService (US 3.2.5)', () => {
         externalId: 'ext-123',
         email: 'user@test.com',
         name: 'Test User',
-        role: 'Employee',
+        role: 'ShippingAgentRepresentative',
         isActive: true,
         permissions: []
       };
@@ -475,7 +475,7 @@ describe('UserService (US 3.2.5)', () => {
         externalId: 'ext-001',
         email: 'unique.user@test.com',
         name: 'Unique User',
-        role: 'Manager',
+        role: 'PortAuthorityOfficer',
         isActive: true,
         permissions: []
       };
@@ -494,7 +494,7 @@ describe('UserService (US 3.2.5)', () => {
         externalId: 'ext-001',
         email: 'user@test.com',
         name: 'John Doe',
-        role: 'HR',
+        role: 'LogisticsOperator',
         isActive: true,
         permissions: []
       };
@@ -508,4 +508,3 @@ describe('UserService (US 3.2.5)', () => {
     });
   });
 });
-

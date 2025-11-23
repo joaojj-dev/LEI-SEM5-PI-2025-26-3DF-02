@@ -55,9 +55,9 @@
           <p class="label">Dashboard</p>
         </div>
         <div class="dashboard-actions">
-          <ng-container *ngIf="filteredDashboardOptions.length > 0; else noAccess">
-            <button *ngFor="let option of filteredDashboardOptions" type="button" class="dashboard-btn" (click)="navigateTo(option.route)">
-              {{ option.labelKey | translate }}
+          <ng-container *ngIf="dashboardOptions.length > 0; else noAccess">
+            <button *ngFor="let option of dashboardOptions" type="button" class="dashboard-btn" (click)="navigateTo(option.route)">
+              {{ option.label }}
             </button>
           </ng-container>
           <ng-template #noAccess>
