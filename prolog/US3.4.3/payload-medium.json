@@ -1,0 +1,246 @@
+﻿{
+    "vessels":  [
+                    {
+                        "vessel_id":  1,
+                        "arrival":  "2025-11-24T08:00:00Z",
+                        "desired_departure":  "2025-11-24T16:00:00Z",
+                        "operations":  [
+                                           {
+                                               "storage_area_id":  1,
+                                               "duration":  90,
+                                               "type":  "unloading"
+                                           },
+                                           {
+                                               "storage_area_id":  1,
+                                               "duration":  60,
+                                               "type":  "loading"
+                                           }
+                                       ]
+                    },
+                    {
+                        "vessel_id":  2,
+                        "arrival":  "2025-11-24T09:30:00Z",
+                        "desired_departure":  "2025-11-24T17:30:00Z",
+                        "operations":  [
+                                           {
+                                               "storage_area_id":  1,
+                                               "duration":  90,
+                                               "type":  "unloading"
+                                           },
+                                           {
+                                               "storage_area_id":  1,
+                                               "duration":  60,
+                                               "type":  "loading"
+                                           }
+                                       ]
+                    },
+                    {
+                        "vessel_id":  3,
+                        "arrival":  "2025-11-24T11:00:00Z",
+                        "desired_departure":  "2025-11-24T19:00:00Z",
+                        "operations":  [
+                                           {
+                                               "storage_area_id":  1,
+                                               "duration":  90,
+                                               "type":  "unloading"
+                                           },
+                                           {
+                                               "storage_area_id":  1,
+                                               "duration":  60,
+                                               "type":  "loading"
+                                           }
+                                       ]
+                    },
+                    {
+                        "vessel_id":  4,
+                        "arrival":  "2025-11-24T12:30:00Z",
+                        "desired_departure":  "2025-11-24T20:30:00Z",
+                        "operations":  [
+                                           {
+                                               "storage_area_id":  1,
+                                               "duration":  90,
+                                               "type":  "unloading"
+                                           },
+                                           {
+                                               "storage_area_id":  1,
+                                               "duration":  60,
+                                               "type":  "loading"
+                                           }
+                                       ]
+                    },
+                    {
+                        "vessel_id":  5,
+                        "arrival":  "2025-11-24T14:00:00Z",
+                        "desired_departure":  "2025-11-24T22:00:00Z",
+                        "operations":  [
+                                           {
+                                               "storage_area_id":  1,
+                                               "duration":  90,
+                                               "type":  "unloading"
+                                           },
+                                           {
+                                               "storage_area_id":  1,
+                                               "duration":  60,
+                                               "type":  "loading"
+                                           }
+                                       ]
+                    }
+                ],
+    "docks":  [
+                  {
+                      "name":  "Dock A",
+                      "id":  1,
+                      "location":  "North",
+                      "max_draft":  14
+                  },
+                  {
+                      "name":  "Dock B",
+                      "id":  2,
+                      "location":  "East",
+                      "max_draft":  15
+                  },
+                  {
+                      "name":  "Dock C",
+                      "id":  3,
+                      "location":  "West",
+                      "max_draft":  13
+                  }
+              ],
+    "cranes":  [
+                   {
+                       "capacity":  40,
+                       "setup_time":  10,
+                       "id":  "CR1",
+                       "numeric_id":  1,
+                       "qualifications":  [
+                                              "STS Crane Operator"
+                                          ]
+                   },
+                   {
+                       "capacity":  40,
+                       "setup_time":  8,
+                       "id":  "CR2",
+                       "numeric_id":  2,
+                       "qualifications":  [
+                                              "STS Crane Operator"
+                                          ]
+                   },
+                   {
+                       "capacity":  35,
+                       "setup_time":  6,
+                       "id":  "CR3",
+                       "numeric_id":  3,
+                       "qualifications":  [
+                                              "STS Crane Operator"
+                                          ]
+                   },
+                   {
+                       "capacity":  35,
+                       "setup_time":  5,
+                       "id":  "CR4",
+                       "numeric_id":  4,
+                       "qualifications":  [
+                                              "STS Crane Operator"
+                                          ]
+                   }
+               ],
+    "staff":  [
+                  {
+                      "qualifications":  [
+                                             "STS Crane Operator"
+                                         ],
+                      "id":  "OP1",
+                      "numeric_id":  1
+                  },
+                  {
+                      "qualifications":  [
+                                             "STS Crane Operator"
+                                         ],
+                      "id":  "OP2",
+                      "numeric_id":  2
+                  },
+                  {
+                      "qualifications":  [
+                                             "STS Crane Operator"
+                                         ],
+                      "id":  "OP3",
+                      "numeric_id":  3
+                  },
+                  {
+                      "qualifications":  [
+                                             "STS Crane Operator"
+                                         ],
+                      "id":  "OP4",
+                      "numeric_id":  4
+                  },
+                  {
+                      "qualifications":  [
+                                             "STS Crane Operator"
+                                         ],
+                      "id":  "OP5",
+                      "numeric_id":  5
+                  },
+                  {
+                      "qualifications":  [
+                                             "STS Crane Operator"
+                                         ],
+                      "id":  "OP6",
+                      "numeric_id":  6
+                  },
+                  {
+                      "qualifications":  [
+                                             "STS Crane Operator"
+                                         ],
+                      "id":  "OP7",
+                      "numeric_id":  7
+                  },
+                  {
+                      "qualifications":  [
+                                             "STS Crane Operator"
+                                         ],
+                      "id":  "OP8",
+                      "numeric_id":  8
+                  },
+                  {
+                      "qualifications":  [
+                                             "STS Crane Operator"
+                                         ],
+                      "id":  "OP9",
+                      "numeric_id":  9
+                  },
+                  {
+                      "qualifications":  [
+                                             "STS Crane Operator"
+                                         ],
+                      "id":  "OP10",
+                      "numeric_id":  10
+                  },
+                  {
+                      "qualifications":  [
+                                             "STS Crane Operator"
+                                         ],
+                      "id":  "OP11",
+                      "numeric_id":  11
+                  },
+                  {
+                      "qualifications":  [
+                                             "STS Crane Operator"
+                                         ],
+                      "id":  "OP12",
+                      "numeric_id":  12
+                  }
+              ],
+    "storage_areas":  [
+                          {
+                              "capacity":  500,
+                              "served_docks":  [
+                                                   1,
+                                                   2,
+                                                   3
+                                               ],
+                              "name":  "Yard A",
+                              "id":  1,
+                              "current_occupancy":  100
+                          }
+                      ]
+}
