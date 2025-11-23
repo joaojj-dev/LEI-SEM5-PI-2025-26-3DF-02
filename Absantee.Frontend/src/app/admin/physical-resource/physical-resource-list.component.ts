@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslateModule } from '@ngx-translate/core';
 import { PhysicalResourceService } from './physical-resource.service';
 import { PhysicalResource } from './physical-resource.model';
 import { FormsModule } from '@angular/forms';
@@ -10,7 +11,7 @@ import { environment } from '../../../environments/environment';
 @Component({
   selector: 'app-physical-resource-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, PhysicalResourceFormComponent],
+  imports: [CommonModule, FormsModule, PhysicalResourceFormComponent, TranslateModule],
   templateUrl: './physical-resource-list.component.html',
   styleUrls: ['./physical-resource-list.component.css']
 })

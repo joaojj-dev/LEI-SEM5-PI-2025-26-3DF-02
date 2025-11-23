@@ -1,7 +1,8 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { DockDto, DockService } from '../dock/dock.service';
 import { VesselService } from '../vessel/vessel.service';
 import { RepresentativeService } from '../representative/representative.service';
@@ -17,7 +18,7 @@ import {
 @Component({
   selector: 'app-vessel-visit-notification',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslateModule],
   templateUrl: './vessel-visit-notification.component.html',
   styleUrls: ['./vessel-visit-notification.component.css']
 })

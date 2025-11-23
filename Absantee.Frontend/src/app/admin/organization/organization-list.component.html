@@ -1,34 +1,42 @@
-<div class="list-container">
-  <h2>Organizations</h2>
-  <div class="toolbar">
-    <input type="text" placeholder="Search" [(ngModel)]="search" (input)="applySearch()" />
-    <button (click)="goCreate()">Create</button>
+<div class="org-page">
+  <div class="org-list-panel">
+    <div class="header">
+      <h2>{{ 'ORGANIZATION.TITLE' | translate }}</h2>
+      <div class="controls">
+        <input [placeholder]="'ORGANIZATION.SEARCH' | translate" [(ngModel)]="search" (ngModelChange)="load()" />
+        <button class="create-toggle" (click)="goCreate()">{{ 'ORGANIZATION.NEW' | translate }}</button>
+      </div>
+    </div>
+
+    <div *ngIf="errorMessage" class="error">{{errorMessage}}</div>
+    <div *ngIf="loading" class="loading">{{ 'ORGANIZATION.LOADING' | translate }}</div>
+
+    <div class="table-wrap" *ngIf="!loading && items.length">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ 'ORGANIZATION.ID' | translate }}</th>
+            <th>{{ 'ORGANIZATION.NAME' | translate }}</th>
+            <th>Tax Number</th>
+            <th>Alternate Name</th>
+            <th>{{ 'ORGANIZATION.ACTIONS' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let org of items">
+            <td>{{ org.id }}</td>
+            <td>{{ org.legalName }}</td>
+            <td>{{ org.taxNumber }}</td>
+            <td>{{ org.alternateName }}</td>
+            <td class="actions">
+              <button (click)="goEdit(org.id)">{{ 'ORGANIZATION.EDIT' | translate }}</button>
+              <button class="danger ghost" (click)="delete(org.id!)">{{ 'ORGANIZATION.DELETE' | translate }}</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="!loading && !items.length" class="empty">{{ 'ORGANIZATION.NO_ORGANIZATIONS' | translate }}</div>
   </div>
-  <div class="error-message" *ngIf="errorMessage">{{ errorMessage }}</div>
-  <table *ngIf="filtered.length > 0; else empty">
-    <thead>
-      <tr>
-        <th>Legal Name</th>
-        <th>Alternate Name</th>
-        <th>Tax Number</th>
-        <th>Id SAO</th>
-        <th>Representatives</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let org of filtered">
-        <td>{{ org.legalName }}</td>
-        <td>{{ org.alternateName }}</td>
-        <td>{{ org.taxNumber }}</td>
-        <td>{{ org.idSao }}</td>
-        <td>{{ org.representatives?.length || 0 }}</td>
-        <td>
-          <button (click)="goEdit(org.id)">Edit</button>
-          <button *ngIf="canManage" (click)="delete(org.id)">Delete</button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-  <ng-template #empty><p>No organizations found.</p></ng-template>
 </div>

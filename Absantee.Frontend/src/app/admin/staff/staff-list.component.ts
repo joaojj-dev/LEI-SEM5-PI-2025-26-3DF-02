@@ -1,5 +1,6 @@
 import { Component, OnInit, AfterViewInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslateModule } from '@ngx-translate/core';
 import { StaffService } from './staff.service';
 import { Staff } from './staff.model';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +9,7 @@ import { StaffFormComponent } from './staff-form.component';
 @Component({
   selector: 'app-staff-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, StaffFormComponent],
+  imports: [CommonModule, FormsModule, StaffFormComponent, TranslateModule],
   templateUrl: './staff-list.component.html',
   styleUrls: ['./staff-list.component.css']
 })

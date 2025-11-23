@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslateModule } from '@ngx-translate/core';
 import { RepresentativeService } from './representative.service';
 import { Representative } from './representative.model';
 import { FormsModule } from '@angular/forms';
@@ -8,7 +9,7 @@ import { RepresentativeFormComponent } from './representative-form.component';
 @Component({
   selector: 'app-representative-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RepresentativeFormComponent],
+  imports: [CommonModule, FormsModule, RepresentativeFormComponent, TranslateModule],
   templateUrl: './representative-list.component.html',
   styleUrls: ['./representative-list.component.css']
 })

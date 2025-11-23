@@ -11,12 +11,12 @@
   <div class="entity-list">
     <div class="list-panel">
       <div class="header">
-        <h2>Qualifications</h2>
+        <h2>{{ 'QUALIFICATION.TITLE' | translate }}</h2>
         <div class="controls">
           <input
-            placeholder="Search by code or name"
+            [placeholder]="'QUALIFICATION.SEARCH' | translate"
             [(ngModel)]="search"
-            (keyup.enter)="load()"
+            (ngModelChange)="load()"
           />
           <button
             class="create-toggle"
@@ -24,7 +24,7 @@
             type="button"
             (click)="goCreate()"
           >
-            New Qualification
+            {{ 'QUALIFICATION.NEW' | translate }}
           </button>
         </div>
       </div>
@@ -33,36 +33,33 @@
         <p>{{ errorMessage }}</p>
       </div>
 
-      <div *ngIf="loading">Loading qualifications...</div>
+      <div *ngIf="loading">{{ 'QUALIFICATION.LOADING' | translate }}</div>
 
-      <div class="table-wrap" *ngIf="!loading">
-        <table *ngIf="items.length">
+      <div class="table-wrap" *ngIf="!loading && items.length">
+        <table>
           <thead>
             <tr>
-              <th>Code</th>
-              <th>Name</th>
-              <th>Description</th>
-              <th>Created</th>
-              <th>Updated</th>
-              <th>Actions</th>
+              <th>{{ 'QUALIFICATION.ID' | translate }}</th>
+              <th>{{ 'QUALIFICATION.NAME' | translate }}</th>
+              <th>{{ 'QUALIFICATION.DESCRIPTION' | translate }}</th>
+              <th>{{ 'QUALIFICATION.ACTIONS' | translate }}</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let q of items">
-              <td>{{ q.code }}</td>
-              <td>{{ q.name }}</td>
-              <td>{{ q.description }}</td>
-              <td>{{ q.createdTime | date: 'short' }}</td>
-              <td>{{ q.updatedTime | date: 'short' }}</td>
+            <tr *ngFor="let item of items">
+              <td>{{ item.code }}</td>
+              <td>{{ item.name }}</td>
+              <td>{{ item.description }}</td>
               <td class="actions" *ngIf="canManage">
-                <button type="button" (click)="goEdit(q.code)">Edit</button>
-                <button type="button" class="danger ghost" (click)="delete(q.code)">Delete</button>
+                <button (click)="goEdit(item.code)">{{ 'QUALIFICATION.EDIT' | translate }}</button>
+                <button (click)="delete(item.code)" class="danger ghost">{{ 'QUALIFICATION.DELETE' | translate }}</button>
               </td>
             </tr>
           </tbody>
         </table>
-        <div *ngIf="!items.length">No qualifications found.</div>
       </div>
+
+      <div *ngIf="!loading && !items.length">{{ 'QUALIFICATION.NO_QUALIFICATIONS' | translate }}</div>
     </div>
   </div>
 </section>

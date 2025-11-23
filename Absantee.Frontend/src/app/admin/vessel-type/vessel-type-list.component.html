@@ -1,10 +1,10 @@
 <div class="vessel-type-list">
   <div class="list-panel">
     <div class="header">
-      <h2>Vessel Types</h2>
+      <h2>{{ 'VESSEL_TYPE.TITLE' | translate }}</h2>
       <div class="controls">
-        <input placeholder="Search by name or description" [(ngModel)]="search" (ngModelChange)="onSearchChange($event)" />
-        <button class="create-toggle" (click)="toggleCreate()">{{ showCreatePanel ? 'Close' : 'Create' }}</button>
+        <input [placeholder]="'VESSEL_TYPE.SEARCH' | translate" [(ngModel)]="search" (ngModelChange)="onSearchChange($event)" />
+        <button class="create-toggle" (click)="toggleCreate()">{{ (showCreatePanel ? 'VESSEL_TYPE.CLOSE' : 'VESSEL_TYPE.NEW') | translate }}</button>
       </div>
     </div>
 
@@ -14,25 +14,25 @@
       <small>Ver console para detalhes técnicos.</small>
     </div>
 
-    <div *ngIf="loading">Loading...</div>
+    <div *ngIf="loading">{{ 'VESSEL_TYPE.LOADING' | translate }}</div>
 
     <div class="table-wrap">
       <table *ngIf="!loading && items.length">
         <thead>
           <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Description</th>
-            <th>Capacity</th>
-            <th>Max Rows</th>
-            <th>Max Bays</th>
-            <th>Max Tiers</th>
-            <th>Size</th>
-            <th>Min Dock Length</th>
-            <th>Max STS</th>
-            <th>Volume</th>
-            <th>Max TEU</th>
-            <th>Actions</th>
+            <th>{{ 'VESSEL_TYPE.ID' | translate }}</th>
+            <th>{{ 'VESSEL_TYPE.NAME' | translate }}</th>
+            <th>{{ 'VESSEL_TYPE.DESCRIPTION' | translate }}</th>
+            <th>{{ 'VESSEL_TYPE.CAPACITY' | translate }}</th>
+            <th>{{ 'VESSEL_TYPE.MAX_ROWS' | translate }}</th>
+            <th>{{ 'VESSEL_TYPE.MAX_BAYS' | translate }}</th>
+            <th>{{ 'VESSEL_TYPE.MAX_TIERS' | translate }}</th>
+            <th>{{ 'VESSEL_TYPE.SIZE' | translate }}</th>
+            <th>{{ 'VESSEL_TYPE.MIN_DOCK_LENGTH' | translate }}</th>
+            <th>{{ 'VESSEL_TYPE.MAX_STS' | translate }}</th>
+            <th>{{ 'VESSEL_TYPE.VOLUME' | translate }}</th>
+            <th>{{ 'VESSEL_TYPE.MAX_TEU' | translate }}</th>
+            <th>{{ 'VESSEL_TYPE.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -83,17 +83,17 @@
               <input *ngIf="editingModel && editingModel.id === it.id" type="number" [(ngModel)]="editingModel.maxTEUCapacity" (click)="$event.stopPropagation()" />
             </td>
             <td>
-              <button *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">Edit</button>
+              <button *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">{{ 'VESSEL_TYPE.EDIT' | translate }}</button>
               <span *ngIf="editingModel && editingModel.id === it.id">
-                <button class="btn-save" (click)="$event.stopPropagation(); applyUpdate()">Save</button>
-                <button class="btn-cancel" (click)="$event.stopPropagation(); cancelEdit()">Cancel</button>
+                <button (click)="$event.stopPropagation(); applyUpdate()">{{ 'COMMON.SAVE' | translate }}</button>
+                <button (click)="$event.stopPropagation(); cancelEdit()">{{ 'COMMON.CANCEL' | translate }}</button>
               </span>
             </td>
           </tr>
         </tbody>
       </table>
 
-      <div *ngIf="!loading && !items.length">No vessel types found.</div>
+      <div *ngIf="!loading && !items.length">{{ 'VESSEL_TYPE.NO_TYPES' | translate }}</div>
 
       <div class="pagination" *ngIf="total > pageSize">
         <button (click)="prevPage()" [disabled]="page === 0">Prev</button>

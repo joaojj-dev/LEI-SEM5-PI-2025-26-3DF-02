@@ -351,7 +351,6 @@ export class StorageAreaListComponent implements OnInit {
     this.showFilters = false;
   }
 
-  // ✅ NOVO: helper para mostrar distâncias na tabela
   getDistancesDisplay(item: StorageArea): string {
     if (!item.distancesToDocks || !item.servedDocks) return 'N/A';
     return item.servedDocks

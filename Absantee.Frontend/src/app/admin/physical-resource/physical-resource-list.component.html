@@ -1,13 +1,13 @@
 <div class="panel">
   <div class="panel-heading">
-    <h3>Physical Resources</h3>
+    <h3>{{ 'PHYSICAL_RESOURCE.TITLE' | translate }}</h3>
     <div class="actions">
       <input placeholder="Code" [(ngModel)]="searchCode" />
       <input placeholder="Description" [(ngModel)]="searchDescription" />
       <input placeholder="Kind" [(ngModel)]="searchKind" />
       <input placeholder="Status" [(ngModel)]="searchStatus" />
       <button class="search-btn" (click)="load()">Search</button>
-      <button class="create-toggle" (click)="toggleCreate()">{{ showCreatePanel ? 'Close' : 'Create' }}</button>
+      <button class="create-toggle" (click)="toggleCreate()">{{ (showCreatePanel ? 'PHYSICAL_RESOURCE.CLOSE' : 'PHYSICAL_RESOURCE.NEW') | translate }}</button>
     </div>
   </div>
 
@@ -15,17 +15,17 @@
   <div *ngIf="createError" class="error">{{createError}}</div>
   <div *ngIf="createSuccess" class="success">{{createSuccess}}</div>
 
-  <div *ngIf="loading" class="empty">Loading physical resources...</div>
+  <div *ngIf="loading" class="empty">{{ 'PHYSICAL_RESOURCE.LOADING' | translate }}</div>
 
   <div *ngIf="!loading && items.length === 0 && !errorMessage" class="empty">
-    No physical resources found. Click "Create" to add one.
+    {{ 'PHYSICAL_RESOURCE.NO_RESOURCES' | translate }}
   </div>
 
   <div class="table-wrap" *ngIf="!loading && items.length > 0">
     <table class="list-table">
       <thead>
         <tr>
-          <th>ID</th>
+          <th>{{ 'PHYSICAL_RESOURCE.ID' | translate }}</th>
           <th>Code</th>
           <th>Description</th>
           <th>Kind</th>

@@ -1,29 +1,29 @@
 <div class="rep-page">
   <div class="rep-list-panel">
     <div class="header">
-      <h2>Representatives</h2>
+      <h2>{{ 'REPRESENTATIVE.TITLE' | translate }}</h2>
       <div class="controls">
-        <input placeholder="Search by name, email, citizenId" [(ngModel)]="search" (ngModelChange)="load()" />
-        <button class="create-toggle" (click)="toggleCreate()">{{ showCreatePanel ? 'Close' : 'Create' }}</button>
+        <input [placeholder]="'REPRESENTATIVE.SEARCH' | translate" [(ngModel)]="search" (ngModelChange)="load()" />
+        <button class="create-toggle" (click)="toggleCreate()">{{ (showCreatePanel ? 'REPRESENTATIVE.CLOSE' : 'REPRESENTATIVE.NEW') | translate }}</button>
       </div>
     </div>
 
     <div *ngIf="errorMessage" class="error">{{errorMessage}}</div>
-    <div *ngIf="loading" class="loading">Loading...</div>
+    <div *ngIf="loading" class="loading">{{ 'REPRESENTATIVE.LOADING' | translate }}</div>
 
     <div class="table-wrap" *ngIf="!loading && items.length">
       <table>
         <thead>
           <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Citizen ID</th>
-            <th>Nationality</th>
-            <th>Email</th>
-            <th>Phone</th>
+            <th>{{ 'REPRESENTATIVE.ID' | translate }}</th>
+            <th>{{ 'REPRESENTATIVE.NAME' | translate }}</th>
+            <th>{{ 'REPRESENTATIVE.CITIZEN_ID' | translate }}</th>
+            <th>{{ 'REPRESENTATIVE.NATIONALITY' | translate }}</th>
+            <th>{{ 'REPRESENTATIVE.EMAIL' | translate }}</th>
+            <th>{{ 'REPRESENTATIVE.PHONE' | translate }}</th>
             <th>Org ID</th>
             <th>Active</th>
-            <th>Actions</th>
+            <th>{{ 'REPRESENTATIVE.ACTIONS' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -57,11 +57,11 @@
               <span>{{ (editingModel && editingModel.id === it.id ? (editingModel.isActive ? 'Yes' : 'No') : (it.isActive ? 'Yes' : 'No')) }}</span>
             </td>
             <td>
-              <button *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">Edit</button>
-              <button *ngIf="!editingModel || editingModel.id !== it.id" class="deactivate-btn" (click)="$event.stopPropagation(); deactivate(it)" [disabled]="deactivatingIds.has(it.id!) || !it.isActive">Deactivate</button>
+              <button *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">{{ 'REPRESENTATIVE.EDIT' | translate }}</button>
+              <button *ngIf="!editingModel || editingModel.id !== it.id" class="deactivate-btn" (click)="$event.stopPropagation(); deactivate(it)" [disabled]="deactivatingIds.has(it.id!) || !it.isActive">{{ 'USER_MANAGEMENT.DEACTIVATE' | translate }}</button>
                <span *ngIf="editingModel && editingModel.id === it.id">
-                 <button class="btn-save" (click)="$event.stopPropagation(); applyUpdate()">Save</button>
-                 <button class="btn-cancel" (click)="$event.stopPropagation(); cancelEdit()">Cancel</button>
+                 <button class="btn-save" (click)="$event.stopPropagation(); applyUpdate()">{{ 'COMMON.SAVE' | translate }}</button>
+                 <button class="btn-cancel" (click)="$event.stopPropagation(); cancelEdit()">{{ 'COMMON.CANCEL' | translate }}</button>
                </span>
              </td>
           </tr>
@@ -69,7 +69,7 @@
       </table>
     </div>
 
-    <div *ngIf="!loading && !items.length" class="empty">No representatives found.</div>
+    <div *ngIf="!loading && !items.length" class="empty">{{ 'REPRESENTATIVE.NO_REPS' | translate }}</div>
   </div>
 
   <aside *ngIf="showCreatePanel" class="rep-side-panel">

@@ -2,39 +2,39 @@
   <div class="main-content">
     <div class="rep-list-panel">
       <div class="header">
-        <h2>Staff</h2>
+        <h2>{{ 'STAFF.TITLE' | translate }}</h2>
         <div class="controls search-controls">
           <button class="filter-toggle" (click)="toggleFilters()" [attr.aria-expanded]="showFilters">☰ Filter</button>
           <div class="search-fields" [class.open]="showFilters">
             <input placeholder="Mecanographic number" [(ngModel)]="searchId" (keyup.enter)="load()" />
-            <input placeholder="Name" [(ngModel)]="searchName" (keyup.enter)="load()" />
+            <input [placeholder]="'STAFF.NAME' | translate" [(ngModel)]="searchName" (keyup.enter)="load()" />
             <input placeholder="Qualification" [(ngModel)]="searchQualification" (keyup.enter)="load()" />
             <div class="search-actions">
               <button class="search-btn" (click)="load()">Search</button>
               <button class="btn-clear" (click)="clearFilters()">Clear</button>
             </div>
           </div>
-          <button class="create-toggle" (click)="onToggleCreate()">{{ showCreatePanel ? 'Close' : 'Create' }}</button>
+          <button class="create-toggle" (click)="onToggleCreate()">{{ (showCreatePanel ? 'STAFF.CLOSE' : 'STAFF.NEW') | translate }}</button>
         </div>
       </div>
 
       <div *ngIf="errorMessage" class="error">{{errorMessage}}</div>
-      <div *ngIf="loading" class="loading">Loading...</div>
+      <div *ngIf="loading" class="loading">{{ 'STAFF.LOADING' | translate }}</div>
 
       <div #tableWrap class="table-wrap" *ngIf="!loading && items.length">
         <table>
           <thead>
           <tr>
-            <th>ID</th>
+            <th>{{ 'STAFF.ID' | translate }}</th>
             <th>Mec. No.</th>
-            <th>Short Name</th>
-            <th>Email</th>
+            <th>{{ 'STAFF.NAME' | translate }}</th>
+            <th>{{ 'STAFF.EMAIL' | translate }}</th>
             <th>Phone</th>
-            <th>Qualifications</th>
-            <th>Schedule</th>
+            <th>{{ 'STAFF.QUALIFICATIONS' | translate }}</th>
+            <th>{{ 'STAFF.SCHEDULE' | translate }}</th>
             <th>Status</th>
             <th>Org ID</th>
-            <th>Actions</th>
+            <th>{{ 'STAFF.ACTIONS' | translate }}</th>
           </tr>
           </thead>
           <tbody>
@@ -144,7 +144,7 @@
         </table>
       </div>
 
-      <div *ngIf="!loading && !items.length" class="empty">No staff found.</div>
+      <div *ngIf="!loading && !items.length" class="empty">{{ 'STAFF.NO_STAFF' | translate }}</div>
     </div>
 
     <!-- Schedule panel (right sidebar) -->

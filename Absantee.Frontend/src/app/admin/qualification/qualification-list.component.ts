@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { AuthorizationService } from '../../auth/authorization.service';
 import { FeedbackService } from '../../services/feedback.service';
 import { Qualification } from './qualification.model';
@@ -10,7 +11,7 @@ import { QualificationService } from './qualification.service';
 @Component({
   selector: 'app-qualification-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslateModule],
   templateUrl: './qualification-list.component.html',
   styleUrls: ['./qualification-list.component.css']
 })

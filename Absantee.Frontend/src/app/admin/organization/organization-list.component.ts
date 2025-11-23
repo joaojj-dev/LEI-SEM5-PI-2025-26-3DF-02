@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { Organization } from './organization.model';
 import { OrganizationService } from './organization.service';
 import { AuthorizationService } from '../../auth/authorization.service';
@@ -10,7 +11,7 @@ import { FeedbackService } from '../../services/feedback.service';
 @Component({
   selector: 'app-organization-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslateModule],
   templateUrl: './organization-list.component.html',
   styleUrls: ['./organization-list.component.css']
 })

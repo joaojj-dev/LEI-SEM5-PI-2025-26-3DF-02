@@ -2,21 +2,21 @@
   <header class="page-header">
     <div>
       <p class="eyebrow">US 2.2.7 / 2.2.8 / 2.2.9 / 2.2.10</p>
-      <h1>Vessel Visit Notifications</h1>
-      <p class="lede">Criar, submeter e aprovar Vessel Visit Notifications com pesquisa e filtros.</p>
+      <h1>{{ 'VESSEL_VISIT.TITLE' | translate }}</h1>
+      <p class="lede">{{ 'VESSEL_VISIT.DESCRIPTION' | translate }}</p>
     </div>
     <button *ngIf="canCreate" class="primary" type="button" (click)="goCreate()">
-      Nova Notification
+      {{ 'VESSEL_VISIT.NEW' | translate }}
     </button>
   </header>
 
   <div class="entity-list">
     <div class="list-panel">
       <div class="header">
-        <h2>Vessel Visit Notifications</h2>
+        <h2>{{ 'VESSEL_VISIT.TITLE' | translate }}</h2>
         <div class="controls">
           <input
-            placeholder="Search by vessel, status or representative"
+            [placeholder]="'VESSEL_VISIT.SEARCH' | translate"
             [(ngModel)]="searchText"
             (input)="applySearch()"
           />
@@ -26,29 +26,29 @@
             type="button"
             (click)="toggleCreate()"
           >
-            New Notification
+            {{ (showCreate ? 'VESSEL_VISIT.CLOSE' : 'VESSEL_VISIT.NEW') | translate }}
           </button>
         </div>
       </div>
 
       <div class="filters-row">
         <div class="filter-item">
-          <label>Status</label>
+          <label>{{ 'VESSEL_VISIT.STATUS' | translate }}</label>
           <select [(ngModel)]="filterStatus">
-            <option value="all">All</option>
+            <option value="all">{{ 'VESSEL_VISIT.ALL' | translate }}</option>
             <option *ngFor="let st of statusOptions" [value]="st">{{ st }}</option>
           </select>
         </div>
         <div class="filter-item">
-          <label>Vessel Id</label>
+          <label>{{ 'VESSEL_VISIT.VESSEL_ID' | translate }}</label>
           <input type="number" [(ngModel)]="filterVesselId" />
         </div>
         <div class="filter-item">
-          <label>Representative Id</label>
+          <label>{{ 'VESSEL_VISIT.REPRESENTATIVE_ID' | translate }}</label>
           <input type="number" [(ngModel)]="filterRepresentativeId" />
         </div>
         <div class="filter-item">
-          <label>Organization Id</label>
+          <label>{{ 'VESSEL_VISIT.ORGANIZATION_ID' | translate }}</label>
           <input type="number" [(ngModel)]="filterOrganizationId" />
         </div>
         <div class="filter-actions">
@@ -57,9 +57,11 @@
             type="button"
             (click)="filterStatus='all'; filterVesselId=null; filterRepresentativeId=null; filterOrganizationId=null; searchText=''; loadNotifications();"
           >
-            Clear
+            {{ 'VESSEL_VISIT.CLEAR' | translate }}
           </button>
-          <button class="primary" type="button" (click)="loadNotifications()">Apply</button>
+          <button class="primary" type="button" (click)="loadNotifications()">
+            {{ 'VESSEL_VISIT.APPLY' | translate }}
+          </button>
         </div>
       </div>
 
@@ -67,45 +69,61 @@
         <p>{{ errorMessage }}</p>
       </div>
 
-      <div *ngIf="loading">Loading notifications...</div>
+      <div *ngIf="loading">{{ 'VESSEL_VISIT.LOADING' | translate }}</div>
 
-      <div class="table-wrap" *ngIf="!loading">
-        <table *ngIf="filteredNotifications.length">
+      <div class="table-wrap" *ngIf="!loading && filteredNotifications.length">
+        <table>
           <thead>
             <tr>
-              <th>ID</th>
-              <th>Vessel</th>
-              <th>Representative</th>
-              <th>Dock</th>
-              <th>Arrival</th>
-              <th>Departure</th>
-              <th>Status</th>
-              <th>Actions</th>
+              <th>{{ 'VESSEL_VISIT.ID' | translate }}</th>
+              <th>{{ 'VESSEL_VISIT.VESSEL' | translate }}</th>
+              <th>{{ 'VESSEL_VISIT.IMO' | translate }}</th>
+              <th>{{ 'VESSEL_VISIT.REPRESENTATIVE' | translate }}</th>
+              <th>{{ 'VESSEL_VISIT.ARRIVAL_DATE' | translate }}</th>
+              <th>{{ 'VESSEL_VISIT.DEPARTURE_DATE' | translate }}</th>
+              <th>{{ 'VESSEL_VISIT.STATUS' | translate }}</th>
+              <th>{{ 'VESSEL_VISIT.ACTIONS' | translate }}</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let n of filteredNotifications">
               <td>{{ n.id }}</td>
               <td>{{ n.vesselName || n.vesselId }}</td>
+              <td>{{ n.vesselId }}</td>
               <td>{{ n.representativeId }}</td>
-              <td>{{ n.preferredDockId }}</td>
               <td>{{ n.estimatedArrival | date: 'short' }}</td>
               <td>{{ n.estimatedDeparture | date: 'short' }}</td>
               <td>{{ n.status }}</td>
               <td class="actions">
-                <button *ngIf="canEdit(n)" type="button" (click)="goEdit(n.id)">Edit</button>
-                <button *ngIf="canSubmit(n)" type="button" class="primary ghost" (click)="doAction('submit', n)">Submit</button>
-                <button *ngIf="canWithdraw(n)" type="button" class="ghost" (click)="doAction('withdraw', n)">Withdraw</button>
-                <button *ngIf="canResume(n)" type="button" class="ghost" (click)="doAction('resume', n)">Resume</button>
-                <button *ngIf="canModerate(n)" type="button" class="primary" (click)="doAction('approve', n)">Approve</button>
-                <button *ngIf="canModerate(n)" type="button" class="danger ghost" (click)="doAction('reject', n)">Reject</button>
+                <button *ngIf="canEdit(n)" type="button" (click)="goEdit(n.id)">
+                  {{ 'VESSEL_VISIT.EDIT' | translate }}
+                </button>
+                <button *ngIf="canSubmit(n)" type="button" class="primary ghost" (click)="doAction('submit', n)">
+                  {{ 'VESSEL_VISIT.SUBMIT' | translate }}
+                </button>
+                <button *ngIf="canWithdraw(n)" type="button" class="ghost" (click)="doAction('withdraw', n)">
+                  {{ 'VESSEL_VISIT.WITHDRAW' | translate }}
+                </button>
+                <button *ngIf="canResume(n)" type="button" class="ghost" (click)="doAction('resume', n)">
+                  {{ 'VESSEL_VISIT.RESUME' | translate }}
+                </button>
+                <button *ngIf="canModerate(n)" type="button" class="primary" (click)="doAction('approve', n)">
+                  {{ 'VESSEL_VISIT.APPROVE' | translate }}
+                </button>
+                <button *ngIf="canModerate(n)" type="button" class="danger ghost" (click)="doAction('reject', n)">
+                  {{ 'VESSEL_VISIT.REJECT' | translate }}
+                </button>
               </td>
             </tr>
           </tbody>
         </table>
-        <div *ngIf="!filteredNotifications.length">No notifications found.</div>
-        <p *ngIf="actionError" class="inline-error">{{ actionError }}</p>
       </div>
+
+      <div *ngIf="!loading && !filteredNotifications.length">
+        {{ 'VESSEL_VISIT.NO_NOTIFICATIONS' | translate }}
+      </div>
+
+      <p *ngIf="actionError" class="inline-error">{{ actionError }}</p>
     </div>
   </div>
 </section>
