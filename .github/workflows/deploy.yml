@@ -113,6 +113,15 @@ jobs:
           tags: |
             ${{ env.DOCKERHUB_USER }}/absantee-planning-api:latest
 
+      - name: Build & push Prolog Image
+        uses: docker/build-push-action@v6
+        with:
+          context: prolog
+          file: prolog/Dockerfile
+          push: true
+          tags: |
+            ${{ env.DOCKERHUB_USER }}/absantee-prolog:latest
+
       - name: Build & push Frontend Image
         uses: docker/build-push-action@v6
         with:
@@ -164,6 +173,7 @@ jobs:
           BACKEND_TAG=latest
           FRONTEND_TAG=latest
           PLANNING_TAG=latest
+          PROLOG_TAG=latest
           
           # Email Configuration (Gmail SMTP)
           EMAIL_SMTP_HOST=smtp.gmail.com

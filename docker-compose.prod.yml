@@ -86,9 +86,7 @@ services:
       - "5003:80"
 
   prolog:
-    build:
-      context: ./prolog
-      dockerfile: Dockerfile
+    image: ${DOCKERHUB_USER:-joaomilhomens}/absantee-prolog:${PROLOG_TAG:-latest}
     container_name: absantee-prolog
     ports:
       - "5000:5000"
