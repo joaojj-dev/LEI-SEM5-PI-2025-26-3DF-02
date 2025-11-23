@@ -1,0 +1,57 @@
+@startuml
+
+folder "Absantee" {
+    folder "Infrastructure" {
+        folder "EF Core + PostgreSQL (DataModel)" as EFCoreSQLite
+    }
+    folder "Interface adapters" {
+        folder "Controllers (WebApi)" as Controllers
+        folder "Repositories (DataModel)" as Repositories
+    }
+    folder "Application services/Use case services" {
+        folder "Application.Services" as AppServices
+    }
+    folder "Entities/Core/Domain" {
+        folder "Domain" as Domain
+    }
+}
+
+EFCoreSQLite <.. Repositories
+Controllers ..> AppServices
+Repositories .|> AppServices
+AppServices ..> Domain
+
+() "WebApi Backend API" as BackendAPI
+
+component "<<component>>\n<<C4 Container>>\nWebApi" as WebApi {
+    folder "Frameworks and Drivers Layer" {
+        component "<<component>>\nEF Core + PostgreSQL" as EFCoreSQLite1
+    }
+    folder "Interface Adapters Layer" {
+        component "<<component>>\nController" as Controller
+        component "<<component>>\nRepository" as Repository
+    }
+    component "<<component>>\nDTO" as Dto
+    folder "Application Business Rules" {
+        component "<<component>>\nApplication Service" as ApplicationService
+    }
+    folder "Enterprise Business Rules" {
+        component "<<component>>\nDomain Model" as DomainModel
+    }
+}
+
+BackendAPI --- Controller
+
+EFCoreSQLite1 -0)- Repository : ORM/DB API
+Controller -(0- Dto : DTO API
+Controller -(0- ApplicationService : App Service API
+Repository -0)- ApplicationService : Repo API
+ApplicationService -(0- DomainModel : Model API
+
+EFCoreSQLite .> EFCoreSQLite1 : <<manifest>>
+Repositories .> Repository : <<manifest>>
+Controllers .> Controller : <<manifest>>
+AppServices .> ApplicationService : <<manifest>>
+Domain .> DomainModel : <<manifest>>
+
+@enduml
