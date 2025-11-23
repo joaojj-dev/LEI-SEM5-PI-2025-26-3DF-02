@@ -36,17 +36,17 @@ export class MenuService {
         {
           label: 'Vessels',
           route: '/dashboard/vessels',
-          allowedPermissions: ['view_vessels']
+          allowedPermissions: ['view_vessels', 'edit_vessels', 'manage_vessels', 'view_all']
         },
         {
           label: 'Docks',
           route: '/dashboard/docks',
-          allowedPermissions: ['view_docks']
+          allowedPermissions: ['view_docks', 'edit_docks', 'manage_docks', 'view_all']
         },
         {
           label: 'Notifications',
           route: '/dashboard/vessel-visit-notifications',
-          allowedPermissions: ['view_notifications']
+          allowedPermissions: ['view_notifications', 'create_notifications', 'approve_notifications', 'view_all']
         }
       ]
     },
@@ -54,73 +54,63 @@ export class MenuService {
     {
       label: 'Dashboard',
       route: '/dashboard',
-      requiredRole: 'Admin',
       children: [
         {
           label: 'User Management',
           route: '/dashboard/users',
-          requiredPermission: 'MANAGE_USERS',
+          requiredPermission: 'manage_users',
           requiredRole: 'Admin'
         },
         {
           label: 'Vessel Types',
           route: '/dashboard/vessel-types',
-          requiredPermission: 'MANAGE_VESSEL_TYPES',
+          requiredPermission: 'manage_vessel_types',
           requiredRole: 'Admin'
         },
         {
           label: 'Vessels',
           route: '/dashboard/vessels',
-          requiredPermission: 'MANAGE_VESSELS',
-          requiredRole: 'Admin'
+          allowedPermissions: ['view_vessels', 'edit_vessels', 'manage_vessels', 'view_all']
         },
         {
           label: 'Organizations',
           route: '/dashboard/organizations',
-          allowedPermissions: ['manage_organizations', 'view_all', 'edit_all'],
-          requiredRole: 'Admin'
+          allowedPermissions: ['manage_organizations', 'view_organizations', 'view_all', 'edit_all']
         },
         {
           label: 'Representatives',
           route: '/dashboard/representatives',
-          requiredPermission: 'MANAGE_REPRESENTATIVES',
-          requiredRole: 'Admin'
+          allowedPermissions: ['manage_representatives', 'view_all', 'edit_all']
         },
         {
           label: 'Staff',
           route: '/dashboard/staff',
-          requiredPermission: 'VIEW_STAFF',
-          requiredRole: 'Admin'
+          allowedPermissions: ['view_staff', 'edit_staff', 'view_all', 'edit_all']
         },
         {
           label: 'Physical Resources',
           route: '/dashboard/physical-resources',
-          requiredPermission: 'MANAGE_PHYSICAL_RESOURCES',
-          requiredRole: 'Admin'
+          allowedPermissions: ['manage_physical_resources', 'view_all', 'edit_all']
         },
         {
           label: 'Storage Areas',
           route: '/dashboard/storage-areas',
-          requiredPermission: 'MANAGE_STORAGE_AREAS',
-          requiredRole: 'Admin'
+          allowedPermissions: ['manage_storage_areas', 'view_all', 'edit_all']
         },
         {
           label: 'Docks',
           route: '/dashboard/docks',
-          allowedPermissions: ['view_docks', 'edit_docks', 'manage_docks', 'view_all', 'edit_all'],
-          requiredRole: 'Admin'
+          allowedPermissions: ['view_docks', 'edit_docks', 'manage_docks', 'view_all', 'edit_all']
         },
         {
           label: 'Vessel Visit Notifications',
           route: '/dashboard/vessel-visit-notifications',
-          allowedPermissions: ['view_notifications', 'create_notifications', 'approve_notifications'],
-          requiredRole: 'Admin'
+          allowedPermissions: ['view_notifications', 'create_notifications', 'approve_notifications', 'view_all']
         },
         {
           label: 'Qualifications',
           route: '/dashboard/qualifications',
-          allowedPermissions: ['manage_qualifications', 'view_all', 'edit_all'],
-          requiredRole: 'Admin'
+          allowedPermissions: ['manage_qualifications', 'view_all', 'edit_all']
         },
         {
           label: 'Planning Scheduling',
