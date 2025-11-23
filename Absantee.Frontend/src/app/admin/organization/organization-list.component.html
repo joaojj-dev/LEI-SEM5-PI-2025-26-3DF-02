@@ -3,7 +3,7 @@
     <div class="header">
       <h2>{{ 'ORGANIZATION.TITLE' | translate }}</h2>
       <div class="controls">
-        <input [placeholder]="'ORGANIZATION.SEARCH' | translate" [(ngModel)]="search" (ngModelChange)="load()" />
+        <input [placeholder]="'ORGANIZATION.SEARCH' | translate" [(ngModel)]="search" (ngModelChange)="applySearch()" />
         <button class="create-toggle" (click)="goCreate()">{{ 'ORGANIZATION.NEW' | translate }}</button>
       </div>
     </div>
@@ -11,7 +11,7 @@
     <div *ngIf="errorMessage" class="error">{{errorMessage}}</div>
     <div *ngIf="loading" class="loading">{{ 'ORGANIZATION.LOADING' | translate }}</div>
 
-    <div class="table-wrap" *ngIf="!loading && items.length">
+    <div class="table-wrap" *ngIf="!loading && filtered.length">
       <table>
         <thead>
           <tr>
@@ -23,20 +23,23 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let org of items">
+          <tr *ngFor="let org of filtered">
             <td>{{ org.id }}</td>
             <td>{{ org.legalName }}</td>
             <td>{{ org.taxNumber }}</td>
             <td>{{ org.alternateName }}</td>
             <td class="actions">
-              <button (click)="goEdit(org.id)">{{ 'ORGANIZATION.EDIT' | translate }}</button>
-              <button class="danger ghost" (click)="delete(org.id!)">{{ 'ORGANIZATION.DELETE' | translate }}</button>
+              <ng-container *ngIf="canManage; else noActions">
+                <button (click)="goEdit(org.id)">{{ 'ORGANIZATION.EDIT' | translate }}</button>
+                <button class="danger ghost" (click)="delete(org.id!)">{{ 'ORGANIZATION.DELETE' | translate }}</button>
+              </ng-container>
+              <ng-template #noActions></ng-template>
             </td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <div *ngIf="!loading && !items.length" class="empty">{{ 'ORGANIZATION.NO_ORGANIZATIONS' | translate }}</div>
+    <div *ngIf="!loading && !filtered.length" class="empty">{{ 'ORGANIZATION.NO_ORGANIZATIONS' | translate }}</div>
   </div>
 </div>

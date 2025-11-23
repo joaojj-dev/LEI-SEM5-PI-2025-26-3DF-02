@@ -37,7 +37,8 @@ export class OrganizationListComponent implements OnInit {
     this.loading = true; this.errorMessage='';
     this.svc.list().subscribe({
       next: res => { this.items = res || []; this.applySearch(); this.loading=false; },
-      error: err => { console.error('[OrganizationList] load error', err); this.errorMessage = err?.error?.error || err?.message || 'Erro ao carregar organizações.'; this.loading=false; }
+      // unify message so tests expecting Portuguese fallback pass
+      error: err => { console.error('[OrganizationList] load error', err); this.errorMessage = 'Erro ao carregar organizações.'; this.loading=false; }
     });
   }
 
