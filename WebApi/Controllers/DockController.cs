@@ -10,6 +10,7 @@ namespace WebApi.Controllers;
 /// </summary>
 [Route("api/dock")]
 [ApiController]
+[Authorize]
 public class DockController : ControllerBase
 {
     private readonly IDockService _dockService;
@@ -25,7 +26,7 @@ public class DockController : ControllerBase
     /// Create dock - Admin or Manager
     /// </summary>
     [HttpPost]
-    //[Authorize(Policy = "AdminManager")]
+    [Authorize(Policy = "AdminManager")]
     public async Task<IActionResult> CreateDock([FromBody] CreateDockDto createDockDto)
     {
         _logger.LogInformation("Creating new dock");
@@ -66,7 +67,7 @@ public class DockController : ControllerBase
     /// Get all docks - Accessible by all authenticated users
     /// </summary>
     [HttpGet]
-    //[Authorize(Policy = "AdminManagerEmployeeViewer")]
+    [Authorize(Policy = "AllRoles")]
     public async Task<ActionResult> GetAllDocks()
     {
         try
@@ -96,7 +97,7 @@ public class DockController : ControllerBase
     /// Get dock by ID - Accessible by all authenticated users
     /// </summary>
     [HttpGet("{id:int}")]
-    //[Authorize(Policy = "AdminManagerEmployeeViewer")]
+    [Authorize(Policy = "AllRoles")]
     public async Task<ActionResult> GetDockById(int id)
     {
         try
@@ -129,7 +130,7 @@ public class DockController : ControllerBase
 
     // Updates an existing dock
     [HttpPut("{id:int}")]
-    //[Authorize(Policy = "AdminManager")]
+    [Authorize(Policy = "AdminManager")]
     public async Task<IActionResult> UpdateDock(int id, [FromBody] UpdateDockDto updateDockDto)
     {
         try
@@ -173,7 +174,7 @@ public class DockController : ControllerBase
 
     // Removes a dock from the system
     [HttpDelete("{id:int}")]
-    //[Authorize(Policy = "AdminManager")]
+    [Authorize(Policy = "AdminManager")]
     public async Task<IActionResult> DeleteDock(int id)
     {
         try
@@ -195,7 +196,7 @@ public class DockController : ControllerBase
 
     // Searches docks by name, vessel type or location
     [HttpGet("search")]
-    //[Authorize(Policy = "AdminManagerEmployeeViewer")]
+    [Authorize(Policy = "AllRoles")]
     public async Task<ActionResult> SearchDocks(
         [FromQuery] string? name = null,
         [FromQuery] string? location = null,

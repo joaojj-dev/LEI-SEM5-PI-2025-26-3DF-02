@@ -2,11 +2,13 @@
 using Microsoft.AspNetCore.Mvc;
 using Application.DTO.Organization;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Authorization;
 
 namespace WebApi.Controllers;
 
 [ApiController]
 [Route("api/organization")]
+[Authorize(Policy = "AdminOnly")]
 public class OrganizationController(IOrganizationService service) : ControllerBase
 {
     [HttpGet]

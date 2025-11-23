@@ -12,12 +12,15 @@ using DataModel.Repository;
 using DataModel.Mapper;
 using Domain.Factory;
 using Domain.IRepository;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims; 
 using System.Text.Json;
 using System.Linq;
+using WebApi.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -69,12 +72,21 @@ builder.Services.AddSwaggerGen();
 // ===============================
 builder.Services.AddAuthorization(options =>
 {
+    // Require authentication by default (explicitly bypassed with [AllowAnonymous])
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+
     options.AddPolicy("AdminOnly", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin")));
     options.AddPolicy("AdminManager", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "manager")));
+    options.AddPolicy("ManagerOrAdmin", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "manager")));
     options.AddPolicy("AdminManagerEmployee", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "manager", "employee")));
     options.AddPolicy("AdminManagerEmployeeViewer", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "manager", "employee", "viewer")));
     options.AddPolicy("AdminHR", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "hr")));
+    options.AddPolicy("AllRoles", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "manager", "employee", "viewer", "hr")));
 });
+builder.Services.AddScoped<IClaimsTransformation, ClaimsTransformation>();
+builder.Services.AddSingleton<IAuthorizationHandler, RoleAuthorizationHandler>();
 
 // ===============================
 // 🔹 Authentication (Keycloak Integration)

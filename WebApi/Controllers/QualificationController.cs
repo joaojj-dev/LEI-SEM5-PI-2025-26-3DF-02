@@ -8,6 +8,7 @@ namespace WebApi.Controllers;
 
 [Route("api/qualifications")]
 [ApiController]
+[Authorize(Policy = "AdminHR")]
 public class QualificationController(IQualificationService qualificationService) : ControllerBase
 {
     [HttpGet]

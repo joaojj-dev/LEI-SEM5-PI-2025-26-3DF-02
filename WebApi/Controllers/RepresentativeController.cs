@@ -1,5 +1,6 @@
 ﻿using Application.DTO.Representative;
 using Application.Services.Representative;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.RegularExpressions;
 
@@ -7,6 +8,7 @@ namespace WebApi.Controllers;
 
 [ApiController]
 [Route("api/representative")]
+[Authorize(Policy = "AdminOnly")]
 public class RepresentativeController : ControllerBase
 {
     private readonly IRepresentativeService _service;

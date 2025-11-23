@@ -11,7 +11,7 @@ namespace WebApi.Controllers;
 /// </summary>
 [Route("api/user")]
 [ApiController]
-//[Authorize] Require authentication
+[Authorize] // Require authentication
 public class UserController : ControllerBase
 {
     private readonly IUserService _userService;
@@ -29,6 +29,7 @@ public class UserController : ControllerBase
     /// US 3.2.2: Get current user's role (called by frontend after login)
     /// </summary>
     [HttpGet("role")]
+    [Authorize]
     public async Task<ActionResult<UserRoleDTO>> GetUserRole()
     {
         try
@@ -94,7 +95,7 @@ public class UserController : ControllerBase
     /// US 3.2.5: Get all users (Admin only)
     /// </summary>
     [HttpGet]
-    //[Authorize(Policy = "AdminOnly")] // TODO: Uncomment when auth is enabled
+    [Authorize(Policy = "AdminOnly")] // Admin only
     public async Task<ActionResult<IEnumerable<UserRoleDTO>>> GetAllUsers()
     {
         try
@@ -115,7 +116,7 @@ public class UserController : ControllerBase
     /// US 3.2.5 + 3.2.6: Create new user (Admin only) and send activation email automatically
     /// </summary>
     [HttpPost]
-    //[Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<ActionResult<UserRoleDTO>> CreateUser(
         [FromBody] CreateUserDTO dto,
         [FromServices] Application.Services.Activation.IActivationService activationService,
@@ -197,7 +198,7 @@ public class UserController : ControllerBase
     /// US 3.2.5: Get user by external ID (Admin only)
     /// </summary>
     [HttpGet("{externalId}")]
-    //[Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<ActionResult<UserRoleDTO>> GetUserById(string externalId)
     {
         try
@@ -219,7 +220,7 @@ public class UserController : ControllerBase
     /// US 3.2.5: Update user role (Admin only)
     /// </summary>
     [HttpPut("{externalId}/role")]
-    //[Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<ActionResult<UserRoleDTO>> UpdateUserRole(string externalId, [FromBody] UpdateUserRoleDTO dto)
     {
         try
@@ -248,7 +249,7 @@ public class UserController : ControllerBase
     /// US 3.2.5: Deactivate user (Admin only)
     /// </summary>
     [HttpPatch("{externalId}/deactivate")]
-    //[Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<ActionResult> DeactivateUser(string externalId)
     {
         try
@@ -272,7 +273,7 @@ public class UserController : ControllerBase
     /// US 3.2.5: Reactivate user (Admin only)
     /// </summary>
     [HttpPatch("{externalId}/activate")]
-    //[Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<ActionResult> ActivateUser(string externalId)
     {
         try
@@ -296,7 +297,7 @@ public class UserController : ControllerBase
     /// US 3.2.5: Delete a user permanently (Admin only)
     /// </summary>
     [HttpDelete("{externalId}")]
-    //[Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<ActionResult> DeleteUser(string externalId)
     {
         try
@@ -321,7 +322,7 @@ public class UserController : ControllerBase
     /// This would typically be called when creating a new user and sending them an activation email.
     /// </summary>
     [HttpPost("{externalId}/generate-activation-link")]
-    //[Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = "AdminOnly")]
     public async Task<ActionResult<object>> GenerateActivationLink(
         string externalId,
         [FromServices] Application.Services.Activation.IActivationService activationService)

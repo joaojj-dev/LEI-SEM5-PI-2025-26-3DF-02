@@ -1,6 +1,6 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection, APP_INITIALIZER } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
-import { provideHttpClient, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { provideHttpClient, HTTP_INTERCEPTORS, withInterceptorsFromDi } from '@angular/common/http';
 import { provideOAuthClient } from 'angular-oauth2-oidc';
 import { provideAnimations } from '@angular/platform-browser/animations';
 
@@ -48,8 +48,8 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
 
-    // US 3.2.1: Provide HTTP client with interceptor
-    provideHttpClient(),
+    // US 3.2.1: Provide HTTP client with interceptor pipeline
+    provideHttpClient(withInterceptorsFromDi()),
 
     // US 3.1.4: Provide animations for Angular Material
     provideAnimations(),

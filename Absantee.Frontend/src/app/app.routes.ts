@@ -85,7 +85,7 @@ export const routes: Routes = [
   {
     path: 'dashboard/vessels',
     loadComponent: () => import('./admin/vessel/vessel-list.component').then(m => m.VesselListComponent),
-    canActivate: [authGuard, roleGuard(['Admin'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'Manager', 'Employee', 'Viewer'])],
     title: 'Vessels'
   },
   {
@@ -229,7 +229,8 @@ export const routes: Routes = [
   {
     path: 'dashboard/users',
     component: UserManagementComponent,
-    canActivate: [roleGuard(['Admin'])]
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    title: 'User Management'
   },
 
   // Organizations

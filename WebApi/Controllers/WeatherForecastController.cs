@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Domain.Controllers;
 
 [ApiController]
 [Route("WeatherForecast")]
+[Authorize(Policy = "AllRoles")]
 public class WeatherForecastController : ControllerBase
 {
     private static readonly string[] Summaries = new[]

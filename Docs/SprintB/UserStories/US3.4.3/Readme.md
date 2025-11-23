@@ -1,11 +1,11 @@
 # US 3.4.3 - Analise de complexidade do algoritmo de scheduling
 
 ## 1. Objetivo
-Avaliar escalabilidade, viabilidade e eficiencia do motor de scheduling (Prolog) e resumir os achados num relatorio tecnico curto para suportar otimizações ou heuristicas futuras.
+Avaliar escalabilidade, viabilidade e eficiencia do motor de scheduling (Prolog) e resumir os achados num relatorio tecnico curto para suportar otimizacoes ou heuristicas futuras.
 
 ## 2. Algoritmo atual (prolog/vessel_scheduling_server.pl)
 - Ordena navios por EDD (`sort_by_edd/2`).
-- Percorre cada operacao de cada navio e procura a primeira combinacao disponivel (cais, grua, trabalhador) que respeite disponibilidade, qualificacao e armazenamento (`find_available_resources/8`).
+- Percorre cada operacao de cada navio e procura a primeira combinacao disponivel (cais, grua, trabalhador) que respeite disponibilidade, qualificacao e armazenamento (`find_available_resources/8`), agora com pre-filtro por disponibilidade e ordenacao crescente de `available_from`.
 - Atualiza o estado dos recursos com a hora de fim e acumula atrasos (`update_resource_state/6`).
 - Estrategia gananciosa: privilegia tempo de resposta e nao explora o espaco completo de planeamentos; nao garante o otimo global.
 
@@ -45,12 +45,18 @@ Notacao: `V` = numero de navios, `O` = total de operacoes, `D` = cais, `C` = gru
    Repetir 3-5 vezes por cenario e registar media/desvio.
 5) **Registo de resultados**: tabela `[cenario, V, O, D, C, S, ms_medios, max_delay, warnings]` anexada aqui ou em CSV.
 
+**Payloads exemplo** (corpo JSON para o endpoint Prolog):
+- `Docs/SprintB/UserStories/US3.4.3/payload-small.json` (2 navios).
+- `Docs/SprintB/UserStories/US3.4.3/payload-medium.json` (5 navios).
+- `Docs/SprintB/UserStories/US3.4.3/payload-large.json` (10 navios).
+Use `Get-Content <ficheiro> -Raw` com o comando acima para testar cada cenario.
+
 ## 6. Conclusoes e riscos
 - Estrategia gananciosa evita explosao combinatoria e oferece resposta rapida, mas pode nao minimizar atraso total.
 - Fator de custo dominante: `D * C * S` por operacao; limitar cais candidatos (`ServedDocks`) e filtrar staff por qualificacao reduz o espaco de busca efetivo.
 - Nao existe poda temporal sofisticada: se muitos recursos estao ocupados, testa combinacoes ate encontrar a primeira viavel.
 
 ## 7. Recomendacoes
-- Prefiltrar recursos por disponibilidade minima antes de combinar (`available_from <= chegada`) ou indexar recursos livres para reduzir `D * C * S`.
-- Ordenar staff/gruas por `available_from` para encontrar a primeira combinacao viavel mais cedo.
+- Prefiltrar recursos por disponibilidade minima antes de combinar (`available_from <= chegada`) ou indexar recursos livres para reduzir `D * C * S` (ja aplicado no codigo).
+- Ordenar staff/gruas por `available_from` para encontrar a primeira combinacao viavel mais cedo (ja aplicado no codigo).
 - Se for preciso optimalidade, adicionar busca limitada ou heuristicas (ex.: branch-and-bound sobre atraso acumulado) a partir do plano atual.

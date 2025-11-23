@@ -1,11 +1,13 @@
 using Application.DTO.VesselType;
 using Application.Services.VesselType;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Controllers;
 
 [Route("api/vessel-type")]
 [ApiController]
+[Authorize(Policy = "AdminOnly")]
 public class VesselTypeController(IVesselTypeService vesselTypeService) : ControllerBase
 {
     [HttpGet]

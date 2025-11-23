@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 /// </summary>
 [ApiController]
 [Route("api/vessels")]
-//[Authorize] // Require authentication for all endpoints
+[Authorize] // Require authentication for all endpoints
 public class VesselController : ControllerBase
 {
     private readonly IVesselService _vesselService;
@@ -24,7 +24,7 @@ public class VesselController : ControllerBase
     /// Get all vessels - Accessible by all authenticated users
     /// </summary>
     [HttpGet]
-    //[Authorize(Policy = "AllRoles")]
+    [Authorize(Policy = "AllRoles")]
     public async Task<IActionResult> GetAll()
     {
         var vessels = await _vesselService.GetAllVessels();
@@ -35,7 +35,7 @@ public class VesselController : ControllerBase
     /// Get vessel by ID - Accessible by all authenticated users
     /// </summary>
     [HttpGet("{id}")]
-    //[Authorize(Policy = "AllRoles")]
+    [Authorize(Policy = "AllRoles")]
     public async Task<IActionResult> GetById(int id)
     {
         var vessel = await _vesselService.GetVesselById(id);
@@ -46,7 +46,7 @@ public class VesselController : ControllerBase
     /// Create vessel - Manager and Admin only
     /// </summary>
     [HttpPost]
-    //[Authorize(Policy = "ManagerOrAdmin")]
+    [Authorize(Policy = "ManagerOrAdmin")]
     public async Task<IActionResult> Create([FromBody] CreateVesselDto dto)
     {
         _logger.LogInformation("Creating new vessel");
@@ -62,7 +62,7 @@ public class VesselController : ControllerBase
     /// Update vessel - Manager and Admin only
     /// </summary>
     [HttpPut("{id}")]
-    //[Authorize(Policy = "ManagerOrAdmin")]
+    [Authorize(Policy = "ManagerOrAdmin")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateVesselDto dto)
     {
         _logger.LogInformation("Updating vessel {VesselId}", id);

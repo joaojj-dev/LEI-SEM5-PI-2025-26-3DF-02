@@ -1,12 +1,14 @@
 ﻿using Application.DTO;
 using Application.Services.StorageArea;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Controllers
 {
-    [ApiController]
-    [Route("api/StorageArea")]
-    public class StorageAreaController : ControllerBase
+[ApiController]
+[Route("api/StorageArea")]
+[Authorize(Policy = "AdminOnly")]
+public class StorageAreaController : ControllerBase
     {
         private readonly IStorageAreaService _service;
         public StorageAreaController(IStorageAreaService service)

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 using Application.Services;
@@ -7,6 +8,7 @@ namespace WebApi.Controllers
 {
     [Route("api/collaborator")]
     [ApiController]
+    [Authorize]
     public class ColaboratorController : ControllerBase
     {   
         private readonly ColaboratorService _colaboratorService;
@@ -20,6 +22,7 @@ namespace WebApi.Controllers
 
         // GET: api/Colaborator
         [HttpGet]
+        [Authorize(Policy = "AllRoles")]
         public async Task<ActionResult<IEnumerable<ColaboratorDTO>>> GetColaborators()
         {
             IEnumerable<ColaboratorDTO> colabsDto = await _colaboratorService.GetAllWithAddress();
@@ -30,6 +33,7 @@ namespace WebApi.Controllers
 
         // GET: api/Colaborator/5
         [HttpGet("{id}")]
+        [Authorize(Policy = "AllRoles")]
         public async Task<ActionResult<ColaboratorDTO>> GetColaboratorById(long id)
         {
             var colaboratorDto = await _colaboratorService.GetByIdWithAddress(id);
@@ -44,6 +48,7 @@ namespace WebApi.Controllers
 
         // GET: api/Colaborator/a@bc
         [HttpGet("email/{email}")]
+        [Authorize(Policy = "AllRoles")]
         public async Task<ActionResult<ColaboratorDTO>> GetColaboratorByEmail(string email)
         {
             var colaboratorDto = await _colaboratorService.GetByEmailWithAddress(email);
@@ -60,6 +65,7 @@ namespace WebApi.Controllers
         // PUT: api/Colaborator/a@bc
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{email}")]
+        [Authorize(Policy = "AdminManager")]
         public async Task<IActionResult> PutColaborator(string email, ColaboratorDTO colaboratorDto)
         {
             if (email != colaboratorDto.Email)
@@ -80,6 +86,7 @@ namespace WebApi.Controllers
         // POST: api/Colaborator
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
+        [Authorize(Policy = "AdminManager")]
         public async Task<ActionResult<ColaboratorDTO>> PostColaborator(ColaboratorDTO colaboratorDto)
         {
             ColaboratorDTO? colaboratorResultDto = await _colaboratorService.Add(colaboratorDto, _errorMessages);

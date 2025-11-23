@@ -1,12 +1,14 @@
 ﻿using Application.DTO.PhysicalResource;
 using Application.Services.PhysicalResource;
 using Domain.Model.PhysicalResource;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Controllers;
 
 [ApiController]
 [Route("api/physicalresource")]
+[Authorize(Policy = "AdminOnly")]
 public class PhysicalResourceController : ControllerBase
 {
     private readonly IPhysicalResourceService _service;

@@ -1,4 +1,5 @@
 using Application.DTO.Materials;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Controllers
@@ -8,6 +9,7 @@ namespace WebApi.Controllers
     /// </summary>
     [Route("api/materials")]
     [ApiController]
+    [Authorize(Policy = "AllRoles")]
     public class MaterialConfigController : ControllerBase
     {
         private readonly ILogger<MaterialConfigController> _logger;
