@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { of, throwError } from 'rxjs';
 import { UserManagementComponent } from './user-management.component';
 import { UserService, User } from '../../services/user.service';
+import { TranslateModule } from '@ngx-translate/core';
 
 describe('UserManagementComponent (US 3.2.5)', () => {
   let component: UserManagementComponent;
@@ -49,7 +50,7 @@ describe('UserManagementComponent (US 3.2.5)', () => {
     ]);
 
     await TestBed.configureTestingModule({
-      imports: [UserManagementComponent, FormsModule],
+      imports: [UserManagementComponent, FormsModule, TranslateModule.forRoot()],
       providers: [
         { provide: UserService, useValue: serviceSpy }
       ]
@@ -61,7 +62,9 @@ describe('UserManagementComponent (US 3.2.5)', () => {
   });
 
   afterEach(() => {
-    fixture.destroy();
+    if (fixture) {
+      fixture.destroy();
+    }
   });
 
   describe('Component Initialization', () => {
@@ -157,7 +160,7 @@ describe('UserManagementComponent (US 3.2.5)', () => {
 
       const compiled = fixture.nativeElement;
 
-      expect(compiled.textContent).toContain('N/A');
+      expect(compiled.textContent).toContain('USER_MANAGEMENT.N_A');
     });
   });
 
@@ -181,7 +184,7 @@ describe('UserManagementComponent (US 3.2.5)', () => {
 
       // John Doe is inactive
       const inactiveBadge = Array.from(badges).find((badge: any) =>
-        badge.textContent.trim() === 'Inactive'
+        badge.textContent.trim().includes('USER_MANAGEMENT.INACTIVE')
       );
 
       expect(inactiveBadge).toBeTruthy();
@@ -484,7 +487,7 @@ describe('UserManagementComponent (US 3.2.5)', () => {
       fixture.detectChanges();
 
       const compiled = fixture.nativeElement;
-      expect(compiled.textContent).toContain('Inactive');
+      expect(compiled.textContent).toContain('USER_MANAGEMENT.INACTIVE');
     });
   });
 
@@ -619,8 +622,8 @@ describe('UserManagementComponent (US 3.2.5)', () => {
       fixture.detectChanges();
 
       const compiled = fixture.nativeElement;
-      expect(compiled.textContent).toContain('Save');
-      expect(compiled.textContent).toContain('Cancel');
+      expect(compiled.textContent).toContain('USER_MANAGEMENT.SAVE');
+      expect(compiled.textContent).toContain('USER_MANAGEMENT.CANCEL');
     });
 
     it('should show role dropdown during edit mode', () => {
@@ -640,7 +643,7 @@ describe('UserManagementComponent (US 3.2.5)', () => {
       fixture.detectChanges();
 
       const compiled = fixture.nativeElement;
-      expect(compiled.textContent).toContain('No users found');
+      expect(compiled.textContent).toContain('USER_MANAGEMENT.NO_USERS');
     });
 
     it('should show empty message when filter returns no results', () => {
@@ -652,7 +655,7 @@ describe('UserManagementComponent (US 3.2.5)', () => {
       fixture.detectChanges();
 
       const compiled = fixture.nativeElement;
-      expect(compiled.textContent).toContain('No users found');
+      expect(compiled.textContent).toContain('USER_MANAGEMENT.NO_USERS');
     });
   });
 });

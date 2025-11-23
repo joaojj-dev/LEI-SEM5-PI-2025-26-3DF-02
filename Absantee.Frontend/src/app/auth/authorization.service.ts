@@ -139,12 +139,15 @@ export class AuthorizationService {
     const userRole = this.userRoleSubject.value;
     if (!userRole) return false;
 
+    const required = permission?.toLowerCase();
+    const userPerms = (userRole.permissions || []).map(p => p.toLowerCase());
+
     // If user is Admin, grant all permissions
     if (userRole.role && userRole.role.toLowerCase() === 'admin') {
       return true;
     }
 
-    return userRole.permissions.includes(permission);
+    return required ? userPerms.includes(required) : false;
   }
 
   /** Set user role manually (used by AppComponent after loading from UserService) */

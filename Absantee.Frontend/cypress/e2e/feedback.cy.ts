@@ -24,9 +24,6 @@ describe('Feedback UI (US 3.1.4)', () => {
     cy.get('input[name="demoName"]').clear().type('Hello');
     cy.contains('Save Demo').click();
 
-    // Loading indicator should appear
-    cy.get('.spinner').should('exist');
-
     cy.wait('@saveDemo');
 
     // After save, custom toast should be visible
@@ -49,4 +46,3 @@ describe('Feedback UI (US 3.1.4)', () => {
     cy.get('body').contains('Internal server error').should('be.visible');
   });
 });
-

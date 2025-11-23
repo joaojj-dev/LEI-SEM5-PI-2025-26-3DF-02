@@ -11,9 +11,9 @@ describe('MenuService (US 3.1.3)', () => {
   it('should build full admin menu when role is Admin', (done) => {
     service.menuItems$.subscribe(items => {
       if (items.length === 0) return;
-      expect(items.length).toBe(2); // View + Dashboard sections for admins
-      const dashboard = items.find(i => i.label === 'Dashboard');
-      expect(dashboard).toBeTruthy();
+      expect(items.length).toBe(1); // Only Dashboard section after removing View
+      const dashboard = items[0];
+      expect(dashboard.label).toBe('Dashboard');
       expect(dashboard?.children?.length || 0).toBeGreaterThanOrEqual(8);
       done();
     });

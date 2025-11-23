@@ -51,12 +51,21 @@ export class HomeComponent implements OnInit {
 
   private flattenMenu(items: MenuItem[]): Array<{ label: string; route: string }> {
     const result: Array<{ label: string; route: string }> = [];
+    const seen = new Set<string>();
 
     const walk = (list: MenuItem[]) => {
       list.forEach(item => {
-        if (item.route) {
-          result.push({ label: item.label, route: item.route });
+        const hasChildren = item.children && item.children.length > 0;
+
+        // Only include items of dashboard
+        if (item.route && !hasChildren) {
+          const key = `${item.label}|${item.route}`;
+          if (!seen.has(key)) {
+            result.push({ label: item.label, route: item.route });
+            seen.add(key);
+          }
         }
+
         if (item.children && item.children.length) {
           walk(item.children);
         }

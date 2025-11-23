@@ -16,8 +16,11 @@ describe('RBAC & Auth (US 3.1.3 / 3.2.1 / 3.2.2)', () => {
   it('should hide dashboard menu item when user lacks permission/role', () => {
     cy.loginAs('User', ['VIEW_ONLY']);
     cy.visit('/');
-    cy.contains('Dashboard').should('not.exist');
-    cy.contains('No menu items available for your role').should('be.visible');
+    cy.get('body').should('not.contain', 'Dashboard');
+    cy.get('body').should(($body) => {
+      const txt = $body.text();
+      expect(txt).to.match(/No menu items available for your role|Não há itens de menu disponíveis para a sua função|MENU\.NO_ITEMS/i);
+    });
   });
 
   it('should handle 403 (no role) gracefully (no forced logout)', () => {
@@ -40,8 +43,12 @@ describe('RBAC & Auth (US 3.1.3 / 3.2.1 / 3.2.2)', () => {
     cy.location('href').then(href => {
       // App should stay on the current page and not force logout
       expect(href).to.contain('/');
-      // Dashboard visibility may depend on viewer permissions; just ensure UI is responsive
-      cy.contains('Dashboard').should('exist');
+      // For viewers with no role, dashboard should be absent and empty-state message shown
+      cy.get('body').should('not.contain', 'Dashboard');
+      cy.get('body').should(($body) => {
+        const txt = $body.text();
+        expect(txt).to.match(/No menu items available for your role|Não há itens de menu disponíveis para a sua função|MENU\.NO_ITEMS/i);
+      });
     });
   });
 

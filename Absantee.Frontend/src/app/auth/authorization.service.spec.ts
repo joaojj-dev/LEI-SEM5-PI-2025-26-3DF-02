@@ -10,7 +10,7 @@ const mockRole: UserRole = {
   email: 'user@test',
   role: 'Admin',
   isActive: true,
-  permissions: ['MANAGE_USERS']
+  permissions: ['manage_users']
 };
 
 class AuthServiceStub {
@@ -61,9 +61,9 @@ describe('AuthorizationService (US 3.2.2)', () => {
     req.flush(mockRole);
 
     expect(result!.role).toBe('Admin');
-    expect(service.getUserRole()?.permissions).toContain('MANAGE_USERS');
+    expect(service.getUserRole()?.permissions).toContain('manage_users');
     expect(service.hasRole('admin')).toBeTrue();
-    expect(service.hasPermission('ANYTHING')).toBeTrue(); // admin short-circuit
+    expect(service.hasPermission('anything')).toBeTrue(); // admin short-circuit
   });
 
   it('should attempt refresh on 401 and retry once', fakeAsync(() => {
@@ -125,7 +125,7 @@ describe('AuthorizationService (US 3.2.2)', () => {
     (service as any).userRoleSubject.next({
       ...mockRole,
       role: 'User',
-      permissions: ['VIEW_THING'],
+      permissions: ['view_thing'],
       isActive: true
     });
 

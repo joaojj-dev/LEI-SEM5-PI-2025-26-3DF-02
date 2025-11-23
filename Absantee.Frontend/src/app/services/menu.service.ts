@@ -28,34 +28,7 @@ export class MenuService {
    * Menu items are filtered based on user's actual permissions
    */
   private allMenuItems: MenuItem[] = [
-    // Viewer menu - read-only access
-    {
-      label: 'View',
-      route: '/dashboard',
-      children: [
-        {
-          label: 'Vessels',
-          route: '/dashboard/vessels',
-          allowedPermissions: ['view_vessels', 'edit_vessels', 'manage_vessels', 'view_all']
-        },
-        {
-          label: 'Docks',
-          route: '/dashboard/docks',
-          allowedPermissions: ['view_docks', 'edit_docks', 'manage_docks', 'view_all']
-        },
-        {
-          label: 'Notifications',
-          route: '/dashboard/vessel-visit-notifications',
-          allowedPermissions: [
-            'create_visit_notifications',
-            'update_visit_notifications',
-            'view_own_notifications',
-            'view_all'
-          ]
-        }
-      ]
-    },
-    // Dashboard parent menu (formerly Management) groups admin resources
+    // Dashboard menu 
     {
       label: 'Dashboard',
       route: '/dashboard',
@@ -178,8 +151,10 @@ export class MenuService {
 
     const hasAnyPermission = (required: string | string[] | undefined): boolean => {
       if (!required) return false;
-      const requiredArr = Array.isArray(required) ? required : [required];
-      return requiredArr.some(p => (permissions || []).includes(p));
+      const requiredArr = (Array.isArray(required) ? required : [required])
+        .map(p => p.toLowerCase());
+      const userPerms = (permissions || []).map(p => p.toLowerCase());
+      return requiredArr.some(p => userPerms.includes(p));
     };
 
     const result = items.map(item => {

@@ -5,6 +5,7 @@ import { AuthService } from '../auth/auth.service';
 import { AuthorizationService, UserRole } from '../auth/authorization.service';
 import { MenuService } from '../services/menu.service';
 import { RouterTestingModule } from '@angular/router/testing';
+import { TranslateModule } from '@ngx-translate/core';
 
 const adminRole: UserRole = {
   userId: 1,
@@ -52,7 +53,7 @@ describe('HomeComponent (RBAC dashboard shortcuts)', () => {
 
   it('should expose dashboard options only for Admin', () => {
     TestBed.configureTestingModule({
-      imports: [HomeComponent, RouterTestingModule],
+      imports: [HomeComponent, RouterTestingModule, TranslateModule.forRoot()],
       providers: [
         { provide: AuthService, useClass: AuthServiceStub },
         { provide: AuthorizationService, useValue: new AuthorizationServiceStub(adminRole) },
@@ -75,7 +76,7 @@ describe('HomeComponent (RBAC dashboard shortcuts)', () => {
 
   it('should hide dashboard options for non-admin', () => {
     TestBed.configureTestingModule({
-      imports: [HomeComponent, RouterTestingModule],
+      imports: [HomeComponent, RouterTestingModule, TranslateModule.forRoot()],
       providers: [
         { provide: AuthService, useClass: AuthServiceStub },
         { provide: AuthorizationService, useValue: new AuthorizationServiceStub(userRole) },

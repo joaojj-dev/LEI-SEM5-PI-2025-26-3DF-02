@@ -12,7 +12,7 @@ class MockAuthorizationService {
     email: 'user@test',
     role: 'Admin',
     isActive: true,
-    permissions: ['MANAGE_USERS']
+    permissions: ['manage_users']
   });
 
   userRole$ = this.roleSubject.asObservable();
@@ -34,7 +34,7 @@ class MockAuthorizationService {
 @Component({
   standalone: true,
   imports: [CommonModule, HasPermissionDirective],
-  template: `<div *hasPermission="'MANAGE_USERS'" id="secret">Visible</div>`
+  template: `<div *hasPermission="'manage_users'" id="secret">Visible</div>`
 })
 class HostComponent {}
 
