@@ -29,13 +29,21 @@ bool HasAnyRole(ClaimsPrincipal? user, params string[] roles)
 {
     if (user == null) return false;
 
+    var normalizedRequired = roles
+        .Where(r => !string.IsNullOrWhiteSpace(r))
+        .Select(r => r.Replace("-", string.Empty).Replace("_", string.Empty).ToLowerInvariant())
+        .ToArray();
+
     var userRoles = user.Claims
         .Where(c => c.Type == ClaimTypes.Role || c.Type == "roles")
-        .Select(c => c.Value)
+        .Select(c => c.Value?
+            .Replace("-", string.Empty)
+            .Replace("_", string.Empty)
+            .ToLowerInvariant())
         .Where(v => !string.IsNullOrWhiteSpace(v));
 
     return userRoles.Any(userRole =>
-        roles.Any(role => string.Equals(userRole, role, StringComparison.OrdinalIgnoreCase)));
+        normalizedRequired.Any(role => string.Equals(userRole, role, StringComparison.OrdinalIgnoreCase)));
 }
 
 // 🔧 Load local configuration file for sensitive data (e.g., SMTP credentials)
@@ -78,12 +86,11 @@ builder.Services.AddAuthorization(options =>
         .Build();
 
     options.AddPolicy("AdminOnly", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin")));
-    options.AddPolicy("AdminManager", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "manager")));
-    options.AddPolicy("ManagerOrAdmin", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "manager")));
-    options.AddPolicy("AdminManagerEmployee", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "manager", "employee")));
-    options.AddPolicy("AdminManagerEmployeeViewer", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "manager", "employee", "viewer")));
-    options.AddPolicy("AdminHR", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "hr")));
-    options.AddPolicy("AllRoles", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "manager", "employee", "viewer", "hr")));
+    options.AddPolicy("PortAuthorityOrAdmin", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "portauthorityofficer")));
+    options.AddPolicy("LogisticsOrAdmin", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "logisticsoperator")));
+    options.AddPolicy("ShippingAgentOrAdmin", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "shippingagentrepresentative")));
+    options.AddPolicy("NotificationReaders", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "portauthorityofficer", "shippingagentrepresentative")));
+    options.AddPolicy("AllRoles", policy => policy.RequireAssertion(ctx => HasAnyRole(ctx.User, "admin", "portauthorityofficer", "shippingagentrepresentative", "logisticsoperator", "viewer")));
 });
 builder.Services.AddScoped<IClaimsTransformation, ClaimsTransformation>();
 builder.Services.AddSingleton<IAuthorizationHandler, RoleAuthorizationHandler>();
@@ -385,7 +392,10 @@ app.Use(async (context, next) =>
             // Normalize roles to avoid case-sensitivity issues coming from Keycloak token casing
             var normalizedRoles = roles
                 .Where(r => !string.IsNullOrWhiteSpace(r))
-                .Select(r => r.Trim().ToLowerInvariant())
+                .Select(r => r.Trim()
+                    .Replace("-", string.Empty)
+                    .Replace("_", string.Empty)
+                    .ToLowerInvariant())
                 .ToList();
 
             using var scope = context.RequestServices.CreateScope();
@@ -396,15 +406,25 @@ app.Use(async (context, next) =>
             // Determine highest role
             string highestRoleStr;
             if (normalizedRoles.Contains("admin"))
+            {
                 highestRoleStr = "Admin";
-            else if (normalizedRoles.Contains("hr"))
-                highestRoleStr = "HR";
-            else if (normalizedRoles.Contains("manager") || normalizedRoles.Contains("dock_manager") || normalizedRoles.Contains("vessel_manager"))
-                highestRoleStr = "Manager";
-            else if (normalizedRoles.Contains("employee"))
-                highestRoleStr = "Employee";
+            }
+            else if (normalizedRoles.Contains("portauthorityofficer") || normalizedRoles.Contains("manager") || normalizedRoles.Contains("dockmanager") || normalizedRoles.Contains("vesselmanager"))
+            {
+                highestRoleStr = "PortAuthorityOfficer";
+            }
+            else if (normalizedRoles.Contains("logisticsoperator") || normalizedRoles.Contains("hr") || normalizedRoles.Contains("employee"))
+            {
+                highestRoleStr = "LogisticsOperator";
+            }
+            else if (normalizedRoles.Contains("shippingagentrepresentative") || normalizedRoles.Contains("representative"))
+            {
+                highestRoleStr = "ShippingAgentRepresentative";
+            }
             else
+            {
                 highestRoleStr = "Viewer";
+            }
 
             logger?.LogInformation("[UserSync] ExternalId {ExternalId} roles {Roles} mapped to {HighestRole}", externalId, string.Join(",", normalizedRoles), highestRoleStr);
 

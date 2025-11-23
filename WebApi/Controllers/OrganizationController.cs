@@ -8,7 +8,7 @@ namespace WebApi.Controllers;
 
 [ApiController]
 [Route("api/organization")]
-[Authorize(Policy = "AdminOnly")]
+[Authorize(Policy = "PortAuthorityOrAdmin")]
 public class OrganizationController(IOrganizationService service) : ControllerBase
 {
     [HttpGet]

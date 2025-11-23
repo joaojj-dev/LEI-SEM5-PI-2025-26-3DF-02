@@ -8,7 +8,7 @@ namespace WebApi.Controllers;
 
 [ApiController]
 [Route("api/physicalresource")]
-[Authorize(Policy = "AdminOnly")]
+[Authorize(Policy = "LogisticsOrAdmin")]
 public class PhysicalResourceController : ControllerBase
 {
     private readonly IPhysicalResourceService _service;

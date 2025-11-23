@@ -39,7 +39,7 @@ public class VesselTypeController(IVesselTypeService vesselTypeService) : Contro
     }
 
     [HttpPost]
-    [Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = "PortAuthorityOrAdmin")]
     public async Task<ActionResult<VesselTypeDto>> CreateVesselType([FromBody] CreateVesselTypeDto createVesselTypeDto)
     {
         if (!ModelState.IsValid)
@@ -66,7 +66,7 @@ public class VesselTypeController(IVesselTypeService vesselTypeService) : Contro
     }
 
     [HttpPut("update")]
-    [Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = "PortAuthorityOrAdmin")]
     public async Task<IActionResult> UpdateVesselType(int id, [FromBody] UpdateVesselTypeDto updateVesselTypeDto)
     {
         if (!ModelState.IsValid)

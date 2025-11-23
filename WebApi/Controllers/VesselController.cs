@@ -43,10 +43,10 @@ public class VesselController : ControllerBase
     }
 
     /// <summary>
-    /// Create vessel - Manager and Admin only
+    /// Create vessel - Port Authority Officer or Admin
     /// </summary>
     [HttpPost]
-    [Authorize(Policy = "ManagerOrAdmin")]
+    [Authorize(Policy = "PortAuthorityOrAdmin")]
     public async Task<IActionResult> Create([FromBody] CreateVesselDto dto)
     {
         _logger.LogInformation("Creating new vessel");
@@ -59,10 +59,10 @@ public class VesselController : ControllerBase
     }
 
     /// <summary>
-    /// Update vessel - Manager and Admin only
+    /// Update vessel - Port Authority Officer or Admin
     /// </summary>
     [HttpPut("{id}")]
-    [Authorize(Policy = "ManagerOrAdmin")]
+    [Authorize(Policy = "PortAuthorityOrAdmin")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateVesselDto dto)
     {
         _logger.LogInformation("Updating vessel {VesselId}", id);

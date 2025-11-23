@@ -34,44 +34,41 @@ public class UserMapper
     {
         return role switch
         {
-            UserRole.Admin => new List<string>
+            UserRole.PortAuthorityOfficer => new List<string>
             {
-                "manage_users",
-                "manage_organizations",
+                "manage_vessel_types",
                 "manage_vessels",
                 "manage_docks",
+                "manage_storage_areas",
+                "manage_shipping_agents",
+                "manage_representatives",
+                "approve_visit_notifications"
+            },
+            UserRole.ShippingAgentRepresentative => new List<string>
+            {
+                "create_visit_notifications",
+                "update_visit_notifications",
+                "view_own_notifications"
+            },
+            UserRole.LogisticsOperator => new List<string>
+            {
                 "manage_staff",
-                "view_all",
-                "edit_all",
-                "delete_all"
-            },
-            UserRole.Manager => new List<string>
-            {
-                "view_all",
-                "edit_staff",
-                "edit_vessels",
-                "edit_docks",
-                "approve_notifications"
-            },
-            UserRole.HR => new List<string>
-            {
-                "view_staff",
-                "edit_staff",
+                "manage_physical_resources",
                 "manage_qualifications",
-                "view_organizations"
+                "run_scheduling",
+                "view_schedules"
             },
-            UserRole.Employee => new List<string>
+            UserRole.Admin => new List<string>
             {
-                "view_own_profile",
-                "view_vessels",
-                "view_docks",
-                "create_notifications"
+                "manage_all",
+                "view_all"
             },
             UserRole.Viewer => new List<string>
             {
+                "view_vessel_types",
                 "view_vessels",
                 "view_docks",
-                "view_notifications"
+                "view_storage_areas"
             },
             _ => new List<string>()
         };

@@ -4,3 +4,7 @@
 nginx/ssl/*.pem
 nginx/ssl/*.key
 
+# Ignorar node_modules e builds locais
+**/node_modules
+Absantee.Frontend/node_modules
+Absantee.Frontend/dist

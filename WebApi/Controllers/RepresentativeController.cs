@@ -35,7 +35,7 @@ public class RepresentativeController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = "PortAuthorityOrAdmin")]
     public IActionResult Create([FromBody] CreateRepresentativeDTO dto)
     {
         if (string.IsNullOrWhiteSpace(dto.Email) || !Regex.IsMatch(dto.Email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
@@ -55,7 +55,7 @@ public class RepresentativeController : ControllerBase
     }
 
     [HttpPut("{id}")]
-    [Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = "PortAuthorityOrAdmin")]
     public IActionResult Update(long id, [FromBody] UpdateRepresentativeDTO dto)
     {
         var errorMessages = new List<string>();
@@ -70,7 +70,7 @@ public class RepresentativeController : ControllerBase
     }
 
     [HttpPatch("{id}/deactivate")]
-    [Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = "PortAuthorityOrAdmin")]
     public IActionResult Deactivate(long id)
     {
         var errorMessages = new List<string>();

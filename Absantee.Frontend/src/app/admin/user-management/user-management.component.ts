@@ -24,7 +24,13 @@ export class UserManagementComponent implements OnInit {
   editingUser: User | null = null;
   editRole: UpdateRoleDto = { role: '' };
 
-  availableRoles = ['Admin', 'Manager', 'HR', 'Employee', 'Viewer'];
+  availableRoles = [
+    'PortAuthorityOfficer',
+    'ShippingAgentRepresentative',
+    'LogisticsOperator',
+    'Admin',
+    'Viewer'
+  ];
 
   constructor(private userService: UserService) {}
 

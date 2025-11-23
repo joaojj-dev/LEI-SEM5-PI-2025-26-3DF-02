@@ -35,7 +35,7 @@ class MockAuthorizationService {
   imports: [CommonModule, HasRoleDirective],
   template: `
     <div *hasRole="'Admin'" id="adminOnly">Admin Content</div>
-    <div *hasRole="['Manager', 'Operator']" id="multiRole">Shared Content</div>
+    <div *hasRole="['PortAuthorityOfficer', 'LogisticsOperator']" id="multiRole">Shared Content</div>
   `
 })
 class HostComponent {}

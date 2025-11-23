@@ -83,24 +83,24 @@ namespace WebApi
 
 			services.AddAuthorization(options =>
 			{
-				// Define role-based policies
+				// Define role-based policies aligned with domain roles
 				options.AddPolicy("AdminOnly", policy =>
 					policy.Requirements.Add(new RoleRequirement("Admin")));
 
-				options.AddPolicy("ManagerOnly", policy =>
-					policy.Requirements.Add(new RoleRequirement("Manager")));
+				options.AddPolicy("PortAuthorityOrAdmin", policy =>
+					policy.Requirements.Add(new RoleRequirement("Admin", "PortAuthorityOfficer")));
 
-				options.AddPolicy("EmployeeOnly", policy =>
-					policy.Requirements.Add(new RoleRequirement("Employee")));
+				options.AddPolicy("LogisticsOrAdmin", policy =>
+					policy.Requirements.Add(new RoleRequirement("Admin", "LogisticsOperator")));
 
-				options.AddPolicy("ManagerOrAdmin", policy =>
-					policy.Requirements.Add(new RoleRequirement("Manager", "Admin")));
+				options.AddPolicy("ShippingAgentOrAdmin", policy =>
+					policy.Requirements.Add(new RoleRequirement("Admin", "ShippingAgentRepresentative")));
 
-				options.AddPolicy("EmployeeOrManager", policy =>
-					policy.Requirements.Add(new RoleRequirement("Employee", "Manager")));
+				options.AddPolicy("NotificationReaders", policy =>
+					policy.Requirements.Add(new RoleRequirement("Admin", "PortAuthorityOfficer", "ShippingAgentRepresentative")));
 
 				options.AddPolicy("AllRoles", policy =>
-					policy.Requirements.Add(new RoleRequirement("Admin", "Manager", "Employee")));
+					policy.Requirements.Add(new RoleRequirement("Admin", "PortAuthorityOfficer", "ShippingAgentRepresentative", "LogisticsOperator", "Viewer")));
 
 				// Fallback policy: require authenticated users
 				options.FallbackPolicy = new AuthorizationPolicyBuilder()

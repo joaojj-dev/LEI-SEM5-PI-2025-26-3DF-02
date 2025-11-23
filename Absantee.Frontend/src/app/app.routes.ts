@@ -85,7 +85,7 @@ export const routes: Routes = [
   {
     path: 'dashboard/vessels',
     loadComponent: () => import('./admin/vessel/vessel-list.component').then(m => m.VesselListComponent),
-    canActivate: [authGuard, roleGuard(['Admin', 'Manager', 'Employee', 'Viewer'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer', 'ShippingAgentRepresentative', 'LogisticsOperator', 'Viewer'])],
     title: 'Vessels'
   },
   {
@@ -104,38 +104,38 @@ export const routes: Routes = [
   {
     path: 'dashboard/representatives',
     loadComponent: () => import('./admin/representative/representative-list.component').then(m => m.RepresentativeListComponent),
-    canActivate: [authGuard, roleGuard(['Admin'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
     title: 'Representatives'
   },
   {
     path: 'dashboard/representatives/new',
     loadComponent: () => import('./admin/representative/representative-form.component').then(m => m.RepresentativeFormComponent),
-    canActivate: [authGuard, roleGuard(['Admin'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
     title: 'New Representative'
   },
   {
     path: 'dashboard/representatives/:id/edit',
     loadComponent: () => import('./admin/representative/representative-form.component').then(m => m.RepresentativeFormComponent),
-    canActivate: [authGuard, roleGuard(['Admin'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
     title: 'Edit Representative'
   },
   /* Staff Management */
   {
     path: 'dashboard/staff',
     loadComponent: () => import('./admin/staff/staff-list.component').then(m => m.StaffListComponent),
-    canActivate: [authGuard, roleGuard(['Admin'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
     title: 'Staff'
   },
   {
     path: 'dashboard/staff/new',
     loadComponent: () => import('./admin/staff/staff-form.component').then(m => m.StaffFormComponent),
-    canActivate: [authGuard, roleGuard(['Admin'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
     title: 'New Staff'
   },
   {
     path: 'dashboard/staff/:id/edit',
     loadComponent: () => import('./admin/staff/staff-form.component').then(m => m.StaffFormComponent),
-    canActivate: [authGuard, roleGuard(['Admin'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
     title: 'Edit Staff'
   },
 
@@ -143,19 +143,19 @@ export const routes: Routes = [
   {
     path: 'dashboard/physical-resources',
     loadComponent: () => import('./admin/physical-resource/physical-resource-list.component').then(m => m.PhysicalResourceListComponent),
-    canActivate: [authGuard, roleGuard(['Admin'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
     title: 'Physical Resources'
   },
   {
     path: 'dashboard/physical-resources/new',
     loadComponent: () => import('./admin/physical-resource/physical-resource-form.component').then(m => m.PhysicalResourceFormComponent),
-    canActivate: [authGuard, roleGuard(['Admin'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
     title: 'New Physical Resource'
   },
   {
     path: 'dashboard/physical-resources/:id/edit',
     loadComponent: () => import('./admin/physical-resource/physical-resource-form.component').then(m => m.PhysicalResourceFormComponent),
-    canActivate: [authGuard, roleGuard(['Admin'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
     title: 'Edit Physical Resource'
   },
 
@@ -163,19 +163,19 @@ export const routes: Routes = [
   {
     path: 'dashboard/docks',
     loadComponent: () => import('./admin/dock/dock-list.component').then(m => m.DockListComponent),
-    canActivate: [authGuard, roleGuard(['Admin', 'Manager', 'Employee', 'Viewer'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer', 'ShippingAgentRepresentative', 'LogisticsOperator', 'Viewer'])],
     title: 'Docks'
   },
   {
     path: 'dashboard/docks/new',
     loadComponent: () => import('./admin/dock/dock-form.component').then(m => m.DockFormComponent),
-    canActivate: [authGuard, roleGuard(['Admin', 'Manager'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
     title: 'New Dock'
   },
   {
     path: 'dashboard/docks/:id/edit',
     loadComponent: () => import('./admin/dock/dock-form.component').then(m => m.DockFormComponent),
-    canActivate: [authGuard, roleGuard(['Admin', 'Manager'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
     title: 'Edit Dock'
   },
 
@@ -183,19 +183,19 @@ export const routes: Routes = [
   {
     path: 'dashboard/vessel-visit-notifications',
     loadComponent: () => import('./admin/vessel-visit-notification/vessel-visit-notification.component').then(m => m.VesselVisitNotificationComponent),
-    canActivate: [authGuard, roleGuard(['Admin', 'Manager', 'Employee', 'Viewer'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer', 'ShippingAgentRepresentative'])],
     title: 'Vessel Visit Notifications'
   },
   {
     path: 'dashboard/vessel-visit-notifications/new',
     loadComponent: () => import('./admin/vessel-visit-notification/vessel-visit-notification-form.component').then(m => m.VesselVisitNotificationFormComponent),
-    canActivate: [authGuard, roleGuard(['Admin', 'Manager', 'Employee'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'ShippingAgentRepresentative'])],
     title: 'New Vessel Visit Notification'
   },
   {
     path: 'dashboard/vessel-visit-notifications/:id/edit',
     loadComponent: () => import('./admin/vessel-visit-notification/vessel-visit-notification-form.component').then(m => m.VesselVisitNotificationFormComponent),
-    canActivate: [authGuard, roleGuard(['Admin', 'Manager', 'Employee'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'ShippingAgentRepresentative'])],
     title: 'Edit Vessel Visit Notification'
   },
 

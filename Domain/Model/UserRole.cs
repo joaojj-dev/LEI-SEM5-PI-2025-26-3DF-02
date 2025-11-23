@@ -6,10 +6,9 @@
 /// </summary>
 public enum UserRole
 {
-    Manager,
-    Employee,
-    HR,
+    PortAuthorityOfficer,
+    ShippingAgentRepresentative,
+    LogisticsOperator,
     Admin,
     Viewer
 }
-

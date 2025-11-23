@@ -65,7 +65,7 @@ namespace WebApi.Controllers
         // PUT: api/Colaborator/a@bc
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPut("{email}")]
-        [Authorize(Policy = "AdminManager")]
+        [Authorize(Policy = "LogisticsOrAdmin")]
         public async Task<IActionResult> PutColaborator(string email, ColaboratorDTO colaboratorDto)
         {
             if (email != colaboratorDto.Email)
@@ -86,7 +86,7 @@ namespace WebApi.Controllers
         // POST: api/Colaborator
         // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
         [HttpPost]
-        [Authorize(Policy = "AdminManager")]
+        [Authorize(Policy = "LogisticsOrAdmin")]
         public async Task<ActionResult<ColaboratorDTO>> PostColaborator(ColaboratorDTO colaboratorDto)
         {
             ColaboratorDTO? colaboratorResultDto = await _colaboratorService.Add(colaboratorDto, _errorMessages);

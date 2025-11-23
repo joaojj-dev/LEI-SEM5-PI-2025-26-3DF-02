@@ -15,7 +15,7 @@ describe('UserManagementComponent (US 3.2.5)', () => {
       externalId: 'ext-001',
       email: 'john.doe@test.com',
       name: 'John Doe',
-      role: 'Employee',
+      role: 'ShippingAgentRepresentative',
       isActive: false,
       permissions: []
     },
@@ -32,8 +32,8 @@ describe('UserManagementComponent (US 3.2.5)', () => {
       userId: 3,
       externalId: 'ext-003',
       email: 'bob.manager@test.com',
-      name: 'Bob Manager',
-      role: 'Manager',
+      name: 'Bob Officer',
+      role: 'PortAuthorityOfficer',
       isActive: true,
       permissions: ['VIEW_REPORTS']
     }
@@ -137,7 +137,7 @@ describe('UserManagementComponent (US 3.2.5)', () => {
 
       expect(compiled.textContent).toContain('John Doe');
       expect(compiled.textContent).toContain('Jane Admin');
-      expect(compiled.textContent).toContain('Bob Manager');
+      expect(compiled.textContent).toContain('Bob Officer');
     });
 
     it('should display N/A for users without names', () => {
@@ -146,7 +146,7 @@ describe('UserManagementComponent (US 3.2.5)', () => {
         externalId: 'ext-001',
         email: 'noname@test.com',
         name: undefined,
-        role: 'Employee',
+        role: 'ShippingAgentRepresentative',
         isActive: true,
         permissions: []
       };
@@ -170,9 +170,9 @@ describe('UserManagementComponent (US 3.2.5)', () => {
     it('should display user roles', () => {
       const compiled = fixture.nativeElement;
 
-      expect(compiled.textContent).toContain('Employee');
+      expect(compiled.textContent).toContain('ShippingAgentRepresentative');
       expect(compiled.textContent).toContain('Admin');
-      expect(compiled.textContent).toContain('Manager');
+      expect(compiled.textContent).toContain('PortAuthorityOfficer');
     });
 
     it('should show deactivated status for inactive users', () => {
@@ -300,16 +300,16 @@ describe('UserManagementComponent (US 3.2.5)', () => {
 
     it('should update user role successfully', () => {
       const user = mockUsers[2];
-      const updatedUser = { ...user, role: 'HR' };
+      const updatedUser = { ...user, role: 'LogisticsOperator' };
 
       userServiceSpy.updateUserRole.and.returnValue(of(updatedUser));
       userServiceSpy.getAllUsers.and.returnValue(of([...mockUsers.slice(0, 2), updatedUser]));
 
       component.startEditRole(user);
-      component.editRole.role = 'HR';
+      component.editRole.role = 'LogisticsOperator';
       component.updateRole();
 
-      expect(userServiceSpy.updateUserRole).toHaveBeenCalledWith('ext-003', { role: 'HR' });
+      expect(userServiceSpy.updateUserRole).toHaveBeenCalledWith('ext-003', { role: 'LogisticsOperator' });
       expect(component.successMessage).toBe('Role updated successfully');
       expect(component.editingUser).toBeNull();
     });
@@ -344,7 +344,13 @@ describe('UserManagementComponent (US 3.2.5)', () => {
     });
 
     it('should allow changing role to any available role', () => {
-      const availableRoles = ['Admin', 'Manager', 'HR', 'Employee', 'Viewer'];
+    const availableRoles = [
+      'PortAuthorityOfficer',
+      'ShippingAgentRepresentative',
+      'LogisticsOperator',
+      'Admin',
+      'Viewer'
+    ];
 
       expect(component.availableRoles).toEqual(availableRoles);
     });
@@ -357,7 +363,13 @@ describe('UserManagementComponent (US 3.2.5)', () => {
     });
 
     it('should have defined available roles that determine system access', () => {
-      const expectedRoles = ['Admin', 'Manager', 'HR', 'Employee', 'Viewer'];
+    const expectedRoles = [
+      'PortAuthorityOfficer',
+      'ShippingAgentRepresentative',
+      'LogisticsOperator',
+      'Admin',
+      'Viewer'
+    ];
 
       expect(component.availableRoles).toEqual(expectedRoles);
     });
@@ -446,7 +458,7 @@ describe('UserManagementComponent (US 3.2.5)', () => {
         externalId: 'ext-005',
         email: 'new@test.com',
         name: 'New User',
-        role: 'Employee',
+        role: 'ShippingAgentRepresentative',
         isActive: false, // Default deactivated
         permissions: []
       };
@@ -463,7 +475,7 @@ describe('UserManagementComponent (US 3.2.5)', () => {
         externalId: 'ext-001',
         email: 'inactive@test.com',
         name: 'Inactive User',
-        role: 'Employee',
+        role: 'ShippingAgentRepresentative',
         isActive: false,
         permissions: []
       };
@@ -644,4 +656,3 @@ describe('UserManagementComponent (US 3.2.5)', () => {
     });
   });
 });
-

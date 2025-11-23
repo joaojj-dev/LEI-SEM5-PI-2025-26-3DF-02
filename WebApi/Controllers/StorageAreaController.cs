@@ -7,7 +7,7 @@ namespace WebApi.Controllers
 {
 [ApiController]
 [Route("api/StorageArea")]
-[Authorize(Policy = "AdminOnly")]
+[Authorize]
 public class StorageAreaController : ControllerBase
     {
         private readonly IStorageAreaService _service;
@@ -17,6 +17,7 @@ public class StorageAreaController : ControllerBase
         }
 
         [HttpPost]
+        [Authorize(Policy = "PortAuthorityOrAdmin")]
         public IActionResult Register([FromBody] StorageAreaDTO dto)
         {
             try
@@ -32,6 +33,7 @@ public class StorageAreaController : ControllerBase
         
         // GET: api/StorageArea
         [HttpGet]
+        [Authorize(Policy = "AllRoles")]
         public IActionResult GetAll()
         {
             try
@@ -47,6 +49,7 @@ public class StorageAreaController : ControllerBase
 
         // GET: api/StorageArea/{id}
         [HttpGet("{id}")]
+        [Authorize(Policy = "AllRoles")]
         public IActionResult GetById(int id)
         {
             try
@@ -64,6 +67,7 @@ public class StorageAreaController : ControllerBase
 
         // ANTIGO
         /*[HttpPut("{id}")]
+        [Authorize(Policy = "PortAuthorityOrAdmin")]
         public IActionResult Update(int id, [FromBody] StorageAreaDTO dto)
         {
             try
@@ -93,6 +97,7 @@ public class StorageAreaController : ControllerBase
 
         
         [HttpDelete("{id}")]
+        [Authorize(Policy = "PortAuthorityOrAdmin")]
         public IActionResult Delete(int id)
         {
             try

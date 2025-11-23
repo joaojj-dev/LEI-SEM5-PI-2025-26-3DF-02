@@ -24,10 +24,10 @@ public class StaffController : ControllerBase
     }
 
     /// <summary>
-    /// Get all staff - Accessible by Manager and Admin
+    /// Get all staff - Logistics Operator or Admin
     /// </summary>
     [HttpGet]
-    [Authorize(Policy = "ManagerOrAdmin")]
+    [Authorize(Policy = "LogisticsOrAdmin")]
     public async Task<IActionResult> GetAll()
     {
         _logger.LogInformation("GetAll staff called by user");
@@ -36,10 +36,10 @@ public class StaffController : ControllerBase
     }
 
     /// <summary>
-    /// Get staff by ID - Accessible by all authenticated users
+    /// Get staff by ID - Logistics Operator or Admin
     /// </summary>
     [HttpGet("{id}")]
-    [Authorize(Policy = "AllRoles")]
+    [Authorize(Policy = "LogisticsOrAdmin")]
     public async Task<IActionResult> GetById(long id)
     {
         var staff = await _service.GetById(id);
@@ -48,7 +48,7 @@ public class StaffController : ControllerBase
     }
 
     [HttpGet("mecanographic/{mecanographicNumber}")]
-    [Authorize(Policy = "AllRoles")]
+    [Authorize(Policy = "LogisticsOrAdmin")]
     public async Task<IActionResult> GetByMecanographicNumber(string mecanographicNumber)
     {
         var staff = await _service.GetByMecanographicNumber(mecanographicNumber);
@@ -57,10 +57,10 @@ public class StaffController : ControllerBase
     }
 
     /// <summary>
-    /// Search staff - Accessible by Manager and Admin
+    /// Search staff - Logistics Operator or Admin
     /// </summary>
     [HttpGet("search")]
-    [Authorize(Policy = "ManagerOrAdmin")]
+    [Authorize(Policy = "LogisticsOrAdmin")]
     public async Task<IActionResult> Search(
         [FromQuery] string? id,
         [FromQuery] string? name,
@@ -72,10 +72,10 @@ public class StaffController : ControllerBase
     }
 
     /// <summary>
-    /// Create staff - Admin only
+    /// Create staff - Logistics Operator or Admin
     /// </summary>
     [HttpPost]
-    [Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = "LogisticsOrAdmin")]
     public async Task<IActionResult> Create([FromBody] CreateStaffDTO dto)
     {
         _logger.LogInformation("Creating new staff member");
@@ -98,10 +98,10 @@ public class StaffController : ControllerBase
     }
 
     /// <summary>
-    /// Update staff - Admin and Manager only
+    /// Update staff - Logistics Operator or Admin
     /// </summary>
     [HttpPut("{mecanographicNumber}/update")]
-    [Authorize(Policy = "ManagerOrAdmin")]
+    [Authorize(Policy = "LogisticsOrAdmin")]
     public async Task<IActionResult> Update(string mecanographicNumber, [FromBody] UpdateStaffDTO dto)
     {
         _logger.LogInformation("Updating staff member {MecanographicNumber}", mecanographicNumber);
@@ -118,10 +118,10 @@ public class StaffController : ControllerBase
     }
 
     /// <summary>
-    /// Deactivate staff - Admin only
+    /// Deactivate staff - Logistics Operator or Admin
     /// </summary>
     [HttpPatch("{mecanographicNumber}/deactivate")]
-    [Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = "LogisticsOrAdmin")]
     public async Task<IActionResult> Deactivate(string mecanographicNumber)
     {
         _logger.LogInformation("Deactivating staff member {MecanographicNumber}", mecanographicNumber);
@@ -138,10 +138,10 @@ public class StaffController : ControllerBase
     }
 
     /// <summary>
-    /// Reactivate staff - Admin only
+    /// Reactivate staff - Logistics Operator or Admin
     /// </summary>
     [HttpPatch("{mecanographicNumber}/reactivate")]
-    [Authorize(Policy = "AdminOnly")]
+    [Authorize(Policy = "LogisticsOrAdmin")]
     public async Task<IActionResult> Reactivate(string mecanographicNumber)
     {
         _logger.LogInformation("Reactivating staff member {MecanographicNumber}", mecanographicNumber);

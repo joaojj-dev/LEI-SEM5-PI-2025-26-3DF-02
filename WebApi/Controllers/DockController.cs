@@ -23,10 +23,10 @@ public class DockController : ControllerBase
     }
 
     /// <summary>
-    /// Create dock - Admin or Manager
+    /// Create dock - Port Authority Officer or Admin
     /// </summary>
     [HttpPost]
-    [Authorize(Policy = "AdminManager")]
+    [Authorize(Policy = "PortAuthorityOrAdmin")]
     public async Task<IActionResult> CreateDock([FromBody] CreateDockDto createDockDto)
     {
         _logger.LogInformation("Creating new dock");
@@ -130,7 +130,7 @@ public class DockController : ControllerBase
 
     // Updates an existing dock
     [HttpPut("{id:int}")]
-    [Authorize(Policy = "AdminManager")]
+    [Authorize(Policy = "PortAuthorityOrAdmin")]
     public async Task<IActionResult> UpdateDock(int id, [FromBody] UpdateDockDto updateDockDto)
     {
         try
@@ -174,7 +174,7 @@ public class DockController : ControllerBase
 
     // Removes a dock from the system
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = "AdminManager")]
+    [Authorize(Policy = "PortAuthorityOrAdmin")]
     public async Task<IActionResult> DeleteDock(int id)
     {
         try
