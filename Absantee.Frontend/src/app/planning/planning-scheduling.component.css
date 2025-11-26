@@ -316,6 +316,24 @@
   background: #e8eaf6;
 }
 
+/* Forçar texto preto e fundo branco no corpo da tabela (sobrescreve estilos anteriores) */
+.schedule-table tbody tr,
+.schedule-table tbody td,
+.schedule-table tbody td {
+  background: #ffffff !important; /* manter fundo branco */
+  color: #000000 !important;     /* texto em preto */
+}
+
+/* Garantir que linhas pares também fiquem brancas */
+.schedule-table tbody tr:nth-child(even) {
+  background: #ffffff !important;
+}
+
+/* Remover efeito hover colorido, manter branco */
+.schedule-table tbody tr:hover {
+  background: #ffffff !important;
+}
+
 /* Operation Badge */
 .operation-badge {
   display: inline-block;
@@ -342,6 +360,171 @@
   padding: 2rem;
   color: #7f8c8d;
   font-style: italic;
+}
+
+/* Multi-Crane Strategy Badges */
+.strategy-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.strategy-badge.single-crane {
+  background-color: #e3f2fd;
+  color: #1976d2;
+}
+
+.strategy-badge.multi-crane {
+  background-color: #fff3e0;
+  color: #f57c00;
+}
+
+.needed-yes {
+  color: #f57c00;
+  font-weight: 600;
+}
+
+.needed-no {
+  color: #43a047;
+  font-weight: 600;
+}
+
+/* Metrics Comparison Card */
+.metrics-comparison {
+  margin: 2rem 0;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.metrics-comparison h4 {
+  color: #2c3e50;
+  margin-bottom: 1.5rem;
+  font-size: 1.3rem;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.metric-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.metric-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+
+.metric-card h5 {
+  color: #2c3e50;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #e0e0e0;
+  font-size: 1.1rem;
+}
+
+.metric-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.metric-item:last-child {
+  border-bottom: none;
+}
+
+.metric-item span:first-child {
+  color: #7f8c8d;
+  font-weight: 500;
+}
+
+.metric-item span:last-child {
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+.comparison-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.comparison-card h5 {
+  color: white;
+  border-bottom-color: rgba(255,255,255,0.3);
+}
+
+.comparison-card .metric-item span {
+  color: white;
+}
+
+.comparison-card .metric-item span:first-child {
+  color: rgba(255,255,255,0.9);
+}
+
+.metric-item.improvement span:last-child {
+  color: #4caf50;
+  font-weight: 700;
+}
+
+.comparison-card .metric-item.improvement span:last-child {
+  color: #a5d6a7;
+}
+
+.metric-item.cost-increase span:last-child {
+  color: #ff9800;
+  font-weight: 700;
+}
+
+.comparison-card .metric-item.cost-increase span:last-child {
+  color: #ffcc80;
+}
+
+.strategy-chosen {
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+/* Multi-Crane Table Row Styling */
+.schedule-table tr.multi-crane-row {
+  background-color: #fff9e6;
+}
+
+.schedule-table tr.multi-crane-row:hover {
+  background-color: #fff3cc;
+}
+
+.crane-count-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 12px;
+  background-color: #e3f2fd;
+  color: #1976d2;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.crane-count-badge.multi-crane-badge {
+  background-color: #fff3e0;
+  color: #f57c00;
+  border: 2px solid #ffb74d;
+}
+
+.multi-icon {
+  font-size: 1.1rem;
 }
 
 /* Responsive Design */

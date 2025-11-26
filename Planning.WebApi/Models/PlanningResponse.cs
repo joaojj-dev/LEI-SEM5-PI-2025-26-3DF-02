@@ -20,6 +20,21 @@ public class PlanningResponse
     /// Computation time in seconds
     /// </summary>
     public double? ComputationTimeSeconds { get; set; }
+
+    /// <summary>
+    /// Strategy used: single_crane or multi_crane (US 3.4.5)
+    /// </summary>
+    public string? StrategyUsed { get; set; }
+
+    /// <summary>
+    /// Whether multi-crane strategy was needed (US 3.4.5)
+    /// </summary>
+    public bool? MultiCraneNeeded { get; set; }
+
+    /// <summary>
+    /// Detailed metrics comparing single-crane vs multi-crane strategies (US 3.4.5)
+    /// </summary>
+    public object? Metrics { get; set; }
 }
 
 public class ScheduledTaskDetail
@@ -36,4 +51,14 @@ public class ScheduledTaskDetail
     public string EndTime { get; set; } = default!;
     public string OperationType { get; set; } = default!;
     public double DelayMinutes { get; set; }
+
+    /// <summary>
+    /// Number of cranes used for this operation (US 3.4.5)
+    /// </summary>
+    public int? NumCranesUsed { get; set; }
+
+    /// <summary>
+    /// Whether this operation uses multiple cranes (US 3.4.5)
+    /// </summary>
+    public bool? IsMultiCrane { get; set; }
 }

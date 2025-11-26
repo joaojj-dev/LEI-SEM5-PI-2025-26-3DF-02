@@ -16,17 +16,28 @@ export class PlanningSchedulingComponent implements OnInit {
   error: string | null = null;
   result: any = null;
 
+  // Getter for currently selected algorithm
+  get selectedAlgorithm() {
+    const value = this.form?.get('algorithm')?.value;
+    return this.algorithms.find(a => a.value === value);
+  }
+
   // Algorithm options
   algorithms = [
     {
       value: 'optimal',
-      label: 'EDD-Based Optimal',
-      description: 'Best solution quality, may take longer for large datasets'
+      label: 'EDD-Based Optimal (Single Crane)',
+      description: 'Best solution quality with single crane allocation, may take longer for large datasets'
     },
     {
       value: 'greedy',
       label: 'FCFS Greedy',
-      description: 'Fast computation, good solution quality'
+      description: 'Fast computation, good solution quality, first-come-first-served'
+    },
+    {
+      value: 'multi-crane',
+      label: 'Multi-Crane Adaptive',
+      description: 'Tries single crane first, automatically uses multiple cranes only when needed to minimize delays'
     }
   ];
 
@@ -41,10 +52,10 @@ export class PlanningSchedulingComponent implements OnInit {
       algorithm: ['optimal', Validators.required]
     });
 
-    // Support selecting algorithm via query param (?algo=greedy)
+    // Support selecting algorithm via query param (?algo=greedy or ?algo=multi-crane)
     const params = new URLSearchParams(window.location.search);
     const algoParam = params.get('algo');
-    if (algoParam && ['optimal', 'greedy'].includes(algoParam)) {
+    if (algoParam && ['optimal', 'greedy', 'multi-crane'].includes(algoParam)) {
       this.form.patchValue({ algorithm: algoParam });
     }
   }
@@ -108,10 +119,5 @@ export class PlanningSchedulingComponent implements OnInit {
         this.loading = false;
       }
     });
-  }
-
-  get selectedAlgorithm() {
-    const algorithmValue = this.form.get('algorithm')?.value;
-    return this.algorithms.find(a => a.value === algorithmValue);
   }
 }

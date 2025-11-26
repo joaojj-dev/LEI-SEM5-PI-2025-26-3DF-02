@@ -178,6 +178,12 @@ public class PlanningService : IPlanningService
                     ?? "http://localhost:5000/api/pp/vessel-scheduling-greedy";
                 _logger.LogInformation("Using GREEDY algorithm (FCFS)");
             }
+            else if (algorithm == "multi-crane" || algorithm == "multicrane")
+            {
+                prologUrl = prologBaseUrl?.Replace("/vessel-scheduling", "/vessel-scheduling-multi-crane")
+                    ?? "http://localhost:5000/api/pp/vessel-scheduling-multi-crane";
+                _logger.LogInformation("Using MULTI-CRANE algorithm (US 3.4.5)");
+            }
             else
             {
                 prologUrl = prologBaseUrl ?? "http://localhost:5000/api/pp/vessel-scheduling";
@@ -229,7 +235,9 @@ public class PlanningService : IPlanningService
                     StartTime = task.StartTime,
                     EndTime = task.EndTime,
                     OperationType = task.OperationType,
-                    DelayMinutes = task.DelayMinutes
+                    DelayMinutes = task.DelayMinutes,
+                    NumCranesUsed = task.NumCranesUsed,
+                    IsMultiCrane = task.IsMultiCrane
                 };
             }).ToList();
 
@@ -245,7 +253,10 @@ public class PlanningService : IPlanningService
                 Schedule = schedule,
                 Warnings = prologResponse.Warnings,
                 Algorithm = prologResponse.Algorithm,
-                ComputationTimeSeconds = prologResponse.ComputationTimeSeconds
+                ComputationTimeSeconds = prologResponse.ComputationTimeSeconds,
+                StrategyUsed = prologResponse.StrategyUsed,
+                MultiCraneNeeded = prologResponse.MultiCraneNeeded,
+                Metrics = prologResponse.Metrics
             };
         }
         catch (Exception ex)
@@ -374,6 +385,57 @@ public class PlanningService : IPlanningService
 
         [JsonPropertyName("computation_time_seconds")]
         public double? ComputationTimeSeconds { get; set; }
+
+        [JsonPropertyName("strategy_used")]
+        public string? StrategyUsed { get; set; }
+
+        [JsonPropertyName("multi_crane_needed")]
+        public bool? MultiCraneNeeded { get; set; }
+
+        [JsonPropertyName("metrics")]
+        public PrologMetrics? Metrics { get; set; }
+    }
+
+    private class PrologMetrics
+    {
+        [JsonPropertyName("single_crane")]
+        public StrategyMetrics? SingleCrane { get; set; }
+
+        [JsonPropertyName("multi_crane")]
+        public StrategyMetrics? MultiCrane { get; set; }
+
+        [JsonPropertyName("comparison")]
+        public ComparisonMetrics? Comparison { get; set; }
+    }
+
+    private class StrategyMetrics
+    {
+        [JsonPropertyName("total_delay_minutes")]
+        public double TotalDelayMinutes { get; set; }
+
+        [JsonPropertyName("crane_hours")]
+        public double CraneHours { get; set; }
+
+        [JsonPropertyName("multi_crane_operations")]
+        public int MultiCraneOperations { get; set; }
+
+        [JsonPropertyName("computation_time")]
+        public double ComputationTime { get; set; }
+    }
+
+    private class ComparisonMetrics
+    {
+        [JsonPropertyName("delay_reduction_minutes")]
+        public double DelayReductionMinutes { get; set; }
+
+        [JsonPropertyName("delay_reduction_percent")]
+        public double DelayReductionPercent { get; set; }
+
+        [JsonPropertyName("crane_hours_increase")]
+        public double CraneHoursIncrease { get; set; }
+
+        [JsonPropertyName("strategy_chosen")]
+        public string? StrategyChosen { get; set; }
     }
 
     private class PrologScheduledTask
@@ -407,6 +469,12 @@ public class PlanningService : IPlanningService
 
         [JsonPropertyName("delay_minutes")]
         public double DelayMinutes { get; set; }
+
+        [JsonPropertyName("num_cranes_used")]
+        public int? NumCranesUsed { get; set; }
+
+        [JsonPropertyName("is_multi_crane")]
+        public bool? IsMultiCrane { get; set; }
     }
 
 }

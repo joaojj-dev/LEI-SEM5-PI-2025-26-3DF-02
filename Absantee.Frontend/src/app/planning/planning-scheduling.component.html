@@ -45,6 +45,13 @@
             <li>•Good (not perfect) solution acceptable</li>
             <li>•Real-time decision support required</li>
           </ng-container>
+          <ng-container *ngIf="selectedAlgorithm.value === 'multi-crane'">
+            <li>•Vessels with tight departure deadlines</li>
+            <li>•Need to minimize departure delays</li>
+            <li>•Multiple cranes are available</li>
+            <li>•Want automatic optimization (single vs multi-crane)</li>
+            <li>•Need detailed comparison metrics</li>
+          </ng-container>
         </ul>
       </div>
     </div>
@@ -103,6 +110,84 @@
           <span class="summary-label">Tasks Scheduled:</span>
           <span class="summary-value">{{ result.schedule?.length || 0 }}</span>
         </div>
+        <div *ngIf="result.strategyUsed" class="summary-item">
+          <span class="summary-label">Strategy Used:</span>
+          <span class="summary-value strategy-badge"
+                [class.single-crane]="result.strategyUsed === 'single_crane'"
+                [class.multi-crane]="result.strategyUsed === 'multi_crane'">
+            {{ result.strategyUsed === 'single_crane' ? 'Single Crane' : 'Multi-Crane' }}
+          </span>
+        </div>
+        <div *ngIf="result.multiCraneNeeded !== undefined" class="summary-item">
+          <span class="summary-label">Multi-Crane Needed:</span>
+          <span class="summary-value" [class.needed-yes]="result.multiCraneNeeded"
+                [class.needed-no]="!result.multiCraneNeeded">
+            {{ result.multiCraneNeeded ? 'Yes' : 'No' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Multi-Crane Metrics Comparison (US 3.4.5) -->
+    <div *ngIf="result.metrics" class="metrics-comparison">
+      <h4>📊 Strategy Comparison Metrics</h4>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <h5>Single-Crane Strategy</h5>
+          <div class="metric-item">
+            <span>Total Delay:</span>
+            <span>{{ result.metrics.single_crane?.total_delay_minutes | number:'1.0-0' }} min</span>
+          </div>
+          <div class="metric-item">
+            <span>Crane Hours:</span>
+            <span>{{ result.metrics.single_crane?.crane_hours | number:'1.2-2' }} hrs</span>
+          </div>
+          <div class="metric-item">
+            <span>Multi-Crane Ops:</span>
+            <span>{{ result.metrics.single_crane?.multi_crane_operations || 0 }}</span>
+          </div>
+          <div class="metric-item">
+            <span>Computation:</span>
+            <span>{{ result.metrics.single_crane?.computation_time | number:'1.4-4' }} sec</span>
+          </div>
+        </div>
+
+        <div class="metric-card" *ngIf="result.metrics.multi_crane">
+          <h5>Multi-Crane Strategy</h5>
+          <div class="metric-item">
+            <span>Total Delay:</span>
+            <span>{{ result.metrics.multi_crane.total_delay_minutes | number:'1.0-0' }} min</span>
+          </div>
+          <div class="metric-item">
+            <span>Crane Hours:</span>
+            <span>{{ result.metrics.multi_crane.crane_hours | number:'1.2-2' }} hrs</span>
+          </div>
+          <div class="metric-item">
+            <span>Multi-Crane Ops:</span>
+            <span>{{ result.metrics.multi_crane.multi_crane_operations || 0 }}</span>
+          </div>
+          <div class="metric-item">
+            <span>Computation:</span>
+            <span>{{ result.metrics.multi_crane.computation_time | number:'1.4-4' }} sec</span>
+          </div>
+        </div>
+
+        <div class="metric-card comparison-card" *ngIf="result.metrics.comparison">
+          <h5>Improvement Analysis</h5>
+          <div class="metric-item" [class.improvement]="result.metrics.comparison.delay_reduction_minutes > 0">
+            <span>Delay Reduction:</span>
+            <span>{{ result.metrics.comparison.delay_reduction_minutes | number:'1.0-0' }} min
+              ({{ result.metrics.comparison.delay_reduction_percent | number:'1.1-1' }}%)</span>
+          </div>
+          <div class="metric-item" [class.cost-increase]="result.metrics.comparison.crane_hours_increase > 0">
+            <span>Crane Hours Increase:</span>
+            <span>{{ result.metrics.comparison.crane_hours_increase | number:'1.2-2' }} hrs</span>
+          </div>
+          <div class="metric-item">
+            <span>Chosen Strategy:</span>
+            <span class="strategy-chosen">{{ result.metrics.comparison.strategy_chosen }}</span>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -127,11 +212,12 @@
           <th>Start Time</th>
           <th>End Time</th>
           <th>Operation</th>
+          <th>Cranes Used</th>
           <th>Delay (min)</th>
         </tr>
         </thead>
         <tbody>
-        <tr *ngFor="let task of result.schedule">
+        <tr *ngFor="let task of result.schedule" [class.multi-crane-row]="task.isMultiCrane">
           <td>{{ task.taskId }}</td>
           <td>{{ task.vesselName || 'Vessel ' + task.vesselId }}</td>
           <td>Dock {{ task.dockId }}</td>
@@ -144,6 +230,15 @@
                     [class.operation-unloading]="task.operationType === 'unloading'">
             {{ task.operationType }}
           </span></td>
+          <td>
+            <span *ngIf="task.numCranesUsed"
+                  class="crane-count-badge"
+                  [class.multi-crane-badge]="task.numCranesUsed > 1">
+              {{ task.numCranesUsed }}
+              <span *ngIf="task.isMultiCrane" class="multi-icon">🏗️</span>
+            </span>
+            <span *ngIf="!task.numCranesUsed">1</span>
+          </td>
           <td [class.has-delay]="task.delayMinutes > 0">
             {{ task.delayMinutes | number:'1.0-0' }}
           </td>
