@@ -12,16 +12,14 @@ actor "Port Authority Officer" as PortOfficer
 actor "System User" as SUS
 
 boundary "Browser UI (Angular)" as Browser
-boundary "HTTP API" as Entry
-
 rectangle "Shipping Management System" as SMS {
   package "Frontend (Angular)" as Frontend {
-    component "Frontend App\n(UI + Client Services)\n(`Absentee.Frontend`)" as FE
+    component "Frontend App\n(UI + Client Services)\n(`Absantee.Frontend`)" as FE
   }
 
-  package "WebApi" as WebApi {
+  package "WebApi (ARQSI)" as WebApi {
     component "Controllers\n(`WebApi/Controllers/`)" as Controllers
-    component "Startup/Program\n(`WebApi/Program.cs`)" as Boot
+    component "Program/Startup\n(`WebApi/Program.cs`)" as Boot
   }
 
   package "Application" as App {
@@ -40,7 +38,14 @@ rectangle "Shipping Management System" as SMS {
     component "ORM / Data Models\n(`DataModel/`)" as DataModels
   }
 
-  database "SQLite DB" as DB
+  package "Planning.WebApi (IARTI)" as Planning {
+    component "Planning Controllers\n(`Planning.WebApi/Controllers/`)" as PlanningControllers
+    component "Planning Services\n(`Planning.WebApi/Application/`)" as PlanningServices
+  }
+
+  component "Prolog Scheduler\n(`prolog` service)" as Prolog
+  database "PostgreSQL DB" as Postgres
+  component "Keycloak IdP" as Keycloak
 }
 
 Admin --> Browser
@@ -50,9 +55,9 @@ PortOfficer --> Browser
 SUS --> Browser
 
 Browser --> FE : user actions
-FE --> Entry : HTTP/JSON (API calls)
-
-Entry --> Controllers
+FE --> Controllers : HTTP/JSON
+FE --> PlanningControllers : HTTP/JSON
+FE --> Keycloak : OIDC login
 
 Controllers --> Services
 Controllers --> DTOs
@@ -60,6 +65,11 @@ Services --> Mappers
 Services --> DomainModel
 Services --> RepoInterfaces
 Services --> DataModels
-DataModels --> DB
+DataModels --> Postgres
+Boot --> Keycloak : OIDC config
+
+PlanningControllers --> PlanningServices
+PlanningServices --> Prolog : HTTP
+PlanningServices --> Controllers : HTTP (Staff/Resource APIs)
 
 @enduml

@@ -5,11 +5,20 @@ title Physical Diagram - View (Level 4)
 
 actor "Administrator" as User
 
-node "Dev Machine (localhost)" {
-  node "Kestrel (.NET Core WebApi)" {
+node "Docker Host" {
+  node "absantee-frontend\n(Nginx + Angular dist)" {
+    frame "Frontend App" as FrontendAsm {
+      component "UI Components\n(Admin forms, pages...)" as UI
+      component "Client Services\n(API clients, AuthService...)" as ClientServices
+      component "Models/DTOs\n(Forms, ViewModels...)" as FrontendModels
+    }
+    artifact "`dist/` static files" as FrontendFiles
+  }
 
+  node "absantee-backend\n(.NET WebApi - ARQSI)" {
     frame "WebApi" as WebApiAsm {
       component "Controllers\n(Dock, Organization,\nRepresentative, StorageArea,\nVessel, VesselType...)" as Controllers <<ASP.NET Web API>>
+      component "Program/Configuration\n(Keycloak, CORS, Swagger)" as ProgramConfig
     }
 
     frame "Application" as AppAsm {
@@ -20,36 +29,42 @@ node "Dev Machine (localhost)" {
 
     frame "Domain" as DomainAsm {
       component "Factories\n(Dock, StorageArea,\nVessel, VesselType...)" as Factories
-      component "Various Repositories" as Repos
-      component "Domain Model\n(Entities)" as DomainModel
+      component "Various Repositories (interfaces)" as Repos
+      component "Domain Model\n(Entities/Value Objects)" as DomainModel
     }
 
     frame "DataModel" as DataAsm {
       component "Data Models\n(Address, Dock, Organization,\nRepresentative, StorageArea,\nVessel, VesselType,\nVesselVisitNotification...)" as DataModels
-      component "EF Core Provider\n(SQLite)" as EFCore
+      component "EF Core Provider\n(PostgreSQL)" as EFCore
     }
   }
 
-  node "Frontend (Angular Dev Server / Static Files)" {
-    frame "Frontend App" as FrontendAsm {
-      component "UI Components\n(Admin forms, pages...)" as UI
-      component "Client Services\n(API clients, AuthService...)" as ClientServices
-      component "Models/DTOs\n(Forms, ViewModels...)" as FrontendModels
+  node "absantee-planning-api\n(.NET WebApi - IARTI)" {
+    frame "Planning.WebApi" as PlanningAsm {
+      component "Planning Controllers" as PlanningControllers <<ASP.NET Web API>>
+      component "Planning Services\n(scheduling orchestration)" as PlanningServices
     }
+  }
+
+  node "absantee-prolog\n(Prolog)" {
+    component "Prolog Scheduler HTTP API" as PrologApi <<Prolog>>
+  }
+
+  node "absantee-keycloak\n(Keycloak IdP)" {
+    component "Realm absantee\n(Clients, Roles)" as KeycloakRealm <<OIDC>>
+  }
+
+  node "absantee-postgres\n(PostgreSQL)" {
+    database "`absantee` database" as PostgresDb
   }
 }
 
-node "File System" {
-  artifact "`appsettings.json`\n`appsettings.Development.json`" as AppSettings
-  database "`AbsanteeDB.sqlite`" as Sqlite
-  artifact "`Absentee.Frontend (src / public / dist)`" as FrontendFiles
-}
-
-User --> UI : HTTP/HTTPS (browser UI)
+User --> UI : HTTPS (browser UI)
 
 UI --> ClientServices
 ClientServices --> Controllers : HTTP/JSON
-FrontendAsm --> FrontendFiles : read
+ClientServices --> PlanningControllers : HTTP/JSON
+FrontendAsm --> FrontendFiles : serve static
 
 Controllers --> Services
 Services --> Mappers
@@ -64,8 +79,12 @@ DomainAsm ..> DataAsm
 
 Repos --> DataModels
 DataAsm --> EFCore
-EFCore --> Sqlite : file access
+EFCore --> PostgresDb : network
 
-Controllers --> AppSettings : read
+PlanningControllers --> PlanningServices
+PlanningServices --> PrologApi : HTTP (scheduling)
+PlanningServices --> Controllers : HTTP (Staff/Resource)
+
+ProgramConfig --> KeycloakRealm : JWT validation / discovery
 
 @enduml

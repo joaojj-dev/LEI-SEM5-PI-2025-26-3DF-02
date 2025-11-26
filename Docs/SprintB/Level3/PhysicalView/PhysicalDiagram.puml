@@ -5,33 +5,44 @@ title Physical Diagram - View (Level 3)
 
 actor "Administrator" as User
 
-node "Dev Machine (localhost)" {
-  node "Kestrel (Web API)" {
-    component "Web API\n(Controllers - entry points)" as WebAPI <<.NET Web API>>
-    component "Application Layer\n(Services, Mappers, DTOs)" as AppLayer <<Application>>
-    component "Domain Layer\n(Entities, Repositories, Factories)" as DomainLayer <<Domain>>
-    component "Data Layer\n(EF Core provider, Data Models)" as DataLayer <<Data>>
+node "Docker Host" {
+  node "absantee-frontend\n(Nginx + Angular static)" as Frontend {
+    component "dist/ Angular UI" as FrontendFiles <<static files>>
   }
 
-  node "Frontend (Angular)" {
-    component "Frontend App\n(UI + Client Services)" as Frontend <<Frontend>>
+  node "absantee-backend\n(.NET WebApi)" as Backend {
+    component "Controllers" as BackendControllers <<ASP.NET Web API>>
+    component "Application/Domain/DataModel" as BackendCore <<.NET>>
+  }
+
+  node "absantee-planning-api\n(.NET WebApi)" as Planning {
+    component "Planning Controllers" as PlanningControllers <<ASP.NET Web API>>
+    component "Planning Services" as PlanningServices <<.NET>>
+  }
+
+  node "absantee-prolog\n(Prolog server)" as Prolog {
+    component "Prolog Scheduler HTTP API" as PrologApi <<Prolog>>
+  }
+
+  node "absantee-postgres\n(PostgreSQL)" as Postgres {
+    database "absantee DB" as PostgresDb
+  }
+
+  node "absantee-keycloak\n(Keycloak)" as Keycloak {
+    component "Realm absantee" as KeycloakRealm <<OIDC>>
   }
 }
 
-node "File System" {
-  database "`AbsenteeDB.sqlite`" as Sqlite
-  artifact "`Absentee.Frontend`" as FrontendFiles
-  artifact "`appsettings.json` / `appsettings.Development.json`" as AppSettings
-}
+User --> FrontendFiles : HTTPS (browser)
+FrontendFiles --> BackendControllers : HTTP/JSON
+FrontendFiles --> PlanningControllers : HTTP/JSON
 
-User --> Frontend : HTTP/HTTPS (browser UI)
-Frontend --> WebAPI : HTTP/JSON (API calls)
+BackendControllers --> BackendCore
+BackendCore --> PostgresDb : EF Core
+BackendControllers --> KeycloakRealm : OIDC / JWT validate
 
-WebAPI --> AppLayer
-AppLayer --> DomainLayer
-AppLayer --> DataLayer
-DataLayer --> Sqlite : EF Core / file access
-
-WebAPI --> AppSettings : read
+PlanningControllers --> PlanningServices
+PlanningServices --> BackendControllers : HTTP (Staff/Resource APIs)
+PlanningServices --> PrologApi : HTTP (scheduling)
 
 @enduml

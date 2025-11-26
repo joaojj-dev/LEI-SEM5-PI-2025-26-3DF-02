@@ -11,30 +11,23 @@ actor "Port Authority Officer" as PortOfficer
 actor "System User" as SUS
 
 boundary "Browser UI (Angular)" as Browser
-boundary "HTTP API" as Entry
 
 rectangle "Shipping Management System" as SMS {
   package "Frontend (Angular)" as Frontend {
-    component "Frontend App\n(UI + Client Services)\n(`Absentee.Frontend`)" as FE
+    component "Frontend App\n(UI + Client Services)\n(`Absantee.Frontend`)" as FE
   }
 
-  package "WebApi" as Api {
-    component "Endpoints / Controllers" as Controllers
+  package "WebApi (ARQSI)" as Api {
+    component "Shipping Web API\n(Controllers + App Services)\n(`WebApi`)" as BackendApi
   }
 
-  package "Application" as App {
-    component "Use Cases / Services" as Services
+  package "Planning.WebApi (IARTI)" as Planning {
+    component "Planning API\n(Controllers + App Services)\n(`Planning.WebApi`)" as PlanningApi
   }
 
-  package "Domain" as Dom {
-    component "Entities + Business Rules" as DomainModel
-  }
-
-  package "Persistence" as Persist {
-    component "Repositories + ORM (DataModel)" as DataAccess
-  }
-
-  database "SQLite DB" as DB
+  component "Prolog Scheduler\n(`prolog` service)" as Prolog
+  database "PostgreSQL DB" as Postgres
+  component "Keycloak IdP" as Keycloak
 }
 
 Admin --> Browser
@@ -44,12 +37,14 @@ PortOfficer --> Browser
 SUS --> Browser
 
 Browser --> FE : user actions
-FE --> Entry : HTTP/JSON (API calls)
+FE --> BackendApi : HTTP/JSON
+FE --> PlanningApi : HTTP/JSON
+FE --> Keycloak : OIDC login
 
-Entry --> Controllers
-Controllers --> Services
-Services <--> DomainModel
-Services --> DataAccess
-DataAccess --> DB
+BackendApi --> Postgres
+BackendApi --> Keycloak : OIDC
+
+PlanningApi --> Prolog : HTTP
+PlanningApi --> BackendApi : HTTP (Staff/Resource APIs)
 
 @enduml
