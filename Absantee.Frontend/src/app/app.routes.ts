@@ -51,14 +51,14 @@ export const routes: Routes = [
   {
     path: 'port-3d-view',
     loadComponent: () => import('./pages/port-3d-view.component').then(m => m.Port3DViewComponent),
-    canActivate: [authGuard, roleGuard(['Admin'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'Viewer'])],
     title: 'Porto 3D'
   },
 
   // Admin area renamed to Dashboard - Admin role only
   {
     path: 'dashboard',
-    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer', 'ShippingAgentRepresentative', 'LogisticsOperator', 'Viewer'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer', 'ShippingAgentRepresentative', 'LogisticsOperator'])],
     loadComponent: () => import('./admin/admin-panel.component').then(m => m.AdminPanelComponent),
     title: 'Dashboard'
   },
@@ -85,7 +85,7 @@ export const routes: Routes = [
   {
     path: 'dashboard/vessels',
     loadComponent: () => import('./admin/vessel/vessel-list.component').then(m => m.VesselListComponent),
-    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer', 'ShippingAgentRepresentative', 'LogisticsOperator', 'Viewer'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer', 'ShippingAgentRepresentative', 'LogisticsOperator'])],
     title: 'Vessels'
   },
   {
@@ -163,7 +163,7 @@ export const routes: Routes = [
   {
     path: 'dashboard/docks',
     loadComponent: () => import('./admin/dock/dock-list.component').then(m => m.DockListComponent),
-    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer', 'ShippingAgentRepresentative', 'LogisticsOperator', 'Viewer'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer', 'ShippingAgentRepresentative', 'LogisticsOperator'])],
     title: 'Docks'
   },
   {

@@ -119,7 +119,7 @@ export class MenuService {
         {
           label: 'View Port in 3D',
           route: '/port-3d-view',
-          requiredRole: 'Admin',
+          requiredRole: 'Viewer',
         }
       ]
     },
