@@ -1,4 +1,4 @@
-﻿name: Deploy to Debian VM
+name: Deploy to Debian VM
 
 on:
   push:
@@ -34,15 +34,6 @@ jobs:
           push: true
           tags: |
             ${{ env.DOCKERHUB_USER }}/absantee-backend:latest
-
-      - name: Build & push Planning API Image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: Planning.WebApi/Dockerfile
-          push: true
-          tags: |
-            ${{ env.DOCKERHUB_USER }}/absantee-planning-api:latest
 
       - name: Build & push Frontend Image
         uses: docker/build-push-action@v6
@@ -93,7 +84,6 @@ jobs:
           DOCKERHUB_USER=joaomilhomens
           BACKEND_TAG=latest
           FRONTEND_TAG=latest
-          PLANNING_TAG=latest
           PROLOG_TAG=latest
           
           # Email Configuration (Gmail SMTP)
