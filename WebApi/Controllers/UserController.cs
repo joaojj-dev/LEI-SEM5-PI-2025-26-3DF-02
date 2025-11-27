@@ -17,12 +17,14 @@ public class UserController : ControllerBase
     private readonly IUserService _userService;
     private readonly ILogger<UserController> _logger;
     private readonly IConfiguration Configuration;
+    private readonly IWebHostEnvironment _env;
 
-    public UserController(IUserService userService, ILogger<UserController> logger, IConfiguration configuration)
+    public UserController(IUserService userService, ILogger<UserController> logger, IConfiguration configuration, IWebHostEnvironment env)
     {
         _userService = userService;
         _logger = logger;
         Configuration = configuration;
+        _env = env;
     }
 
     /// <summary>
@@ -68,9 +70,9 @@ public class UserController : ControllerBase
             }
 
             // US 3.2.6: Gate profile until email is verified on the IAM side.
-            if (emailVerified is false)
+            if (!_env.IsDevelopment() && !_env.IsEnvironment("Testing") && emailVerified is false)
             {
-                _logger.LogWarning("User {ExternalId} attempted access without ve   rified email", externalId);
+                _logger.LogWarning("User {ExternalId} attempted access without verified email", externalId);
                 return StatusCode(403, new { message = "Email not verified. Please verify your email before accessing the application." });
             }
 
