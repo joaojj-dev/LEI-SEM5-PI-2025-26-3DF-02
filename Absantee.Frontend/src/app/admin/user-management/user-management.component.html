@@ -1,13 +1,17 @@
 <div class="um-page">
   <div class="um-list-panel">
-    <h2>{{ 'USER_MANAGEMENT.TITLE' | translate }}</h2>
-
-    <div class="controls">
-      <input
-        [placeholder]="'USER_MANAGEMENT.SEARCH' | translate"
-        [(ngModel)]="search"
-        (ngModelChange)="applyFilter()"
-      />
+    <div class="um-header">
+      <h2>{{ 'USER_MANAGEMENT.TITLE' | translate }}</h2>
+      <div class="controls">
+        <input
+          [placeholder]="'USER_MANAGEMENT.SEARCH' | translate"
+          [(ngModel)]="search"
+          (ngModelChange)="applyFilter()"
+        />
+        <button class="create-btn" (click)="toggleCreatePanel()">
+          {{ (showCreatePanel ? 'USER_MANAGEMENT.CLOSE' : 'USER_MANAGEMENT.ADD_USER') | translate }}
+        </button>
+      </div>
     </div>
 
     <div *ngIf="successMessage" class="alert alert-success">
@@ -77,6 +81,9 @@
                 [class]="user.isActive ? 'delete-btn' : 'save-btn'">
                 {{ (user.isActive ? 'USER_MANAGEMENT.DEACTIVATE' : 'USER_MANAGEMENT.ACTIVATE') | translate }}
               </button>
+              <button class="delete-btn icon-btn" type="button" (click)="deleteUser(user)" [attr.aria-label]="'USER_MANAGEMENT.DELETE' | translate">
+                <img src="/trash.png" alt="" aria-hidden="true" />
+              </button>
             </div>
 
             <div class="action-buttons" *ngIf="editingUser?.userId === user.userId">
@@ -91,4 +98,85 @@
 
     <div *ngIf="!loading && !filteredUsers.length" class="empty">{{ 'USER_MANAGEMENT.NO_USERS' | translate }}</div>
   </div>
+
+  <aside *ngIf="showCreatePanel" class="um-side-panel">
+    <h3>{{ 'USER_MANAGEMENT.CREATE_TITLE' | translate }}</h3>
+    <p class="um-note">{{ 'USER_MANAGEMENT.CREATE_NOTE' | translate }}</p>
+    <form (ngSubmit)="createUser()" class="create-form">
+      <div class="row">
+        <label>{{ 'USER_MANAGEMENT.EXTERNAL_ID' | translate }}</label>
+        <input
+          name="externalId"
+          type="text"
+          [(ngModel)]="createModel.externalId"
+          [disabled]="true"
+          [placeholder]="('USER_MANAGEMENT.EXTERNAL_ID_PLACEHOLDER' | translate) + ' ' + nextExternalId"
+          [class.invalid]="createSubmitted && !createModel.externalId.trim()"
+        />
+        <div class="field-error" *ngIf="createSubmitted && !createModel.externalId.trim()">
+          {{ 'USER_MANAGEMENT.EXTERNAL_ID_REQUIRED' | translate }}
+        </div>
+      </div>
+
+      <div class="row">
+        <label>{{ 'USER_MANAGEMENT.EMAIL' | translate }}</label>
+        <input
+          name="email"
+          type="email"
+          [(ngModel)]="createModel.email"
+          [placeholder]="'USER_MANAGEMENT.EMAIL_PLACEHOLDER' | translate"
+          [class.invalid]="createSubmitted && !createModel.email.trim()"
+        />
+        <div class="field-error" *ngIf="createSubmitted && !createModel.email.trim()">
+          {{ 'USER_MANAGEMENT.EMAIL_REQUIRED' | translate }}
+        </div>
+      </div>
+
+      <div class="row">
+        <label>{{ 'USER_MANAGEMENT.NAME' | translate }}</label>
+        <input
+          name="name"
+          type="text"
+          [(ngModel)]="createModel.name"
+          [placeholder]="'USER_MANAGEMENT.NAME_PLACEHOLDER' | translate"
+        />
+      </div>
+
+      <div class="row">
+        <label>{{ 'USER_MANAGEMENT.ROLE' | translate }}</label>
+        <div class="custom-select">
+          <select name="role" [(ngModel)]="createModel.role" [class.invalid]="createSubmitted && !createModel.role">
+            <option *ngFor="let role of availableRoles" [value]="role">{{ role }}</option>
+          </select>
+          <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" stroke="#374151" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="field-error" *ngIf="createSubmitted && !createModel.role">
+          {{ 'USER_MANAGEMENT.ROLE_REQUIRED' | translate }}
+        </div>
+      </div>
+
+      <div class="row muted">
+        <label>{{ 'USER_MANAGEMENT.STATUS' | translate }}</label>
+        <span class="badge badge-secondary">{{ 'USER_MANAGEMENT.INACTIVE' | translate }}</span>
+        <small>{{ 'USER_MANAGEMENT.STATUS_HELP' | translate }}</small>
+      </div>
+
+      <div class="form-actions">
+        <button
+          class="save-btn"
+          type="submit"
+          [disabled]="createLoading || !createModel.externalId.trim() || !createModel.email.trim() || !createModel.role">
+          {{ createLoading ? ('USER_MANAGEMENT.SAVING' | translate) : ('USER_MANAGEMENT.CREATE' | translate) }}
+        </button>
+        <button class="btn-clear" type="button" (click)="resetCreateForm()">{{ 'COMMON.CLEAR' | translate }}</button>
+      </div>
+
+      <div *ngIf="createError" class="alert alert-danger">
+        <span>{{ createError }}</span>
+        <button type="button" class="close-btn" (click)="createError = ''">×</button>
+      </div>
+    </form>
+  </aside>
 </div>

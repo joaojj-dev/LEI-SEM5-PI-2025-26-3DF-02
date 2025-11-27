@@ -79,4 +79,9 @@ export class UserService {
   activateUser(externalId: string): Observable<void> {
     return this.http.patch<void>(`${this.apiUrl}/${externalId}/activate`, null, { headers: this.getHeaders() });
   }
+
+  // US 3.2.5: Delete user (Admin)
+  deleteUser(externalId: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${externalId}`, { headers: this.getHeaders() });
+  }
 }
