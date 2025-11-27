@@ -64,6 +64,7 @@ jobs:
 
       - name: Upload test results artifact
         uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: test-results-${{ github.run_id }}
           path: test-results/${{ github.run_id }}
