@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { TextureConfigService } from '../services/texture-config.service';
+import {enableShadows} from './shadow-helper';
 
 export class Crane {
   scene: THREE.Scene | null = null;
@@ -124,6 +125,7 @@ export class Crane {
 
     this.mesh.position.set(this.position.x, this.position.y, this.position.z);
     this.mesh.rotation.y = this.rotation;
+    enableShadows(this.mesh);
     scene.add(this.mesh);
   }
 
@@ -167,6 +169,7 @@ export class Crane {
     const cabin = new THREE.Mesh(cabinGeometry, cabinMaterial);
     cabin.position.set(0, 23.5, -1);
     cabin.castShadow = true;
+    cabin.receiveShadow = true;
     this.mesh!.add(cabin);
 
     // Add cabin windows
@@ -181,6 +184,8 @@ export class Crane {
 
     const window = new THREE.Mesh(windowGeometry, windowMaterial);
     window.position.set(0, 23.5, 0.01);
+    window.castShadow = true;
+    window.receiveShadow = true;
     this.mesh!.add(window);
   }
 
@@ -228,4 +233,3 @@ export class Crane {
   onBlur(): void {}
   sizeUpdate(): void {}
 }
-
