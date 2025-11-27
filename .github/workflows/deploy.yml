@@ -267,7 +267,9 @@ jobs:
           # Ensure origin uses token auth so pulls/pushes succeed
           git remote set-url origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           # Clean stale untracked deploy logs from previous runs to avoid pull failures
-          git clean -fd deploy-logs || true
+          if [ -d "deploy-logs" ]; then
+            git clean -fd deploy-logs || true
+          fi
           # Rebase onto current branch tip to avoid non-fast-forward pushes
           git fetch origin "${{ github.ref_name }}"
           git pull --rebase origin "${{ github.ref_name }}"
