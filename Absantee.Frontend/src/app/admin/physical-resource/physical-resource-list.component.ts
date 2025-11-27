@@ -7,6 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { FeedbackService } from '../../services/feedback.service';
 import { PhysicalResourceFormComponent } from './physical-resource-form.component';
 import { environment } from '../../../environments/environment';
+import { sortList, toggleSort, SortState } from '../shared/sort-helpers';
 
 @Component({
   selector: 'app-physical-resource-list',
@@ -19,6 +20,7 @@ export class PhysicalResourceListComponent implements OnInit {
   items: PhysicalResource[] = [];
   loading = false;
   errorMessage = '';
+  sortState: SortState<PhysicalResource> = { field: 'id', direction: 'asc' };
 
   searchCode = '';
   searchDescription = '';
@@ -143,8 +145,8 @@ export class PhysicalResourceListComponent implements OnInit {
           this.loading = false;
           return;
         }
-        // Keep a predictable order by ascending ID
-        this.items = [...res].sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+        // Keep a predictable order with user-selected sort
+        this.items = sortList(res, this.sortState);
         this.loading = false;
       },
       error: (err) => {
@@ -507,5 +509,10 @@ export class PhysicalResourceListComponent implements OnInit {
       }
     }
     return Array.from(new Set(ids));
+  }
+
+  setSort(field: keyof PhysicalResource): void {
+    this.sortState = toggleSort(this.sortState, field);
+    this.items = sortList(this.items, this.sortState);
   }
 }

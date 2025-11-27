@@ -25,11 +25,26 @@
       <table>
         <thead>
         <tr>
-          <th>{{ 'USER_MANAGEMENT.ID' | translate }}</th>
-          <th>{{ 'USER_MANAGEMENT.EMAIL' | translate }}</th>
-          <th>{{ 'USER_MANAGEMENT.NAME' | translate }}</th>
-          <th>{{ 'USER_MANAGEMENT.ROLE' | translate }}</th>
-          <th>{{ 'USER_MANAGEMENT.STATUS' | translate }}</th>
+          <th class="sortable" (click)="setSort('userId')">
+            {{ 'USER_MANAGEMENT.ID' | translate }}
+            <span class="sort-indicator" *ngIf="sortState.field === 'userId'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th class="sortable" (click)="setSort('email')">
+            {{ 'USER_MANAGEMENT.EMAIL' | translate }}
+            <span class="sort-indicator" *ngIf="sortState.field === 'email'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th class="sortable" (click)="setSort('name')">
+            {{ 'USER_MANAGEMENT.NAME' | translate }}
+            <span class="sort-indicator" *ngIf="sortState.field === 'name'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th class="sortable" (click)="setSort('role')">
+            {{ 'USER_MANAGEMENT.ROLE' | translate }}
+            <span class="sort-indicator" *ngIf="sortState.field === 'role'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th class="sortable" (click)="setSort('isActive')">
+            {{ 'USER_MANAGEMENT.STATUS' | translate }}
+            <span class="sort-indicator" *ngIf="sortState.field === 'isActive'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
           <th>{{ 'USER_MANAGEMENT.ACTIONS' | translate }}</th>
         </tr>
         </thead>

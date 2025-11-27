@@ -29,9 +29,18 @@
       <table>
         <thead>
           <tr>
-            <th>{{ 'QUALIFICATION.ID' | translate }}</th>
-            <th>{{ 'QUALIFICATION.NAME' | translate }}</th>
-            <th>{{ 'QUALIFICATION.DESCRIPTION' | translate }}</th>
+            <th class="sortable" (click)="setSort('code')">
+              {{ 'QUALIFICATION.ID' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'code'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('name')">
+              {{ 'QUALIFICATION.NAME' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'name'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('description')">
+              {{ 'QUALIFICATION.DESCRIPTION' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'description'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
             <th>{{ 'QUALIFICATION.ACTIONS' | translate }}</th>
           </tr>
         </thead>

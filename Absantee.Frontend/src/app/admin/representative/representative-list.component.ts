@@ -5,6 +5,7 @@ import { RepresentativeService } from './representative.service';
 import { Representative } from './representative.model';
 import { FormsModule } from '@angular/forms';
 import { RepresentativeFormComponent } from './representative-form.component';
+import { sortList, toggleSort, SortState } from '../shared/sort-helpers';
 
 @Component({
   selector: 'app-representative-list',
@@ -20,6 +21,7 @@ export class RepresentativeListComponent implements OnInit {
   search = '';
   editingModel: Representative | null = null;
   // Create form model shown in the right-side panel
+  sortState: SortState<Representative> = { field: 'id', direction: 'asc' };
   createModel: Partial<Representative> = {
     name: '',
     citizenId: '',
@@ -63,7 +65,7 @@ export class RepresentativeListComponent implements OnInit {
         this.loading = false;
         return;
       }
-      this.items = res;
+      this.items = sortList(res, this.sortState);
       this.loading = false;
     }, err => {
       this.loading = false;
@@ -149,5 +151,10 @@ export class RepresentativeListComponent implements OnInit {
       this.deactivatingIds.delete(id);
       this.errorMessage = 'Failed to deactivate representative';
     });
+  }
+
+  setSort(field: keyof Representative): void {
+    this.sortState = toggleSort(this.sortState, field);
+    this.items = sortList(this.items, this.sortState);
   }
 }

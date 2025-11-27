@@ -145,6 +145,21 @@ td {
   font-size: 0.95rem;
 }
 
+.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.sortable:hover {
+  background: #edf2f7;
+}
+
+.sort-indicator {
+  margin-left: 6px;
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
 th {
   font-weight: 700;
 }

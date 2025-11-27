@@ -6,6 +6,7 @@ import { VesselTypeService } from './vessel-type.service';
 import { VesselType } from './vessel-type.model';
 import { FormsModule } from '@angular/forms';
 import { VesselTypeFormComponent } from './vessel-type-form.component';
+import { sortList, toggleSort, SortState } from '../shared/sort-helpers';
 
 @Component({
   selector: 'app-vessel-type-list',
@@ -23,6 +24,7 @@ export class VesselTypeListComponent implements OnInit {
   page = 0;
   pageSize = 20;
   search = '';
+  sortState: SortState<VesselType> = { field: 'id', direction: 'asc' };
 
   editingModel: VesselType | null = null;
 
@@ -66,10 +68,11 @@ export class VesselTypeListComponent implements OnInit {
     this.errorMessage = '';
     this.svc.list(this.page * this.pageSize, this.pageSize, this.search).subscribe(allItems => {
       console.log('[VesselTypeList] received', allItems);
-      // Backend returns an array (possibly filtered by search). Apply client-side paging
-      this.total = allItems.length;
+      // Backend returns an array (possibly filtered by search). Apply client-side sort + paging
+      const sorted = sortList(allItems, this.sortState);
+      this.total = sorted.length;
       const start = this.page * this.pageSize;
-      this.items = allItems.slice(start, start + this.pageSize);
+      this.items = sorted.slice(start, start + this.pageSize);
       this.loading = false;
     }, (err) => {
       console.error('[VesselTypeList] list error', err);
@@ -91,6 +94,12 @@ export class VesselTypeListComponent implements OnInit {
       }
       this.loading = false;
     });
+  }
+
+  setSort(field: keyof VesselType): void {
+    this.sortState = toggleSort(this.sortState, field);
+    this.page = 0;
+    this.load();
   }
 
   edit(item: VesselType): void {

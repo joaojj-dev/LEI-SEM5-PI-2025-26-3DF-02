@@ -20,18 +20,54 @@
       <table *ngIf="!loading && items.length">
         <thead>
           <tr>
-            <th>{{ 'VESSEL_TYPE.ID' | translate }}</th>
-            <th>{{ 'VESSEL_TYPE.NAME' | translate }}</th>
-            <th>{{ 'VESSEL_TYPE.DESCRIPTION' | translate }}</th>
-            <th>{{ 'VESSEL_TYPE.CAPACITY' | translate }}</th>
-            <th>{{ 'VESSEL_TYPE.MAX_ROWS' | translate }}</th>
-            <th>{{ 'VESSEL_TYPE.MAX_BAYS' | translate }}</th>
-            <th>{{ 'VESSEL_TYPE.MAX_TIERS' | translate }}</th>
-            <th>{{ 'VESSEL_TYPE.SIZE' | translate }}</th>
-            <th>{{ 'VESSEL_TYPE.MIN_DOCK_LENGTH' | translate }}</th>
-            <th>{{ 'VESSEL_TYPE.MAX_STS' | translate }}</th>
-            <th>{{ 'VESSEL_TYPE.VOLUME' | translate }}</th>
-            <th>{{ 'VESSEL_TYPE.MAX_TEU' | translate }}</th>
+            <th class="sortable" (click)="setSort('id')">
+              {{ 'VESSEL_TYPE.ID' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'id'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('name')">
+              {{ 'VESSEL_TYPE.NAME' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'name'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('description')">
+              {{ 'VESSEL_TYPE.DESCRIPTION' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'description'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('capacity')">
+              {{ 'VESSEL_TYPE.CAPACITY' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'capacity'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('maxNumberOfRows')">
+              {{ 'VESSEL_TYPE.MAX_ROWS' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'maxNumberOfRows'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('maxNumberOfBays')">
+              {{ 'VESSEL_TYPE.MAX_BAYS' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'maxNumberOfBays'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('maxNumberOfTiers')">
+              {{ 'VESSEL_TYPE.MAX_TIERS' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'maxNumberOfTiers'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('size')">
+              {{ 'VESSEL_TYPE.SIZE' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'size'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('minDockLength')">
+              {{ 'VESSEL_TYPE.MIN_DOCK_LENGTH' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'minDockLength'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('maxSTSNumber')">
+              {{ 'VESSEL_TYPE.MAX_STS' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'maxSTSNumber'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('volumeOfContainers')">
+              {{ 'VESSEL_TYPE.VOLUME' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'volumeOfContainers'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('maxTEUCapacity')">
+              {{ 'VESSEL_TYPE.MAX_TEU' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'maxTEUCapacity'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
             <th>{{ 'VESSEL_TYPE.ACTIONS' | translate }}</th>
           </tr>
         </thead>

@@ -8,6 +8,7 @@ import { FeedbackService } from '../../services/feedback.service';
 import { Qualification } from './qualification.model';
 import { QualificationService } from './qualification.service';
 import { QualificationFormComponent } from './qualification-form.component';
+import { sortList, toggleSort, SortState } from '../shared/sort-helpers';
 
 @Component({
   selector: 'app-qualification-list',
@@ -21,6 +22,7 @@ export class QualificationListComponent implements OnInit {
   search = '';
   loading = false;
   errorMessage = '';
+  sortState: SortState<Qualification> = { field: 'code', direction: 'asc' };
 
   showCreatePanel = false;
   editingQualification: Qualification | null = null;
@@ -47,7 +49,7 @@ export class QualificationListComponent implements OnInit {
     this.errorMessage = '';
     this.svc.list(this.search).subscribe({
       next: res => {
-        this.items = res || [];
+        this.items = sortList(res || [], this.sortState);
         this.loading = false;
       },
       error: err => {
@@ -114,5 +116,10 @@ export class QualificationListComponent implements OnInit {
   onCreateSaved(): void {
     this.showCreatePanel = false;
     this.load();
+  }
+
+  setSort(field: keyof Qualification): void {
+    this.sortState = toggleSort(this.sortState, field);
+    this.items = sortList(this.items, this.sortState);
   }
 }

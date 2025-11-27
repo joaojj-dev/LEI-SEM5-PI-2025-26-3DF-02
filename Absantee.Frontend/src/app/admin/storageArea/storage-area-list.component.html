@@ -26,15 +26,36 @@
       <table>
         <thead>
         <tr>
-          <th>ID</th>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Location</th>
-          <th>Max Capacity</th>
-          <th>Current Occupancy</th>
+          <th class="sortable" (click)="setSort('id')">
+            ID
+            <span class="sort-indicator" *ngIf="sortState.field === 'id'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th class="sortable" (click)="setSort('name')">
+            Name
+            <span class="sort-indicator" *ngIf="sortState.field === 'name'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th class="sortable" (click)="setSort('type')">
+            Type
+            <span class="sort-indicator" *ngIf="sortState.field === 'type'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th class="sortable" (click)="setSort('location')">
+            Location
+            <span class="sort-indicator" *ngIf="sortState.field === 'location'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th class="sortable" (click)="setSort('maxCapacity')">
+            Max Capacity
+            <span class="sort-indicator" *ngIf="sortState.field === 'maxCapacity'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th class="sortable" (click)="setSort('currentOccupancy')">
+            Current Occupancy
+            <span class="sort-indicator" *ngIf="sortState.field === 'currentOccupancy'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
           <th>Served Docks</th>
           <th>Distances to Docks</th>
-          <th>Complementary Info</th>
+          <th class="sortable" (click)="setSort('complementaryInfo')">
+            Complementary Info
+            <span class="sort-indicator" *ngIf="sortState.field === 'complementaryInfo'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
           <th>Actions</th>
         </tr>
         </thead>

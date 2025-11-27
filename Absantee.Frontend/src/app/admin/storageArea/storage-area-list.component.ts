@@ -6,6 +6,7 @@ import { StorageArea } from './storage-area.model';
 import { FormsModule } from '@angular/forms';
 import { FeedbackService } from '../../services/feedback.service';
 import { environment } from '../../../environments/environment';
+import { sortList, toggleSort, SortState } from '../shared/sort-helpers';
 
 @Component({
   selector: 'app-storage-area-list',
@@ -22,6 +23,7 @@ export class StorageAreaListComponent implements OnInit {
   errorMessage = '';
   search = '';
   editingModel: StorageArea | null = null;
+  sortState: SortState<StorageArea> = { field: 'id', direction: 'asc' };
 
   createModel: Partial<StorageArea> = {
     name: '',
@@ -85,13 +87,18 @@ export class StorageAreaListComponent implements OnInit {
         this.loading = false;
         return;
       }
-      this.items = res;
+      this.items = sortList(res, this.sortState);
       this.loading = false;
     }, err => {
       this.loading = false;
       this.errorMessage = 'Failed to load storage areas';
       console.error(err);
     });
+  }
+
+  setSort(field: keyof StorageArea): void {
+    this.sortState = toggleSort(this.sortState, field);
+    this.items = sortList(this.items, this.sortState);
   }
 
   create(): void {

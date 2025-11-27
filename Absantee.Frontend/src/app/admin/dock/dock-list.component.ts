@@ -8,6 +8,7 @@ import { VesselTypeService } from '../vessel-type/vessel-type.service';
 import { AuthorizationService } from '../../auth/authorization.service';
 import { FeedbackService } from '../../services/feedback.service';
 import { DockFormComponent } from './dock-form.component';
+import { sortList, toggleSort, SortState } from '../shared/sort-helpers';
 
 @Component({
   selector: 'app-dock-list',
@@ -28,6 +29,7 @@ export class DockListComponent implements OnInit {
     vesselTypeName: '',
     searchText: ''
   };
+  sortState: SortState<DockDto> = { field: 'id', direction: 'asc' };
 
   showCreatePanel = false;
   editingDock: DockDto | null = null;
@@ -86,14 +88,15 @@ export class DockListComponent implements OnInit {
   applySearchFilter(): void {
     const q = (this.filter.searchText || '').toLowerCase();
     if (!q) {
-      this.filteredDocks = [...this.docks];
+      this.filteredDocks = sortList(this.docks, this.sortState);
       return;
     }
-    this.filteredDocks = this.docks.filter(d =>
+    const filtered = this.docks.filter(d =>
       String(d.name || '').toLowerCase().includes(q) ||
       String(d.location || '').toLowerCase().includes(q) ||
       (d.allowedVesselTypeNames || []).some(vt => vt.toLowerCase().includes(q))
     );
+    this.filteredDocks = sortList(filtered, this.sortState);
   }
 
   toggleCreate(): void {
@@ -169,5 +172,10 @@ export class DockListComponent implements OnInit {
       .split(',')
       .map(v => v.trim())
       .filter(v => !!v);
+  }
+
+  setSort(field: keyof DockDto): void {
+    this.sortState = toggleSort(this.sortState, field);
+    this.applySearchFilter();
   }
 }
