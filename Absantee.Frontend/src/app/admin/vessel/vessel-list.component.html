@@ -20,11 +20,26 @@
       <table>
         <thead>
           <tr>
-            <th>ID</th>
-            <th>{{ 'VESSEL.IMO_NUMBER' | translate }}</th>
-            <th>{{ 'VESSEL.NAME' | translate }}</th>
-            <th>{{ 'VESSEL.TYPE' | translate }}</th>
-            <th>{{ 'VESSEL.OPERATOR' | translate }}</th>
+            <th class="sortable" (click)="setSort('id')">
+              ID
+              <span class="sort-indicator" *ngIf="sortState.field === 'id'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('imoNumber')">
+              {{ 'VESSEL.IMO_NUMBER' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'imoNumber'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('name')">
+              {{ 'VESSEL.NAME' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'name'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('type')">
+              {{ 'VESSEL.TYPE' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'type'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('operator')">
+              {{ 'VESSEL.OPERATOR' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'operator'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
             <th>{{ 'USER_MANAGEMENT.ACTIONS' | translate }}</th>
           </tr>
         </thead>

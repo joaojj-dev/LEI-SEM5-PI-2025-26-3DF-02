@@ -6,6 +6,7 @@ import { Staff } from './staff.model';
 import { FormsModule } from '@angular/forms';
 import { StaffFormComponent } from './staff-form.component';
 import { AuthService } from '../../auth/auth.service';
+import { sortList, toggleSort, SortState } from '../shared/sort-helpers';
 
 @Component({
   selector: 'app-staff-list',
@@ -35,6 +36,7 @@ export class StaffListComponent implements OnInit, AfterViewInit, OnDestroy {
   searchStatus = '';
   searchQualification = '';
   editingModel: Staff | null = null;
+  sortState: SortState<Staff> = { field: 'id', direction: 'asc' };
 
   // create panel
   showCreatePanel = false;
@@ -169,8 +171,8 @@ export class StaffListComponent implements OnInit, AfterViewInit, OnDestroy {
         this.loading = false;
         return;
       }
-      // keep a stable, predictable order by ascending ID
-      this.items = [...res].sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
+      // keep a stable, predictable order with current sort
+      this.items = sortList(res, this.sortState);
       this.loading = false;
     }, err => { this.loading = false; const serverErr = err?.error; this.errorMessage = typeof serverErr === 'string' ? serverErr : (serverErr ? JSON.stringify(serverErr) : err?.message || 'Failed to load staff'); console.error('Load error', err); });
   }
@@ -223,6 +225,11 @@ export class StaffListComponent implements OnInit, AfterViewInit, OnDestroy {
           this.populateInlineScheduleFields(this.editingModel as any);
         });
       }});
+  }
+
+  setSort(field: keyof Staff): void {
+    this.sortState = toggleSort(this.sortState, field);
+    this.items = sortList(this.items, this.sortState);
   }
 
   cancelEdit(): void { this.editingModel = null; this.editingScheduleDayOff = {}; this.editingQualificationIds = []; this.editingFieldErrors = {}; }

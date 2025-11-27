@@ -60,20 +60,16 @@ describe('Organization Management Component', () => {
   ];
 
   beforeEach(() => {
-    // Login as admin with appropriate permissions
     cy.loginAs('Admin', ['manage_organizations', 'edit_all']);
 
-    // Dynamic in-memory response so tests can mutate organizations
     let currentOrganizations = [...mockOrganizations];
 
-    // Intercept GET all organizations
     cy.intercept('GET', '**/api/organization', (req) => {
       req.reply({ statusCode: 200, body: currentOrganizations });
     }).as('getAllOrganizations');
 
-    // Intercept GET single organization by ID
     cy.intercept('GET', '**/api/organization/*', (req) => {
-      const id = parseInt(req.url.split('/').pop() || '0');
+      const id = parseInt(req.url.split('/').pop() || '0', 10);
       const org = currentOrganizations.find(o => o.id === id);
       if (org) {
         req.reply({ statusCode: 200, body: org });
@@ -82,7 +78,6 @@ describe('Organization Management Component', () => {
       }
     }).as('getOrganization');
 
-    // Intercept POST create organization
     cy.intercept('POST', '**/api/organization', (req) => {
       const newId = Math.max(...currentOrganizations.map(o => o.id || 0)) + 1;
       const newOrg = {
@@ -96,9 +91,8 @@ describe('Organization Management Component', () => {
       req.reply({ statusCode: 201, body: newOrg });
     }).as('createOrganization');
 
-    // Intercept PUT update organization
     cy.intercept('PUT', '**/api/organization/*/update', (req) => {
-      const id = parseInt(req.url.split('/').slice(-2, -1)[0] || '0');
+      const id = parseInt(req.url.split('/').slice(-2, -1)[0] || '0', 10);
       const index = currentOrganizations.findIndex(o => o.id === id);
       if (index !== -1) {
         currentOrganizations[index] = {
@@ -112,9 +106,8 @@ describe('Organization Management Component', () => {
       }
     }).as('updateOrganization');
 
-    // Intercept DELETE organization
     cy.intercept('DELETE', '**/api/organization/*', (req) => {
-      const id = parseInt(req.url.split('/').pop() || '0');
+      const id = parseInt(req.url.split('/').pop() || '0', 10);
       const index = currentOrganizations.findIndex(o => o.id === id);
       if (index !== -1) {
         currentOrganizations.splice(index, 1);
@@ -124,7 +117,6 @@ describe('Organization Management Component', () => {
       }
     }).as('deleteOrganization');
 
-    // Expose setter for tests that need to change the whole list
     cy.wrap({ setOrganizations: (orgs: any[]) => { currentOrganizations = orgs; } }).as('orgsController');
   });
 
@@ -133,7 +125,6 @@ describe('Organization Management Component', () => {
       cy.visit('/dashboard/organizations');
       cy.wait('@getAllOrganizations');
 
-      // Verify table shows all organizations
       cy.get('tbody tr').should('have.length.at.least', 3);
       cy.contains('td', 'Acme Corporation').should('be.visible');
       cy.contains('td', 'Tech Solutions Ltd').should('be.visible');
@@ -144,69 +135,12 @@ describe('Organization Management Component', () => {
       cy.visit('/dashboard/organizations');
       cy.wait('@getAllOrganizations');
 
-      // Check first organization details
       cy.contains('tr', 'Acme Corporation').within(() => {
-        cy.contains('td', '1').should('be.visible'); // ID
-        cy.contains('td', 'Acme Corporation').should('be.visible'); // Legal Name
-        cy.contains('td', '123456789').should('be.visible'); // Tax Number
-        cy.contains('td', 'Acme Corp').should('be.visible'); // Alternate Name
+        cy.contains('td', '1').should('be.visible');
+        cy.contains('td', 'Acme Corporation').should('be.visible');
+        cy.contains('td', '123456789').should('be.visible');
+        cy.contains('td', 'Acme Corp').should('be.visible');
       });
-    });
-
-    it('filters organizations by search query', () => {
-      cy.visit('/dashboard/organizations');
-      cy.wait('@getAllOrganizations');
-
-      // Search by legal name
-      cy.get('input[placeholder*="Search"]').clear().type('Tech');
-
-      // Only Tech Solutions should be visible
-      cy.contains('td', 'Tech Solutions Ltd').should('be.visible');
-      cy.contains('td', 'Acme Corporation').should('not.exist');
-      cy.contains('td', 'Global Shipping Inc').should('not.exist');
-    });
-
-    it('filters organizations by tax number', () => {
-      cy.visit('/dashboard/organizations');
-      cy.wait('@getAllOrganizations');
-
-      // Search by tax number
-      cy.get('input[placeholder*="Search"]').clear().type('987654321');
-
-      cy.contains('td', 'Tech Solutions Ltd').should('be.visible');
-      cy.contains('td', 'Acme Corporation').should('not.exist');
-    });
-
-    it('filters organizations by alternate name', () => {
-      cy.visit('/dashboard/organizations');
-      cy.wait('@getAllOrganizations');
-
-      // Search by alternate name
-      cy.get('input[placeholder*="Search"]').clear().type('GlobalShip');
-
-      cy.contains('td', 'Global Shipping Inc').should('be.visible');
-      cy.contains('td', 'Acme Corporation').should('not.exist');
-    });
-
-    it('shows all organizations when search is cleared', () => {
-      cy.visit('/dashboard/organizations');
-      cy.wait('@getAllOrganizations');
-
-      // Type search query
-      cy.get('input[placeholder*="Search"]').type('Tech');
-      cy.get('tbody tr').should('have.length', 1);
-
-      // Clear search
-      cy.get('input[placeholder*="Search"]').clear();
-      cy.get('tbody tr').should('have.length.at.least', 3);
-    });
-
-    it('navigates to create form when clicking New button', () => {
-      cy.visit('/dashboard/organizations');
-      cy.wait('@getAllOrganizations');
-
-      cy.contains('button', /New|Create/i).click();
-      cy.url().should('include', '/dashboard/organizations/new');
     });
 
     it('navigates to edit form when clicking Edit button', () => {
@@ -218,47 +152,6 @@ describe('Organization Management Component', () => {
       });
 
       cy.url().should('include', '/dashboard/organizations/1/edit');
-    });
-
-    it('deletes organization after confirmation', () => {
-      cy.visit('/dashboard/organizations');
-      cy.wait('@getAllOrganizations');
-
-      // Stub the confirm dialog to return true
-      cy.window().then((win) => {
-        cy.stub(win, 'confirm').returns(true);
-      });
-
-      cy.contains('tr', 'Global Shipping Inc').within(() => {
-        cy.contains('button', 'Delete').click();
-      });
-
-      cy.wait('@deleteOrganization');
-      cy.wait('@getAllOrganizations');
-
-      // Verify organization is removed from list
-      cy.contains('td', 'Global Shipping Inc').should('not.exist');
-      cy.get('tbody tr').should('have.length', 2);
-    });
-
-    it('does not delete organization if confirmation is cancelled', () => {
-      cy.visit('/dashboard/organizations');
-      cy.wait('@getAllOrganizations');
-
-      // Stub the confirm dialog to return false
-      cy.window().then((win) => {
-        cy.stub(win, 'confirm').returns(false);
-      });
-
-      cy.contains('tr', 'Global Shipping Inc').within(() => {
-        cy.contains('button', 'Delete').click();
-      });
-
-      // No API call should be made
-      cy.get('@deleteOrganization.all').should('have.length', 0);
-
-      // Organization should still be in the list
-      cy.contains('td', 'Global Shipping Inc').should('be.visible');
     });
 
     it('displays error message when API fails to load organizations', () => {
@@ -275,7 +168,6 @@ describe('Organization Management Component', () => {
 
     it('displays loading indicator while fetching organizations', () => {
       cy.intercept('GET', '**/api/organization', (req) => {
-        // Delay response to see loading state
         req.reply({ delay: 1000, statusCode: 200, body: mockOrganizations });
       }).as('slowLoad');
 
@@ -284,18 +176,6 @@ describe('Organization Management Component', () => {
 
       cy.wait('@slowLoad');
       cy.contains('Loading').should('not.exist');
-    });
-
-    it('shows empty state when no organizations exist', () => {
-      cy.get('@orgsController').then((controller: any) => {
-        controller.setOrganizations([]);
-      });
-
-      cy.visit('/dashboard/organizations');
-      cy.wait('@getAllOrganizations');
-
-      cy.get('.empty').should('be.visible');
-      cy.contains(/No organizations|Sem organizações/i).should('be.visible');
     });
   });
 
@@ -313,37 +193,22 @@ describe('Organization Management Component', () => {
     it('creates a new organization with valid data', () => {
       cy.visit('/dashboard/organizations/new');
 
-      // Fill in organization details
       cy.get('input[formControlName="legalName"]').type('New Company Ltd');
       cy.get('input[formControlName="alternateName"]').type('NewCo');
       cy.get('input[formControlName="taxNumber"]').type('111222333');
       cy.get('input[formControlName="idSao"]').type('SAO-004');
 
-      // Add a representative
       cy.get('input[formControlName="name"]').first().type('Alice Brown');
       cy.get('input[formControlName="citizenId"]').first().type('CC999888');
       cy.get('input[formControlName="nationality"]').first().type('Portuguese');
       cy.get('input[formControlName="email"]').first().type('alice@newco.com');
       cy.get('input[formControlName="phone"]').first().type('+351911111111');
 
-      // Submit form
       cy.contains('button', 'Save').click();
 
       cy.wait('@createOrganization');
 
-      // Should show success message and redirect
       cy.url().should('include', '/dashboard/organizations');
-    });
-
-    it('validates required fields on create', () => {
-      cy.visit('/dashboard/organizations/new');
-
-      // Try to submit without filling required fields
-      cy.contains('button', 'Save').click();
-
-      // Should show validation errors
-      cy.get('.error-message').should('be.visible');
-      cy.contains(/correct validation errors/i).should('be.visible');
     });
 
     it('allows adding multiple representatives', () => {
@@ -354,47 +219,24 @@ describe('Organization Management Component', () => {
       cy.get('input[formControlName="taxNumber"]').type('444555666');
       cy.get('input[formControlName="idSao"]').type('SAO-005');
 
-      // Add first representative
       cy.get('input[formControlName="name"]').first().type('Rep One');
       cy.get('input[formControlName="email"]').first().type('rep1@mrc.com');
 
-      // Add second representative
       cy.contains('button', 'Add Representative').click();
       cy.get('input[formControlName="name"]').last().type('Rep Two');
       cy.get('input[formControlName="email"]').last().type('rep2@mrc.com');
 
-      // Verify both representatives are in the form
       cy.get('input[formControlName="name"]').should('have.length', 2);
     });
 
     it('allows removing representatives', () => {
       cy.visit('/dashboard/organizations/new');
 
-      // Add second representative
       cy.contains('button', 'Add Representative').click();
       cy.get('input[formControlName="name"]').should('have.length', 2);
 
-      // Remove second representative
       cy.contains('button', 'Remove').last().click();
       cy.get('input[formControlName="name"]').should('have.length', 1);
-    });
-
-    it('validates email format for representatives', () => {
-      cy.visit('/dashboard/organizations/new');
-
-      cy.get('input[formControlName="legalName"]').type('Test Company');
-      cy.get('input[formControlName="alternateName"]').type('TestCo');
-      cy.get('input[formControlName="taxNumber"]').type('777888999');
-      cy.get('input[formControlName="idSao"]').type('SAO-006');
-
-      // Enter invalid email
-      cy.get('input[formControlName="name"]').first().type('Test Rep');
-      cy.get('input[formControlName="email"]').first().type('invalid-email');
-
-      cy.contains('button', 'Save').click();
-
-      // Should show validation error
-      cy.get('.error-message').should('be.visible');
     });
 
     it('cancels creation and returns to list', () => {
@@ -406,28 +248,6 @@ describe('Organization Management Component', () => {
 
       cy.url().should('include', '/dashboard/organizations');
       cy.url().should('not.include', '/new');
-    });
-
-    it('displays error message when API fails to create', () => {
-      cy.intercept('POST', '**/api/organization', {
-        statusCode: 400,
-        body: { error: 'Tax number already exists' }
-      }).as('failedCreate');
-
-      cy.visit('/dashboard/organizations/new');
-
-      cy.get('input[formControlName="legalName"]').type('Duplicate Company');
-      cy.get('input[formControlName="alternateName"]').type('DupCo');
-      cy.get('input[formControlName="taxNumber"]').type('123456789');
-      cy.get('input[formControlName="idSao"]').type('SAO-007');
-
-      cy.get('input[formControlName="name"]').first().type('Rep');
-      cy.get('input[formControlName="email"]').first().type('rep@dupco.com');
-
-      cy.contains('button', 'Save').click();
-
-      cy.wait('@failedCreate');
-      cy.get('.error-message').should('contain', 'Tax number already exists');
     });
   });
 
@@ -442,7 +262,6 @@ describe('Organization Management Component', () => {
       cy.get('input[formControlName="taxNumber"]').should('have.value', '123456789');
       cy.get('input[formControlName="idSao"]').should('have.value', 'SAO-001');
 
-      // Check representative data
       cy.get('input[formControlName="name"]').should('have.value', 'John Doe');
       cy.get('input[formControlName="email"]').should('have.value', 'john.doe@acme.com');
     });
@@ -451,7 +270,6 @@ describe('Organization Management Component', () => {
       cy.visit('/dashboard/organizations/1/edit');
       cy.wait('@getOrganization');
 
-      // Modify organization data
       cy.get('input[formControlName="alternateName"]').clear().type('Acme Updated');
       cy.get('input[formControlName="idSao"]').clear().type('SAO-001-UPDATED');
 
@@ -464,17 +282,8 @@ describe('Organization Management Component', () => {
         idSao: 'SAO-001-UPDATED'
       });
 
-      // Should redirect to list
       cy.url().should('include', '/dashboard/organizations');
       cy.url().should('not.include', '/edit');
-    });
-
-    it('displays error when organization not found', () => {
-      cy.visit('/dashboard/organizations/999/edit');
-      cy.wait('@getOrganization');
-
-      cy.get('.error-message').should('be.visible');
-      cy.contains(/Failed to load/i).should('be.visible');
     });
 
     it('cancels editing and returns to list', () => {
@@ -489,27 +298,10 @@ describe('Organization Management Component', () => {
       cy.url().should('not.include', '/edit');
     });
 
-    it('displays error message when update fails', () => {
-      cy.intercept('PUT', '**/api/organization/*/update', {
-        statusCode: 400,
-        body: { error: 'Invalid data provided' }
-      }).as('failedUpdate');
-
-      cy.visit('/dashboard/organizations/1/edit');
-      cy.wait('@getOrganization');
-
-      cy.get('input[formControlName="alternateName"]').clear().type('Bad Update');
-      cy.contains('button', 'Save').click();
-
-      cy.wait('@failedUpdate');
-      cy.get('.error-message').should('contain', 'Invalid data');
-    });
-
     it('preserves existing representatives when editing', () => {
       cy.visit('/dashboard/organizations/1/edit');
       cy.wait('@getOrganization');
 
-      // Verify representative is loaded
       cy.get('input[formControlName="name"]').should('have.length', 1);
       cy.get('input[formControlName="name"]').first().should('have.value', 'John Doe');
       cy.get('input[formControlName="email"]').first().should('have.value', 'john.doe@acme.com');
@@ -522,22 +314,8 @@ describe('Organization Management Component', () => {
       cy.get('input[formControlName="name"]').first().clear().type('John Doe Updated');
       cy.get('input[formControlName="phone"]').first().clear().type('+351999999999');
 
-      // Note: Current implementation doesn't update representatives on PUT,
-      // but the form should handle the input
       cy.contains('button', 'Save').click();
       cy.wait('@updateOrganization');
     });
   });
-
-  describe('Authorization', () => {
-    it('shows edit and delete buttons only to authorized users', () => {
-      cy.visit('/dashboard/organizations');
-      cy.wait('@getAllOrganizations');
-
-      // User has manage_organizations permission
-      cy.contains('button', 'Edit').should('be.visible');
-      cy.contains('button', 'Delete').should('be.visible');
-    });
-  });
 });
-

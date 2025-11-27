@@ -25,15 +25,42 @@
     <table class="list-table">
       <thead>
         <tr>
-          <th>{{ 'PHYSICAL_RESOURCE.ID' | translate }}</th>
-          <th>Code</th>
-          <th>Description</th>
-          <th>Kind</th>
-          <th>Op. Capacity</th>
-          <th>Unit</th>
-          <th>Assigned Area</th>
-          <th>Status</th>
-          <th>Setup (min)</th>
+          <th class="sortable" (click)="setSort('id')">
+            {{ 'PHYSICAL_RESOURCE.ID' | translate }}
+            <span class="sort-indicator" *ngIf="sortState.field === 'id'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th class="sortable" (click)="setSort('code')">
+            Code
+            <span class="sort-indicator" *ngIf="sortState.field === 'code'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th class="sortable" (click)="setSort('description')">
+            Description
+            <span class="sort-indicator" *ngIf="sortState.field === 'description'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th class="sortable" (click)="setSort('kind')">
+            Kind
+            <span class="sort-indicator" *ngIf="sortState.field === 'kind'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th class="sortable" (click)="setSort('operationalCapacityValue')">
+            Op. Capacity
+            <span class="sort-indicator" *ngIf="sortState.field === 'operationalCapacityValue'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th class="sortable" (click)="setSort('operationalCapacityUnit')">
+            Unit
+            <span class="sort-indicator" *ngIf="sortState.field === 'operationalCapacityUnit'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th class="sortable" (click)="setSort('assignedArea')">
+            Assigned Area
+            <span class="sort-indicator" *ngIf="sortState.field === 'assignedArea'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th class="sortable" (click)="setSort('status')">
+            Status
+            <span class="sort-indicator" *ngIf="sortState.field === 'status'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th class="sortable" (click)="setSort('setupTimeMinutes')">
+            Setup (min)
+            <span class="sort-indicator" *ngIf="sortState.field === 'setupTimeMinutes'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+          </th>
           <th>Qualifications</th>
           <th>Actions</th>
         </tr>

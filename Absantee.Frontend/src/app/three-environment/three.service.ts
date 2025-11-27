@@ -32,10 +32,15 @@ export class EngineService implements OnDestroy {
       alpha: true,
       antialias: true
     });
+    this.renderer.setPixelRatio(window.devicePixelRatio || 1);
     this.renderer.setSize(size.width, size.height);
     // Enable shadows and better light/material handling
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.autoUpdate = true;
+    this.renderer.shadowMap.needsUpdate = true;
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    (this.renderer as any).useLegacyLights = false;
 
     this.scene = new THREE.Scene();
     this.clock = new THREE.Clock();

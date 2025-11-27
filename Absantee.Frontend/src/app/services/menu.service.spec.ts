@@ -23,7 +23,13 @@ describe('MenuService (US 3.1.3)', () => {
 
   it('should hide dashboard for non-admin without required role/permission', (done) => {
     service.menuItems$.pipe(skip(1), take(1)).subscribe((items: MenuItem[]) => {
-      expect((items || []).length).toBe(0);
+      const dashboard = (items || []).find(i => i.label === 'Dashboard');
+      const hasPort3D = (dashboard?.children || []).some(child => child.route === '/port-3d-view');
+
+      // Non-admin with no permissions should only see the 3D view (public viewer access)
+      expect(dashboard).toBeDefined();
+      expect(hasPort3D).toBeTrue();
+      expect((items || []).length).toBe(1);
       done();
     });
     service.buildMenu([], 'Viewer');

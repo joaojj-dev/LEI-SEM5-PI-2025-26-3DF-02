@@ -4,6 +4,7 @@ import {ElementRef} from '@angular/core';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {ThreeEnvironment} from '../three-environment/three-environment';
+import {enableShadows} from './shadow-helper';
 
 export class Land implements ThreeObject{
 
@@ -47,6 +48,9 @@ export class Land implements ThreeObject{
     this.model = gltf.scene;
     this.model.scale.set(50, 50, 50);
     this.model.position.y -= 2
+
+    enableShadows(this.model);
+
     this.scene.add(this.model);
   }
 

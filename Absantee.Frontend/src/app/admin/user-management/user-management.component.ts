@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { UserService, User, UpdateRoleDto } from '../../services/user.service';
+import { sortList, toggleSort, SortState } from '../shared/sort-helpers';
 
 @Component({
   selector: 'app-user-management',
@@ -15,6 +16,7 @@ export class UserManagementComponent implements OnInit {
   users: User[] = [];
   filteredUsers: User[] = [];
   search = '';
+  sortState: SortState<User> = { field: 'userId', direction: 'asc' };
 
   loading = false;
   errorMessage = '';
@@ -43,8 +45,7 @@ export class UserManagementComponent implements OnInit {
     this.errorMessage = '';
     this.userService.getAllUsers().subscribe({
       next: (users) => {
-        // Ordenar por ID crescente para uma listagem consistente
-        this.users = [...users].sort((a, b) => a.userId - b.userId);
+        this.users = sortList(users, this.sortState);
         this.loading = false;
         this.applyFilter();
       },
@@ -60,15 +61,16 @@ export class UserManagementComponent implements OnInit {
   applyFilter(): void {
     const q = (this.search || '').trim().toLowerCase();
     if (!q) {
-      this.filteredUsers = [...this.users];
+      this.filteredUsers = sortList(this.users, this.sortState);
       return;
     }
-    this.filteredUsers = this.users.filter(u => {
+    const filtered = this.users.filter(u => {
       const role = (u.role || '').toLowerCase();
       const name = (u.name || '').toLowerCase();
       const email = (u.email || '').toLowerCase();
       return role.includes(q) || name.includes(q) || email.includes(q);
     });
+    this.filteredUsers = sortList(filtered, this.sortState);
   }
 
   // Edit role
@@ -129,5 +131,10 @@ export class UserManagementComponent implements OnInit {
 
   closeError(): void {
     this.errorMessage = '';
+  }
+
+  setSort(field: keyof User): void {
+    this.sortState = toggleSort(this.sortState, field);
+    this.filteredUsers = sortList(this.filteredUsers.length ? this.filteredUsers : this.users, this.sortState);
   }
 }

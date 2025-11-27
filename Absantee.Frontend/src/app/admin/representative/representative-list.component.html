@@ -15,14 +15,38 @@
       <table>
         <thead>
           <tr>
-            <th>{{ 'REPRESENTATIVE.ID' | translate }}</th>
-            <th>{{ 'REPRESENTATIVE.NAME' | translate }}</th>
-            <th>{{ 'REPRESENTATIVE.CITIZEN_ID' | translate }}</th>
-            <th>{{ 'REPRESENTATIVE.NATIONALITY' | translate }}</th>
-            <th>{{ 'REPRESENTATIVE.EMAIL' | translate }}</th>
-            <th>{{ 'REPRESENTATIVE.PHONE' | translate }}</th>
-            <th>Org ID</th>
-            <th>Active</th>
+            <th class="sortable" (click)="setSort('id')">
+              {{ 'REPRESENTATIVE.ID' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'id'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('name')">
+              {{ 'REPRESENTATIVE.NAME' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'name'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('citizenId')">
+              {{ 'REPRESENTATIVE.CITIZEN_ID' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'citizenId'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('nationality')">
+              {{ 'REPRESENTATIVE.NATIONALITY' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'nationality'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('email')">
+              {{ 'REPRESENTATIVE.EMAIL' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'email'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('phone')">
+              {{ 'REPRESENTATIVE.PHONE' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'phone'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('organizationId')">
+              Org ID
+              <span class="sort-indicator" *ngIf="sortState.field === 'organizationId'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('isActive')">
+              Active
+              <span class="sort-indicator" *ngIf="sortState.field === 'isActive'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
             <th>{{ 'REPRESENTATIVE.ACTIONS' | translate }}</th>
           </tr>
         </thead>

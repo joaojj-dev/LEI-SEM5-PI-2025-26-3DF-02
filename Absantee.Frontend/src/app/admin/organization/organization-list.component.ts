@@ -8,6 +8,7 @@ import { OrganizationService } from './organization.service';
 import { AuthorizationService } from '../../auth/authorization.service';
 import { FeedbackService } from '../../services/feedback.service';
 import { OrganizationFormComponent } from './organization-form.component';
+import { sortList, toggleSort, SortState } from '../shared/sort-helpers';
 
 @Component({
   selector: 'app-organization-list',
@@ -23,6 +24,7 @@ export class OrganizationListComponent implements OnInit {
   loading = false;
   errorMessage = '';
   showCreatePanel = false;
+  sortState: SortState<Organization> = { field: 'id', direction: 'asc' };
 
   constructor(
     private svc: OrganizationService,
@@ -46,8 +48,12 @@ export class OrganizationListComponent implements OnInit {
 
   applySearch(): void {
     const q = (this.search||'').toLowerCase();
-    if (!q) { this.filtered = [...this.items]; return; }
-    this.filtered = this.items.filter(o => (o.legalName||'').toLowerCase().includes(q) || (o.alternateName||'').toLowerCase().includes(q) || (o.taxNumber||'').toLowerCase().includes(q));
+    const base = !q ? [...this.items] : this.items.filter(o =>
+      (o.legalName||'').toLowerCase().includes(q) ||
+      (o.alternateName||'').toLowerCase().includes(q) ||
+      (o.taxNumber||'').toLowerCase().includes(q)
+    );
+    this.filtered = sortList(base, this.sortState);
   }
 
   toggleCreate(): void {
@@ -68,5 +74,10 @@ export class OrganizationListComponent implements OnInit {
       next: () => { this.feedback.showSuccess('Organização eliminada'); this.load(); },
       error: err => { console.error('[OrganizationList] delete error', err); this.errorMessage = err?.error?.error || err?.message || 'Erro ao eliminar organização.'; }
     });
+  }
+
+  setSort(field: keyof Organization): void {
+    this.sortState = toggleSort(this.sortState, field);
+    this.applySearch();
   }
 }

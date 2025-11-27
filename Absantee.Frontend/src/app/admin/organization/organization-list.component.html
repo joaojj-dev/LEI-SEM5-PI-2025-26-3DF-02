@@ -15,10 +15,22 @@
       <table>
         <thead>
           <tr>
-            <th>{{ 'ORGANIZATION.ID' | translate }}</th>
-            <th>{{ 'ORGANIZATION.NAME' | translate }}</th>
-            <th>Tax Number</th>
-            <th>Alternate Name</th>
+            <th class="sortable" (click)="setSort('id')">
+              {{ 'ORGANIZATION.ID' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'id'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('legalName')">
+              {{ 'ORGANIZATION.NAME' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'legalName'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('taxNumber')">
+              Tax Number
+              <span class="sort-indicator" *ngIf="sortState.field === 'taxNumber'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('alternateName')">
+              Alternate Name
+              <span class="sort-indicator" *ngIf="sortState.field === 'alternateName'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
             <th>{{ 'ORGANIZATION.ACTIONS' | translate }}</th>
           </tr>
         </thead>

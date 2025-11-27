@@ -6,6 +6,7 @@ import { VesselService } from './vessel.service';
 import { Vessel } from './vessel.model';
 import { FormsModule } from '@angular/forms';
 import { FeedbackService } from '../../services/feedback.service';
+import { sortList, toggleSort, SortState } from '../shared/sort-helpers';
 
 @Component({
   selector: 'app-vessel-list',
@@ -23,6 +24,7 @@ export class VesselListComponent implements OnInit {
   page = 0;
   pageSize = 20;
   search = '';
+  sortState: SortState<Vessel> = { field: 'id', direction: 'asc' };
 
   editingModel: Vessel | null = null;
 
@@ -54,10 +56,11 @@ export class VesselListComponent implements OnInit {
     this.errorMessage = '';
     this.svc.list(this.page * this.pageSize, this.pageSize, this.search).subscribe(allItems => {
       console.log('[VesselList] received', allItems);
-      // Backend returns an array (possibly filtered by search). Apply client-side paging
-      this.total = allItems.length;
+      // Backend returns an array (possibly filtered by search). Apply client-side sort + paging
+      const sorted = sortList(allItems, this.sortState);
+      this.total = sorted.length;
       const start = this.page * this.pageSize;
-      this.items = allItems.slice(start, start + this.pageSize);
+      this.items = sorted.slice(start, start + this.pageSize);
       this.loading = false;
     }, (err) => {
       console.error('[VesselList] list error', err);
@@ -107,6 +110,12 @@ export class VesselListComponent implements OnInit {
   nextPage(): void {
     if ((this.page + 1) * this.pageSize >= this.total) return;
     this.page = this.page + 1;
+    this.load();
+  }
+
+  setSort(field: keyof Vessel): void {
+    this.sortState = toggleSort(this.sortState, field);
+    this.page = 0;
     this.load();
   }
 

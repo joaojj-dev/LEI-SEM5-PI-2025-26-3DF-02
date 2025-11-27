@@ -49,12 +49,30 @@
       <table>
         <thead>
           <tr>
-            <th>ID</th>
-            <th>{{ 'DOCK.NAME' | translate }}</th>
-            <th>{{ 'DOCK.LOCATION' | translate }}</th>
-            <th>{{ 'DOCK.LENGTH' | translate }}</th>
-            <th>{{ 'DOCK.DEPTH' | translate }}</th>
-            <th>{{ 'DOCK.MAX_DRAFT' | translate }}</th>
+            <th class="sortable" (click)="setSort('id')">
+              ID
+              <span class="sort-indicator" *ngIf="sortState.field === 'id'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('name')">
+              {{ 'DOCK.NAME' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'name'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('location')">
+              {{ 'DOCK.LOCATION' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'location'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('length')">
+              {{ 'DOCK.LENGTH' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'length'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('depth')">
+              {{ 'DOCK.DEPTH' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'depth'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('maxDraft')">
+              {{ 'DOCK.MAX_DRAFT' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'maxDraft'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
+            </th>
             <th>{{ 'DOCK.VESSEL_TYPES' | translate }}</th>
             <th>{{ 'USER_MANAGEMENT.ACTIONS' | translate }}</th>
           </tr>

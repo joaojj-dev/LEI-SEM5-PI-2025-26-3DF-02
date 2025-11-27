@@ -59,6 +59,7 @@
     "@rollup/rollup-win32-x64-msvc": "^4.53.2"
   },
   "overrides": {
+    "body-parser": "1.20.3",
     "glob": "^11.0.4",
     "karma": {
       "glob": "7.2.3"
