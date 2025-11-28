@@ -32,8 +32,8 @@ WORKDIR /app
 COPY --from=publish /app/publish .
 
 # Criar utilizador não-root para segurança
-RUN addgroup --system --gid 1000 appuser && \
-    adduser --system --uid 1000 --ingroup appuser appuser && \
+RUN addgroup --system appuser && \
+    adduser --system --ingroup appuser appuser && \
     chown -R appuser:appuser /app
 
 USER appuser
