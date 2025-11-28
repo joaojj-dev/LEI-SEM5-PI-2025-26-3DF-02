@@ -73,5 +73,23 @@ public class VesselController : ControllerBase
             return BadRequest(errors);
         return NoContent();
     }
+
+    /// <summary>
+    /// Delete vessel - Admin only
+    /// </summary>
+    [HttpDelete("{id}")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var errors = new List<string>();
+        var success = await _vesselService.DeleteVessel(id, errors);
+        if (!success)
+        {
+            if (errors.Any(e => e.Contains("n�o encontrado", StringComparison.OrdinalIgnoreCase)))
+                return NotFound(errors);
+            return BadRequest(errors);
+        }
+        return NoContent();
+    }
     
 }

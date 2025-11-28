@@ -72,4 +72,21 @@ public class OrganizationController(IOrganizationService service) : ControllerBa
             return NotFound(ex.Message);
         }
     }
+
+    [HttpDelete("{id}")]
+    [Authorize(Policy = "AdminOnly")]
+    public IActionResult Delete(long id)
+    {
+        var errors = new List<string>();
+        var ok = service.Delete(id, errors);
+        if (!ok)
+        {
+            if (errors.Any(e => e.Contains("not found", StringComparison.OrdinalIgnoreCase)))
+            {
+                return NotFound(errors);
+            }
+            return BadRequest(errors);
+        }
+        return NoContent();
+    }
 }

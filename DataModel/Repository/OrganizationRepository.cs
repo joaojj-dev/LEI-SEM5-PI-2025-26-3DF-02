@@ -53,5 +53,20 @@ namespace DataModel.Repository
             _context.Organizations.Update(data);
             _context.SaveChanges();
         }
+
+        public bool Delete(long id)
+        {
+            var data = _context.Organizations
+                .Include(o => o.Representatives)
+                .Include(o => o.Staff)
+                .FirstOrDefault(o => o.Id == id);
+
+            if (data == null)
+                return false;
+
+            _context.Organizations.Remove(data);
+            _context.SaveChanges();
+            return true;
+        }
     }
 }

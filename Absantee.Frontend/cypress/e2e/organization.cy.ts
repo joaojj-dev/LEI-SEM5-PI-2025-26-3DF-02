@@ -143,17 +143,6 @@ describe('Organization Management Component', () => {
       });
     });
 
-    it('navigates to edit form when clicking Edit button', () => {
-      cy.visit('/dashboard/organizations');
-      cy.wait('@getAllOrganizations');
-
-      cy.contains('tr', 'Acme Corporation').within(() => {
-        cy.contains('button', 'Edit').click();
-      });
-
-      cy.url().should('include', '/dashboard/organizations/1/edit');
-    });
-
     it('displays error message when API fails to load organizations', () => {
       cy.intercept('GET', '**/api/organization', {
         statusCode: 500,

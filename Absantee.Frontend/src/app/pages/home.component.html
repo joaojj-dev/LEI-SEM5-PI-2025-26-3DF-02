@@ -30,9 +30,6 @@
           <p class="eyebrow">{{ 'HOME.PROFILE' | translate }}</p>
           <h2>{{ userRole.name || userRole.email }}</h2>
         </div>
-        <span class="status-pill" [class.active]="userRole.isActive" [class.inactive]="!userRole.isActive">
-          {{ (userRole.isActive ? 'HOME.ACTIVE' : 'HOME.INACTIVE') | translate }}
-        </span>
       </div>
 
       <div class="details-grid">
@@ -43,10 +40,6 @@
         <div>
           <p class="label">{{ 'HOME.ROLE' | translate }}</p>
           <p class="value">{{ userRole.role }}</p>
-        </div>
-        <div>
-          <p class="label">{{ 'HOME.STATUS' | translate }}</p>
-          <p class="value">{{ (userRole.isActive ? 'HOME.ACTIVE' : 'HOME.INACTIVE') | translate }}</p>
         </div>
       </div>
 

@@ -8,5 +8,6 @@ namespace Domain.IRepository
         IEnumerable<Organization> GetAll();
         Organization Add(Organization organization);
         void Update(Organization organization);
+        bool Delete(long id);
     }
 }

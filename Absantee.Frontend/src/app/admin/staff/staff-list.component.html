@@ -152,9 +152,23 @@
                 <div class="field-error" *ngIf="editingFieldErrors['organizationId']">{{editingFieldErrors['organizationId']}}</div>
               </div>
             </td>
-            <td>
-              <button class="edit-btn" *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">Edit</button>
+            <td class="actions action-buttons">
+              <button
+                class="edit-btn icon-btn"
+                *ngIf="!editingModel || editingModel.id !== it.id"
+                (click)="$event.stopPropagation(); edit(it)"
+                aria-label="Edit">
+                <img src="/edit.png" alt="" aria-hidden="true" class="icon-image" />
+              </button>
               <button *ngIf="!editingModel || editingModel.id !== it.id" class="deactivate-btn" (click)="$event.stopPropagation(); onDeactivate(it)" [disabled]="deactivatingIds.has(it.id!) || ((it.status || '').trim().toLowerCase() === 'unavailable')">Deactivate</button>
+              <button
+                *hasRole="'Admin'"
+                class="delete-btn icon-btn"
+                type="button"
+                (click)="$event.stopPropagation(); delete(it)"
+                [attr.aria-label]="'USER_MANAGEMENT.DELETE' | translate">
+                <img src="/trash.png" alt="" aria-hidden="true" />
+              </button>
               <span *ngIf="editingModel && editingModel.id === it.id">
                 <button class="btn-save" (click)="$event.stopPropagation(); applyUpdate()">Save</button>
                 <button class="btn-cancel" (click)="$event.stopPropagation(); cancelEdit()">Cancel</button>

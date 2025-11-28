@@ -83,4 +83,21 @@ public class RepresentativeController : ControllerBase
 
         return NoContent();
     }
+
+    [HttpDelete("{id}")]
+    [Authorize(Policy = "AdminOnly")]
+    public IActionResult Delete(long id)
+    {
+        var errorMessages = new List<string>();
+        var success = _service.Delete(id, errorMessages);
+
+        if (!success)
+        {
+            if (errorMessages.Any(e => e.Contains("not found", StringComparison.OrdinalIgnoreCase)))
+                return NotFound(string.Join("; ", errorMessages));
+            return BadRequest(string.Join("; ", errorMessages));
+        }
+
+        return NoContent();
+    }
 }

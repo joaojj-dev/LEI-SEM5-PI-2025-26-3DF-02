@@ -55,9 +55,23 @@
               <span *ngIf="!isEditing(item)">{{ item.description }}</span>
               <input *ngIf="isEditing(item)" [(ngModel)]="editingQualification!.description" />
             </td>
-            <td class="actions" *ngIf="canManage">
-              <button *ngIf="!isEditing(item)" (click)="startEdit(item)">{{ 'QUALIFICATION.EDIT' | translate }}</button>
-              <button *ngIf="!isEditing(item)" class="danger" (click)="delete(item.code)">{{ 'QUALIFICATION.DELETE' | translate }}</button>
+            <td class="actions action-buttons" *ngIf="canManage">
+              <button
+                *ngIf="!isEditing(item)"
+                class="edit-btn icon-btn"
+                type="button"
+                (click)="startEdit(item)"
+                [attr.aria-label]="'QUALIFICATION.EDIT' | translate">
+                <img src="/edit.png" alt="" aria-hidden="true" class="icon-image" />
+              </button>
+              <button
+                *ngIf="!isEditing(item)"
+                class="delete-btn icon-btn"
+                type="button"
+                (click)="delete(item.code)"
+                [attr.aria-label]="'QUALIFICATION.DELETE' | translate">
+                <img src="/trash.png" alt="" aria-hidden="true" class="icon-image" />
+              </button>
               <span *ngIf="isEditing(item)">
                 <button class="btn-save" (click)="applyUpdate()">{{ 'COMMON.SAVE' | translate }}</button>
                 <button class="btn-cancel" (click)="cancelEdit()">{{ 'COMMON.CANCEL' | translate }}</button>

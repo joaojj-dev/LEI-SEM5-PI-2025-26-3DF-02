@@ -54,6 +54,16 @@ namespace DataModel.Repository
             }
         }
 
+        public bool Delete(RepresentativeId id)
+        {
+            var rep = _context.Representative.FirstOrDefault(r => r.Id == id.Value);
+            if (rep == null) return false;
+
+            _context.Representative.Remove(rep);
+            _context.SaveChanges();
+            return true;
+        }
+
         public bool ExistsByEmail(string email)
         {
             return _context.Representative.Any(r => r.Email == email);

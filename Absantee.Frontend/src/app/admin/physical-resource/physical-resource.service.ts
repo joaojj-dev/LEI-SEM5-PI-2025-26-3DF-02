@@ -47,6 +47,11 @@ export class PhysicalResourceService {
     return this.http.put(`${this.base}/${encodeURIComponent(code)}`, dto);
   }
 
+  delete(id: number) {
+    console.log('[PhysicalResourceService] delete id=', id);
+    return this.http.delete(`${this.base}/${encodeURIComponent(String(id))}`);
+  }
+
   deactivate(code: string) {
     console.log('[PhysicalResourceService] deactivate code=', code);
     return this.http.patch(`${this.base}/${encodeURIComponent(code)}/deactivate`, {});

@@ -8,11 +8,12 @@ import { FeedbackService } from '../../services/feedback.service';
 import { PhysicalResourceFormComponent } from './physical-resource-form.component';
 import { environment } from '../../../environments/environment';
 import { sortList, toggleSort, SortState } from '../shared/sort-helpers';
+import { HasRoleDirective } from '../../auth/has-role.directive';
 
 @Component({
   selector: 'app-physical-resource-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, PhysicalResourceFormComponent, TranslateModule],
+  imports: [CommonModule, FormsModule, PhysicalResourceFormComponent, TranslateModule, HasRoleDirective],
   templateUrl: './physical-resource-list.component.html',
   styleUrls: ['./physical-resource-list.component.css']
 })
@@ -165,6 +166,22 @@ export class PhysicalResourceListComponent implements OnInit {
     if (this.showCreatePanel) {
       this.resetCreate();
     }
+  }
+
+  delete(it: PhysicalResource): void {
+    if (it.id == null) return;
+    const confirmed = confirm(`Delete physical resource "${it.code || it.id}"?`);
+    if (!confirmed) return;
+
+    this.loading = true;
+    this.errorMessage = '';
+    this.svc.delete(it.id).subscribe(() => {
+      this.loading = false;
+      this.load();
+    }, err => {
+      this.loading = false;
+      this.errorMessage = err?.error?.message || err?.error || 'Delete failed';
+    });
   }
 
   // validation: require all fields (as requested)

@@ -66,5 +66,20 @@ namespace DataModel.Repository
 
             return vesselDataModel == null ? null : VesselMapper.ToDomain(vesselDataModel);
         }
+
+        public async Task<bool> DeleteVessel(int vesselId)
+        {
+            var vesselDataModel = await _context.Vessels
+                .FirstOrDefaultAsync(v => v.Id == vesselId);
+
+            if (vesselDataModel == null)
+            {
+                return false;
+            }
+
+            _context.Vessels.Remove(vesselDataModel);
+            await _context.SaveChangesAsync();
+            return true;
+        }
     }
 }

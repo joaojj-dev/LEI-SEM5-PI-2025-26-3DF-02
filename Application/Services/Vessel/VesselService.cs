@@ -90,12 +90,28 @@ namespace Application.Services
             return true;
         }
 
-
-
         public async Task<bool> VesselExists(string name)
         {
             var vessels = await _vesselRepository.SearchVessels(null, name, null);
             return vessels.Any();
+        }
+
+        public async Task<bool> DeleteVessel(int id, List<string> errorMessages)
+        {
+            var vessel = await _vesselRepository.GetVesselById(id);
+            if (vessel == null)
+            {
+                errorMessages.Add("Vessel n�o encontrado.");
+                return false;
+            }
+
+            var deleted = await _vesselRepository.DeleteVessel(id);
+            if (!deleted)
+            {
+                errorMessages.Add("Falha ao apagar o vessel.");
+            }
+
+            return deleted;
         }
     }
 }

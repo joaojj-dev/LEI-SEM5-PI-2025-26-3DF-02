@@ -202,4 +202,19 @@ public class PhysicalResourceController : ControllerBase
             return StatusCode(500, $"Internal server error: {ex.Message}");
         }
     }
+
+    [HttpDelete("{id:long}")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> Delete(long id)
+    {
+        var errors = new List<string>();
+        var success = await _service.Delete(id, errors);
+        if (!success)
+        {
+            if (errors.Any(e => e.Contains("not found", StringComparison.OrdinalIgnoreCase)))
+                return NotFound(errors);
+            return BadRequest(errors);
+        }
+        return NoContent();
+    }
 }

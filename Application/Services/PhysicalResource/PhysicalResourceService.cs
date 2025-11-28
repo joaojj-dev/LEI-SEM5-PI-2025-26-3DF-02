@@ -199,5 +199,22 @@ public class PhysicalResourceService : IPhysicalResourceService
         var resources = _repository.GetAll();
         return resources.Select(r => _mapper.ToDto(r));
     }
+
+    public Task<bool> Delete(long id, List<string> errors)
+    {
+        var existing = _repository.GetById(new PhysicalResourceId(id));
+        if (existing == null)
+        {
+            errors.Add("Physical resource not found");
+            return Task.FromResult(false);
+        }
+
+        var deleted = _repository.Delete(new PhysicalResourceId(id));
+        if (!deleted)
+        {
+            errors.Add("Failed to delete physical resource");
+        }
+        return Task.FromResult(deleted);
+    }
 }
 

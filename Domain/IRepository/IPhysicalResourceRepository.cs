@@ -10,6 +10,6 @@ public interface IPhysicalResourceRepository
     IEnumerable<PhysicalResource> SearchResources(string? code, string? description, ResourceKind? kind, ResourceStatus? status);
     PhysicalResource Add(PhysicalResource resource);
     PhysicalResource Update(PhysicalResource resource);
-    void Delete(PhysicalResourceId id);
+    bool Delete(PhysicalResourceId id);
 }
 

@@ -104,9 +104,23 @@
               <span class="pill" *ngFor="let t of (isEditing(dock) ? parseCsv(allowedVesselTypesCsv) : dock.allowedVesselTypeNames)">{{ t }}</span>
               <input *ngIf="isEditing(dock)" [(ngModel)]="allowedVesselTypesCsv" placeholder="Type names comma separated" />
             </td>
-            <td class="actions" *ngIf="canManage">
-              <button *ngIf="!isEditing(dock)" type="button" (click)="startEdit(dock)">{{ 'USER_MANAGEMENT.EDIT' | translate }}</button>
-              <button *ngIf="!isEditing(dock)" type="button" class="danger" (click)="deleteDock(dock.id)">{{ 'USER_MANAGEMENT.DELETE' | translate }}</button>
+            <td class="actions action-buttons" *ngIf="canManage">
+              <button
+                *ngIf="!isEditing(dock)"
+                type="button"
+                class="edit-btn icon-btn"
+                (click)="startEdit(dock)"
+                [attr.aria-label]="'USER_MANAGEMENT.EDIT' | translate">
+                <img src="/edit.png" alt="" aria-hidden="true" class="icon-image" />
+              </button>
+              <button
+                *ngIf="!isEditing(dock)"
+                type="button"
+                class="delete-btn icon-btn"
+                (click)="deleteDock(dock.id)"
+                [attr.aria-label]="'USER_MANAGEMENT.DELETE' | translate">
+                <img src="/trash.png" alt="" aria-hidden="true" class="icon-image" />
+              </button>
               <span *ngIf="isEditing(dock)">
                 <button class="btn-save" type="button" (click)="applyUpdate()">{{ 'COMMON.SAVE' | translate }}</button>
                 <button class="btn-cancel" type="button" (click)="cancelEdit()">{{ 'COMMON.CANCEL' | translate }}</button>

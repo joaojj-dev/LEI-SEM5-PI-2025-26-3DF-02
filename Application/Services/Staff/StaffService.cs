@@ -199,4 +199,21 @@ public class StaffService : IStaffService
             return false;
         }
     }
+
+    public Task<bool> Delete(long id, List<string> errorMessages)
+    {
+        var staff = _repository.GetById(new StaffId(id));
+        if (staff == null)
+        {
+            errorMessages.Add("Staff member not found");
+            return Task.FromResult(false);
+        }
+
+        var deleted = _repository.Delete(new StaffId(id));
+        if (!deleted)
+        {
+            errorMessages.Add("Failed to delete staff member");
+        }
+        return Task.FromResult(deleted);
+    }
 }

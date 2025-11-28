@@ -120,31 +120,44 @@
               <div *ngIf="editingValidationErrors.length" class="error" style="margin-top:0.5rem">{{editingValidationErrors.join(' ')}}</div>
             </ng-container>
             <ng-template #actionButtons>
-              <button class="edit-btn" (click)="edit(it)">Edit</button>
+              <div class="action-buttons">
+                <button class="edit-btn icon-btn" (click)="edit(it)" aria-label="Edit">
+                  <img src="/edit.png" alt="" aria-hidden="true" class="icon-image" />
+                </button>
 
-              <!-- Deactivate (visible when Active) -->
-              <button *ngIf="isActive(it)"
-                      class="deactivate-btn"
-                      (click)="onDeactivate(it)"
-                      [disabled]="actionInProgress.has(it.code || '')">
-                {{ actionInProgress.has(it.code || '') ? 'Working...' : 'Deactivate' }}
-              </button>
+                <!-- Deactivate (visible when Active) -->
+                <button *ngIf="isActive(it)"
+                        class="deactivate-btn"
+                        (click)="onDeactivate(it)"
+                        [disabled]="actionInProgress.has(it.code || '')">
+                  {{ actionInProgress.has(it.code || '') ? 'Working...' : 'Deactivate' }}
+                </button>
 
-              <!-- Under maintenance (visible when Active) -->
-              <button *ngIf="isActive(it)"
-                      class="maintenance-btn"
-                      (click)="onSetMaintenance(it)"
-                      [disabled]="actionInProgress.has(it.code || '')">
-                {{ actionInProgress.has(it.code || '') ? 'Working...' : 'Under maintenance' }}
-              </button>
+                <!-- Under maintenance (visible when Active) -->
+                <button *ngIf="isActive(it)"
+                        class="maintenance-btn"
+                        (click)="onSetMaintenance(it)"
+                        [disabled]="actionInProgress.has(it.code || '')">
+                  {{ actionInProgress.has(it.code || '') ? 'Working...' : 'Under maintenance' }}
+                </button>
 
-              <!-- Reactivate (visible when Inactive or Maintenance) -->
-              <button *ngIf="isInactive(it) || isMaintenance(it)"
-                      class="btn-save"
-                      (click)="onReactivate(it)"
-                      [disabled]="actionInProgress.has(it.code || '')">
-                {{ actionInProgress.has(it.code || '') ? 'Working...' : 'Reactivate' }}
-              </button>
+                <!-- Reactivate (visible when Inactive or Maintenance) -->
+                <button *ngIf="isInactive(it) || isMaintenance(it)"
+                        class="btn-save"
+                        (click)="onReactivate(it)"
+                        [disabled]="actionInProgress.has(it.code || '')">
+                  {{ actionInProgress.has(it.code || '') ? 'Working...' : 'Reactivate' }}
+                </button>
+
+                <button
+                  *hasRole="'Admin'"
+                  class="delete-btn icon-btn"
+                  type="button"
+                  (click)="delete(it)"
+                  aria-label="Delete">
+                  <img src="/trash.png" alt="" aria-hidden="true" class="icon-image" />
+                </button>
+              </div>
             </ng-template>
           </td>
         </tr>

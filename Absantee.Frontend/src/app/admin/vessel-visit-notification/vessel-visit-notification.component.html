@@ -63,13 +63,34 @@
       <table>
         <thead>
           <tr>
-            <th>{{ 'VESSEL_VISIT.ID' | translate }}</th>
-            <th>{{ 'VESSEL_VISIT.VESSEL' | translate }}</th>
-            <th>{{ 'VESSEL_VISIT.IMO' | translate }}</th>
-            <th>{{ 'VESSEL_VISIT.REPRESENTATIVE' | translate }}</th>
-            <th>{{ 'VESSEL_VISIT.ARRIVAL_DATE' | translate }}</th>
-            <th>{{ 'VESSEL_VISIT.DEPARTURE_DATE' | translate }}</th>
-            <th>{{ 'VESSEL_VISIT.STATUS' | translate }}</th>
+            <th class="sortable" (click)="setSort('id')">
+              {{ 'VESSEL_VISIT.ID' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'id'">{{ sortState.direction === 'asc' ? '' : '' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('vesselName')">
+              {{ 'VESSEL_VISIT.VESSEL' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'vesselName'">{{ sortState.direction === 'asc' ? '' : '' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('vesselId')">
+              {{ 'VESSEL_VISIT.IMO' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'vesselId'">{{ sortState.direction === 'asc' ? '' : '' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('representativeId')">
+              {{ 'VESSEL_VISIT.REPRESENTATIVE' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'representativeId'">{{ sortState.direction === 'asc' ? '' : '' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('estimatedArrival')">
+              {{ 'VESSEL_VISIT.ARRIVAL_DATE' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'estimatedArrival'">{{ sortState.direction === 'asc' ? '' : '' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('estimatedDeparture')">
+              {{ 'VESSEL_VISIT.DEPARTURE_DATE' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'estimatedDeparture'">{{ sortState.direction === 'asc' ? '' : '' }}</span>
+            </th>
+            <th class="sortable" (click)="setSort('status')">
+              {{ 'VESSEL_VISIT.STATUS' | translate }}
+              <span class="sort-indicator" *ngIf="sortState.field === 'status'">{{ sortState.direction === 'asc' ? '' : '' }}</span>
+            </th>
             <th>{{ 'VESSEL_VISIT.ACTIONS' | translate }}</th>
           </tr>
         </thead>
@@ -83,9 +104,24 @@
             <td>{{ n.estimatedDeparture | date: 'short' }}</td>
             <td><span class="status-pill" [ngClass]="(n.status || '').toLowerCase()">{{ n.status }}</span></td>
             <td class="actions">
-              <button *ngIf="canEdit(n)" type="button" (click)="goEdit(n.id)">
-                {{ 'VESSEL_VISIT.EDIT' | translate }}
-              </button>
+              <div class="action-buttons">
+                <button
+                  *ngIf="canEdit(n)"
+                  type="button"
+                  class="edit-btn icon-btn"
+                  (click)="goEdit(n.id)"
+                  [attr.aria-label]="'VESSEL_VISIT.EDIT' | translate">
+                  <img src="/edit.png" alt="" aria-hidden="true" class="icon-image" />
+                </button>
+                <button
+                  *ngIf="canDelete"
+                  type="button"
+                  class="delete-btn icon-btn"
+                  (click)="deleteNotification(n)"
+                  [attr.aria-label]="'VESSEL_VISIT.DELETE' | translate">
+                  <img src="/trash.png" alt="" aria-hidden="true" class="icon-image" />
+                </button>
+              </div>
               <button *ngIf="canSubmit(n)" type="button" class="ghost" (click)="doAction('submit', n)">
                 {{ 'VESSEL_VISIT.SUBMIT' | translate }}
               </button>

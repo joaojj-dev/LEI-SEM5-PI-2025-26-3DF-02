@@ -13,5 +13,6 @@ public interface IPhysicalResourceService
     PhysicalResourceDto? GetById(long id);
     IEnumerable<PhysicalResourceDto> Search(string? code, string? description, string? kind, string? status);
     IEnumerable<PhysicalResourceDto> GetAll();
+    Task<bool> Delete(long id, List<string> errors);
 }
 

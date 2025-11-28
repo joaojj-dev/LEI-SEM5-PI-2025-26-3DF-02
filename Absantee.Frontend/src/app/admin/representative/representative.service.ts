@@ -43,6 +43,10 @@ export class RepresentativeService {
     return this.http.post(`${this.base}/${encodeURIComponent(String(id))}/deactivate`, {});
   }
 
+  delete(id: number) {
+    return this.http.delete(`${this.base}/${encodeURIComponent(String(id))}`);
+  }
+
   private mapDto(d: any): Representative {
     if (!d) return {} as Representative;
     return {
