@@ -40,10 +40,23 @@
             <td>{{ org.legalName }}</td>
             <td>{{ org.taxNumber }}</td>
             <td>{{ org.alternateName }}</td>
-            <td class="actions">
+            <td class="actions action-buttons">
               <ng-container *ngIf="canManage"></ng-container>
-              <button *ngIf="canManage" (click)="goEdit(org.id)">{{ 'ORGANIZATION.EDIT' | translate }}</button>
-              <button *ngIf="canManage" class="danger ghost" (click)="delete(org.id!)">{{ 'ORGANIZATION.DELETE' | translate }}</button>
+              <button
+                *ngIf="canManage"
+                class="edit-btn icon-btn"
+                (click)="goEdit(org.id)"
+                [attr.aria-label]="'ORGANIZATION.EDIT' | translate">
+                <img src="/edit.png" alt="" aria-hidden="true" class="icon-image" />
+              </button>
+              <button
+                *ngIf="canManage"
+                class="delete-btn icon-btn"
+                type="button"
+                (click)="delete(org.id!)"
+                [attr.aria-label]="'ORGANIZATION.DELETE' | translate">
+                <img src="/trash.png" alt="" aria-hidden="true" />
+              </button>
             </td>
           </tr>
         </tbody>

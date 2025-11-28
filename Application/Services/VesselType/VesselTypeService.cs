@@ -131,4 +131,30 @@ public class VesselTypeService : IVesselTypeService
             return false;
         }
     }
+
+    public async Task<bool> DeleteVesselType(int id, List<string> errorMessages)
+    {
+        // Ensure vessel type exists before attempting delete
+        var vesselType = await _vesselTypeRepository.GetVesselTypeById(id);
+        if (vesselType == null)
+        {
+            errorMessages.Add("Vessel type not found");
+            return false;
+        }
+
+        try
+        {
+            var deleted = await _vesselTypeRepository.DeleteAsync(VesselTypeId.Create(id));
+            if (!deleted)
+            {
+                errorMessages.Add("Failed to delete vessel type");
+            }
+            return deleted;
+        }
+        catch (Exception ex)
+        {
+            errorMessages.Add(ex.Message);
+            return false;
+        }
+    }
 }

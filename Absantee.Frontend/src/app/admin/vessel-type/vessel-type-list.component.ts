@@ -7,11 +7,12 @@ import { VesselType } from './vessel-type.model';
 import { FormsModule } from '@angular/forms';
 import { VesselTypeFormComponent } from './vessel-type-form.component';
 import { sortList, toggleSort, SortState } from '../shared/sort-helpers';
+import { HasRoleDirective } from '../../auth/has-role.directive';
 
 @Component({
   selector: 'app-vessel-type-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, VesselTypeFormComponent, TranslateModule],
+  imports: [CommonModule, FormsModule, VesselTypeFormComponent, TranslateModule, HasRoleDirective],
   templateUrl: './vessel-type-list.component.html',
   styleUrls: ['./vessel-type-list.component.css']
 })
@@ -248,6 +249,23 @@ export class VesselTypeListComponent implements OnInit {
       console.error('Create vessel type failed', err);
       this.createLoading = false;
       this.createError = err?.error || err.message || 'Create failed';
+    });
+  }
+
+  delete(it: VesselType): void {
+    if (it.id == null) return;
+    const confirmed = confirm(`Delete vessel type "${it.name}"?`);
+    if (!confirmed) return;
+
+    this.loading = true;
+    this.errorMessage = '';
+    this.svc.delete(it.id).subscribe(() => {
+      this.loading = false;
+      this.load();
+    }, err => {
+      console.error('Failed to delete vessel type', err);
+      this.loading = false;
+      this.errorMessage = err?.error?.message || err?.error || 'Delete failed';
     });
   }
 }

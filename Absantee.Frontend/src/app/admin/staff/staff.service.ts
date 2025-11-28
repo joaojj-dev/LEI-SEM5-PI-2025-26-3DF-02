@@ -56,6 +56,10 @@ export class StaffService {
     return this.http.put(`${this.base}/${encodeURIComponent(String(mecanographicNumber))}/update`, dto);
   }
 
+  delete(id: number) {
+    return this.http.delete(`${this.base}/${encodeURIComponent(String(id))}`);
+  }
+
   // deactivate by mecanographicNumber
   deactivate(mecanographicNumber: string | number) {
     return this.http.patch(`${this.base}/${encodeURIComponent(String(mecanographicNumber))}/deactivate`, {});

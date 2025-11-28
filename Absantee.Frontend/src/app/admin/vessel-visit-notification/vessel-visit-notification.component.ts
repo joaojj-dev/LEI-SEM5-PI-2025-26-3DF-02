@@ -8,6 +8,7 @@ import { VesselService } from '../vessel/vessel.service';
 import { RepresentativeService } from '../representative/representative.service';
 import { AuthorizationService } from '../../auth/authorization.service';
 import { FeedbackService } from '../../services/feedback.service';
+import { SortState, sortList, toggleSort } from '../shared/sort-helpers';
 import {
   ContainerDto,
   CrewMemberDto,
@@ -50,6 +51,7 @@ export class VesselVisitNotificationComponent implements OnInit {
   availableDocks: DockDto[] = [];
   availableVessels: any[] = [];
   availableRepresentatives: any[] = [];
+  sortState: SortState<VesselVisitNotification> = { field: 'id', direction: 'asc' };
 
   constructor(
     private svc: VesselVisitNotificationService,
@@ -125,14 +127,15 @@ export class VesselVisitNotificationComponent implements OnInit {
   applySearch(): void {
     const q = (this.searchText || '').toLowerCase();
     if (!q) {
-      this.filteredNotifications = [...this.notifications];
+      this.filteredNotifications = sortList([...this.notifications], this.sortState);
       return;
     }
-    this.filteredNotifications = this.notifications.filter(n =>
+    const filtered = this.notifications.filter(n =>
       String(n.vesselName || n.vesselId || '').toLowerCase().includes(q) ||
       String(n.status || '').toLowerCase().includes(q) ||
       String(n.representativeId || '').toLowerCase().includes(q)
     );
+    this.filteredNotifications = sortList(filtered, this.sortState);
   }
 
   startEdit(item: VesselVisitNotification): void {
@@ -271,6 +274,11 @@ export class VesselVisitNotificationComponent implements OnInit {
 
   canModerate(notification: VesselVisitNotification): boolean {
     return this.canApprove && notification.status === 'Pending';
+  }
+
+  setSort(field: keyof VesselVisitNotification): void {
+    this.sortState = toggleSort(this.sortState, field);
+    this.filteredNotifications = sortList(this.filteredNotifications, this.sortState);
   }
 
   private validateNotification(model: any): string[] {

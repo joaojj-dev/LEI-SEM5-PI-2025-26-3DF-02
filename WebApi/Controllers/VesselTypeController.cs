@@ -84,4 +84,21 @@ public class VesselTypeController(IVesselTypeService vesselTypeService) : Contro
 
         return NoContent();
     }
+
+    [HttpDelete("{id}")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> DeleteVesselType(int id)
+    {
+        var errorMessages = new List<string>();
+        var success = await vesselTypeService.DeleteVesselType(id, errorMessages);
+
+        if (!success)
+        {
+            return errorMessages.Count == 0
+                ? NotFound($"Vessel type with ID {id} not found")
+                : BadRequest(new { Errors = errorMessages });
+        }
+
+        return NoContent();
+    }
 }

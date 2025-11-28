@@ -359,10 +359,11 @@ describe('US 3.2.4: Role-Based Access Control', () => {
       cy.url().should('include', '/access-denied');
     });
 
-    it('should deny Viewer access to port-3d-view', () => {
+    it('should allow Viewer access to port-3d-view', () => {
       cy.loginAs('Viewer', ['VIEW_ONLY']);
       cy.visit('/port-3d-view');
-      cy.url().should('include', '/access-denied');
+      cy.url().should('include', '/port-3d-view');
+      cy.url().should('not.include', '/access-denied');
     });
   });
 
@@ -392,7 +393,7 @@ describe('US 3.2.4: Role-Based Access Control', () => {
       { role: 'PortAuthorityOfficer', route: '/dashboard/vessels', shouldAccess: true },
       { role: 'ShippingAgentRepresentative', route: '/dashboard/vessels', shouldAccess: true },
       { role: 'LogisticsOperator', route: '/dashboard/vessels', shouldAccess: true },
-      { role: 'Viewer', route: '/dashboard/vessels', shouldAccess: true },
+      { role: 'Viewer', route: '/dashboard/vessels', shouldAccess: false },
     ];
 
     accessMatrix.forEach(({ role, route, shouldAccess }) => {
@@ -496,4 +497,3 @@ describe('US 3.2.4: Role-Based Access Control', () => {
     });
   });
 });
-

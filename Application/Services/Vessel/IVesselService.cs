@@ -9,4 +9,5 @@ public interface IVesselService
     Task<VesselDto?> CreateVessel(CreateVesselDto createVesselDto, List<string> errorMessages);
     Task<bool> UpdateVessel(int id, UpdateVesselDto updateVesselDto, List<string> errorMessages);
     Task<bool> VesselExists(string name);
+    Task<bool> DeleteVessel(int id, List<string> errorMessages);
 }

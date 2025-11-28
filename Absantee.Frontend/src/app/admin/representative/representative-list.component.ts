@@ -6,11 +6,12 @@ import { Representative } from './representative.model';
 import { FormsModule } from '@angular/forms';
 import { RepresentativeFormComponent } from './representative-form.component';
 import { sortList, toggleSort, SortState } from '../shared/sort-helpers';
+import { HasRoleDirective } from '../../auth/has-role.directive';
 
 @Component({
   selector: 'app-representative-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RepresentativeFormComponent, TranslateModule],
+  imports: [CommonModule, FormsModule, RepresentativeFormComponent, TranslateModule, HasRoleDirective],
   templateUrl: './representative-list.component.html',
   styleUrls: ['./representative-list.component.css']
 })
@@ -150,6 +151,23 @@ export class RepresentativeListComponent implements OnInit {
       console.error('Deactivate failed', err);
       this.deactivatingIds.delete(id);
       this.errorMessage = 'Failed to deactivate representative';
+    });
+  }
+
+  delete(item: Representative): void {
+    if (item.id == null) return;
+    const yes = confirm(`Delete representative ${item.name || item.id}?`);
+    if (!yes) return;
+
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.svc.delete(item.id).subscribe(() => {
+      this.loading = false;
+      this.load();
+    }, err => {
+      this.loading = false;
+      this.errorMessage = err?.error?.message || err?.error || 'Failed to delete representative';
     });
   }
 

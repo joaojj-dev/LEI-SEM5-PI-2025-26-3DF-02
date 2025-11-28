@@ -205,19 +205,43 @@ tbody tr:hover {
   background: #fffbea;
 }
 
-.actions button {
-  padding: 0.4rem 0.6rem;
-  border-radius: 6px;
-  border: none;
-  background: #2b6cb0;
-  color: #fff;
-  cursor: pointer;
-  font-weight: 600;
-  margin-right: 0.4rem;
+.actions {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
 }
 
-.actions .danger {
-  background: linear-gradient(90deg, #ef4444, #dc2626);
+.actions span {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.edit-btn {
+  background: #e0f2ff !important;
+  color: #1d4ed8 !important;
+  border: 1px solid #bfdbfe !important;
+  border-radius: 8px;
+}
+
+.delete-btn {
+  background: #f3f4f6 !important;
+  color: #111827 !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 8px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+}
+
+.icon-image {
+  width: 16px;
+  height: 16px;
 }
 
 .error {

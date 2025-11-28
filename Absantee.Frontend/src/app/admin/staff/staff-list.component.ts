@@ -7,11 +7,12 @@ import { FormsModule } from '@angular/forms';
 import { StaffFormComponent } from './staff-form.component';
 import { AuthService } from '../../auth/auth.service';
 import { sortList, toggleSort, SortState } from '../shared/sort-helpers';
+import { HasRoleDirective } from '../../auth/has-role.directive';
 
 @Component({
   selector: 'app-staff-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, StaffFormComponent, TranslateModule],
+  imports: [CommonModule, FormsModule, StaffFormComponent, TranslateModule, HasRoleDirective],
   templateUrl: './staff-list.component.html',
   styleUrls: ['./staff-list.component.css']
 })
@@ -497,6 +498,21 @@ export class StaffListComponent implements OnInit, AfterViewInit, OnDestroy {
     }, () => {
       this.deactivatingIds.delete(Number(item.id ?? 0));
       this.errorMessage = 'Failed to deactivate staff';
+    });
+  }
+
+  delete(item: Staff): void {
+    if (item.id == null) return;
+    const confirmed = confirm(`Delete staff "${item.shortName || item.id}"?`);
+    if (!confirmed) return;
+    this.loading = true;
+    this.errorMessage = '';
+    this.svc.delete(item.id).subscribe(() => {
+      this.loading = false;
+      this.load();
+    }, err => {
+      this.loading = false;
+      this.errorMessage = err?.error?.message || err?.error || 'Delete failed';
     });
   }
 

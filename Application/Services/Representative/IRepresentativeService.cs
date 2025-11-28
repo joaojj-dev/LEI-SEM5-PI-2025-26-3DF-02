@@ -9,4 +9,5 @@ public interface IRepresentativeService
     RepresentativeDTO? Create(CreateRepresentativeDTO dto, List<string> errorMessages);
     bool Update(long id, UpdateRepresentativeDTO dto, List<string> errorMessages);
     bool Deactivate(long id, List<string> errorMessages);
+    bool Delete(long id, List<string> errorMessages);
 }

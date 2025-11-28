@@ -7,11 +7,12 @@ import { Vessel } from './vessel.model';
 import { FormsModule } from '@angular/forms';
 import { FeedbackService } from '../../services/feedback.service';
 import { sortList, toggleSort, SortState } from '../shared/sort-helpers';
+import { HasRoleDirective } from '../../auth/has-role.directive';
 
 @Component({
   selector: 'app-vessel-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslateModule],
+  imports: [CommonModule, FormsModule, TranslateModule, HasRoleDirective],
   templateUrl: './vessel-list.component.html',
   styleUrls: ['./vessel-list.component.css']
 })
@@ -227,6 +228,23 @@ export class VesselListComponent implements OnInit {
       } else {
         this.createError = err.message || 'Create failed';
       }
+    });
+  }
+
+  delete(it: Vessel): void {
+    if (it.id == null) return;
+    const confirmed = confirm(`Delete vessel "${it.name}"?`);
+    if (!confirmed) return;
+
+    this.loading = true;
+    this.errorMessage = '';
+    this.svc.delete(it.id).subscribe(() => {
+      this.loading = false;
+      this.load();
+    }, err => {
+      console.error('Failed to delete vessel', err);
+      this.loading = false;
+      this.errorMessage = err?.error?.message || err?.error || 'Delete failed';
     });
   }
 }

@@ -97,14 +97,16 @@ public class PhysicalResourceRepository : GenericRepository<PhysicalResource>, I
         return resource;
     }
 
-    public void Delete(PhysicalResourceId id)
+    public bool Delete(PhysicalResourceId id)
     {
         var dataModel = _context.PhysicalResources.FirstOrDefault(r => r.Id == id.Value);
         if (dataModel != null)
         {
             _context.PhysicalResources.Remove(dataModel);
             _context.SaveChanges();
+            return true;
         }
+        return false;
     }
 }
 

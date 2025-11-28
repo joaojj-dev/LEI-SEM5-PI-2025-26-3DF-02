@@ -131,6 +131,12 @@ button {
   font-weight: 600;
 }
 
+.edit-btn {
+  background: #e0f2ff !important;
+  color: #1d4ed8 !important;
+  border: 1px solid #bfdbfe !important;
+}
+
 .btn-save {
   background: #16a34a;
 }
@@ -174,6 +180,36 @@ button {
 button[disabled], .deactivate-btn[disabled] {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+.action-buttons {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.action-buttons .delete-btn {
+  background: #f3f4f6 !important;
+  color: #111827 !important;
+  border: 1px solid #e5e7eb !important;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.5rem;
+}
+
+.icon-btn img {
+  width: 16px;
+  height: 16px;
+  filter: none;
+}
+
+.icon-image {
+  width: 16px;
+  height: 16px;
 }
 
 .rep-side-panel label {

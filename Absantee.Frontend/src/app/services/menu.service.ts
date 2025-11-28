@@ -146,7 +146,9 @@ export class MenuService {
    * Recursively filters nested menu items
    */
   private filterMenuByPermissions(items: MenuItem[], permissions: string[], role?: string): MenuItem[] {
-    const isAdmin = !!role && role.toLowerCase() === 'admin';
+    const normalizedRole = role ? role.toLowerCase() : '';
+    const isAdmin = normalizedRole === 'admin';
+    const isViewer = normalizedRole === 'viewer';
     console.log('[MenuService] filterMenuByPermissions - isAdmin:', isAdmin, 'role:', role, 'items count:', items.length);
 
     const hasAnyPermission = (required: string | string[] | undefined): boolean => {
@@ -173,6 +175,13 @@ export class MenuService {
 
       return clonedItem;
     }).filter(item => {
+      // If user is Viewer, only allow the 3D view entry; keep parent if it still has children
+      if (isViewer) {
+        const isPort3D = item.route === '/port-3d-view';
+        const hasChildren = item.children && item.children.length > 0;
+        return isPort3D || hasChildren;
+      }
+
       // Remove parent items if no children remain visible
       if (item.children && item.children.length === 0) {
         return false;

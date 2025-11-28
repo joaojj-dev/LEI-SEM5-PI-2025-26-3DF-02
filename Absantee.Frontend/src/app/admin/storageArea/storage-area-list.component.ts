@@ -7,11 +7,12 @@ import { FormsModule } from '@angular/forms';
 import { FeedbackService } from '../../services/feedback.service';
 import { environment } from '../../../environments/environment';
 import { sortList, toggleSort, SortState } from '../shared/sort-helpers';
+import { HasRoleDirective } from '../../auth/has-role.directive';
 
 @Component({
   selector: 'app-storage-area-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, HasRoleDirective],
   templateUrl: './storage-area-list.component.html',
   styleUrls: ['./storage-area-list.component.css']
 })

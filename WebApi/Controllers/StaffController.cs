@@ -156,4 +156,22 @@ public class StaffController : ControllerBase
 
         return NoContent();
     }
+
+    /// <summary>
+    /// Delete staff - Admin only
+    /// </summary>
+    [HttpDelete("{id:long}")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> Delete(long id)
+    {
+        var errors = new List<string>();
+        var success = await _service.Delete(id, errors);
+        if (!success)
+        {
+            if (errors.Any(e => e.Contains("not found", StringComparison.OrdinalIgnoreCase)))
+                return NotFound(errors);
+            return BadRequest(errors);
+        }
+        return NoContent();
+    }
 }

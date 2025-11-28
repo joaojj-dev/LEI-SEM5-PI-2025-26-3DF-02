@@ -161,4 +161,21 @@ public class RepresentativeService : IRepresentativeService
             return false;
         }
     }
+
+    public bool Delete(long id, List<string> errorMessages)
+    {
+        var existing = _repository.GetById(new RepresentativeId(id));
+        if (existing == null)
+        {
+            errorMessages.Add("Representative not found");
+            return false;
+        }
+
+        var deleted = _repository.Delete(new RepresentativeId(id));
+        if (!deleted)
+        {
+            errorMessages.Add("Failed to delete representative");
+        }
+        return deleted;
+    }
 }

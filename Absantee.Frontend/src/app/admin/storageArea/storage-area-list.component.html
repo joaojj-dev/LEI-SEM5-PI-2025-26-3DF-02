@@ -148,8 +148,17 @@
 
           <td>
             <div class="action-buttons" *ngIf="!editingModel || editingModel.id !== it.id">
-              <button class="edit-btn" (click)="edit(it)">Edit</button>
-              <button class="delete-btn" (click)="deleteItem(it)">Delete</button>
+              <button class="edit-btn icon-btn" (click)="edit(it)" aria-label="Edit storage area">
+                <img src="/edit.png" alt="" aria-hidden="true" class="icon-image" />
+              </button>
+              <button
+                *hasRole="'Admin'"
+                class="delete-btn icon-btn"
+                type="button"
+                (click)="deleteItem(it)"
+                aria-label="Delete storage area">
+                <img src="/trash.png" alt="" aria-hidden="true" class="icon-image" />
+              </button>
             </div>
             <div class="action-buttons" *ngIf="editingModel && editingModel.id === it.id">
               <button class="save-btn" (click)="applyUpdate()">Save</button>

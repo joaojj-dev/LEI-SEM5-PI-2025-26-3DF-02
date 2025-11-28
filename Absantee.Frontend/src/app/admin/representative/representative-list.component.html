@@ -80,9 +80,23 @@
             <td>
               <span>{{ (editingModel && editingModel.id === it.id ? (editingModel.isActive ? 'Yes' : 'No') : (it.isActive ? 'Yes' : 'No')) }}</span>
             </td>
-            <td>
-              <button *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">{{ 'REPRESENTATIVE.EDIT' | translate }}</button>
+            <td class="actions action-buttons">
+              <button
+                *ngIf="!editingModel || editingModel.id !== it.id"
+                class="edit-btn icon-btn"
+                (click)="$event.stopPropagation(); edit(it)"
+                [attr.aria-label]="'REPRESENTATIVE.EDIT' | translate">
+                <img src="/edit.png" alt="" aria-hidden="true" class="icon-image" />
+              </button>
               <button *ngIf="!editingModel || editingModel.id !== it.id" class="deactivate-btn" (click)="$event.stopPropagation(); deactivate(it)" [disabled]="deactivatingIds.has(it.id!) || !it.isActive">{{ 'USER_MANAGEMENT.DEACTIVATE' | translate }}</button>
+              <button
+                *hasRole="'Admin'"
+                class="delete-btn icon-btn"
+                type="button"
+                (click)="$event.stopPropagation(); delete(it)"
+                [attr.aria-label]="'QUALIFICATION.DELETE' | translate">
+                <img src="/trash.png" alt="" aria-hidden="true" />
+              </button>
                <span *ngIf="editingModel && editingModel.id === it.id">
                  <button class="btn-save" (click)="$event.stopPropagation(); applyUpdate()">{{ 'COMMON.SAVE' | translate }}</button>
                  <button class="btn-cancel" (click)="$event.stopPropagation(); cancelEdit()">{{ 'COMMON.CANCEL' | translate }}</button>

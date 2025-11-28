@@ -217,6 +217,35 @@ tbody tr.editing {
   font-size: 0.95rem;
   border-radius: 6px;
 }
+.action-buttons {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.edit-btn {
+  background: #e0f2ff !important;
+  color: #1d4ed8 !important;
+  border: 1px solid #bfdbfe !important;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.5rem;
+}
+
+.action-buttons .delete-btn {
+  background: #f3f4f6 !important;
+  color: #111827 !important;
+  border: 1px solid #e5e7eb !important;
+}
+
+.icon-image {
+  width: 16px;
+  height: 16px;
+}
 
 /* Search button */
 .search-btn {

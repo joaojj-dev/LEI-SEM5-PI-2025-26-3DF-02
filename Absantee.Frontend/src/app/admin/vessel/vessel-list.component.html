@@ -59,9 +59,21 @@
               <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.operator}}</span>
               <input *ngIf="editingModel && editingModel.id === it.id" [(ngModel)]="editingModel.operator" (click)="$event.stopPropagation()" />
             </td>
-            <td class="actions">
-              <button *ngIf="!editingModel || editingModel.id !== it.id" (click)="$event.stopPropagation(); edit(it)">
-                {{ 'USER_MANAGEMENT.EDIT' | translate }}
+            <td class="actions action-buttons">
+              <button
+                *ngIf="!editingModel || editingModel.id !== it.id"
+                class="edit-btn icon-btn"
+                (click)="$event.stopPropagation(); edit(it)"
+                [attr.aria-label]="'USER_MANAGEMENT.EDIT' | translate">
+                <img src="/edit.png" alt="" aria-hidden="true" class="icon-image" />
+              </button>
+              <button
+                *hasRole="'Admin'"
+                class="delete-btn icon-btn"
+                type="button"
+                (click)="$event.stopPropagation(); delete(it)"
+                [attr.aria-label]="'USER_MANAGEMENT.DELETE' | translate">
+                <img src="/trash.png" alt="" aria-hidden="true" />
               </button>
               <span *ngIf="editingModel && editingModel.id === it.id">
                 <button class="primary" (click)="$event.stopPropagation(); applyUpdate()">{{ 'COMMON.SAVE' | translate }}</button>

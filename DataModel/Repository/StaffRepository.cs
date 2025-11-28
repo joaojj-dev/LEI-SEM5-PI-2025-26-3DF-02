@@ -135,5 +135,14 @@ namespace DataModel.Repository
             return _context.Staff.Any(s => s.MecanographicNumber != mecanographicNumber && s.Phone == phone);
         }
 
+        public bool Delete(StaffId id)
+        {
+            var existing = _context.Staff.FirstOrDefault(s => s.Id == id.Value);
+            if (existing == null) return false;
+            _context.Staff.Remove(existing);
+            _context.SaveChanges();
+            return true;
+        }
+
     }
 }

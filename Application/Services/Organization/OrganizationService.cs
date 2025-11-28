@@ -63,4 +63,21 @@ public class OrganizationService : IOrganizationService
         var rep = OrganizationMapper.ToDomain(dto, id);
         _repository.Update(rep);
     }
+
+    public bool Delete(long id, List<string> errors)
+    {
+        var existing = _repository.GetById(new OrganizationId(id));
+        if (existing == null)
+        {
+            errors.Add("Organization not found");
+            return false;
+        }
+
+        var deleted = _repository.Delete(id);
+        if (!deleted)
+        {
+            errors.Add("Failed to delete organization");
+        }
+        return deleted;
+    }
 }

@@ -14,4 +14,5 @@ public interface IVesselTypeRepository
     Task<bool> ExistsByName(string name);
     Task<bool> ExistsByNameExcludingId(int id, string name);
     Task<VesselType?> GetVesselTypeByName(string name);
+    Task<bool> DeleteAsync(VesselTypeId id);
 }

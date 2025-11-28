@@ -12,4 +12,5 @@ public interface IStaffService
     Task<bool> Update(string mecanographicNumber, UpdateStaffDTO dto, List<string> errorMessages);
     Task<bool> Deactivate(string mecanographicNumber, List<string> errorMessages);
     Task<bool> Reactivate(string mecanographicNumber, List<string> errorMessages);
+    Task<bool> Delete(long id, List<string> errorMessages);
 }
