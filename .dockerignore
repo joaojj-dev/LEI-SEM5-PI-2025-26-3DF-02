@@ -1,20 +1,33 @@
-﻿.git
+﻿# Git / CI
+.git
 .gitignore
 .github/
 
-**/bin/
-**/obj/
+# Node
 **/node_modules/
 **/dist/
 **/.angular/
-**/.vscode/
 
-*.log
-npm-debug.log*
-.DS_Store
-Thumbs.db
+# .NET
+**/bin/
+**/obj/
+**/.vs/
 
+# Ambiente / segredos
+.env
+.env.*
 nginx/ssl/*.pem
 nginx/ssl/*.key
-.env
-.env.production
+
+# Logs
+**/*.log
+logs/
+**/logs/
+
+# Cobertura / testes
+**/coverage/
+**/TestResults/
+
+# Lixo de SO
+**/.DS_Store
+**/Thumbs.db

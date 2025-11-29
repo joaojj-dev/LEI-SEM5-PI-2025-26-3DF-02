@@ -16,13 +16,10 @@ RUN dotnet restore "WebApi/WebApi.csproj"
 # Copiar todo o código fonte
 COPY . .
 
-# Build da aplicação
-WORKDIR "/src/WebApi"
-RUN dotnet build "WebApi.csproj" -c Release -o /app/build
 
 # Publicar aplicação
 FROM build AS publish
-RUN dotnet publish "WebApi.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "WebApi/WebApi.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 # Imagem runtime final (mais leve)
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final

@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System;
+using System.Net;
 using System.Net.Http.Json;
 using Application.DTO.Dock;
 using Application.DTO.VesselType;
@@ -34,9 +35,10 @@ public class DockIntegrationTest : IClassFixture<IntegrationTestsWebApplicationF
     [Fact]
     public async Task GetById_ExistingId_ShouldReturnOk()
     {
+        var vesselTypeName = $"Container Ship {Guid.NewGuid():N}".Substring(0, 20);
         // First create vessel types that the dock will reference
         var vesselTypeDto = new CreateVesselTypeDto(
-            "Container Ship",
+            vesselTypeName,
             "Large container vessel",
             150000,
             20,
@@ -60,7 +62,7 @@ public class DockIntegrationTest : IClassFixture<IntegrationTestsWebApplicationF
             Length = 300.0,
             Depth = 15.0,
             MaxDraft = 12.0,
-            AllowedVesselTypeNames = new List<string> { "Container Ship" }
+            AllowedVesselTypeNames = new List<string> { vesselTypeName }
         };
 
         var createResponse = await _client.PostAsJsonAsync("/api/dock", dockDto);
@@ -79,7 +81,7 @@ public class DockIntegrationTest : IClassFixture<IntegrationTestsWebApplicationF
         var location = fetchedDoc.RootElement.GetProperty("location").GetString();
         location.Should().Be("North Terminal");
         var allowedVesselTypeNames = fetchedDoc.RootElement.GetProperty("allowedVesselTypeNames").EnumerateArray().Select(x => x.GetString()).ToList();
-        allowedVesselTypeNames.Should().Contain("Container Ship");
+        allowedVesselTypeNames.Should().Contain(vesselTypeName);
     }
 
     [Fact]

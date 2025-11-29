@@ -1,10 +1,39 @@
-﻿bin/
+﻿# Outputs .NET
+bin/
 obj/
-*.md
-*.txt
-*.log
+**/bin/
+**/obj/
+
+# IDE / tooling
 .vs/
 .idea/
+.vscode/
 *.user
-Dockerfile
+*.suo
 
+# Git / CI
+.git
+.gitignore
+.github/
+
+# Logs / testes
+*.log
+logs/
+TestResults/
+coverage/
+**/coverage/
+
+# Node (se houver)
+node_modules/
+**/node_modules/
+
+# Ficheiros grandes / docs
+*.md
+*.pdf
+*.doc
+*.docx
+*.txt
+
+# Lixo de SO
+.DS_Store
+Thumbs.db

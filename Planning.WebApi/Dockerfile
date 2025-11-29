@@ -14,17 +14,15 @@ RUN dotnet restore "Planning.WebApi/Planning.WebApi.csproj"
 # Copia todo o código fonte
 COPY . .
 
-# Compila a aplicação
-WORKDIR "/src/Planning.WebApi"
-RUN dotnet build "Planning.WebApi.csproj" -c Release -o /app/build
 
 # Publica a aplicação
 FROM build AS publish
-RUN dotnet publish "Planning.WebApi.csproj" -c Release -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "Planning.WebApi/Planning.WebApi.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 # Usa a imagem oficial do .NET 8 runtime
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
 WORKDIR /app
+
 EXPOSE 80
 EXPOSE 443
 

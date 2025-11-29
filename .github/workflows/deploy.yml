@@ -9,9 +9,96 @@ on:
     - cron: '0 3 * * *'
 
 jobs:
+  run-tests:
+    runs-on: [ self-hosted, Linux, X64, build-runner ]
+    services:
+      postgres:
+        image: postgres:16
+        ports:
+          - 5433:5432
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      ConnectionStrings__DefaultConnection: Host=localhost;Port=5433;Username=postgres;Password=postgres;Database=absantee_integration_test
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: Absantee.Frontend/package-lock.json
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore Absantee.sln
+
+      - name: Run Domain unit tests
+        run: dotnet test Domain.Tests/Domain.Tests.csproj --no-build --configuration Release
+
+      - name: Run WebApi integration tests (Postgres)
+        run: dotnet test WebApi.IntegrationTests/WebApi.IntegrationTests.csproj --no-build --configuration Release
+
+      - name: Install frontend dependencies
+        working-directory: Absantee.Frontend
+        run: npm ci --legacy-peer-deps
+
+      - name: Start backend stack (postgres + keycloak + backend)
+        run: docker compose up -d postgres keycloak backend
+
+      - name: Wait for backend to be ready
+        run: |
+          for i in {1..40}; do
+            if curl -sSf http://localhost:${BACKEND_PORT:-5005}/ > /dev/null; then
+              echo "Backend is up";
+              exit 0;
+            fi
+            echo "Waiting for backend...";
+            sleep 5;
+          done
+          echo "Backend did not start in time"; exit 1
+
+      - name: Run frontend unit tests (Jasmine/Karma)
+        working-directory: Absantee.Frontend
+        run: npm test -- --watch=false
+
+      - name: Build frontend (serving from dist for E2E)
+        working-directory: Absantee.Frontend
+        run: npm run build -- --configuration production
+
+      - name: Start frontend server for E2E
+        working-directory: Absantee.Frontend
+        run: npx http-server ./dist/absantee.frontend -p 4200 --silent &
+
+      - name: Run Cypress E2E (Chromium headless)
+        working-directory: Absantee.Frontend
+        env:
+          CYPRESS_baseUrl: http://localhost:4200
+        run: npx cypress run --browser chromium --headless
+
+      - name: Stop backend stack
+        if: always()
+        run: docker compose down
+
   build-and-push:
     # VM do CCP – runner de builds (tem o label build-runner)
     runs-on: [ self-hosted, Linux, X64, build-runner ]
+    needs: run-tests
 
     env:
       DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USER }}
@@ -34,7 +121,7 @@ jobs:
       - name: Build & push Backend Image
         uses: docker/build-push-action@v6
         with:
-          context: .
+          context: ./WebApi
           file: WebApi/Dockerfile
           push: true
           tags: |

@@ -9,12 +9,13 @@ WORKDIR /app
 ARG API_URL
 ARG KEYCLOAK_URL
 ARG PLANNING_API_URL
+ARG ANGULAR_CONFIGURATION=production
 
 # Copiar package.json e package-lock.json
 COPY package*.json ./
 
 # Instalar dependências (usar npm install para evitar falha com lock mismatch)
-RUN npm install --legacy-peer-deps
+RUN npm ci --legacy-peer-deps
 
 # Copiar código fonte
 COPY . .
@@ -29,8 +30,6 @@ export const environment = {
   keycloakUrl: "\${KEYCLOAK_URL}"
 };
 EOF
-
-ARG ANGULAR_CONFIGURATION=production
 
 # Build de produção
 RUN npm run build -- --configuration=${ANGULAR_CONFIGURATION}

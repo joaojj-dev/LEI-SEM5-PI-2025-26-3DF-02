@@ -1,22 +1,21 @@
-﻿node_modules
-dist
-.angular
+﻿# Dependências e builds
+node_modules/
+dist/
+.angular/
+coverage/
+**/coverage/
 
-# IDEs / ferramentas
-.vscode
-.idea
-.vs
+# IDEs
+.vscode/
+.idea/
+.vs/
 
-# Git e CI
+# Git / CI
 .git
 .gitignore
 .github/
 
-# Test coverage / artefactos
-coverage
-**/coverage
-
-# Logs e tralha
+# Logs / lixo
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -24,3 +23,9 @@ yarn-error.log*
 pnpm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Outras coisas pouco prováveis de precisares no container
+*.md
+*.pdf
+*.doc
+*.docx

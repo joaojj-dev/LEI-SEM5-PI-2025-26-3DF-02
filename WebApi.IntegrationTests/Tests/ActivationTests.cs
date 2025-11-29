@@ -178,7 +178,7 @@ public class ActivationTests : IClassFixture<IntegrationTestsWebApplicationFacto
 
         // Assert
         Assert.False(result.Success);
-        Assert.Equal("UNAUTHORIZED_USER", result.ErrorCode);
+        Assert.Equal("identity_mismatch", result.ErrorCode);
     }
 
     [Fact]

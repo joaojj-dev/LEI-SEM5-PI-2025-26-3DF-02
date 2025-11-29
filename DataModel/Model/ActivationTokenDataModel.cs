@@ -1,5 +1,6 @@
 namespace DataModel.Model;
 
+using System;
 using Domain.Model;
 using System.ComponentModel.DataAnnotations;
 
@@ -47,23 +48,25 @@ public class ActivationTokenDataModel
 
     /// <summary>
     /// Convert DataModel to Domain model.
+    /// Uses reflection to bypass constructor validation so expired/consumed tokens can be materialized.
     /// </summary>
     public ActivationToken ToDomain()
     {
-        var token = new ActivationToken(Token, UserId, UserExternalId, ExpiresAt);
+        var token = (ActivationToken)Activator.CreateInstance(typeof(ActivationToken), nonPublic: true)!;
 
-        // Use reflection to set the Id and other private fields
-        var idProperty = typeof(ActivationToken).GetProperty(nameof(Id));
-        idProperty?.SetValue(token, Id);
+        void Set(string propertyName, object? value)
+        {
+            typeof(ActivationToken).GetProperty(propertyName)?.SetValue(token, value);
+        }
 
-        var isConsumedField = typeof(ActivationToken).GetProperty(nameof(IsConsumed));
-        isConsumedField?.SetValue(token, IsConsumed);
-
-        var consumedAtField = typeof(ActivationToken).GetProperty(nameof(ConsumedAt));
-        consumedAtField?.SetValue(token, ConsumedAt);
-
-        var createdAtField = typeof(ActivationToken).GetProperty(nameof(CreatedAt));
-        createdAtField?.SetValue(token, CreatedAt);
+        Set(nameof(Id), Id);
+        Set(nameof(Token), Token);
+        Set(nameof(UserId), UserId);
+        Set(nameof(UserExternalId), UserExternalId);
+        Set(nameof(ExpiresAt), ExpiresAt);
+        Set(nameof(IsConsumed), IsConsumed);
+        Set(nameof(ConsumedAt), ConsumedAt);
+        Set(nameof(CreatedAt), CreatedAt);
 
         return token;
     }

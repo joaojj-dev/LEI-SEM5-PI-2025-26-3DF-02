@@ -1,7 +1,11 @@
 ﻿using System;
+using System.Net.Http;
 using DataModel.Repository;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +19,13 @@ public class IntegrationTestsWebApplicationFactory<Program>
 {
     private static bool _databaseInitialized;
     private static readonly object _dbInitLock = new();
+
+    public void ResetDatabase()
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AbsanteeContext>();
+        Utilities.ReinitializeDbForTests(db);
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -51,7 +62,37 @@ public class IntegrationTestsWebApplicationFactory<Program>
             EnsureDatabaseReady(services);
         });
 
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = TestAuthHandler.AuthenticationScheme;
+                options.DefaultChallengeScheme = TestAuthHandler.AuthenticationScheme;
+            }).AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.AuthenticationScheme, _ => { });
+
+            services.AddAuthorization(options =>
+            {
+                var policy = new AuthorizationPolicyBuilder(TestAuthHandler.AuthenticationScheme)
+                    .RequireAuthenticatedUser()
+                    .Build();
+
+                options.DefaultPolicy = policy;
+                options.FallbackPolicy = policy;
+            });
+
+            // Garantir base limpa antes de criar o primeiro cliente de teste
+            using var scope = services.BuildServiceProvider().CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AbsanteeContext>();
+            Utilities.ReinitializeDbForTests(db);
+        });
+
         builder.UseEnvironment("Testing");
+    }
+
+    protected override void ConfigureClient(HttpClient client)
+    {
+        ResetDatabase();
+        base.ConfigureClient(client);
     }
 
     /// <summary>
