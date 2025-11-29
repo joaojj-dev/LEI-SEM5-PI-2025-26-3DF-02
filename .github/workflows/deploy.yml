@@ -47,10 +47,10 @@ jobs:
         run: dotnet restore Absantee.sln
 
       - name: Run Domain unit tests
-        run: dotnet test Domain.Tests/Domain.Tests.csproj --no-build --configuration Release
+        run: dotnet test Domain.Tests/Domain.Tests.csproj --configuration Release
 
       - name: Run WebApi integration tests (Postgres)
-        run: dotnet test WebApi.IntegrationTests/WebApi.IntegrationTests.csproj --no-build --configuration Release
+        run: dotnet test WebApi.IntegrationTests/WebApi.IntegrationTests.csproj --configuration Release
 
       - name: Install frontend dependencies
         working-directory: Absantee.Frontend
