@@ -10,7 +10,7 @@ on:
 
 jobs:
   build-and-push:
-    # VS484 – runner de builds (tem o label build-runner)
+    # VM do CCP – runner de builds (tem o label build-runner)
     runs-on: [ self-hosted, Linux, X64, build-runner ]
 
     env:
@@ -40,7 +40,7 @@ jobs:
           file: WebApi/Dockerfile
           push: true
           tags: |
-            ${{ env.DOCKERHUB_USER }}/absentee-backend:latest
+            ${{ env.DOCKERHUB_USER }}/absantee-backend:latest
 
       - name: Build & push Planning API Image
         uses: docker/build-push-action@v6
@@ -49,7 +49,7 @@ jobs:
           file: Planning.WebApi/Dockerfile
           push: true
           tags: |
-            ${{ env.DOCKERHUB_USER }}/absentee-planning-api:latest
+            ${{ env.DOCKERHUB_USER }}/absantee-planning-api:latest
 
       - name: Build & push Frontend Image
         uses: docker/build-push-action@v6
@@ -60,7 +60,7 @@ jobs:
           build-args: |
             ANGULAR_CONFIGURATION=production
           tags: |
-            ${{ env.DOCKERHUB_USER }}/absentee-frontend:latest
+            ${{ env.DOCKERHUB_USER }}/absantee-frontend:latest
 
   deploy:
     needs: build-and-push
