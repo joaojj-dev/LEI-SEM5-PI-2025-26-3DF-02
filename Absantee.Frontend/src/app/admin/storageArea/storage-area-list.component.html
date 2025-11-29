@@ -1,17 +1,17 @@
 <div class="sa-page">
   <div class="sa-list-panel">
     <div class="sa-header">
-      <h2>Storage Areas</h2>
+      <h2>{{ 'STORAGE_AREA.TITLE' | translate }}</h2>
       <div class="controls">
-        <button class="filter-toggle" (click)="toggleFilters()" [attr.aria-expanded]="showFilters">☰ Filter</button>
+        <button class="filter-toggle" (click)="toggleFilters()" [attr.aria-expanded]="showFilters">☰ {{ 'STORAGE_AREA.FILTER' | translate }}</button>
         <div class="search-fields" [class.open]="showFilters">
-          <input placeholder="Search" [(ngModel)]="search" (ngModelChange)="load()" />
+          <input [placeholder]="'STORAGE_AREA.SEARCH' | translate" [(ngModel)]="search" (ngModelChange)="load()" />
           <div class="search-actions">
-            <button class="search-btn" (click)="load()">Search</button>
-            <button class="btn-clear" (click)="clearFilters()">Clear</button>
+            <button class="search-btn" (click)="load()">{{ 'STORAGE_AREA.SEARCH' | translate }}</button>
+            <button class="btn-clear" (click)="clearFilters()">{{ 'STORAGE_AREA.CLEAR' | translate }}</button>
           </div>
         </div>
-        <button class="create-btn" (click)="toggleCreate()">{{ showCreatePanel ? 'Close' : 'Create' }}</button>
+        <button class="create-btn" (click)="toggleCreate()">{{ (showCreatePanel ? 'STORAGE_AREA.CLOSE' : 'STORAGE_AREA.CREATE') | translate }}</button>
       </div>
     </div>
 
@@ -20,43 +20,43 @@
       <button type="button" class="close-btn" (click)="errorMessage = ''">×</button>
     </div>
 
-    <div *ngIf="loading" class="loading">Loading...</div>
+    <div *ngIf="loading" class="loading">{{ 'STORAGE_AREA.LOADING' | translate }}</div>
 
     <div class="table-wrap" *ngIf="!loading && items.length">
       <table>
         <thead>
         <tr>
           <th class="sortable" (click)="setSort('id')">
-            ID
+            {{ 'STORAGE_AREA.ID' | translate }}
             <span class="sort-indicator" *ngIf="sortState.field === 'id'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
           </th>
           <th class="sortable" (click)="setSort('name')">
-            Name
+            {{ 'STORAGE_AREA.NAME' | translate }}
             <span class="sort-indicator" *ngIf="sortState.field === 'name'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
           </th>
           <th class="sortable" (click)="setSort('type')">
-            Type
+            {{ 'STORAGE_AREA.TYPE' | translate }}
             <span class="sort-indicator" *ngIf="sortState.field === 'type'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
           </th>
           <th class="sortable" (click)="setSort('location')">
-            Location
+            {{ 'STORAGE_AREA.LOCATION' | translate }}
             <span class="sort-indicator" *ngIf="sortState.field === 'location'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
           </th>
           <th class="sortable" (click)="setSort('maxCapacity')">
-            Max Capacity
+            {{ 'STORAGE_AREA.MAX_CAPACITY' | translate }}
             <span class="sort-indicator" *ngIf="sortState.field === 'maxCapacity'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
           </th>
           <th class="sortable" (click)="setSort('currentOccupancy')">
-            Current Occupancy
+            {{ 'STORAGE_AREA.CURRENT_OCCUPANCY' | translate }}
             <span class="sort-indicator" *ngIf="sortState.field === 'currentOccupancy'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
           </th>
-          <th>Served Docks</th>
-          <th>Distances to Docks</th>
+          <th>{{ 'STORAGE_AREA.SERVED_DOCKS' | translate }}</th>
+          <th>{{ 'STORAGE_AREA.DISTANCES_TO_DOCKS' | translate }}</th>
           <th class="sortable" (click)="setSort('complementaryInfo')">
-            Complementary Info
+            {{ 'STORAGE_AREA.COMPLEMENTARY_INFO' | translate }}
             <span class="sort-indicator" *ngIf="sortState.field === 'complementaryInfo'">{{ sortState.direction === 'asc' ? '▲' : '▼' }}</span>
           </th>
-          <th>Actions</th>
+          <th>{{ 'STORAGE_AREA.ACTIONS' | translate }}</th>
         </tr>
         </thead>
         <tbody>
@@ -80,8 +80,8 @@
               [(ngModel)]="editingModel.type"
               class="edit-select"
             >
-              <option value="Warehouse">Warehouse</option>
-              <option value="Yard">Yard</option>
+              <option value="Warehouse">{{ 'STORAGE_AREA.TYPE_WAREHOUSE' | translate }}</option>
+              <option value="Yard">{{ 'STORAGE_AREA.TYPE_YARD' | translate }}</option>
             </select>
           </td>
 
@@ -116,13 +116,13 @@
           </td>
 
           <td>
-            <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.servedDocks?.join(', ') || 'N/A'}}</span>
+            <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.servedDocks?.join(', ') || ('STORAGE_AREA.N_A' | translate)}}</span>
             <input
               *ngIf="editingModel && editingModel.id === it.id"
               type="text"
               [(ngModel)]="editServedDocksInput"
               class="edit-input"
-              placeholder="1,2,3"
+              [placeholder]="'STORAGE_AREA.PLACEHOLDER_SERVED_DOCKS' | translate"
             />
           </td>
 
@@ -133,12 +133,12 @@
               type="text"
               [(ngModel)]="editDistancesInput"
               class="edit-input"
-              placeholder="12.5;13.3;11"
+              [placeholder]="'STORAGE_AREA.PLACEHOLDER_DISTANCES' | translate"
             />
           </td>
 
           <td>
-            <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.complementaryInfo || 'N/A'}}</span>
+            <span *ngIf="!editingModel || editingModel.id !== it.id">{{it.complementaryInfo || ('STORAGE_AREA.N_A' | translate)}}</span>
             <textarea
               *ngIf="editingModel && editingModel.id === it.id"
               [(ngModel)]="editingModel.complementaryInfo"
@@ -148,7 +148,7 @@
 
           <td>
             <div class="action-buttons" *ngIf="!editingModel || editingModel.id !== it.id">
-              <button class="edit-btn icon-btn" (click)="edit(it)" aria-label="Edit storage area">
+              <button class="edit-btn icon-btn" (click)="edit(it)" [attr.aria-label]="'STORAGE_AREA.EDIT' | translate">
                 <img src="/edit.png" alt="" aria-hidden="true" class="icon-image" />
               </button>
               <button
@@ -156,13 +156,13 @@
                 class="delete-btn icon-btn"
                 type="button"
                 (click)="deleteItem(it)"
-                aria-label="Delete storage area">
+                [attr.aria-label]="'STORAGE_AREA.DELETE' | translate">
                 <img src="/trash.png" alt="" aria-hidden="true" class="icon-image" />
               </button>
             </div>
             <div class="action-buttons" *ngIf="editingModel && editingModel.id === it.id">
-              <button class="save-btn" (click)="applyUpdate()">Save</button>
-              <button class="cancel-btn" (click)="cancelEdit()">Cancel</button>
+              <button class="save-btn" (click)="applyUpdate()">{{ 'STORAGE_AREA.SAVE' | translate }}</button>
+              <button class="cancel-btn" (click)="cancelEdit()">{{ 'STORAGE_AREA.CANCEL' | translate }}</button>
             </div>
           </td>
         </tr>
@@ -170,104 +170,104 @@
       </table>
     </div>
 
-    <div *ngIf="!loading && !items.length" class="empty">No storage areas found.</div>
+    <div *ngIf="!loading && !items.length" class="empty">{{ 'STORAGE_AREA.NO_AREAS' | translate }}</div>
   </div>
 
   <!-- Form lateral mantém-se igual -->
   <aside *ngIf="showCreatePanel" class="sa-side-panel">
-    <h3>{{ editingModel ? 'Edit Storage Area' : 'Create Storage Area' }}</h3>
+    <h3>{{ (editingModel ? 'STORAGE_AREA.EDIT_STORAGE_AREA' : 'STORAGE_AREA.CREATE_STORAGE_AREA') | translate }}</h3>
     <form (ngSubmit)="create()" class="create-form">
 
       <div class="row">
         <div class="col">
-          <label>ID*</label>
-          <input type="number" [(ngModel)]="createId" name="id" required placeholder="e.g. 1"
+          <label>{{ 'STORAGE_AREA.ID' | translate }}*</label>
+          <input type="number" [(ngModel)]="createId" name="id" required [placeholder]="'STORAGE_AREA.PLACEHOLDER_ID' | translate"
                  [class.invalid]="createSubmitted && (!createId || isNaN(Number(createId)))" />
-          <div class="field-error" *ngIf="createSubmitted && (!createId || isNaN(Number(createId)))">ID is required and must be a number.</div>
+          <div class="field-error" *ngIf="createSubmitted && (!createId || isNaN(Number(createId)))">{{ 'STORAGE_AREA.ID_REQUIRED' | translate }}</div>
         </div>
       </div>
 
       <div class="row">
         <div class="col">
-          <label>Name*</label>
-          <input [(ngModel)]="createModel.name" name="name" required placeholder="e.g. Warehouse A"
+          <label>{{ 'STORAGE_AREA.NAME' | translate }}*</label>
+          <input [(ngModel)]="createModel.name" name="name" required [placeholder]="'STORAGE_AREA.PLACEHOLDER_NAME' | translate"
                  [class.invalid]="createSubmitted && !createModel.name?.trim()" />
-          <div class="field-error" *ngIf="createSubmitted && !createModel.name?.trim()">Name is required.</div>
+          <div class="field-error" *ngIf="createSubmitted && !createModel.name?.trim()">{{ 'STORAGE_AREA.NAME_REQUIRED' | translate }}</div>
         </div>
       </div>
 
       <div class="row">
         <div class="col">
-          <label>Type*</label>
+          <label>{{ 'STORAGE_AREA.TYPE' | translate }}*</label>
           <div class="custom-select">
             <select [(ngModel)]="createModel.type" name="type" required>
-              <option value="Warehouse">Warehouse</option>
-              <option value="Yard">Yard</option>
+              <option value="Warehouse">{{ 'STORAGE_AREA.TYPE_WAREHOUSE' | translate }}</option>
+              <option value="Yard">{{ 'STORAGE_AREA.TYPE_YARD' | translate }}</option>
             </select>
             <svg class="select-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <path d="M6 9l6 6 6-6" stroke="#374151" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
-          <div class="field-error" *ngIf="createSubmitted && !createModel.type">Type is required.</div>
+          <div class="field-error" *ngIf="createSubmitted && !createModel.type">{{ 'STORAGE_AREA.TYPE_REQUIRED' | translate }}</div>
         </div>
       </div>
 
       <div class="row">
         <div class="col">
-          <label>Location*</label>
-          <input [(ngModel)]="createModel.location" name="location" required placeholder="e.g. Sector A1 B1"
+          <label>{{ 'STORAGE_AREA.LOCATION' | translate }}*</label>
+          <input [(ngModel)]="createModel.location" name="location" required [placeholder]="'STORAGE_AREA.PLACEHOLDER_LOCATION' | translate"
                  [class.invalid]="createSubmitted && !createModel.location?.trim()" />
-          <div class="field-error" *ngIf="createSubmitted && !createModel.location?.trim()">Location is required.</div>
+          <div class="field-error" *ngIf="createSubmitted && !createModel.location?.trim()">{{ 'STORAGE_AREA.LOCATION_REQUIRED' | translate }}</div>
         </div>
       </div>
 
       <div class="row">
         <div class="col">
-          <label>Max Capacity*</label>
-          <input type="number" [(ngModel)]="createModel.maxCapacity" name="maxCapacity" required placeholder="e.g. 100"
+          <label>{{ 'STORAGE_AREA.MAX_CAPACITY' | translate }}*</label>
+          <input type="number" [(ngModel)]="createModel.maxCapacity" name="maxCapacity" required [placeholder]="'STORAGE_AREA.PLACEHOLDER_MAX_CAPACITY' | translate"
                  [class.invalid]="createSubmitted && (createModel.maxCapacity == null || createModel.maxCapacity < 0)" />
-          <div class="field-error" *ngIf="createSubmitted && (createModel.maxCapacity == null || createModel.maxCapacity < 0)">Max Capacity must be >= 0.</div>
+          <div class="field-error" *ngIf="createSubmitted && (createModel.maxCapacity == null || createModel.maxCapacity < 0)">{{ 'STORAGE_AREA.MAX_CAPACITY_REQUIRED' | translate }}</div>
         </div>
       </div>
 
       <div class="row">
         <div class="col">
-          <label>Current Occupancy*</label>
-          <input type="number" [(ngModel)]="createModel.currentOccupancy" name="currentOccupancy" required placeholder="e.g. 30"
+          <label>{{ 'STORAGE_AREA.CURRENT_OCCUPANCY' | translate }}*</label>
+          <input type="number" [(ngModel)]="createModel.currentOccupancy" name="currentOccupancy" required [placeholder]="'STORAGE_AREA.PLACEHOLDER_CURRENT_OCCUPANCY' | translate"
                  [class.invalid]="createSubmitted && (createModel.currentOccupancy == null || createModel.currentOccupancy < 0)" />
-          <div class="field-error" *ngIf="createSubmitted && (createModel.currentOccupancy == null || createModel.currentOccupancy < 0)">Current Occupancy must be >= 0.</div>
+          <div class="field-error" *ngIf="createSubmitted && (createModel.currentOccupancy == null || createModel.currentOccupancy < 0)">{{ 'STORAGE_AREA.CURRENT_OCCUPANCY_REQUIRED' | translate }}</div>
         </div>
       </div>
 
       <div class="row">
         <div class="col">
-          <label>Served Docks*</label>
-          <input [(ngModel)]="servedDocksInput" name="servedDocks" required placeholder="e.g. 1,2,3"
+          <label>{{ 'STORAGE_AREA.SERVED_DOCKS' | translate }}*</label>
+          <input [(ngModel)]="servedDocksInput" name="servedDocks" required [placeholder]="'STORAGE_AREA.PLACEHOLDER_SERVED_DOCKS' | translate"
                  [class.invalid]="createSubmitted && !servedDocksInput.trim()" />
-          <div class="field-error" *ngIf="createSubmitted && !servedDocksInput.trim()">Served Docks is required.</div>
+          <div class="field-error" *ngIf="createSubmitted && !servedDocksInput.trim()">{{ 'STORAGE_AREA.SERVED_DOCKS_REQUIRED' | translate }}</div>
         </div>
       </div>
 
       <div class="row">
         <div class="col">
-          <label>Distances to Docks*</label>
-          <input [(ngModel)]="distancesInput" name="distances" required placeholder="e.g. 12.5;13.3;11"
+          <label>{{ 'STORAGE_AREA.DISTANCES_TO_DOCKS' | translate }}*</label>
+          <input [(ngModel)]="distancesInput" name="distances" required [placeholder]="'STORAGE_AREA.PLACEHOLDER_DISTANCES' | translate"
                  [class.invalid]="createSubmitted && !distancesInput.trim()" />
-          <div class="field-error" *ngIf="createSubmitted && !distancesInput.trim()">Distances to Docks is required.</div>
+          <div class="field-error" *ngIf="createSubmitted && !distancesInput.trim()">{{ 'STORAGE_AREA.DISTANCES_REQUIRED' | translate }}</div>
         </div>
       </div>
 
       <div class="row">
         <div class="col">
-          <label>Complementary Info</label>
-          <textarea [(ngModel)]="createModel.complementaryInfo" name="complementaryInfo" placeholder="Optional info"></textarea>
+          <label>{{ 'STORAGE_AREA.COMPLEMENTARY_INFO' | translate }}</label>
+          <textarea [(ngModel)]="createModel.complementaryInfo" name="complementaryInfo" [placeholder]="'STORAGE_AREA.PLACEHOLDER_COMPLEMENTARY_INFO' | translate"></textarea>
         </div>
       </div>
 
       <div class="form-actions">
-        <button type="submit" class="btn-save" [disabled]="createLoading">{{ createLoading ? 'Creating...' : 'Create' }}</button>
-        <button type="button" class="btn-clear" (click)="resetForm()">Clear</button>
-        <button type="button" class="cancel-btn btn-cancel" (click)="toggleCreate()">Cancel</button>
+        <button type="submit" class="btn-save" [disabled]="createLoading">{{ (createLoading ? 'STORAGE_AREA.CREATING' : 'STORAGE_AREA.CREATE') | translate }}</button>
+        <button type="button" class="btn-clear" (click)="resetForm()">{{ 'STORAGE_AREA.CLEAR' | translate }}</button>
+        <button type="button" class="cancel-btn btn-cancel" (click)="toggleCreate()">{{ 'STORAGE_AREA.CANCEL' | translate }}</button>
       </div>
 
       <div *ngIf="createError" class="alert alert-error">

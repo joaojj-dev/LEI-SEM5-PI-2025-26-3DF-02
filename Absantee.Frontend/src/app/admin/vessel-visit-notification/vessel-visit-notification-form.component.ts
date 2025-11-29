@@ -8,11 +8,12 @@ import { VesselService } from '../vessel/vessel.service';
 import { FeedbackService } from '../../services/feedback.service';
 import { ValidationService } from '../../services/validation.service';
 import { VesselVisitNotificationService } from './vessel-visit-notification.service';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-vessel-visit-notification-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslateModule],
   templateUrl: './vessel-visit-notification-form.component.html',
   styleUrls: ['./vessel-visit-notification-form.component.css']
 })

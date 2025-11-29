@@ -8,11 +8,12 @@ import { FeedbackService } from '../../services/feedback.service';
 import { environment } from '../../../environments/environment';
 import { sortList, toggleSort, SortState } from '../shared/sort-helpers';
 import { HasRoleDirective } from '../../auth/has-role.directive';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-storage-area-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, HasRoleDirective],
+  imports: [CommonModule, FormsModule, HasRoleDirective, TranslateModule],
   templateUrl: './storage-area-list.component.html',
   styleUrls: ['./storage-area-list.component.css']
 })

@@ -1,93 +1,93 @@
 <section class="vvn-form">
-  <h2>{{ id ? 'Editar Vessel Visit Notification' : 'Criar Vessel Visit Notification' }}</h2>
+  <h2>{{ (id ? 'VESSEL_VISIT.FORM_TITLE_EDIT' : 'VESSEL_VISIT.FORM_TITLE_CREATE') | translate }}</h2>
 
   <form [formGroup]="form" (ngSubmit)="save()">
     <div class="grid">
       <label>
-        <span>Vessel*</span>
+        <span>{{ 'VESSEL_VISIT.VESSEL' | translate }}*</span>
         <select formControlName="vesselId">
-          <option [ngValue]="null">Selecionar</option>
+          <option [ngValue]="null">{{ 'VESSEL_VISIT.SELECT' | translate }}</option>
           <option *ngFor="let v of availableVessels" [value]="v.id">{{ v.name || v.imoNumber }}</option>
         </select>
       </label>
       <label>
-        <span>Representative*</span>
+        <span>{{ 'VESSEL_VISIT.REPRESENTATIVE' | translate }}*</span>
         <select formControlName="representativeId">
-          <option [ngValue]="null">Selecionar</option>
+          <option [ngValue]="null">{{ 'VESSEL_VISIT.SELECT' | translate }}</option>
           <option *ngFor="let r of availableRepresentatives" [value]="r.id">{{ r.name }} ({{ r.id }})</option>
         </select>
       </label>
       <label>
-        <span>Dock*</span>
+        <span>{{ 'VESSEL_VISIT.DOCK' | translate }}*</span>
         <select formControlName="preferredDockId">
-          <option [ngValue]="null">Selecionar</option>
+          <option [ngValue]="null">{{ 'VESSEL_VISIT.SELECT' | translate }}</option>
           <option *ngFor="let d of availableDocks" [value]="d.id">{{ d.name }} ({{ d.id }})</option>
         </select>
       </label>
       <label>
-        <span>Arrival*</span>
+        <span>{{ 'VESSEL_VISIT.ARRIVAL' | translate }}*</span>
         <input type="datetime-local" formControlName="estimatedArrival" />
       </label>
       <label>
-        <span>Departure*</span>
+        <span>{{ 'VESSEL_VISIT.DEPARTURE' | translate }}*</span>
         <input type="datetime-local" formControlName="estimatedDeparture" />
       </label>
     </div>
 
     <div class="subsection">
       <div class="subsection-head">
-        <h3>Containers a descarregar</h3>
-        <button class="btn-clear" type="button" (click)="addContainer('unload')">Adicionar</button>
+        <h3>{{ 'VESSEL_VISIT.CONTAINERS_TO_UNLOAD' | translate }}</h3>
+        <button class="btn-clear" type="button" (click)="addContainer('unload')">{{ 'VESSEL_VISIT.ADD' | translate }}</button>
       </div>
       <div class="mini-list" formArrayName="containersToUnload">
         <div class="mini-form" *ngFor="let c of unload.controls; let i=index" [formGroupName]="i">
-          <input placeholder="Id" formControlName="containerId" />
-          <input placeholder="Tipo" formControlName="type" />
-          <input type="number" placeholder="Peso" formControlName="weightKg" />
-          <input type="number" placeholder="Bay" formControlName="bay" />
-          <input type="number" placeholder="Row" formControlName="row" />
-          <input type="number" placeholder="Tier" formControlName="tier" />
-          <button class="btn-cancel" type="button" (click)="removeContainer('unload', i)">Remover</button>
+          <input [placeholder]="'VESSEL_VISIT.PLACEHOLDER_ID' | translate" formControlName="containerId" />
+          <input [placeholder]="'VESSEL_VISIT.PLACEHOLDER_TYPE' | translate" formControlName="type" />
+          <input type="number" [placeholder]="'VESSEL_VISIT.PLACEHOLDER_WEIGHT' | translate" formControlName="weightKg" />
+          <input type="number" [placeholder]="'VESSEL_VISIT.PLACEHOLDER_BAY' | translate" formControlName="bay" />
+          <input type="number" [placeholder]="'VESSEL_VISIT.PLACEHOLDER_ROW' | translate" formControlName="row" />
+          <input type="number" [placeholder]="'VESSEL_VISIT.PLACEHOLDER_TIER' | translate" formControlName="tier" />
+          <button class="btn-cancel" type="button" (click)="removeContainer('unload', i)">{{ 'VESSEL_VISIT.REMOVE' | translate }}</button>
         </div>
       </div>
     </div>
 
     <div class="subsection">
       <div class="subsection-head">
-        <h3>Containers a carregar</h3>
-        <button class="btn-clear" type="button" (click)="addContainer('load')">Adicionar</button>
+        <h3>{{ 'VESSEL_VISIT.CONTAINERS_TO_LOAD' | translate }}</h3>
+        <button class="btn-clear" type="button" (click)="addContainer('load')">{{ 'VESSEL_VISIT.ADD' | translate }}</button>
       </div>
       <div class="mini-list" formArrayName="containersToLoad">
         <div class="mini-form" *ngFor="let c of loadList.controls; let i=index" [formGroupName]="i">
-          <input placeholder="Id" formControlName="containerId" />
-          <input placeholder="Tipo" formControlName="type" />
-          <input type="number" placeholder="Peso" formControlName="weightKg" />
-          <input type="number" placeholder="Bay" formControlName="bay" />
-          <input type="number" placeholder="Row" formControlName="row" />
-          <input type="number" placeholder="Tier" formControlName="tier" />
-          <button class="btn-cancel" type="button" (click)="removeContainer('load', i)">Remover</button>
+          <input [placeholder]="'VESSEL_VISIT.PLACEHOLDER_ID' | translate" formControlName="containerId" />
+          <input [placeholder]="'VESSEL_VISIT.PLACEHOLDER_TYPE' | translate" formControlName="type" />
+          <input type="number" [placeholder]="'VESSEL_VISIT.PLACEHOLDER_WEIGHT' | translate" formControlName="weightKg" />
+          <input type="number" [placeholder]="'VESSEL_VISIT.PLACEHOLDER_BAY' | translate" formControlName="bay" />
+          <input type="number" [placeholder]="'VESSEL_VISIT.PLACEHOLDER_ROW' | translate" formControlName="row" />
+          <input type="number" [placeholder]="'VESSEL_VISIT.PLACEHOLDER_TIER' | translate" formControlName="tier" />
+          <button class="btn-cancel" type="button" (click)="removeContainer('load', i)">{{ 'VESSEL_VISIT.REMOVE' | translate }}</button>
         </div>
       </div>
     </div>
 
     <div class="subsection">
       <div class="subsection-head">
-        <h3>Crew</h3>
-        <button class="btn-clear" type="button" (click)="addCrew()">Adicionar</button>
+        <h3>{{ 'VESSEL_VISIT.CREW' | translate }}</h3>
+        <button class="btn-clear" type="button" (click)="addCrew()">{{ 'VESSEL_VISIT.ADD' | translate }}</button>
       </div>
       <div class="mini-list" formArrayName="crewList">
         <div class="mini-form" *ngFor="let c of crew.controls; let i=index" [formGroupName]="i">
-          <input placeholder="Name" formControlName="name" />
-          <input placeholder="CitizenId" formControlName="citizenId" />
-          <input placeholder="Nationality" formControlName="nationality" />
-          <button class="btn-cancel" type="button" (click)="removeCrew(i)">Remover</button>
+          <input [placeholder]="'VESSEL_VISIT.PLACEHOLDER_NAME' | translate" formControlName="name" />
+          <input [placeholder]="'VESSEL_VISIT.PLACEHOLDER_CITIZEN_ID' | translate" formControlName="citizenId" />
+          <input [placeholder]="'VESSEL_VISIT.PLACEHOLDER_NATIONALITY' | translate" formControlName="nationality" />
+          <button class="btn-cancel" type="button" (click)="removeCrew(i)">{{ 'VESSEL_VISIT.REMOVE' | translate }}</button>
         </div>
       </div>
     </div>
 
     <div class="actions">
-      <button type="submit" class="btn-save" [disabled]="loading">{{ id ? 'Guardar' : 'Criar' }}</button>
-      <button type="button" class="btn-cancel" (click)="cancel()">Cancelar</button>
+      <button type="submit" class="btn-save" [disabled]="loading">{{ (id ? 'VESSEL_VISIT.SAVE' : 'VESSEL_VISIT.CREATE') | translate }}</button>
+      <button type="button" class="btn-cancel" (click)="cancel()">{{ 'VESSEL_VISIT.CANCEL' | translate }}</button>
     </div>
 
     <p *ngIf="formError" class="error">{{ formError }}</p>
