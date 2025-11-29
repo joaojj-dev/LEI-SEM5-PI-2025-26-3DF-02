@@ -17,11 +17,6 @@ jobs:
       DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USER }}
 
     steps:
-      - name: Free disk space before build
-        run: |
-          docker system prune -af || true
-          docker builder prune -af || true
-
       - name: Checkout source code
         uses: actions/checkout@v4
         with:

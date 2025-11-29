@@ -1,10 +1,20 @@
-﻿# Adicionar ao .gitignore
-.env
-.env.production
+﻿.git
+.gitignore
+.github/
+
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/
+**/.vscode/
+
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
 nginx/ssl/*.pem
 nginx/ssl/*.key
-
-# Ignorar node_modules e builds locais
-**/node_modules
-Absantee.Frontend/node_modules
-Absantee.Frontend/dist
+.env
+.env.production

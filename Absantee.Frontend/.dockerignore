@@ -1,9 +1,26 @@
 ﻿node_modules
 dist
 .angular
+
+# IDEs / ferramentas
 .vscode
+.idea
+.vs
+
+# Git e CI
+.git
+.gitignore
+.github/
+
+# Test coverage / artefactos
+coverage
+**/coverage
+
+# Logs e tralha
 *.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 .DS_Store
 Thumbs.db
-

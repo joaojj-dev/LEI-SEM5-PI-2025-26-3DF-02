@@ -1,0 +1,32 @@
+# Build output
+bin/
+obj/
+**/bin/
+**/obj/
+
+# IDEs
+.vs/
+.idea/
+*.user
+*.suo
+
+# Logs e lixo
+*.log
+logs/
+TestResults/
+
+# Git e CI
+.git
+.gitignore
+.github/
+
+# Node stuff (se por acaso houver)
+node_modules/
+**/node_modules/
+
+# Outros ficheiros que não interessam dentro do container
+*.md
+*.txt
+*.pdf
+.DS_Store
+Thumbs.db
