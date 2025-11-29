@@ -21,7 +21,7 @@ jobs:
           POSTGRES_PASSWORD: postgres
     env:
       ConnectionStrings__DefaultConnection: Host=localhost;Port=5433;Username=postgres;Password=postgres;Database=absantee_integration_test
-      DOTNET_INSTALL_DIR: ${{ runner.temp }}/.dotnet
+
 
     steps:
       - name: Checkout source code
@@ -38,6 +38,8 @@ jobs:
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
+        env:
+          DOTNET_INSTALL_DIR: ./.dotnet
         with:
           dotnet-version: '8.0.x'
 
