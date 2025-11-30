@@ -19,6 +19,7 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: absantee_integration_test
     env:
       ConnectionStrings__DefaultConnection: Host=localhost;Port=5433;Username=postgres;Password=postgres;Database=absantee_integration_test
 
@@ -49,6 +50,8 @@ jobs:
       - name: Seed integration DB from dump (if available)
         run: |
           if [ -f /tmp/absantee_dump.sql ]; then
+            docker run --rm --network host -e PGPASSWORD=postgres postgres:16 \
+              psql -h localhost -p 5433 -U postgres -d postgres -c "SELECT 'CREATE DATABASE absantee_integration_test' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname='absantee_integration_test')\\gexec"
             docker run --rm -i --network host -e PGPASSWORD=postgres postgres:16 \
               psql -h localhost -p 5433 -U postgres -d absantee_integration_test < /tmp/absantee_dump.sql
           else
