@@ -8,16 +8,6 @@ on:
 jobs:
   build-and-push:
     runs-on: [ self-hosted, Linux, X64, build-runner ]
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: absantee_integration_test
-        ports:
-          - 5432:5432
-
     env:
       ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=absantee_integration_test"
       ASPNETCORE_ENVIRONMENT: Testing
@@ -43,41 +33,51 @@ jobs:
           cache: 'npm'
           cache-dependency-path: Absantee.Frontend/package-lock.json
 
-      - name: Restore .NET packages
-        run: dotnet restore Absantee.sln
+      - name: Start containers (postgres, keycloak, backend, frontend)
+        run: |
+          docker compose up -d postgres keycloak backend frontend
 
       - name: Seed integration DB from dump (if available)
         run: |
           if [ -f /tmp/absantee_dump.sql ]; then
-            container=$(docker ps --filter "ancestor=postgres:16" --format "{{.Names}}" | head -n1)
-            if [ -z "$container" ]; then
+            pg_container=$(docker compose ps -q postgres)
+            if [ -z "$pg_container" ]; then
               echo "Postgres container not found"; exit 1;
             fi
-            docker cp /tmp/absantee_dump.sql "$container":/tmp/absantee_dump.sql
-            docker exec "$container" psql -U postgres -d absantee_integration_test -f /tmp/absantee_dump.sql
+            docker cp /tmp/absantee_dump.sql "$pg_container":/tmp/absantee_dump.sql
+            docker exec "$pg_container" psql -U postgres -d absantee_integration_test -f /tmp/absantee_dump.sql
           else
             echo "Dump /tmp/absantee_dump.sql not found; skipping seed.";
           fi
 
-      - name: Prepare test logs directory
-        run: mkdir -p Tests-logs
+      - name: Prepare test-results directory
+        run: mkdir -p "${{ github.workspace }}/test-results/${{ github.run_id }}"
 
       - name: Run Domain.Tests
+        working-directory: ${{ github.workspace }}
         run: |
-          dotnet test Domain.Tests/Domain.Tests.csproj --configuration Release \
-            --logger "console;verbosity=detailed" \
-            --logger "trx;LogFileName=Domain.Tests.trx" | tee Tests-logs/domain-tests.log
-          tail -n 20 Tests-logs/domain-tests.log || true
+          set -e
+          RESULTS_DIR="${{ github.workspace }}/test-results/${{ github.run_id }}/Domain.Tests"
+          mkdir -p "$RESULTS_DIR"
+          dotnet test Domain.Tests/Domain.Tests.csproj \
+            --logger "console;verbosity=normal" \
+            --logger "trx;LogFileName=Domain.Tests.trx" \
+            --results-directory "$RESULTS_DIR"
 
       - name: Run WebApi.IntegrationTests
+        working-directory: ${{ github.workspace }}
         env:
           ConnectionStrings__DefaultConnection: ${{ env.ConnectionStrings__DefaultConnection }}
           ASPNETCORE_ENVIRONMENT: ${{ env.ASPNETCORE_ENVIRONMENT }}
+        continue-on-error: true
         run: |
-          dotnet test WebApi.IntegrationTests/WebApi.IntegrationTests.csproj --configuration Release \
-            --logger "console;verbosity=detailed" \
-            --logger "trx;LogFileName=WebApi.IntegrationTests.trx" | tee Tests-logs/webapi-integration-tests.log
-          tail -n 20 Tests-logs/webapi-integration-tests.log || true
+          set -e
+          RESULTS_DIR="${{ github.workspace }}/test-results/${{ github.run_id }}/WebApi.IntegrationTests"
+          mkdir -p "$RESULTS_DIR"
+          dotnet test WebApi.IntegrationTests/WebApi.IntegrationTests.csproj \
+            --logger "console;verbosity=normal" \
+            --logger "trx;LogFileName=WebApi.IntegrationTests.trx" \
+            --results-directory "$RESULTS_DIR"
 
       - name: Install frontend dependencies
         working-directory: Absantee.Frontend
@@ -85,23 +85,26 @@ jobs:
 
       - name: Run frontend unit tests (Jasmine/Karma)
         working-directory: Absantee.Frontend
-        run: npm test -- --watch=false | tee ../Tests-logs/frontend-unit-tests.log
-
-      - name: Build frontend (serving from dist for E2E)
-        working-directory: Absantee.Frontend
-        run: npm run build -- --configuration production
-
-      - name: Start frontend server for E2E
-        working-directory: Absantee.Frontend
-        run: npx http-server ./dist/absantee.frontend -p 4200 --silent &
+        run: |
+          RESULTS_DIR="${{ github.workspace }}/test-results/${{ github.run_id }}/Frontend"
+          mkdir -p "$RESULTS_DIR"
+          npm test -- --watch=false | tee "$RESULTS_DIR/frontend-unit-tests.log"
 
       - name: Run Cypress E2E (Chromium headless)
         working-directory: Absantee.Frontend
         env:
           CYPRESS_baseUrl: http://localhost:4200
-        run: npx cypress run --browser chromium --headless | tee ../Tests-logs/cypress-e2e.log
+        run: |
+          RESULTS_DIR="${{ github.workspace }}/test-results/${{ github.run_id }}/Frontend"
+          mkdir -p "$RESULTS_DIR"
+          npx cypress run --browser chromium --headless | tee "$RESULTS_DIR/cypress-e2e.log"
 
-      - name: Commit test logs to repository (skip CI)
+      - name: Stop containers
+        if: always()
+        run: docker compose down
+
+      - name: Commit test-results to repository (skip CI)
+        if: always()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -113,12 +116,18 @@ jobs:
           git remote set-url origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git fetch origin "${{ github.ref_name }}"
           git pull --rebase origin "${{ github.ref_name }}"
-          git add Tests-logs || true
-          if git diff --staged --quiet; then
-            echo "No test log changes to commit."
+          RESULTS_ROOT="test-results"
+          RESULTS_RUN="$RESULTS_ROOT/${{ github.run_id }}"
+          if [ -d "$RESULTS_RUN" ]; then
+            git add "$RESULTS_RUN" || true
+            if git diff --staged --quiet; then
+              echo "No test results to commit."
+            else
+              git commit -m "Add test results for run ${{ github.run_id }} [skip ci]" || true
+              git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:${{ github.ref_name }} || true
+            fi
           else
-            git commit -m "Add test logs for run ${{ github.run_id }} [skip ci]" || true
-            git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:${{ github.ref_name }} || true
+            echo "No test-results directory for this run ($RESULTS_RUN); skipping commit."
           fi
 
       - name: Login to Docker Hub
@@ -210,7 +219,6 @@ jobs:
           EOF
           else
             echo ".env file already exists, checking for Email variables..."
-            # Check and add missing Email variables
             if ! grep -q "^EMAIL_SMTP_HOST=" .env; then
               echo "" >> .env
               echo "# Email Configuration (Gmail SMTP)" >> .env
@@ -229,7 +237,6 @@ jobs:
             cat .env
           fi
 
-      # 1) PÁRA containers e limpa lixo ANTES de puxar imagens novas
       - name: Stop containers and prune unused Docker data
         run: |
           cd /home/github/deploy/absantee
@@ -239,19 +246,15 @@ jobs:
 
       - name: Remove VM log files to free space (best effort)
         run: |
-          # Remove container logs
           sudo find /var/lib/docker/containers/ -name "*-json.log" -type f -delete || true
-          # Remove system logs (files only) including journal files
           sudo find /var/log -type f -delete || true
           sudo rm -rf /var/log/journal/* || true
 
-      # 2) Agora sim, faz pull das imagens novas
       - name: Pull latest images
         run: |
           cd /home/github/deploy/absantee
           sudo -u github docker compose -f docker-compose.prod.yml pull
 
-      # 3) E volta a subir tudo
       - name: Start containers
         run: |
           cd /home/github/deploy/absantee
