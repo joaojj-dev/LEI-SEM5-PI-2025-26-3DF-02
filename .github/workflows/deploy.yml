@@ -46,6 +46,9 @@ jobs:
       - name: Restore
         run: dotnet restore Absantee.sln
 
+      - name: Install psql client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
       - name: Seed integration DB from dump (if available)
         run: |
           if [ -f /tmp/absantee_dump.sql ]; then
