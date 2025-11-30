@@ -1,34 +1,38 @@
-name: Deploy to Debian VM
+name: CI Build, Tests, and Deploy
 
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
-  schedule:
-    # Corre todas as noites às 3h da manhã (hora UTC)
-    - cron: '0 3 * * *'
 
 jobs:
-  run-tests:
+  build-and-push:
     runs-on: [ self-hosted, Linux, X64, build-runner ]
     services:
       postgres:
         image: postgres:16
-        ports:
-          - 5433:5432
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: absantee_integration_test
-    env:
-      ConnectionStrings__DefaultConnection: Host=localhost;Port=5433;Username=postgres;Password=postgres;Database=absantee_integration_test
+        ports:
+          - 5432:5432
 
+    env:
+      ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=absantee_integration_test"
+      ASPNETCORE_ENVIRONMENT: Testing
+      DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USER }}
 
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '8.0.x'
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -37,23 +41,18 @@ jobs:
           cache: 'npm'
           cache-dependency-path: Absantee.Frontend/package-lock.json
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        env:
-          DOTNET_INSTALL_DIR: ./.dotnet
-        with:
-          dotnet-version: '8.0.x'
-
-      - name: Restore
+      - name: Restore .NET packages
         run: dotnet restore Absantee.sln
 
       - name: Seed integration DB from dump (if available)
         run: |
           if [ -f /tmp/absantee_dump.sql ]; then
-            docker run --rm --network host -e PGPASSWORD=postgres postgres:16 \
-              psql -h localhost -p 5433 -U postgres -d postgres -c "SELECT 'CREATE DATABASE absantee_integration_test' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname='absantee_integration_test')\\gexec"
-            docker run --rm -i --network host -e PGPASSWORD=postgres postgres:16 \
-              psql -h localhost -p 5433 -U postgres -d absantee_integration_test < /tmp/absantee_dump.sql
+            container=$(docker ps --filter "ancestor=postgres:16" --format "{{.Names}}" | head -n1)
+            if [ -z "$container" ]; then
+              echo "Postgres container not found"; exit 1;
+            fi
+            docker cp /tmp/absantee_dump.sql "$container":/tmp/absantee_dump.sql
+            docker exec "$container" psql -U postgres -d absantee_integration_test -f /tmp/absantee_dump.sql
           else
             echo "Dump /tmp/absantee_dump.sql not found; skipping seed.";
           fi
@@ -61,31 +60,18 @@ jobs:
       - name: Prepare test logs directory
         run: mkdir -p Tests-logs
 
-      - name: Run Domain unit tests
+      - name: Run Domain.Tests
         run: dotnet test Domain.Tests/Domain.Tests.csproj --configuration Release | tee Tests-logs/domain-tests.log
 
-      - name: Run WebApi integration tests (Postgres)
+      - name: Run WebApi.IntegrationTests
+        env:
+          ConnectionStrings__DefaultConnection: ${{ env.ConnectionStrings__DefaultConnection }}
+          ASPNETCORE_ENVIRONMENT: ${{ env.ASPNETCORE_ENVIRONMENT }}
         run: dotnet test WebApi.IntegrationTests/WebApi.IntegrationTests.csproj --configuration Release | tee Tests-logs/webapi-integration-tests.log
 
       - name: Install frontend dependencies
         working-directory: Absantee.Frontend
         run: npm ci --legacy-peer-deps
-
-      # Backend/keycloak/frontend only needed for E2E; keep them up for Cypress and tear down after
-      - name: Start backend stack (postgres + keycloak + backend + frontend)
-        run: docker compose up -d postgres keycloak backend frontend
-
-      - name: Wait for backend to be ready
-        run: |
-          for i in {1..40}; do
-            if curl -sSf http://localhost:${BACKEND_PORT:-5005}/ > /dev/null; then
-              echo "Backend is up";
-              exit 0;
-            fi
-            echo "Waiting for backend...";
-            sleep 5;
-          done
-          echo "Backend did not start in time"; exit 1
 
       - name: Run frontend unit tests (Jasmine/Karma)
         working-directory: Absantee.Frontend
@@ -112,27 +98,6 @@ jobs:
           name: Tests-logs
           path: Tests-logs
 
-      - name: Stop backend stack
-        if: always()
-        run: docker compose down
-
-  build-and-push:
-    # VM do CCP – runner de builds (tem o label build-runner)
-    runs-on: [ self-hosted, Linux, X64, build-runner ]
-    needs: run-tests
-
-    env:
-      DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USER }}
-
-    steps:
-      - name: Checkout source code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
       - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
@@ -142,7 +107,7 @@ jobs:
       - name: Build & push Backend Image
         uses: docker/build-push-action@v6
         with:
-          context: ./WebApi
+          context: .
           file: WebApi/Dockerfile
           push: true
           tags: |
@@ -167,124 +132,3 @@ jobs:
             ANGULAR_CONFIGURATION=production
           tags: |
             ${{ env.DOCKERHUB_USER }}/absantee-frontend:latest
-
-  deploy:
-    needs: build-and-push
-    # UVM031 – runner de deploy (tem o label deploy-runner)
-    runs-on: [ self-hosted, Linux, X64, deploy-runner ]
-
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Prepare deploy logs directory
-        run: mkdir -p Deploy-logs
-
-      - name: Create deploy directory
-        run: |
-          mkdir -p /home/github/deploy/absantee
-
-      - name: Copy docker-compose to deploy directory
-        run: |
-          cp docker-compose.prod.yml /home/github/deploy/absantee/
-
-      - name: Copy keycloak-config directory
-        run: |
-          cp -r keycloak-config /home/github/deploy/absantee/
-
-      - name: Ensure .env file exists with Email configuration
-        run: |
-          cd /home/github/deploy/absantee
-          if [ ! -f .env ]; then
-            echo "Creating .env file with default values including Email configuration..."
-            cat > .env << 'EOF'
-          POSTGRES_USER=postgres
-          POSTGRES_PASSWORD=postgres
-          POSTGRES_DB=absantee_prod
-          KEYCLOAK_ADMIN=admin
-          KEYCLOAK_ADMIN_PASSWORD=admin
-          KEYCLOAK_URL=http://10.9.10.31:8080
-          DOCKERHUB_USER=joaomilhomens
-          BACKEND_TAG=latest
-          FRONTEND_TAG=latest
-          PLANNING_TAG=latest
-          PROLOG_TAG=latest
-          
-          # Email Configuration (Gmail SMTP)
-          EMAIL_SMTP_HOST=smtp.gmail.com
-          EMAIL_SMTP_PORT=587
-          EMAIL_SMTP_USER=portmanagement02@gmail.com
-          EMAIL_SMTP_PASSWORD=miqw hqye uprl khcp
-          EMAIL_FROM_EMAIL=portmanagement02@gmail.com
-          EMAIL_FROM_NAME=Port Management
-          
-          # Frontend URL (for activation links)
-          FRONTEND_URL=http://10.9.10.31:4200
-          EOF
-          else
-            echo ".env file already exists, checking for Email variables..."
-            if ! grep -q "^EMAIL_SMTP_HOST=" .env; then
-              echo "" >> .env
-              echo "# Email Configuration (Gmail SMTP)" >> .env
-              echo "EMAIL_SMTP_HOST=smtp.gmail.com" >> .env
-              echo "EMAIL_SMTP_PORT=587" >> .env
-              echo "EMAIL_SMTP_USER=portmanagement02@gmail.com" >> .env
-              echo "EMAIL_SMTP_PASSWORD=miqw hqye uprl khcp" >> .env
-              echo "EMAIL_FROM_EMAIL=portmanagement02@gmail.com" >> .env
-              echo "EMAIL_FROM_NAME=Port Management" >> .env
-              echo "" >> .env
-              echo "# Frontend URL (for activation links)" >> .env
-              echo "FRONTEND_URL=http://10.9.10.31:4200" >> .env
-              echo "✅ Email configuration added to existing .env"
-            fi
-            echo "Current .env content:"
-            cat .env
-          fi
-
-      # 1) PÁRA containers e limpa lixo ANTES de puxar imagens novas
-      - name: Stop containers and prune unused Docker data
-        run: |
-          cd /home/github/deploy/absantee
-          sudo -u github docker compose -f docker-compose.prod.yml down || true
-          docker system prune -af
-          docker builder prune -af
-
-      - name: Remove VM log files to free space (best effort)
-        run: |
-          # Remove container logs
-          sudo find /var/lib/docker/containers/ -name "*-json.log" -type f -delete || true
-          # Remove system logs (files only) including journal files
-          sudo find /var/log -type f -delete || true
-          sudo rm -rf /var/log/journal/* || true
-
-      # 2) Agora sim, faz pull das imagens novas
-      - name: Pull latest images
-        run: |
-          cd /home/github/deploy/absantee
-          sudo -u github docker compose -f docker-compose.prod.yml pull
-
-      # 3) E volta a subir tudo
-      - name: Start containers
-        run: |
-          cd /home/github/deploy/absantee
-          sudo -u github docker compose -f docker-compose.prod.yml up -d
-
-      - name: Capture deploy status and logs
-        run: |
-          cd /home/github/deploy/absantee
-          sudo -u github docker compose -f docker-compose.prod.yml ps > $GITHUB_WORKSPACE/Deploy-logs/compose-ps.txt
-          sudo -u github docker compose -f docker-compose.prod.yml logs --tail 200 > $GITHUB_WORKSPACE/Deploy-logs/compose-logs.txt
-
-      - name: Upload deploy logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Deploy-logs
-          path: Deploy-logs
-
-      - name: Show container status
-        run: |
-          cd /home/github/deploy/absantee
-          sudo -u github docker compose -f docker-compose.prod.yml ps
