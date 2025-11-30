@@ -46,6 +46,14 @@ jobs:
       - name: Restore
         run: dotnet restore Absantee.sln
 
+      - name: Seed integration DB from dump (if available)
+        run: |
+          if [ -f /tmp/absantee_dump.sql ]; then
+            PGPASSWORD=postgres psql "host=localhost port=5433 user=postgres dbname=absantee_integration_test" < /tmp/absantee_dump.sql
+          else
+            echo "Dump /tmp/absantee_dump.sql not found; skipping seed.";
+          fi
+
       - name: Run Domain unit tests
         run: dotnet test Domain.Tests/Domain.Tests.csproj --configuration Release
 
@@ -56,8 +64,9 @@ jobs:
         working-directory: Absantee.Frontend
         run: npm ci --legacy-peer-deps
 
-      - name: Start backend stack (postgres + keycloak + backend)
-        run: docker compose up -d postgres keycloak backend
+      # Backend/keycloak/frontend only needed for E2E; keep them up for Cypress and tear down after
+      - name: Start backend stack (postgres + keycloak + backend + frontend)
+        run: docker compose up -d postgres keycloak backend frontend
 
       - name: Wait for backend to be ready
         run: |
