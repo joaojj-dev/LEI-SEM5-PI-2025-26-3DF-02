@@ -109,14 +109,6 @@ jobs:
             git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:${{ github.ref_name }} || true
           fi
 
-      # Upload de logs desativado devido a quota de artifacts cheia
-      # - name: Upload test logs
-      #   if: always()
-      #   uses: actions/upload-artifact@v4
-      #   with:
-      #     name: Tests-logs
-      #     path: Tests-logs
-
       - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
@@ -149,8 +141,8 @@ jobs:
           push: true
           build-args: |
             ANGULAR_CONFIGURATION=production
-        tags: |
-          ${{ env.DOCKERHUB_USER }}/absantee-frontend:latest
+          tags: |
+            ${{ env.DOCKERHUB_USER }}/absantee-frontend:latest
 
   deploy:
     needs: build-and-push
