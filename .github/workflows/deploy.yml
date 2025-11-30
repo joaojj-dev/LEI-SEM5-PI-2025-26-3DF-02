@@ -46,23 +46,23 @@ jobs:
       - name: Restore
         run: dotnet restore Absantee.sln
 
-      - name: Install psql client
-        run: |
-          apt-get update && apt-get install -y postgresql-client
-
       - name: Seed integration DB from dump (if available)
         run: |
           if [ -f /tmp/absantee_dump.sql ]; then
-            PGPASSWORD=postgres psql "host=localhost port=5433 user=postgres dbname=absantee_integration_test" < /tmp/absantee_dump.sql
+            docker run --rm -i --network host -e PGPASSWORD=postgres postgres:16 \
+              psql -h localhost -p 5433 -U postgres -d absantee_integration_test < /tmp/absantee_dump.sql
           else
             echo "Dump /tmp/absantee_dump.sql not found; skipping seed.";
           fi
 
+      - name: Prepare test logs directory
+        run: mkdir -p Tests-logs
+
       - name: Run Domain unit tests
-        run: dotnet test Domain.Tests/Domain.Tests.csproj --configuration Release
+        run: dotnet test Domain.Tests/Domain.Tests.csproj --configuration Release | tee Tests-logs/domain-tests.log
 
       - name: Run WebApi integration tests (Postgres)
-        run: dotnet test WebApi.IntegrationTests/WebApi.IntegrationTests.csproj --configuration Release
+        run: dotnet test WebApi.IntegrationTests/WebApi.IntegrationTests.csproj --configuration Release | tee Tests-logs/webapi-integration-tests.log
 
       - name: Install frontend dependencies
         working-directory: Absantee.Frontend
@@ -86,7 +86,7 @@ jobs:
 
       - name: Run frontend unit tests (Jasmine/Karma)
         working-directory: Absantee.Frontend
-        run: npm test -- --watch=false
+        run: npm test -- --watch=false | tee ../Tests-logs/frontend-unit-tests.log
 
       - name: Build frontend (serving from dist for E2E)
         working-directory: Absantee.Frontend
@@ -100,7 +100,14 @@ jobs:
         working-directory: Absantee.Frontend
         env:
           CYPRESS_baseUrl: http://localhost:4200
-        run: npx cypress run --browser chromium --headless
+        run: npx cypress run --browser chromium --headless | tee ../Tests-logs/cypress-e2e.log
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tests-logs
+          path: Tests-logs
 
       - name: Stop backend stack
         if: always()
@@ -168,6 +175,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Prepare deploy logs directory
+        run: mkdir -p Deploy-logs
 
       - name: Create deploy directory
         run: |
@@ -257,6 +267,19 @@ jobs:
         run: |
           cd /home/github/deploy/absantee
           sudo -u github docker compose -f docker-compose.prod.yml up -d
+
+      - name: Capture deploy status and logs
+        run: |
+          cd /home/github/deploy/absantee
+          sudo -u github docker compose -f docker-compose.prod.yml ps > $GITHUB_WORKSPACE/Deploy-logs/compose-ps.txt
+          sudo -u github docker compose -f docker-compose.prod.yml logs --tail 200 > $GITHUB_WORKSPACE/Deploy-logs/compose-logs.txt
+
+      - name: Upload deploy logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Deploy-logs
+          path: Deploy-logs
 
       - name: Show container status
         run: |
