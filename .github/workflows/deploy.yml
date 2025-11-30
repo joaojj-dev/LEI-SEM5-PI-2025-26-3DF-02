@@ -60,7 +60,7 @@ jobs:
           RESULTS_DIR="${{ github.workspace }}/test-results/${{ github.run_id }}/Domain.Tests"
           mkdir -p "$RESULTS_DIR"
           dotnet test Domain.Tests/Domain.Tests.csproj \
-            --logger "console;verbosity=normal" \
+            --logger "console;verbosity=minimal" \
             --logger "trx;LogFileName=Domain.Tests.trx" \
             --results-directory "$RESULTS_DIR"
 
@@ -75,7 +75,7 @@ jobs:
           RESULTS_DIR="${{ github.workspace }}/test-results/${{ github.run_id }}/WebApi.IntegrationTests"
           mkdir -p "$RESULTS_DIR"
           dotnet test WebApi.IntegrationTests/WebApi.IntegrationTests.csproj \
-            --logger "console;verbosity=normal" \
+            --logger "console;verbosity=minimal" \
             --logger "trx;LogFileName=WebApi.IntegrationTests.trx" \
             --results-directory "$RESULTS_DIR"
 

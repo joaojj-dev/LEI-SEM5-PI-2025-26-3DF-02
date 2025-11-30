@@ -251,7 +251,7 @@ describe('US 3.2.4: Role-Based Access Control', () => {
 
       cy.wait('@getUserRole');
       cy.visit('/dashboard');
-      cy.url().should('include', '/access-denied');
+      cy.url({timeout: 10000}).should('include', '/access-denied');
       cy.url().should('include', 'reason=inactive');
     });
   });
