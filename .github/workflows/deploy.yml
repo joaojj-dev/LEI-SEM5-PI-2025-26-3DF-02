@@ -168,7 +168,7 @@ jobs:
   deploy:
     needs: build-and-push
     if: ${{ always() }}
-    runs-on: [ self-hosted, Linux, X64 ]
+    runs-on: [ self-hosted, Linux, X64, deploy-runner ]
 
     steps:
       - name: Checkout repo
