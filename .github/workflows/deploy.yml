@@ -63,13 +63,21 @@ jobs:
         run: mkdir -p Tests-logs
 
       - name: Run Domain.Tests
-        run: dotnet test Domain.Tests/Domain.Tests.csproj --configuration Release --logger "console;verbosity=normal" | tee Tests-logs/domain-tests.log
+        run: |
+          dotnet test Domain.Tests/Domain.Tests.csproj --configuration Release \
+            --logger "console;verbosity=detailed" \
+            --logger "trx;LogFileName=Domain.Tests.trx" | tee Tests-logs/domain-tests.log
+          tail -n 20 Tests-logs/domain-tests.log || true
 
       - name: Run WebApi.IntegrationTests
         env:
           ConnectionStrings__DefaultConnection: ${{ env.ConnectionStrings__DefaultConnection }}
           ASPNETCORE_ENVIRONMENT: ${{ env.ASPNETCORE_ENVIRONMENT }}
-        run: dotnet test WebApi.IntegrationTests/WebApi.IntegrationTests.csproj --configuration Release --logger "console;verbosity=normal" | tee Tests-logs/webapi-integration-tests.log
+        run: |
+          dotnet test WebApi.IntegrationTests/WebApi.IntegrationTests.csproj --configuration Release \
+            --logger "console;verbosity=detailed" \
+            --logger "trx;LogFileName=WebApi.IntegrationTests.trx" | tee Tests-logs/webapi-integration-tests.log
+          tail -n 20 Tests-logs/webapi-integration-tests.log || true
 
       - name: Install frontend dependencies
         working-directory: Absantee.Frontend
@@ -93,19 +101,23 @@ jobs:
           CYPRESS_baseUrl: http://localhost:4200
         run: npx cypress run --browser chromium --headless | tee ../Tests-logs/cypress-e2e.log
 
-      - name: Commit test/deploy logs to repository (skip CI)
+      - name: Commit test logs to repository (skip CI)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
+          export HOME="${HOME:-$GITHUB_WORKSPACE}"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Stage any logs present
-          git add Tests-logs Deploy-logs || true
+          git remote set-url origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git fetch origin "${{ github.ref_name }}"
+          git pull --rebase origin "${{ github.ref_name }}"
+          git add Tests-logs || true
           if git diff --staged --quiet; then
-            echo "No log changes to commit."
+            echo "No test log changes to commit."
           else
-            git commit -m "Add test/deploy logs for run ${{ github.run_id }} [skip ci]" || true
+            git commit -m "Add test logs for run ${{ github.run_id }} [skip ci]" || true
             git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:${{ github.ref_name }} || true
           fi
 
@@ -289,23 +301,3 @@ jobs:
           fi
           git commit -m "Add deployment logs for run ${{ github.run_id }} [skip ci]" || true
           git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:${{ github.ref_name }} || true
-
-      - name: Commit test logs to repository (skip CI)
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -e
-          RESULTS_DIR="Tests-logs"
-          if [ -d "$RESULTS_DIR" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add "$RESULTS_DIR" || true
-            if git diff --staged --quiet; then
-              echo "No test log changes to commit."
-            else
-              git commit -m "Add test logs for run ${{ github.run_id }} [skip ci]" || true
-              git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:${{ github.ref_name }} || true
-            fi
-          else
-            echo "No results directory found: $RESULTS_DIR"
-          fi
