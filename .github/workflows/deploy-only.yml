@@ -1,0 +1,142 @@
+name: Deploy Only (pull latest images)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy-only:
+    runs-on: [ self-hosted, Linux, X64 ]
+    env:
+      DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USER }}
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build & push Backend Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: WebApi/Dockerfile
+          push: true
+          tags: |
+            ${{ env.DOCKERHUB_USER }}/absantee-backend:latest
+
+      - name: Build & push Planning API Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Planning.WebApi/Dockerfile
+          push: true
+          tags: |
+            ${{ env.DOCKERHUB_USER }}/absantee-planning-api:latest
+
+      - name: Build & push Frontend Image
+        uses: docker/build-push-action@v6
+        with:
+          context: Absantee.Frontend
+          file: Absantee.Frontend/Dockerfile
+          push: true
+          build-args: |
+            ANGULAR_CONFIGURATION=production
+          tags: |
+            ${{ env.DOCKERHUB_USER }}/absantee-frontend:latest
+
+      - name: Create deploy directory
+        run: |
+          mkdir -p /home/github/deploy/absantee
+
+      - name: Copy docker-compose to deploy directory
+        run: |
+          cp docker-compose.prod.yml /home/github/deploy/absantee/
+
+      - name: Copy keycloak-config directory
+        run: |
+          cp -r keycloak-config /home/github/deploy/absantee/
+
+      - name: Ensure .env file exists with Email configuration
+        run: |
+          cd /home/github/deploy/absantee
+          if [ ! -f .env ]; then
+            echo "Creating .env file with default values including Email configuration..."
+            cat > .env << 'EOF'
+          POSTGRES_USER=postgres
+          POSTGRES_PASSWORD=postgres
+          POSTGRES_DB=absantee_prod
+          KEYCLOAK_ADMIN=admin
+          KEYCLOAK_ADMIN_PASSWORD=admin
+          KEYCLOAK_URL=http://10.9.10.31:8080
+          DOCKERHUB_USER=joaomilhomens
+          BACKEND_TAG=latest
+          FRONTEND_TAG=latest
+          PLANNING_TAG=latest
+          PROLOG_TAG=latest
+          
+          # Email Configuration (Gmail SMTP)
+          EMAIL_SMTP_HOST=smtp.gmail.com
+          EMAIL_SMTP_PORT=587
+          EMAIL_SMTP_USER=portmanagement02@gmail.com
+          EMAIL_SMTP_PASSWORD=miqw hqye uprl khcp
+          EMAIL_FROM_EMAIL=portmanagement02@gmail.com
+          EMAIL_FROM_NAME=Port Management
+          
+          # Frontend URL (for activation links)
+          FRONTEND_URL=http://10.9.10.31:4200
+          EOF
+          else
+            echo ".env file already exists, checking for Email variables..."
+            if ! grep -q "^EMAIL_SMTP_HOST=" .env; then
+              echo "" >> .env
+              echo "# Email Configuration (Gmail SMTP)" >> .env
+              echo "EMAIL_SMTP_HOST=smtp.gmail.com" >> .env
+              echo "EMAIL_SMTP_PORT=587" >> .env
+              echo "EMAIL_SMTP_USER=portmanagement02@gmail.com" >> .env
+              echo "EMAIL_SMTP_PASSWORD=miqw hqye uprl khcp" >> .env
+              echo "EMAIL_FROM_EMAIL=portmanagement02@gmail.com" >> .env
+              echo "EMAIL_FROM_NAME=Port Management" >> .env
+              echo "" >> .env
+              echo "# Frontend URL (for activation links)" >> .env
+              echo "FRONTEND_URL=http://10.9.10.31:4200" >> .env
+              echo "✅ Email configuration added to existing .env"
+            fi
+            echo "Current .env content:"
+            cat .env
+          fi
+
+      - name: Stop containers and prune unused Docker data
+        run: |
+          cd /home/github/deploy/absantee
+          sudo -u github docker compose -f docker-compose.prod.yml down || true
+          docker system prune -af
+          docker builder prune -af
+
+      - name: Remove VM log files to free space (best effort)
+        run: |
+          sudo find /var/lib/docker/containers/ -name "*-json.log" -type f -delete || true
+          sudo find /var/log -type f -delete || true
+          sudo rm -rf /var/log/journal/* || true
+
+      - name: Pull latest images
+        run: |
+          cd /home/github/deploy/absantee
+          sudo -u github docker compose -f docker-compose.prod.yml pull
+
+      - name: Start containers
+        run: |
+          cd /home/github/deploy/absantee
+          sudo -u github docker compose -f docker-compose.prod.yml up -d
+
+      - name: Show container status
+        run: |
+          cd /home/github/deploy/absantee
+          sudo -u github docker compose -f docker-compose.prod.yml ps
