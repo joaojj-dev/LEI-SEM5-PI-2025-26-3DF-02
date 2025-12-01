@@ -4,6 +4,8 @@
 :- use_module(library(http/http_json)).
 :- use_module(library(http/json)).
 :- use_module(library(lists)).
+:- use_module(library(random)).
+:- use_module(library(yall)).
 
 :- set_setting(http:cors, [*]).
 
@@ -11,6 +13,7 @@
 :- http_handler('/api/pp/vessel-scheduling', handle_vessel_schedule, []).
 :- http_handler('/api/pp/vessel-scheduling-greedy', handle_vessel_schedule_greedy, []).
 :- http_handler('/api/pp/vessel-scheduling-multi-crane', handle_vessel_schedule_multi_crane, []).
+:- http_handler('/api/pp/vessel-scheduling-genetic', handle_genetic_schedule, []).
 
 handle_health(_Request) :-
     cors_enable,
@@ -39,7 +42,7 @@ handle_vessel_schedule(Request) :-
 
     ResultWithTime = Result.put(_{
         computation_time_seconds: ComputationTime,
-        algorithm: "EDD-Based Optimal"
+        algorithm: "optimal"
     }),
 
     reply_json(ResultWithTime).
@@ -61,7 +64,7 @@ handle_vessel_schedule_greedy(Request) :-
 
     ResultWithTime = Result.put(_{
         computation_time_seconds: ComputationTime,
-        algorithm: "FCFS Greedy"
+        algorithm: "greedy"
     }),
 
     reply_json(ResultWithTime).
@@ -84,7 +87,31 @@ handle_vessel_schedule_multi_crane(Request) :-
     ComputationTime is EndTime - StartTime,
 
     ResultWithTime = Result.put(_{
-        computation_time_seconds: ComputationTime
+        computation_time_seconds: ComputationTime,
+        algorithm: "multi-crane"
+    }),
+
+    reply_json(ResultWithTime).
+
+handle_genetic_schedule(Request) :-
+    cors_enable(Request, [methods([post])]),
+    http_read_json_dict(Request, Data),
+
+    Vessels = Data.get(vessels),
+    Docks = Data.get(docks),
+    Cranes = Data.get(cranes),
+    Staff = Data.get(staff),
+    StorageAreas = Data.get(storage_areas),
+    Params = Data.get(params, _{}),
+
+    get_time(StartTime),
+    genetic_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Params, Result),
+    get_time(EndTime),
+    ComputationTime is EndTime - StartTime,
+
+    ResultWithTime = Result.put(_{
+        computation_time_seconds: ComputationTime,
+        algorithm: "genetic"
     }),
 
     reply_json(ResultWithTime).
@@ -98,7 +125,7 @@ optimize_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Response) :-
             message: "Insufficient resources for scheduling",
             is_feasible: false,
             warnings: ValidationWarnings,
-            total_delay: 0,
+            total_delay_minutes: 0,
             schedule: []
         }
     ;   sort_by_edd(Vessels, SortedVessels),
@@ -128,7 +155,7 @@ optimize_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Response) :-
             message: Message,
             is_feasible: IsFeasible,
             warnings: DetailedWarnings,
-            total_delay: TotalDelay,
+            total_delay_minutes: TotalDelay,
             schedule: Schedule
         }
     ).
@@ -142,7 +169,7 @@ optimize_schedule_with_multi_crane(Vessels, Docks, Cranes, Staff, StorageAreas, 
             message: "Insufficient resources for scheduling",
             is_feasible: false,
             warnings: ValidationWarnings,
-            total_delay: 0,
+            total_delay_minutes: 0,
             schedule: [],
             strategy_used: "none",
             multi_crane_needed: false
@@ -201,17 +228,17 @@ optimize_schedule_with_multi_crane(Vessels, Docks, Cranes, Staff, StorageAreas, 
                 message: "Single-crane scheduling eliminated all delays",
                 is_feasible: true,
                 warnings: SingleWarnings,
-                total_delay: 0,
+                total_delay_minutes: 0,
                 schedule: SingleSchedule,
                 strategy_used: "single_crane",
                 multi_crane_needed: false,
-                algorithm: "EDD-Based Single-Crane Optimal",
+                algorithm: "optimal",
                 metrics: _{
                     single_crane: _{
                         total_delay_minutes: 0,
                         crane_hours: SingleCraneHours,
                         multi_crane_operations: 0,
-                        computation_time: SingleTime
+                        computation_time_seconds: SingleTime
                     }
                 }
             }
@@ -257,28 +284,30 @@ compare_strategies(
         IsFeasible = true
     ),
 
+    (StrategyUsed = "multi_crane" -> MultiCraneNeeded = true ; MultiCraneNeeded = false),
+
     Response = _{
         status: Status,
         message: Message,
         is_feasible: IsFeasible,
         warnings: ChosenWarnings,
-        total_delay: ChosenDelay,
+        total_delay_minutes: ChosenDelay,
         schedule: ChosenSchedule,
         strategy_used: StrategyUsed,
-        multi_crane_needed: (StrategyUsed = "multi_crane"),
-        algorithm: "Adaptive Multi-Crane Optimizer",
+        multi_crane_needed: MultiCraneNeeded,
+        algorithm: "multi-crane",
         metrics: _{
             single_crane: _{
                 total_delay_minutes: SingleDelay,
                 crane_hours: SingleCraneHours,
                 multi_crane_operations: SingleMultiOps,
-                computation_time: SingleTime
+                computation_time_seconds: SingleTime
             },
             multi_crane: _{
                 total_delay_minutes: MultiDelay,
                 crane_hours: MultiCraneHours,
                 multi_crane_operations: MultiMultiOps,
-                computation_time: MultiTime
+                computation_time_seconds: MultiTime
             },
             comparison: _{
                 delay_reduction_minutes: DelayReduction,
@@ -396,7 +425,8 @@ assign_vessel_operations_multi_crane(
 
         StartTime is EarliestStart + (SetupTime * 60),
         EndTime is StartTime + (AdjustedDuration * 60),
-        Delay is max(0, EndTime - DesiredDep),
+        DelaySeconds is max(0, EndTime - DesiredDep),
+        DelayMinutes is DelaySeconds / 60,
 
         format_time(atom(StartISO), '%Y-%m-%dT%H:%M:%SZ', StartTime),
         format_time(atom(EndISO), '%Y-%m-%dT%H:%M:%SZ', EndTime),
@@ -414,7 +444,7 @@ assign_vessel_operations_multi_crane(
             StartISO,
             EndISO,
             OperationType,
-            Delay,
+            DelayMinutes,
             NumCranes,
             AccSchedule,
             NewAccSchedule
@@ -431,7 +461,7 @@ assign_vessel_operations_multi_crane(
             NewResourceState
         ),
 
-        NewAccDelay is AccDelay + Delay,
+        NewAccDelay is AccDelay + DelayMinutes,
 
         assign_vessel_operations_multi_crane(
             Vessel,
@@ -499,10 +529,11 @@ find_optimal_crane_allocation(
     ->  % Single crane works
         max_list([ArrivalTime, DockState.available_from, CraneState.available_from, StaffState.available_from], Start),
         SingleEnd is Start + (BaseDuration * 60),
-        SingleDelay is max(0, SingleEnd - DesiredDep),
+        SingleDelaySeconds is max(0, SingleEnd - DesiredDep),
+        SingleDelayMinutes is SingleDelaySeconds / 60,
 
         % If single crane meets deadline or we have limited resources, use it
-        (   SingleDelay =:= 0
+        (   SingleDelayMinutes =:= 0
         ->  OptimalAllocation = allocation(1, [CraneState], [StaffState], DockState, BaseDuration)
         ;   % Try multiple cranes to reduce delay
             try_multi_crane_allocation(
@@ -512,7 +543,7 @@ find_optimal_crane_allocation(
                 DesiredDep,
                 BaseDuration,
                 NumContainers,
-                SingleDelay,
+                SingleDelayMinutes,
                 DockState,
                 CraneState,
                 StaffState,
@@ -530,7 +561,7 @@ try_multi_crane_allocation(
     DesiredDep,
     BaseDuration,
     NumContainers,
-    SingleDelay,
+    SingleDelayMinutes,
     DockState,
     FirstCrane,
     FirstStaff,
@@ -562,11 +593,12 @@ try_multi_crane_allocation(
         ], MultiStart),
 
         MultiEnd is MultiStart + (AdjustedDuration * 60),
-        MultiDelay is max(0, MultiEnd - DesiredDep),
+        MultiDelaySeconds is max(0, MultiEnd - DesiredDep),
+        MultiDelayMinutes is MultiDelaySeconds / 60,
 
         % Use multi-crane if delay reduction is significant (>15%)
-        DelayReduction is SingleDelay - MultiDelay,
-        ImprovementPercent is (DelayReduction / max(1, SingleDelay)) * 100,
+        DelayReduction is SingleDelayMinutes - MultiDelayMinutes,
+        ImprovementPercent is (DelayReduction / max(1, SingleDelayMinutes)) * 100,
 
         (   ImprovementPercent >= 15
         ->  OptimalAllocation = allocation(
@@ -617,6 +649,7 @@ create_multi_crane_tasks(
 
     CraneId = Crane.id,
     StaffId = Staff.id,
+    (TotalCranes > 1 -> IsMulti = true ; IsMulti = false),
 
     Task = _{
         task_id: TaskId,
@@ -630,7 +663,7 @@ create_multi_crane_tasks(
         operation_type: OperationType,
         delay_minutes: Delay,
         num_cranes_used: TotalCranes,
-        is_multi_crane: (TotalCranes > 1)
+        is_multi_crane: IsMulti
     },
 
     append(AccSchedule, [Task], NewAccSchedule),
@@ -654,15 +687,6 @@ create_multi_crane_tasks(
 update_multi_crane_resources(OldState, DockId, CraneStates, StaffStates, EndTime, VesselId, NewState) :-
     update_dock_list(OldState.docks, DockId, EndTime, VesselId, NewDocks),
 
-    % Update all cranes
-    findall(CraneId, member(crane_state(CraneId, _), CraneStates), CraneIds),
-    update_multiple_cranes(OldState.cranes, CraneIds, EndTime, NewCranes),
-
-    % Update all staff
-    findall(StaffId, member(staff_state(StaffId, _), StaffStates), StaffIds),
-    update_multiple_staff(OldState.staff, StaffIds, EndTime, NewStaff),
-
-    % Simplified: extract IDs from states
     extract_crane_ids(CraneStates, CraneIdList),
     extract_staff_ids(StaffStates, StaffIdList),
 
@@ -735,7 +759,7 @@ greedy_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Response) :-
             message: "Insufficient resources for scheduling",
             is_feasible: false,
             warnings: ValidationWarnings,
-            total_delay: 0,
+            total_delay_minutes: 0,
             schedule: []
         }
     ;   sort_by_arrival(Vessels, SortedVessels),
@@ -765,7 +789,7 @@ greedy_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Response) :-
             message: Message,
             is_feasible: IsFeasible,
             warnings: DetailedWarnings,
-            total_delay: TotalDelay,
+            total_delay_minutes: TotalDelay,
             schedule: Schedule
         }
     ).
@@ -878,13 +902,15 @@ assign_vessel_operations_greedy(
 
         StartTime is EarliestStart + (SetupTime * 60),
         EndTime is StartTime + (Duration * 60),
-        Delay is max(0, EndTime - DesiredDep),
+        DelaySeconds is max(0, EndTime - DesiredDep),
+        DelayMinutes is DelaySeconds / 60,
 
         format_time(atom(StartISO), '%Y-%m-%dT%H:%M:%SZ', StartTime),
         format_time(atom(EndISO), '%Y-%m-%dT%H:%M:%SZ', EndTime),
 
         VesselId = Vessel.get(vessel_id, 0),
-        TaskId is AccDelay + 1,
+        length(AccSchedule, TaskCount),
+        TaskId is TaskCount + 1,
 
         Task = _{
             task_id: TaskId,
@@ -896,7 +922,9 @@ assign_vessel_operations_greedy(
             start_time: StartISO,
             end_time: EndISO,
             operation_type: OperationType,
-            delay_minutes: Delay
+            delay_minutes: DelayMinutes,
+            num_cranes_used: 1,
+            is_multi_crane: false
         },
 
         append(AccSchedule, [Task], NewAccSchedule),
@@ -912,7 +940,7 @@ assign_vessel_operations_greedy(
             NewResourceState
         ),
 
-        NewAccDelay is AccDelay + Delay,
+        NewAccDelay is AccDelay + DelayMinutes,
 
         assign_vessel_operations_greedy(
             Vessel,
@@ -982,6 +1010,195 @@ validate_resources(Docks, Cranes, Staff, StorageAreas, Warnings) :-
         (Staff = [] -> W = "No staff available" ; fail) ;
         (StorageAreas = [] -> W = "No storage areas available" ; fail)
     ), Warnings).
+
+% ============================================================================
+% GENETIC ALGORITHM SCHEDULING (US 4.3.1)
+% ============================================================================
+
+genetic_schedule([], _, _, _, _, _, _{
+    status: "Success",
+    message: "No vessels to schedule",
+    is_feasible: true,
+    warnings: [],
+    total_delay_minutes: 0,
+    schedule: [],
+    strategy_used: "single_crane",
+    multi_crane_needed: false
+}).
+
+genetic_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Params, Response) :-
+    validate_resources(Docks, Cranes, Staff, StorageAreas, ValidationWarnings),
+    (   ValidationWarnings \= []
+    ->  Response = _{
+            status: "Failed",
+            message: "Insufficient resources for scheduling",
+            is_feasible: false,
+            warnings: ValidationWarnings,
+            total_delay_minutes: 0,
+            schedule: []
+        }
+    ;
+        extract_ga_params(Params, PopSize, Generations, MutationRate, CrossoverRate, TimeBudget, Mode),
+        (Mode = multi -> Strategy = "multi_crane" ; Strategy = "single_crane"),
+        get_time(Start),
+        genetic_optimize(Vessels, Docks, Cranes, Staff, StorageAreas, PopSize, Generations, MutationRate, CrossoverRate, TimeBudget, Mode, BestSchedule, BestDelay, BestWarnings),
+        get_time(End),
+        ComputationTime is End - Start,
+        calculate_crane_hours(BestSchedule, CraneHours),
+        count_multi_crane_operations(BestSchedule, 0, MultiOps),
+        list_to_set(BestWarnings, UniqueWarnings),
+        (   BestWarnings = [] -> Status = "Success", Message = "Genetic scheduling completed successfully", Feasible = true
+        ;   Status = "Warning", Message = "Genetic scheduling completed with warnings", Feasible = true
+        ),
+        (Strategy = "multi_crane" -> MultiNeeded = true ; MultiNeeded = false),
+        Response = _{
+            status: Status,
+            message: Message,
+            is_feasible: Feasible,
+            warnings: UniqueWarnings,
+            total_delay_minutes: BestDelay,
+            schedule: BestSchedule,
+            strategy_used: Strategy,
+            multi_crane_needed: MultiNeeded,
+            computation_time_seconds: ComputationTime,
+            metrics: _{
+                single_crane: _{
+                    total_delay_minutes: BestDelay,
+                    crane_hours: CraneHours,
+                    multi_crane_operations: MultiOps,
+                    computation_time_seconds: ComputationTime
+                }
+            }
+        }
+    ).
+
+extract_ga_params(Params, PopSize, Generations, MutationRate, CrossoverRate, TimeBudget, Mode) :-
+    (   atom_string(ModeAtom, Params.get(mode, "single")) -> true ; ModeAtom = single),
+    (ModeAtom = multi -> Mode = multi ; Mode = single),
+    PopSize is Params.get(population, 40),
+    Generations is Params.get(generations, 80),
+    MutationRate is Params.get(mutation_rate, 0.1),
+    CrossoverRate is Params.get(crossover_rate, 0.8),
+    TimeBudget is Params.get(time_budget, 0).
+
+genetic_optimize(Vessels, Docks, Cranes, Staff, StorageAreas, PopSize, Generations, MutationRate, CrossoverRate, TimeBudget, Mode, BestSchedule, BestDelay, BestWarnings) :-
+    build_initial_population(Vessels, PopSize, InitialPop),
+    evaluate_population(InitialPop, Docks, Cranes, Staff, StorageAreas, Mode, EvaluatedPop),
+    best_individual(EvaluatedPop, BestInitInd),
+    get_time(Start),
+    ga_loop(0, Generations, TimeBudget, Start, EvaluatedPop, PopSize, Docks, Cranes, Staff, StorageAreas, Mode, MutationRate, CrossoverRate, BestInitInd, BestInd),
+    BestInd = individual(BestDelay, _BestOrder, BestSchedule, BestWarnings).
+
+build_initial_population(Vessels, PopSize, Population) :-
+    findall(P, (between(1, PopSize, _), random_permutation(Vessels, P)), Population).
+
+evaluate_population([], _, _, _, _, _, []).
+evaluate_population([Order|Rest], Docks, Cranes, Staff, StorageAreas, Mode, [individual(Fitness, Order, Schedule, Warnings)|EvaluatedRest]) :-
+    evaluate_order(Order, Docks, Cranes, Staff, StorageAreas, Mode, Fitness, Schedule, Warnings),
+    evaluate_population(Rest, Docks, Cranes, Staff, StorageAreas, Mode, EvaluatedRest).
+
+evaluate_order(Order, Docks, Cranes, Staff, StorageAreas, single, Fitness, Schedule, Warnings) :-
+    initialize_resource_state(Docks, Cranes, Staff, ResourceState),
+    copy_term(ResourceState, CleanState),
+    assign_resources_optimized(Order, CleanState, StorageAreas, [], Schedule, 0, Fitness, Warnings).
+
+evaluate_order(Order, Docks, Cranes, Staff, StorageAreas, multi, Fitness, Schedule, Warnings) :-
+    initialize_resource_state(Docks, Cranes, Staff, ResourceState),
+    copy_term(ResourceState, CleanState),
+    assign_resources_multi_crane(Order, CleanState, StorageAreas, Cranes, Staff, [], Schedule, 0, Fitness, Warnings).
+
+ga_loop(Gen, Generations, TimeBudget, StartTime, Population, _, _, _, _, _, _, _, _, BestSoFar, BestSoFar) :-
+    (Gen >= Generations -> true ; (TimeBudget > 0, get_time(Now), Elapsed is Now - StartTime, Elapsed >= TimeBudget)).
+ga_loop(Gen, Generations, TimeBudget, StartTime, Population, PopSize, Docks, Cranes, Staff, StorageAreas, Mode, MutationRate, CrossoverRate, BestSoFar, BestOut) :-
+    tournament_selection_population(Population, PopSize, SelectedOrders),
+    produce_offspring(SelectedOrders, PopSize, Docks, Cranes, Staff, StorageAreas, Mode, MutationRate, CrossoverRate, OffspringEvaluated),
+    append(Population, OffspringEvaluated, Combined),
+    sort_population(Combined, Sorted),
+    take(PopSize, Sorted, NewPopulation),
+    best_individual(NewPopulation, CurrentBest),
+    better_of(BestSoFar, CurrentBest, NewBest),
+    NextGen is Gen + 1,
+    ga_loop(NextGen, Generations, TimeBudget, StartTime, NewPopulation, PopSize, Docks, Cranes, Staff, StorageAreas, Mode, MutationRate, CrossoverRate, NewBest, BestOut).
+
+produce_offspring(SelectedOrders, Count, Docks, Cranes, Staff, StorageAreas, Mode, MutationRate, CrossoverRate, Offspring) :-
+    findall(individual(Fitness, GenesOut, Schedule, Warnings),
+        (between(1, Count, _),
+         tournament_pick_order(SelectedOrders, Parent1),
+         tournament_pick_order(SelectedOrders, Parent2),
+         (maybe(CrossoverRate) -> order_crossover(Parent1, Parent2, ChildGenes) ; ChildGenes = Parent1),
+         (maybe(MutationRate) -> mutate_swap(ChildGenes, GenesOut) ; GenesOut = ChildGenes),
+         evaluate_order(GenesOut, Docks, Cranes, Staff, StorageAreas, Mode, Fitness, Schedule, Warnings)
+        ), Offspring).
+
+tournament_selection_population(Population, PopSize, SelectedOrders) :-
+    findall(Order, (between(1, PopSize, _), tournament_pick_order_from_population(Population, Order)), SelectedOrders).
+
+tournament_pick_order_from_population(Population, Order) :-
+    random_member(individual(F1, O1, _, _), Population),
+    random_member(individual(F2, O2, _, _), Population),
+    (F1 =< F2 -> Order = O1 ; Order = O2).
+
+tournament_pick_order(Orders, Order) :-
+    random_member(O1, Orders),
+    random_member(O2, Orders),
+    random(R),
+    (R < 0.5 -> Order = O1 ; Order = O2).
+
+maybe(Prob) :-
+    random(R),
+    R =< Prob.
+
+order_crossover(Parent1, Parent2, Child) :-
+    length(Parent1, L),
+    (L =:= 0 -> Child = [];
+        random_between(1, L, Cut),
+        length(Prefix, Cut),
+        append(Prefix, _, Parent1),
+        exclude({Prefix}/[X]>>memberchk(X, Prefix), Parent2, Remaining),
+        append(Prefix, Remaining, Child)
+    ).
+
+mutate_swap(List, Mutated) :-
+    length(List, L),
+    (L < 2 -> Mutated = List ;
+        random_between(1, L, I),
+        random_between(1, L, J),
+        swap_positions(I, J, List, Mutated)
+    ).
+
+swap_positions(I, J, List, Swapped) :-
+    nth1(I, List, ElemI),
+    nth1(J, List, ElemJ),
+    set_nth1(List, I, ElemJ, Temp),
+    set_nth1(Temp, J, ElemI, Swapped).
+
+set_nth1([_|T], 1, X, [X|T]).
+set_nth1([H|T], N, X, [H|R]) :-
+    N > 1,
+    N1 is N - 1,
+    set_nth1(T, N1, X, R).
+
+take(0, _, []) :- !.
+take(_, [], []) :- !.
+take(N, [H|T], [H|Rest]) :-
+    N1 is N - 1,
+    take(N1, T, Rest).
+
+sort_population(Pop, Sorted) :-
+    predsort(compare_individuals, Pop, Sorted).
+
+compare_individuals(<, individual(F1, _, _, _), individual(F2, _, _, _)) :- F1 < F2.
+compare_individuals(>, _, _).
+
+best_individual([H|T], Best) :-
+    best_individual(T, H, Best).
+best_individual([], Best, Best).
+best_individual([H|T], CurrentBest, Best) :-
+    better_of(H, CurrentBest, Better),
+    best_individual(T, Better, Best).
+
+better_of(individual(F1, O1, S1, W1), individual(F2, O2, S2, W2), Best) :-
+    (F1 =< F2 -> Best = individual(F1, O1, S1, W1) ; Best = individual(F2, O2, S2, W2)).
 
 initialize_resource_state(Docks, Cranes, Staff, ResourceState) :-
     maplist(init_dock_state, Docks, DockStates),
@@ -1121,13 +1338,15 @@ assign_vessel_operations(
 
         StartTime is EarliestStart + (SetupTime * 60),
         EndTime is StartTime + (Duration * 60),
-        Delay is max(0, EndTime - DesiredDep),
+        DelaySeconds is max(0, EndTime - DesiredDep),
+        DelayMinutes is DelaySeconds / 60,
 
         format_time(atom(StartISO), '%Y-%m-%dT%H:%M:%SZ', StartTime),
         format_time(atom(EndISO), '%Y-%m-%dT%H:%M:%SZ', EndTime),
 
         VesselId = Vessel.get(vessel_id, 0),
-        TaskId is AccDelay + 1,
+        length(AccSchedule, TaskCount),
+        TaskId is TaskCount + 1,
 
         Task = _{
             task_id: TaskId,
@@ -1139,7 +1358,9 @@ assign_vessel_operations(
             start_time: StartISO,
             end_time: EndISO,
             operation_type: OperationType,
-            delay_minutes: Delay
+            delay_minutes: DelayMinutes,
+            num_cranes_used: 1,
+            is_multi_crane: false
         },
 
         append(AccSchedule, [Task], NewAccSchedule),
@@ -1154,7 +1375,7 @@ assign_vessel_operations(
             NewResourceState
         ),
 
-        NewAccDelay is AccDelay + Delay,
+        NewAccDelay is AccDelay + DelayMinutes,
 
         assign_vessel_operations(
             Vessel,
@@ -1194,7 +1415,9 @@ assign_vessel_operations(
 has_crane_operator_qualification(Staff) :-
     Qualifications = Staff.get(qualifications, []),
     is_list(Qualifications),
-    member("STS Crane Operator", Qualifications),
+    member(Q, Qualifications),
+    string(Q),
+    sub_string(Q, _, _, _, "Crane"), % aceita qualquer certificação que contenha "Crane"
     !.
 
 has_crane_operator_qualification(_) :- fail.

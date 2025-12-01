@@ -89,8 +89,12 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       ASPNETCORE_URLS: http://+:80
-      ExternalApis__StaffApi: http://backend:80/api
-      ExternalApis__ResourceApi: http://backend:80/api
+      ExternalApis__VesselVisitService: http://backend:80/api/VesselVisitNotification
+      ExternalApis__DockService: http://backend:80/api/dock
+      ExternalApis__StorageAreaService: http://backend:80/api/StorageArea
+      ExternalApis__ResourceService: http://backend:80/api/physicalresource
+      ExternalApis__StaffService: http://backend:80/api/staff
+      PrologService__Url: http://prolog:5000/api/pp/vessel-scheduling
     ports:
       - "${PLANNING_PORT:-5003}:80"
     depends_on:

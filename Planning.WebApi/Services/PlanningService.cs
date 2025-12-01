@@ -11,18 +11,18 @@ public class PlanningService : IPlanningService
     private readonly HttpClient _httpClient;
     private readonly IConfiguration _configuration;
     private readonly ILogger<PlanningService> _logger;
-    private readonly IHttpContextAccessor _httpContextAccessor; // added
+    private readonly IHttpContextAccessor _httpContextAccessor; 
 
     public PlanningService(
         HttpClient httpClient,
         IConfiguration configuration,
         ILogger<PlanningService> logger,
-        IHttpContextAccessor httpContextAccessor) // added
+        IHttpContextAccessor httpContextAccessor) 
     {
         _httpClient = httpClient;
         _configuration = configuration;
         _logger = logger;
-        _httpContextAccessor = httpContextAccessor; // added
+        _httpContextAccessor = httpContextAccessor; 
     }
 
     private void ForwardAuthorizationHeader(HttpRequestMessage request)
@@ -53,9 +53,30 @@ public class PlanningService : IPlanningService
 
     public async Task<PlanningResponse> ComputePlanningAsync(PlanningRequest request)
     {
+        if (request == null)
+        {
+            return new PlanningResponse
+            {
+                Status = "Failed",
+                Message = "Planning request is required",
+                IsFeasible = false
+            };
+        }
+
+        if (request.TargetDate == default)
+        {
+            return new PlanningResponse
+            {
+                Status = "Failed",
+                Message = "TargetDate is required",
+                IsFeasible = false
+            };
+        }
+
+        var algorithm = NormalizeAlgorithm(request.Algorithm);
+
         try
         {
-            // 1. Buscar Vessel Visit Notifications para o dia alvo
             var notifications = await GetVesselVisitNotificationsForDateAsync(request.TargetDate);
 
             if (!notifications.Any())
@@ -65,18 +86,18 @@ public class PlanningService : IPlanningService
                     Status = "Success",
                     Message = "No vessel visits scheduled for this date",
                     IsFeasible = true,
+                    Algorithm = algorithm,
+                    TotalDelayMinutes = 0,
                     Schedule = new List<ScheduledTaskDetail>(),
                     Warnings = new List<string>()
                 };
             }
 
-            // 2. Buscar recursos disponíveis
             var docks = await GetDocksAsync();
             var cranes = await GetCranesAsync();
             var staff = await GetStaffAsync();
             var storageAreas = await GetStorageAreasAsync();
 
-            // 3. Preparar dados para o Prolog
             var vessels = notifications.Select(n => new
             {
                 notification_id = n.Id,
@@ -107,6 +128,8 @@ public class PlanningService : IPlanningService
             _logger.LogInformation("Total Staff: {Count}", staff.Count);
             _logger.LogInformation("Total Storage Areas: {Count}", storageAreas.Count);
 
+            var geneticParams = BuildGeneticParams(request);
+
             var prologRequest = new
             {
                 vessels = vessels,
@@ -120,16 +143,17 @@ public class PlanningService : IPlanningService
                 cranes = cranes
                     .Where(c => c.Status == "Active")
                     .Select(c => new
-                {
-                    id = c.Code,
-                    numeric_id = c.Id,
-                    capacity = c.OperationalCapacityValue,
-                    setup_time = c.SetupTimeMinutes ?? 0,
-                    qualifications = c.QualificationRequirements.Select(q => q.ToString()).ToList()
-                }).ToList(),
+                    {
+                        id = c.Code,
+                        numeric_id = c.Id,
+                        capacity = c.OperationalCapacityValue,
+                        setup_time = c.SetupTimeMinutes ?? 0,
+                        qualifications = c.QualificationRequirements.Select(q => q.ToString()).ToList()
+                    }).ToList(),
                 staff = staff
                     .Where(s => s.Status == "Active" || s.Status == "Available")
-                    .Where(s => s.QualificationNames.Contains("STS Crane Operator"))
+                    .Where(s => s.QualificationNames.Any(q =>
+                        q.Contains("Crane", StringComparison.OrdinalIgnoreCase)))
                     .Select(s => new
                     {
                         id = s.MecanographicNumber,
@@ -144,7 +168,8 @@ public class PlanningService : IPlanningService
                     capacity = sa.MaxCapacity,
                     current_occupancy = sa.CurrentOccupancy,
                     served_docks = sa.ServedDocks
-                }).ToList()
+                }).ToList(),
+                @params = algorithm == "genetic" ? geneticParams : null
             };
 
             _logger.LogInformation("=== PROLOG REQUEST DATA ===");
@@ -165,11 +190,7 @@ public class PlanningService : IPlanningService
                     s.id, s.numeric_id, string.Join(", ", s.qualifications));
             }
 
-            // 4. Enviar para o Prolog
             var prologBaseUrl = _configuration["PrologService:Url"];
-
-            // Determine which algorithm endpoint to use
-            var algorithm = request.Algorithm?.ToLower() ?? "optimal";
             string prologUrl;
 
             if (algorithm == "greedy")
@@ -177,6 +198,12 @@ public class PlanningService : IPlanningService
                 prologUrl = prologBaseUrl?.Replace("/vessel-scheduling", "/vessel-scheduling-greedy")
                     ?? "http://localhost:5000/api/pp/vessel-scheduling-greedy";
                 _logger.LogInformation("Using GREEDY algorithm (FCFS)");
+            }
+            else if (algorithm == "genetic")
+            {
+                prologUrl = prologBaseUrl?.Replace("/vessel-scheduling", "/vessel-scheduling-genetic")
+                    ?? "http://localhost:5000/api/pp/vessel-scheduling-genetic";
+                _logger.LogInformation("Using GENETIC algorithm (US 4.3.1)");
             }
             else if (algorithm == "multi-crane" || algorithm == "multicrane")
             {
@@ -213,7 +240,9 @@ public class PlanningService : IPlanningService
                 throw new Exception("Failed to deserialize Prolog response");
             }
 
-            var schedule = prologResponse.Schedule.Select(task =>
+            var prologTasks = prologResponse.Schedule ?? new List<PrologScheduledTask>();
+
+            var schedule = prologTasks.Select(task =>
             {
                 var notification = notifications.FirstOrDefault(n => n.VesselId == task.VesselId);
 
@@ -249,14 +278,14 @@ public class PlanningService : IPlanningService
                 Status = prologResponse.Status,
                 Message = prologResponse.Message,
                 IsFeasible = prologResponse.IsFeasible,
-                TotalDelay = prologResponse.TotalDelay,
+                TotalDelayMinutes = prologResponse.TotalDelayMinutes,
                 Schedule = schedule,
-                Warnings = prologResponse.Warnings,
-                Algorithm = prologResponse.Algorithm,
+                Warnings = prologResponse.Warnings ?? new List<string>(),
+                Algorithm = prologResponse.Algorithm ?? algorithm,
                 ComputationTimeSeconds = prologResponse.ComputationTimeSeconds,
                 StrategyUsed = prologResponse.StrategyUsed,
                 MultiCraneNeeded = prologResponse.MultiCraneNeeded,
-                Metrics = prologResponse.Metrics
+                Metrics = MapMetrics(prologResponse.Metrics)
             };
         }
         catch (Exception ex)
@@ -267,6 +296,7 @@ public class PlanningService : IPlanningService
                 Status = "Error",
                 Message = $"Failed to compute planning: {ex.Message}",
                 IsFeasible = false,
+                TotalDelayMinutes = 0,
                 Schedule = new List<ScheduledTaskDetail>(),
                 Warnings = new List<string> { ex.Message }
             };
@@ -360,6 +390,69 @@ public class PlanningService : IPlanningService
         return $"mon({schedule.Monday ?? "off"}),tue({schedule.Tuesday ?? "off"}),wed({schedule.Wednesday ?? "off"}),thu({schedule.Thursday ?? "off"}),fri({schedule.Friday ?? "off"}),sat({schedule.Saturday ?? "off"}),sun({schedule.Sunday ?? "off"})";
     }
 
+    private static string NormalizeAlgorithm(string? algorithm)
+    {
+        if (string.IsNullOrWhiteSpace(algorithm)) return "optimal";
+
+        var normalized = algorithm.Trim().ToLowerInvariant();
+        return normalized switch
+        {
+            "optimal" => "optimal",
+            "greedy" => "greedy",
+            "genetic" => "genetic",
+            "multi-crane" => "multi-crane",
+            "multicrane" => "multi-crane",
+            _ => "optimal"
+        };
+    }
+
+    private PlanningMetrics? MapMetrics(PrologMetrics? metrics)
+    {
+        if (metrics == null) return null;
+
+        return new PlanningMetrics
+        {
+            SingleCrane = metrics.SingleCrane == null ? null : new Planning.WebApi.Models.StrategyMetrics
+            {
+                TotalDelayMinutes = metrics.SingleCrane.TotalDelayMinutes,
+                CraneHours = metrics.SingleCrane.CraneHours,
+                MultiCraneOperations = metrics.SingleCrane.MultiCraneOperations,
+                ComputationTimeSeconds = metrics.SingleCrane.ComputationTimeSeconds
+            },
+            MultiCrane = metrics.MultiCrane == null ? null : new Planning.WebApi.Models.StrategyMetrics
+            {
+                TotalDelayMinutes = metrics.MultiCrane.TotalDelayMinutes,
+                CraneHours = metrics.MultiCrane.CraneHours,
+                MultiCraneOperations = metrics.MultiCrane.MultiCraneOperations,
+                ComputationTimeSeconds = metrics.MultiCrane.ComputationTimeSeconds
+            },
+            Comparison = metrics.Comparison == null ? null : new Planning.WebApi.Models.ComparisonMetrics
+            {
+                DelayReductionMinutes = metrics.Comparison.DelayReductionMinutes,
+                DelayReductionPercent = metrics.Comparison.DelayReductionPercent,
+                CraneHoursIncrease = metrics.Comparison.CraneHoursIncrease,
+                StrategyChosen = metrics.Comparison.StrategyChosen
+            }
+        };
+    }
+
+    private object? BuildGeneticParams(PlanningRequest request)
+    {
+        if (request.GeneticParameters == null) return null;
+
+        return new
+        {
+            population = request.GeneticParameters.PopulationSize ?? 30,
+            generations = request.GeneticParameters.Generations ?? 50,
+            mutation_rate = request.GeneticParameters.MutationRate ?? 0.1,
+            crossover_rate = request.GeneticParameters.CrossoverRate ?? 0.8,
+            time_budget = request.GeneticParameters.TimeBudgetSeconds ?? 0,
+            mode = string.IsNullOrWhiteSpace(request.GeneticParameters.Mode)
+                ? "single"
+                : request.GeneticParameters.Mode!.Trim().ToLowerInvariant()
+        };
+    }
+
     private class PrologScheduleResponse
     {
         [JsonPropertyName("status")]
@@ -371,8 +464,8 @@ public class PlanningService : IPlanningService
         [JsonPropertyName("is_feasible")]
         public bool IsFeasible { get; set; }
 
-        [JsonPropertyName("total_delay")]
-        public double TotalDelay { get; set; }
+        [JsonPropertyName("total_delay_minutes")]
+        public double TotalDelayMinutes { get; set; }
 
         [JsonPropertyName("warnings")]
         public List<string> Warnings { get; set; } = new();
@@ -399,16 +492,16 @@ public class PlanningService : IPlanningService
     private class PrologMetrics
     {
         [JsonPropertyName("single_crane")]
-        public StrategyMetrics? SingleCrane { get; set; }
+        public PrologStrategyMetrics? SingleCrane { get; set; }
 
         [JsonPropertyName("multi_crane")]
-        public StrategyMetrics? MultiCrane { get; set; }
+        public PrologStrategyMetrics? MultiCrane { get; set; }
 
         [JsonPropertyName("comparison")]
-        public ComparisonMetrics? Comparison { get; set; }
+        public PrologComparisonMetrics? Comparison { get; set; }
     }
 
-    private class StrategyMetrics
+    private class PrologStrategyMetrics
     {
         [JsonPropertyName("total_delay_minutes")]
         public double TotalDelayMinutes { get; set; }
@@ -419,11 +512,11 @@ public class PlanningService : IPlanningService
         [JsonPropertyName("multi_crane_operations")]
         public int MultiCraneOperations { get; set; }
 
-        [JsonPropertyName("computation_time")]
-        public double ComputationTime { get; set; }
+        [JsonPropertyName("computation_time_seconds")]
+        public double ComputationTimeSeconds { get; set; }
     }
 
-    private class ComparisonMetrics
+    private class PrologComparisonMetrics
     {
         [JsonPropertyName("delay_reduction_minutes")]
         public double DelayReductionMinutes { get; set; }

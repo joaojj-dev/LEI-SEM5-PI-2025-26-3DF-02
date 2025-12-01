@@ -52,7 +52,45 @@
             <li>•Want automatic optimization (single vs multi-crane)</li>
             <li>•Need detailed comparison metrics</li>
           </ng-container>
+          <ng-container *ngIf="selectedAlgorithm.value === 'genetic'">
+            <li>•Heuristic solution with tunable performance</li>
+            <li>•Use smaller population/gerações for speed</li>
+            <li>•Multi mode allows multi-crane resource usage</li>
+          </ng-container>
         </ul>
+      </div>
+    </div>
+
+    <div class="ga-params" *ngIf="form.value.algorithm === 'genetic'">
+      <h4>Genetic Algorithm Parameters</h4>
+      <div class="ga-grid">
+        <label>
+          Population
+          <input type="number" formControlName="populationSize" min="5" />
+        </label>
+        <label>
+          Generations
+          <input type="number" formControlName="generations" min="1" />
+        </label>
+        <label>
+          Mutation Rate
+          <input type="number" step="0.01" min="0" max="1" formControlName="mutationRate" />
+        </label>
+        <label>
+          Crossover Rate
+          <input type="number" step="0.01" min="0" max="1" formControlName="crossoverRate" />
+        </label>
+        <label>
+          Time Budget (sec)
+          <input type="number" formControlName="timeBudgetSeconds" min="0" />
+        </label>
+        <label>
+          Mode
+          <select formControlName="mode">
+            <option value="single">Single Crane</option>
+            <option value="multi">Multi-Crane</option>
+          </select>
+        </label>
       </div>
     </div>
 
@@ -89,8 +127,8 @@
         </div>
         <div class="summary-item">
           <span class="summary-label">Total Delay:</span>
-          <span class="summary-value" [class.has-delay]="result.totalDelay > 0">
-            {{ result.totalDelay | number:'1.0-0' }} minutes
+          <span class="summary-value" [class.has-delay]="result.totalDelayMinutes > 0">
+            {{ result.totalDelayMinutes | number:'1.0-0' }} minutes
           </span>
         </div>
         <div class="summary-item">
@@ -136,56 +174,56 @@
           <h5>Single-Crane Strategy</h5>
           <div class="metric-item">
             <span>Total Delay:</span>
-            <span>{{ result.metrics.single_crane?.total_delay_minutes | number:'1.0-0' }} min</span>
+            <span>{{ result.metrics.singleCrane?.totalDelayMinutes | number:'1.0-0' }} min</span>
           </div>
           <div class="metric-item">
             <span>Crane Hours:</span>
-            <span>{{ result.metrics.single_crane?.crane_hours | number:'1.2-2' }} hrs</span>
+            <span>{{ result.metrics.singleCrane?.craneHours | number:'1.2-2' }} hrs</span>
           </div>
           <div class="metric-item">
             <span>Multi-Crane Ops:</span>
-            <span>{{ result.metrics.single_crane?.multi_crane_operations || 0 }}</span>
+            <span>{{ result.metrics.singleCrane?.multiCraneOperations || 0 }}</span>
           </div>
           <div class="metric-item">
             <span>Computation:</span>
-            <span>{{ result.metrics.single_crane?.computation_time | number:'1.4-4' }} sec</span>
+            <span>{{ result.metrics.singleCrane?.computationTimeSeconds | number:'1.4-4' }} sec</span>
           </div>
         </div>
 
-        <div class="metric-card" *ngIf="result.metrics.multi_crane">
+        <div class="metric-card" *ngIf="result.metrics.multiCrane">
           <h5>Multi-Crane Strategy</h5>
           <div class="metric-item">
             <span>Total Delay:</span>
-            <span>{{ result.metrics.multi_crane.total_delay_minutes | number:'1.0-0' }} min</span>
+            <span>{{ result.metrics.multiCrane.totalDelayMinutes | number:'1.0-0' }} min</span>
           </div>
           <div class="metric-item">
             <span>Crane Hours:</span>
-            <span>{{ result.metrics.multi_crane.crane_hours | number:'1.2-2' }} hrs</span>
+            <span>{{ result.metrics.multiCrane.craneHours | number:'1.2-2' }} hrs</span>
           </div>
           <div class="metric-item">
             <span>Multi-Crane Ops:</span>
-            <span>{{ result.metrics.multi_crane.multi_crane_operations || 0 }}</span>
+            <span>{{ result.metrics.multiCrane.multiCraneOperations || 0 }}</span>
           </div>
           <div class="metric-item">
             <span>Computation:</span>
-            <span>{{ result.metrics.multi_crane.computation_time | number:'1.4-4' }} sec</span>
+            <span>{{ result.metrics.multiCrane.computationTimeSeconds | number:'1.4-4' }} sec</span>
           </div>
         </div>
 
         <div class="metric-card comparison-card" *ngIf="result.metrics.comparison">
           <h5>Improvement Analysis</h5>
-          <div class="metric-item" [class.improvement]="result.metrics.comparison.delay_reduction_minutes > 0">
+          <div class="metric-item" [class.improvement]="result.metrics.comparison.delayReductionMinutes > 0">
             <span>Delay Reduction:</span>
-            <span>{{ result.metrics.comparison.delay_reduction_minutes | number:'1.0-0' }} min
-              ({{ result.metrics.comparison.delay_reduction_percent | number:'1.1-1' }}%)</span>
+            <span>{{ result.metrics.comparison.delayReductionMinutes | number:'1.0-0' }} min
+              ({{ result.metrics.comparison.delayReductionPercent | number:'1.1-1' }}%)</span>
           </div>
-          <div class="metric-item" [class.cost-increase]="result.metrics.comparison.crane_hours_increase > 0">
+          <div class="metric-item" [class.cost-increase]="result.metrics.comparison.craneHoursIncrease > 0">
             <span>Crane Hours Increase:</span>
-            <span>{{ result.metrics.comparison.crane_hours_increase | number:'1.2-2' }} hrs</span>
+            <span>{{ result.metrics.comparison.craneHoursIncrease | number:'1.2-2' }} hrs</span>
           </div>
           <div class="metric-item">
             <span>Chosen Strategy:</span>
-            <span class="strategy-chosen">{{ result.metrics.comparison.strategy_chosen }}</span>
+            <span class="strategy-chosen">{{ result.metrics.comparison.strategyChosen }}</span>
           </div>
         </div>
       </div>

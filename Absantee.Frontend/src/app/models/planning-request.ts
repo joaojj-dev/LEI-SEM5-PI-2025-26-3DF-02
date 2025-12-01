@@ -1,23 +1,17 @@
 export interface PlanningRequest {
-  startDate: string;
-  endDate: string;
-  vesselArrivals: VesselArrivalDto[];
-  dockIds: number[];
-  craneIds: string[];
-  storageAreaIds: number[];
-  staffIds: string[];
-  constraints?: Record<string, any>;
+  /** Target date for the plan (ISO string) */
+  targetDate: string;
+  /** Algorithm: optimal | greedy | multi-crane | genetic */
+  algorithm: 'optimal' | 'greedy' | 'multi-crane' | 'genetic';
+  /** Optional parameters for the genetic algorithm */
+  geneticParameters?: GeneticParameters;
 }
 
-export interface VesselArrivalDto {
-  vesselId: number;
-  arrivalTime: string;
-  desiredDepartureTime: string;
-  operations: CargoOperationDto[];
-}
-
-export interface CargoOperationDto {
-  operationType: 'Loading' | 'Unloading';
-  estimatedDuration: number;
-  storageAreaId: number;
+export interface GeneticParameters {
+  populationSize?: number;
+  generations?: number;
+  mutationRate?: number;
+  crossoverRate?: number;
+  timeBudgetSeconds?: number;
+  mode?: 'single' | 'multi';
 }

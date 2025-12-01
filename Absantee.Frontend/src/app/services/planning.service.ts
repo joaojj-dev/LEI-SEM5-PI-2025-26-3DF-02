@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { PlanningRequest } from '../models/planning-request';
+import { PlanningResponse } from '../models/planning-response';
 
 @Injectable({
   providedIn: 'root'
@@ -11,8 +13,8 @@ export class PlanningService {
 
   constructor(private http: HttpClient) {}
 
-  computeSchedule(request: any): Observable<any> {
-    return this.http.post(`${this.baseUrl}/compute`, request);
+  computeSchedule(request: PlanningRequest): Observable<PlanningResponse> {
+    return this.http.post<PlanningResponse>(`${this.baseUrl}/compute`, request);
   }
 
   getVessels(): Observable<any[]> {
