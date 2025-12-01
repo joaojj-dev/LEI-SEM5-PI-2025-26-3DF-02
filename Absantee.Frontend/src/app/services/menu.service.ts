@@ -110,6 +110,7 @@ export class MenuService {
         {
           label: 'Planning Scheduling',
           route: '/planning',
+          requiredRole: 'LogisticsOperator',
           allowedPermissions: [
             'run_scheduling',
             'view_schedules',

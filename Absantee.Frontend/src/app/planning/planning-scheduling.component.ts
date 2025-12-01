@@ -57,11 +57,11 @@ export class PlanningSchedulingComponent implements OnInit {
     this.form = this.fb.group({
       targetDate: ['', Validators.required],
       algorithm: ['optimal', Validators.required],
-      populationSize: [60],
-      generations: [100],
-      mutationRate: [0.1],
-      crossoverRate: [0.8],
-      timeBudgetSeconds: [0],
+      populationSize: [null],
+      generations: [null],
+      mutationRate: [null],
+      crossoverRate: [null],
+      timeBudgetSeconds: [null],
       mode: ['single']
     });
 
