@@ -1,0 +1,91 @@
+@startuml
+left to right direction
+skinparam componentStyle rectangle
+skinparam shadowing false
+
+title Components Diagram (Level 3)
+
+actor "Administrator" as Admin
+actor "Shipping Agent Representative" as Agent
+actor "Logistic Operator" as Operator
+actor "Port Authority Officer" as PortOfficer
+actor "System User" as SUS
+actor "Viewer / Auditor" as Viewer
+
+boundary "Browser UI (Angular)" as Browser
+rectangle "Shipping Management System" as SMS {
+  package "Frontend (Angular)" as Frontend {
+    component "Frontend App\n(UI + Client Services)\n(`Absantee.Frontend`)" as FE
+  }
+
+  package "WebApi (ARQSI)" as WebApi {
+    component "Controllers\n(`WebApi/Controllers/`)" as Controllers
+    component "Program/Startup\n(`WebApi/Program.cs`)" as Boot
+  }
+
+  package "Application" as App {
+    component "Services\n(`Application/Services/`)" as Services
+    component "Mappers\n(`Application/Mappers/`)" as Mappers
+    component "DTOs\n(`Application/DTO/`)" as DTOs
+  }
+
+  package "Domain" as Dom {
+    component "Model\n(`Domain/Model/`)" as DomainModel
+    component "Factories\n(`Domain/Factory/`)" as Factories
+    component "Repositories (Interfaces)\n(`Domain/IRepository/`)" as RepoInterfaces
+  }
+
+  package "DataModel" as Data {
+    component "ORM / Data Models\n(`DataModel/`)" as DataModels
+  }
+
+  package "Planning.WebApi (IARTI)" as Planning {
+    component "Planning Controllers\n(`Planning.WebApi/Controllers/`)" as PlanningControllers
+    component "Planning Services\n(`Planning.WebApi/Application/`)" as PlanningServices
+  }
+
+  package "OEM Backend" as OEM {
+    component "OEM Controllers\n(`OEM.Backend/Controllers/`)" as OemControllers
+    component "OEM Services & Stores\n(`OEM.Backend/Services/`)" as OemServices
+    component "OEM Models\n(`OEM.Backend/Models/`)" as OemModels
+  }
+
+  component "Prolog Scheduler\n(`prolog` service)" as Prolog
+  database "PostgreSQL DB" as Postgres
+    database "OEM DB\n(dedicated)" as OemDb
+  component "Keycloak IdP" as Keycloak
+}
+
+Admin --> Browser
+Agent --> Browser
+Operator --> Browser
+PortOfficer --> Browser
+SUS --> Browser
+Viewer --> Browser
+
+Browser --> FE : user actions
+FE --> Controllers : HTTP/JSON
+FE --> PlanningControllers : HTTP/JSON
+FE --> OemControllers : HTTP/JSON
+FE --> Keycloak : OIDC login
+
+Controllers --> Services
+Controllers --> DTOs
+Services --> Mappers
+Services --> DomainModel
+Services --> RepoInterfaces
+Services --> DataModels
+DataModels --> Postgres
+Boot --> Keycloak : OIDC config
+
+PlanningControllers --> PlanningServices
+PlanningServices --> Prolog : HTTP
+PlanningServices --> Controllers : HTTP (Staff/Resource APIs)
+
+OemControllers --> OemServices
+OemServices --> OemModels
+OemServices --> OemDb
+OemControllers --> Keycloak : JWT/OIDC
+OemServices --> Controllers : HTTP (staff/resource lookups)
+
+@enduml

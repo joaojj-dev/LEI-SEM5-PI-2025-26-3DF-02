@@ -1,0 +1,60 @@
+@startuml
+
+node "localhost" as localhost {
+  component "<<component>>\nBrowser" as Browser
+}
+
+node "Frontend" as FrontendServer {
+  component "<<component>>\nHTTP Server" as HTTPServerComponent
+  component "<<component>>\nAbsantee.Frontend" as FrontendComponent
+  artifact "<<artifact>>\nAbsantee.Frontend" as FrontendArtifact
+}
+
+node "Backend" as BackendServer {
+  component "<<component>>\nWebApi" as WebApiComponent
+  artifact "<<artifact>>\nWebApi" as WebApiArtifact
+
+  component "<<component>>\nPlanning.WebApi" as PlanningComponent
+  artifact "<<artifact>>\nPlanning.WebApi" as PlanningArtifact
+
+  component "<<component>>\nOEM.Backend" as OemComponent
+  artifact "<<artifact>>\nOEM.Backend" as OemArtifact
+
+  component "<<component>>\nApplication" as ApplicationComponent
+  component "<<component>>\nDataModel" as DataModelComponent
+}
+
+node "Database host" as DatabaseHost {
+  component "<<component>>\nCore PostgreSQL" as CoreDbComponent
+  artifact "<<artifact>>\nCore PostgreSQL" as CoreDbArtifact
+
+  component "<<component>>\nOEM PostgreSQL" as OemDbComponent
+  artifact "<<artifact>>\nOEM PostgreSQL" as OemDbArtifact
+}
+
+node "IAM Provider" as IAMNode {
+  component "<<component>>\nKeycloak" as KeycloakComponent
+}
+
+' Ligações físicas
+localhost -- FrontendServer : http/s
+FrontendServer -- BackendServer : http/s
+BackendServer -- DatabaseHost : EF Core/PostgreSQL
+FrontendServer -- IAMNode : https (OIDC OpenID Connect)
+BackendServer -- IAMNode : https (OIDC OpenID Connect)
+
+' Dependências internas de runtime
+WebApiComponent -- ApplicationComponent
+ApplicationComponent -- DataModelComponent
+PlanningComponent -- WebApiComponent
+OemComponent -- WebApiComponent : staff/resources (REST)
+OemComponent -- OemDbComponent
+
+' Manifests (artefactos -> componentes)
+FrontendArtifact ..> FrontendComponent : <<manifests>>
+WebApiArtifact ..> WebApiComponent : <<manifests>>
+PlanningArtifact ..> PlanningComponent : <<manifests>>
+OemArtifact ..> OemComponent : <<manifests>>
+CoreDbArtifact ..> CoreDbComponent : <<manifests>>
+OemDbArtifact ..> OemDbComponent : <<manifests>>
+@enduml

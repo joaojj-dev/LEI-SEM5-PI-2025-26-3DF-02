@@ -1,0 +1,55 @@
+@startuml
+component "<<component>>\n<<C4 System>>\Port Management System" as Absantee {
+component "<<component>>\n<<C4 Container>>\nFrontend" as Frontend
+component "<<component>>\n<<C4 Container>>\nWebApi" as WebApi
+component "<<component>>\n<<C4 Container>>\nPlanning.WebApi" as Planning
+component "<<component>>\n<<C4 Container>>\nOEM Backend" as OEM
+component "<<component>>\n<<C4 Container>>\nCore Database" as Database
+component "<<component>>\n<<C4 Container>>\nOEM Database" as OemDatabase
+}
+
+() "UI User" as UIUser
+() "UI Administrator" as UIAdmin
+UIUser -- Frontend
+UIAdmin -- Frontend
+
+interface "IAM Provider (Keycloak)" as IAM
+Frontend -(0- WebApi : REST API
+Frontend -(0- Planning : REST API
+Planning -(0- WebApi : REST API internal
+Frontend -(0- OEM : REST API
+OEM -(0- WebApi : REST API (shared identity/resources)
+WebApi -(0- Database : EF Core/PostgreSQL
+OEM -(0- OemDatabase : Repository/PostgreSQL
+Frontend -(0- IAM : authentication
+WebApi -(0- IAM : tokens validation
+OEM -(0- IAM : tokens validation
+
+folder "Absantee" {
+  folder "Frontend" as Frontend1
+  folder "WebApi" as WebApi1
+  folder "Planning.WebApi" as Planning1
+  folder "Application" as Application1
+  folder "DataModel" as DataModel1
+  folder "OEM.Backend" as OEM1
+  folder "Database" as Database1
+  folder "OEM.Database" as Database2
+}
+
+Frontend1 .> WebApi1
+Frontend1 ..> Planning1
+Planning1 .> WebApi1
+WebApi1 .> Application1
+Application1 .> DataModel1
+DataModel1 ..> Database1
+Frontend1 ..> OEM1
+OEM1 ..> Database2
+OEM1 ..> WebApi1
+
+Frontend1 ....> Frontend : <<manifest>>
+WebApi1 ....> WebApi : <<manifest>>
+Planning1 ....> Planning : <<manifest>>
+OEM1 ....> OEM : <<manifest>>
+Database1 ....> Database : <<manifest>>
+Database2 ....> OemDatabase : <<manifest>>
+@enduml

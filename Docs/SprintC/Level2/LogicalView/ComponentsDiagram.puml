@@ -1,0 +1,62 @@
+@startuml
+left to right direction
+skinparam componentStyle rectangle
+skinparam shadowing false
+title Components Diagram (Level 2)
+
+actor "Administrator" as Admin
+actor "Shipping Agent Representative" as Agent
+actor "Logistic Operator" as Operator
+actor "Port Authority Officer" as PortOfficer
+actor "System User" as SUS
+actor "Viewer / Auditor" as Viewer
+
+boundary "Browser UI (Angular)" as Browser
+
+rectangle "Shipping Management System" as SMS {
+  package "Frontend (Angular)" as Frontend {
+    component "Frontend App\n(UI + Client Services)\n(`Absantee.Frontend`)" as FE
+  }
+
+  package "WebApi (ARQSI)" as Api {
+    component "Shipping Web API\n(Controllers + App Services)\n(`WebApi`)" as BackendApi
+  }
+
+  package "Planning.WebApi (IARTI)" as Planning {
+    component "Planning API\n(Controllers + App Services)\n(`Planning.WebApi`)" as PlanningApi
+  }
+
+  package "OEM (Operations Execution Management)" as OEM {
+    component "OEM API\n(Controllers + Services)\n(`OEM.Backend`)" as OemApi
+    database "OEM Database\n(dedicated)" as OemDb
+  }
+
+  component "Prolog Scheduler\n(`prolog` service)" as Prolog
+  database "PostgreSQL DB" as Postgres
+  component "Keycloak IdP" as Keycloak
+}
+
+Admin --> Browser
+Agent --> Browser
+Operator --> Browser
+PortOfficer --> Browser
+SUS --> Browser
+Viewer --> Browser
+
+Browser --> FE : user actions
+FE --> BackendApi : HTTP/JSON
+FE --> PlanningApi : HTTP/JSON
+FE --> OemApi : HTTP/JSON
+FE --> Keycloak : OIDC login
+
+BackendApi --> Postgres
+BackendApi --> Keycloak : OIDC
+
+PlanningApi --> Prolog : HTTP
+PlanningApi --> BackendApi : HTTP (Staff/Resource APIs)
+
+OemApi --> OemDb
+OemApi --> Keycloak : JWT/OIDC
+OemApi ..> BackendApi : REST reuse (shared identities/resources)
+
+@enduml

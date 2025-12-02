@@ -1,0 +1,38 @@
+@startuml
+title Components Diagram (Level 1)
+
+actor "Administrator" as Admin
+actor "Shipping Agent Rep." as Agent
+actor "Logistics Operator" as Operator
+actor "Port Authority Officer" as PortOfficer
+actor "Viewer / Auditor" as Viewer
+
+rectangle "Absantee Platform" as Platform {
+  rectangle "SPA (Angular)\n`Absantee.Frontend`" as SPA
+  rectangle "Core Operations API\n`WebApi`" as CoreApi
+  rectangle "Planning API\n`Planning.WebApi`" as PlanningApi
+  rectangle "OEM API\n(Operations Execution Management)\n`OEM.Backend`" as OemApi
+  database "Core DB\n(PostgreSQL)" as CoreDb
+  database "OEM DB\n(dedicated store)" as OemDb
+  component "IAM\n(Keycloak)" as Keycloak
+}
+
+Admin --> SPA
+Agent --> SPA
+Operator --> SPA
+PortOfficer --> SPA
+Viewer --> SPA
+
+SPA --> CoreApi : REST
+SPA --> PlanningApi : REST
+SPA --> OemApi : REST
+SPA --> Keycloak : OIDC
+
+CoreApi --> CoreDb
+PlanningApi --> CoreApi : staff/resources\nREST reuse
+PlanningApi --> "Prolog Scheduler" : HTTP
+OemApi --> OemDb
+CoreApi --> Keycloak : JWT validation
+OemApi --> Keycloak : JWT validation
+
+@enduml

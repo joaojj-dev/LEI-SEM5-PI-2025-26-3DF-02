@@ -1,0 +1,110 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam shadowing false
+title Physical Diagram - View (Level 4)
+
+actor "Administrator" as User
+
+node "Docker Host" {
+  node "absantee-frontend\n(Nginx + Angular dist)" {
+    frame "Frontend App" as FrontendAsm {
+      component "UI Components\n(Admin, Ops Execution pages)" as UI
+      component "Client Services\n(Core API, Planning API,\nOEM API, AuthService...)" as ClientServices
+      component "Models/DTOs\n(Forms, ViewModels...)" as FrontendModels
+    }
+    artifact "`dist/` static files" as FrontendFiles
+  }
+
+  node "absantee-backend\n(.NET WebApi - ARQSI)" {
+    frame "WebApi" as WebApiAsm {
+      component "Controllers\n(Dock, Organization,\nRepresentative, StorageArea,\nVessel, VesselType...)" as Controllers <<ASP.NET Web API>>
+      component "Program/Configuration\n(Keycloak, CORS, Swagger)" as ProgramConfig
+    }
+
+    frame "Application" as AppAsm {
+      component "Services\n(Dock, Organization,\nRepresentative, StorageArea,\nVessel, VesselType...)" as Services
+      component "Mappers\n(Dock, Organization,\nRepresentative, StorageArea,\nVessel, VesselType...)" as Mappers
+      component "DTOs\n(Dock, Organization,\nRepresentative, StorageArea,\nVessel, VesselType...)" as DTOs
+    }
+
+    frame "Domain" as DomainAsm {
+      component "Factories\n(Dock, StorageArea,\nVessel, VesselType...)" as Factories
+      component "Various Repositories (interfaces)" as Repos
+      component "Domain Model\n(Entities/Value Objects)" as DomainModel
+    }
+
+    frame "DataModel" as DataAsm {
+      component "Data Models\n(Address, Dock, Organization,\nRepresentative, StorageArea,\nVessel, VesselType,\nVesselVisitNotification...)" as DataModels
+      component "EF Core Provider\n(PostgreSQL)" as EFCore
+    }
+  }
+
+  node "absantee-planning-api\n(.NET WebApi - IARTI)" {
+    frame "Planning.WebApi" as PlanningAsm {
+      component "Planning Controllers" as PlanningControllers <<ASP.NET Web API>>
+      component "Planning Services\n(scheduling orchestration)" as PlanningServices
+    }
+  }
+
+  node "absantee-oem-backend\n(.NET WebApi - OEM)" {
+    frame "OEM.Backend" as OEMAsm {
+      component "Controllers\n(OperationPlans, VVE,\nIncidentTypes, Incidents,\nComplementaryTasks)" as OemControllers <<ASP.NET Web API>>
+      component "Services & InMemory/EntityStore" as OemServices
+      component "Models / DTOs" as OemModels
+      component "Program/Configuration\n(Keycloak, Swagger, CORS)" as OemProgram
+    }
+  }
+
+  node "absantee-prolog\n(Prolog)" {
+    component "Prolog Scheduler HTTP API" as PrologApi <<Prolog>>
+  }
+
+  node "absantee-keycloak\n(Keycloak IdP)" {
+    component "Realm absantee\n(Clients, Roles)" as KeycloakRealm <<OIDC>>
+  }
+
+  node "absantee-postgres\n(PostgreSQL)" {
+    database "`absantee` database" as PostgresDb
+  }
+
+  node "absantee-oem-postgres\n(PostgreSQL)" {
+    database "`oem` database" as OemDb
+  }
+}
+
+User --> UI : HTTPS (browser UI)
+
+UI --> ClientServices
+ClientServices --> Controllers : HTTP/JSON
+ClientServices --> PlanningControllers : HTTP/JSON
+ClientServices --> OemControllers : HTTP/JSON
+FrontendAsm --> FrontendFiles : serve static
+
+Controllers --> Services
+Services --> Mappers
+Services --> Repos
+Services --> Factories
+Mappers --> DTOs
+
+WebApiAsm ..> AppAsm
+AppAsm ..> DomainAsm
+AppAsm ..> DataAsm
+DomainAsm ..> DataAsm
+
+Repos --> DataModels
+DataAsm --> EFCore
+EFCore --> PostgresDb : network
+
+PlanningControllers --> PlanningServices
+PlanningServices --> PrologApi : HTTP (scheduling)
+PlanningServices --> Controllers : HTTP (Staff/Resource)
+
+OemControllers --> OemServices
+OemServices --> OemModels
+OemServices --> OemDb : Repository
+OemControllers --> Controllers : HTTP (resource lookups)
+
+ProgramConfig --> KeycloakRealm : JWT validation / discovery
+OemProgram --> KeycloakRealm : JWT validation / discovery
+
+@enduml

@@ -1,0 +1,71 @@
+@startuml
+folder "Absantee" {
+    folder "Infrastructure" {
+        folder "Angular (HTML+CSS+TS)" as AngularInfra
+        folder "HTTP Driver (HttpClient)" as HttpDriverInfra
+    }
+    folder "Interface adapters" {
+        folder "Components" as ComponentsPkg
+        folder "Repositories" as RepositoriesPkg
+    }
+    folder "Application services/Use case services" {
+        folder "Services" as ServicesPkg
+    }
+    folder "Entities/Core/Domain" {
+        folder "Model" as ModelPkg
+    }
+}
+
+AngularInfra ..> ComponentsPkg
+HttpDriverInfra <.. RepositoriesPkg
+ComponentsPkg ..> ServicesPkg
+RepositoriesPkg ..> ModelPkg
+ServicesPkg ..> ModelPkg
+RepositoriesPkg <.. ServicesPkg
+
+() "User" as UIUser
+() "Administrator" as UIAdmin
+
+interface "Backend API (WebApi \\+ Planning.WebApi \\+ OEM.Backend)" as BackendAPI
+interface "IAM (Keycloak)" as IAM
+
+component "<<component>>\n<<C4 Container>>\nFrontend" as Frontend {
+    folder "Frameworks and Drivers Layer" {
+        component "<<component>>\nView (Angular Components)" as View
+        component "<<component>>\nHTTP Driver (HttpClient)" as HttpDriver
+    }
+    folder "Interface Adapters Layer" {
+        component "<<component>>\nController" as Controller
+        component "<<component>>\nRepository" as Repository
+    }
+    component "<<component>>\nDTO" as Dto
+    folder "Application Business Rules" {
+        component "<<component>>\nService" as Service
+    }
+    folder "Enterprise Business Rules" {
+        component "<<component>>\nModel" as DomainModel
+    }
+}
+
+UIUser -- View
+UIAdmin -- View
+
+BackendAPI -0)- HttpDriver : REST API
+Frontend -(0- IAM : OpenID Connect / Tokens
+
+View -(0- Controller : Controller API
+Controller -(0- Service : Service API
+HttpDriver -(0- Repository : Remote Access API
+Repository -(0- Dto : DTO API
+HttpDriver -(0- Dto : DTO Mapping
+Service -(0- DomainModel : Domain API
+Repository -(0- DomainModel : Model Mapping
+
+AngularInfra .> View : <<manifest>>
+HttpDriverInfra .> HttpDriver : <<manifest>>
+ComponentsPkg .> Controller : <<manifest>>
+RepositoriesPkg .> Repository : <<manifest>>
+ServicesPkg .> Service : <<manifest>>
+ModelPkg .> DomainModel : <<manifest>>
+
+@enduml

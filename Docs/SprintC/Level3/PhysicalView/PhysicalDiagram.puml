@@ -1,0 +1,62 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam shadowing false
+title Physical Diagram - View (Level 3)
+
+actor "Administrator" as User
+
+node "Docker Host" {
+  node "absantee-frontend\n(Nginx + Angular static)" as Frontend {
+    component "dist/ Angular UI" as FrontendFiles <<static files>>
+  }
+
+  node "absantee-backend\n(.NET WebApi)" as Backend {
+    component "Controllers" as BackendControllers <<ASP.NET Web API>>
+    component "Application/Domain/DataModel" as BackendCore <<.NET>>
+  }
+
+  node "absantee-planning-api\n(.NET WebApi)" as Planning {
+    component "Planning Controllers" as PlanningControllers <<ASP.NET Web API>>
+    component "Planning Services" as PlanningServices <<.NET>>
+  }
+
+  node "absantee-oem-backend\n(.NET WebApi)" as OEM {
+    component "OEM Controllers" as OemControllers <<ASP.NET Web API>>
+    component "OEM Services + Stores" as OemServices <<.NET>>
+  }
+
+  node "absantee-prolog\n(Prolog server)" as Prolog {
+    component "Prolog Scheduler HTTP API" as PrologApi <<Prolog>>
+  }
+
+  node "absantee-postgres\n(PostgreSQL)" as Postgres {
+    database "absantee DB" as PostgresDb
+  }
+
+  node "absantee-oem-postgres\n(PostgreSQL)" as OemPostgres {
+    database "oem DB" as OemDb
+  }
+
+  node "absantee-keycloak\n(Keycloak)" as Keycloak {
+    component "Realm absantee" as KeycloakRealm <<OIDC>>
+  }
+}
+
+User --> FrontendFiles : HTTPS (browser)
+FrontendFiles --> BackendControllers : HTTP/JSON
+FrontendFiles --> PlanningControllers : HTTP/JSON
+
+BackendControllers --> BackendCore
+BackendCore --> PostgresDb : EF Core
+BackendControllers --> KeycloakRealm : OIDC / JWT validate
+
+PlanningControllers --> PlanningServices
+PlanningServices --> BackendControllers : HTTP (Staff/Resource APIs)
+PlanningServices --> PrologApi : HTTP (scheduling)
+
+OemControllers --> OemServices
+OemServices --> OemDb : Repository
+OemControllers --> KeycloakRealm : OIDC / JWT validate
+OemServices --> BackendControllers : HTTP (resources lookup)
+
+@enduml

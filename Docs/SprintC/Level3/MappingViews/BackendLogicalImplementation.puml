@@ -1,0 +1,98 @@
+@startuml
+
+folder "Absantee" {
+    folder "Infrastructure" {
+        folder "EF Core + PostgreSQL (DataModel)" as EFCoreSQLite
+        folder "OEM Persistence (EntityStore + OEM DB)" as OemInfra
+    }
+    folder "Interface adapters" {
+        folder "Controllers (WebApi)" as Controllers
+        folder "Repositories (DataModel)" as Repositories
+        folder "OEM Controllers (OEM.Backend)" as OemControllers
+        folder "OEM Stores (OEM.Backend)" as OemStores
+    }
+    folder "Application services/Use case services" {
+        folder "Application.Services" as AppServices
+        folder "OEM Services" as OemServices
+    }
+    folder "Entities/Core/Domain" {
+        folder "Domain" as Domain
+        folder "OEM Models" as OemModels
+    }
+}
+
+EFCoreSQLite <.. Repositories
+Controllers ..> AppServices
+Repositories .|> AppServices
+AppServices ..> Domain
+OemInfra <.. OemStores
+OemControllers ..> OemServices
+OemStores .|> OemServices
+OemServices ..> OemModels
+
+() "WebApi Backend API" as BackendAPI
+() "OEM Backend API" as OemAPI
+
+component "<<component>>\n<<C4 Container>>\nWebApi" as WebApi {
+    folder "Frameworks and Drivers Layer" {
+        component "<<component>>\nEF Core + PostgreSQL" as EFCoreSQLite1
+    }
+    folder "Interface Adapters Layer" {
+        component "<<component>>\nController" as Controller
+        component "<<component>>\nRepository" as Repository
+    }
+    component "<<component>>\nDTO" as Dto
+    folder "Application Business Rules" {
+        component "<<component>>\nApplication Service" as ApplicationService
+    }
+    folder "Enterprise Business Rules" {
+        component "<<component>>\nDomain Model" as DomainModel
+    }
+}
+
+BackendAPI --- Controller
+
+EFCoreSQLite1 -0)- Repository : ORM/DB API
+Controller -(0- Dto : DTO API
+Controller -(0- ApplicationService : App Service API
+Repository -0)- ApplicationService : Repo API
+ApplicationService -(0- DomainModel : Model API
+
+EFCoreSQLite .> EFCoreSQLite1 : <<manifest>>
+Repositories .> Repository : <<manifest>>
+Controllers .> Controller : <<manifest>>
+AppServices .> ApplicationService : <<manifest>>
+Domain .> DomainModel : <<manifest>>
+
+component "<<component>>\n<<C4 Container>>\nOEM.Backend" as OEM {
+    folder "Frameworks and Drivers Layer" {
+        component "<<component>>\nOEM DB" as OEMDb
+    }
+    folder "Interface Adapters Layer" {
+        component "<<component>>\nOEM Controller" as OEMController
+        component "<<component>>\nOEM Entity Store" as OEMStore
+    }
+    component "<<component>>\nDTO / Models" as OEMDto
+    folder "Application Business Rules" {
+        component "<<component>>\nOEM Service" as OEMService
+    }
+    folder "Enterprise Business Rules" {
+        component "<<component>>\nOEM Domain Model" as OEMDomainModel
+    }
+}
+
+OemAPI --- OEMController
+
+OEMDb -0)- OEMStore : Persistence API
+OEMController -(0- OEMDto : DTO API
+OEMController -(0- OEMService : App Service API
+OEMStore -0)- OEMService : Repo API
+OEMService -(0- OEMDomainModel : Model API
+
+OemInfra .> OEMDb : <<manifest>>
+OemControllers .> OEMController : <<manifest>>
+OemStores .> OEMStore : <<manifest>>
+OemServices .> OEMService : <<manifest>>
+OemModels .> OEMDomainModel : <<manifest>>
+
+@enduml

@@ -1,0 +1,57 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+
+title Package Diagram (PD)
+
+package "Frontend (Angular)" as Frontend {
+  package "UI (components, pages)" as FE_UI
+  package "Client Services (API clients, Auth)" as FE_Client
+}
+
+package "Core Web API" as WebApi
+
+package "Application" as App {
+  package "Services"
+  package "DTO"
+}
+
+package "Domain" as Dom {
+  package "Models and Factories"
+}
+
+package "Infrastructure" as Infra {
+  package "Repositories"
+  package "DataModel"
+  package "ORM (EF Core)"
+}
+
+package "Planning.WebApi" as PlanningApi
+
+package "OEM Backend" as OEM {
+  package "Controllers"
+  package "Services"
+  package "Models"
+  package "Entity Store / Repository"
+}
+
+database "Core DB" as DB
+database "OEM DB" as OEMDB
+
+Frontend --> WebApi : HTTP/JSON (browser -> API)
+Frontend --> PlanningApi : HTTP/JSON
+Frontend --> OEM : HTTP/JSON
+
+WebApi --> App : call
+App --> Dom : use
+Infra --> App : implements
+Infra --> Dom : use
+Infra --> DB : persistency of data
+
+WebApi ..> App
+PlanningApi ..> WebApi : reuse core staff/resources
+OEM --> OEMDB : persistency of execution data
+OEM ..> WebApi : reuse identities + optional resource lookups
+
+@enduml
