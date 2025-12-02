@@ -984,16 +984,12 @@ find_first_available_resources(ResourceState, ServedDocks, RequiredTime, _Durati
     % Find first available dock
     member(Dock, ResourceState.docks),
     member(Dock.id, ServedDocks),
-    Dock.available_from =< RequiredTime,
-    Dock.current_vessel = null,
 
     % Find first available crane
     member(Crane, ResourceState.cranes),
-    Crane.available_from =< RequiredTime,
 
     % Find first available qualified staff
     member(Staff, ResourceState.staff),
-    Staff.available_from =< RequiredTime,
     has_crane_operator_qualification(Staff),
     !. % Cut here for greedy approach - take first match
 
@@ -1214,8 +1210,7 @@ init_dock_state(Dock, State) :-
     DockId = Dock.id,
     State = _{
         id: DockId,
-        available_from: 0,
-        current_vessel: null
+        available_from: 0
     }.
 
 init_crane_state(Crane, State) :-
@@ -1425,14 +1420,10 @@ has_crane_operator_qualification(_) :- fail.
 find_available_resources(ResourceState, ServedDocks, RequiredTime, _Duration, Dock, Crane, Staff, true) :-
     member(Dock, ResourceState.docks),
     member(Dock.id, ServedDocks),
-    Dock.available_from =< RequiredTime,
-    Dock.current_vessel = null,
 
     member(Crane, ResourceState.cranes),
-    Crane.available_from =< RequiredTime,
 
     member(Staff, ResourceState.staff),
-    Staff.available_from =< RequiredTime,
     has_crane_operator_qualification(Staff),
     !.
 
@@ -1451,7 +1442,7 @@ update_resource_state(OldState, DockId, CraneId, StaffId, EndTime, VesselId, New
 update_dock_list([], _, _, _, []).
 update_dock_list([H|T], Id, EndTime, VesselId, [H2|T2]) :-
     (   H.id = Id
-    ->  H2 = H.put(_{available_from: EndTime, current_vessel: VesselId})
+    ->  H2 = H.put(_{available_from: EndTime})
     ;   H2 = H
     ),
     update_dock_list(T, Id, EndTime, VesselId, T2).
