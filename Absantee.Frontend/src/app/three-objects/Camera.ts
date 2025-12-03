@@ -8,6 +8,7 @@ export class Camera implements ThreeObject {
   scene: THREE.Scene;
   cameraUpdater : ((camera: THREE.Camera) => void);
   onObjectClicked?: (userData: ObjectUserData) => void;
+  onObjectSelected?: (selected: THREE.Object3D, hitPoint: THREE.Vector3) => void;
 
   canvas: HTMLCanvasElement;
   pointer: PointerLockControls;
@@ -58,7 +59,14 @@ export class Camera implements ThreeObject {
     size: {width: 0, height: 0},
     cameraDistance: 150.0,
     animationDuration: 1.0 // Animation duration in seconds
-  }
+  };
+
+  defaultOverview = {
+    position: new THREE.Vector3(160, 120, 160),
+    target: new THREE.Vector3(0, 0, 0)
+  };
+
+  smoothResetEnabled = true;
 
   constructor(orbit : boolean) {
     this.controls.orbit = orbit;
@@ -221,6 +229,10 @@ export class Camera implements ThreeObject {
         case 'Escape':
           this.resetCameraFocus();
           break;
+        case 'r':
+        case 'R':
+          this.resetToDefaultOverview(this.smoothResetEnabled);
+          break;
       }
     }
     else if (event.type === 'keyup') {
@@ -345,6 +357,10 @@ export class Camera implements ThreeObject {
             console.warn('onObjectClicked callback is not set!');
           }
 
+          if (this.onObjectSelected) {
+            this.onObjectSelected(selectedObject, intersects[0].point.clone());
+          }
+
           const targetCenter = intersects[0].point.clone();
           const targetPos = targetCenter.clone();
           const closeDistance = this.variables.cameraDistance * 0.2;
@@ -398,5 +414,29 @@ export class Camera implements ThreeObject {
   }
 
   onBlur(): void {
+  }
+
+  setSmoothResetEnabled(enabled: boolean): void {
+    this.smoothResetEnabled = enabled;
+  }
+
+  resetToDefaultOverview(animated: boolean = true): void {
+    const targetCenter = this.defaultOverview.target.clone();
+    const targetPos = this.defaultOverview.position.clone();
+
+    if (!animated) {
+      this.center.copy(targetCenter);
+      this.camera.position.copy(targetPos);
+      this.camera.lookAt(targetCenter);
+      this.cameraUpdater(this.camera);
+      return;
+    }
+
+    this.animationState.startPosition.copy(this.camera.position);
+    this.animationState.targetPosition.copy(targetPos);
+    this.animationState.startCenter.copy(this.center);
+    this.animationState.targetCenter.copy(targetCenter);
+    this.animationState.progress = 0;
+    this.animationState.isAnimating = true;
   }
 }

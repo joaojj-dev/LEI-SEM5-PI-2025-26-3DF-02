@@ -12,6 +12,7 @@ import {TextureConfigService} from '../services/texture-config.service';
 import {Vessel} from '../three-objects/vessel';
 import {Crane} from '../three-objects/crane';
 import {Land} from '../three-objects/Land';
+import { SelectionSpotlight } from '../three-objects/selection-spotlight';
 import {
   Dock as DockModel,
   StorageArea as StorageAreaModel,
@@ -28,7 +29,8 @@ import {
 })
 export class Port3DViewComponent implements OnInit {
   canvasSize = { width: 0, height: 0 };
-  objects: any[] = [new Camera(true), new Sky(), new Land()];
+  selectionSpotlight = new SelectionSpotlight();
+  objects: any[] = [new Camera(true), this.selectionSpotlight, new Sky(), new Land()];
   loading = true;
   error: string | null = null;
 
@@ -43,6 +45,8 @@ export class Port3DViewComponent implements OnInit {
   vessels: VesselModel[] = [];
   cranes: CraneModel[] = [];
   selectedObjectInfo: ObjectUserData | null = null;
+  totalElements = 0;
+  useSmoothReset = false;
 
   constructor(
     private portLayoutService: PortLayoutService,
@@ -56,10 +60,11 @@ export class Port3DViewComponent implements OnInit {
 
     console.log('[Port3DView] Initializing with canvas size:', this.canvasSize);
 
-    this.objects[0].controls.orbit = true;
+    const camera = this.objects[0] as Camera;
+    camera.controls.orbit = true;
 
-    // Set up callback for when objects are clicked
-    (this.objects[0] as Camera).onObjectClicked = (userData: ObjectUserData) => {
+    // Set up callbacks for when objects are clicked/selected
+    camera.onObjectClicked = (userData: ObjectUserData) => {
       console.log('Object selected in component:', userData);
       console.log('Setting selectedObjectInfo to:', userData);
       this.selectedObjectInfo = userData;
@@ -68,6 +73,11 @@ export class Port3DViewComponent implements OnInit {
       this.cdr.detectChanges();
       console.log('Change detection triggered');
     };
+    camera.onObjectSelected = (object) => {
+      this.selectionSpotlight.setSelectedObject(object);
+    };
+    // Enable spotlight by default (no element-count gate)
+    this.selectionSpotlight.setEnabled(true);
 
     this.loadPortLayout();
   }
@@ -108,15 +118,24 @@ export class Port3DViewComponent implements OnInit {
         console.log('[Port3DView] Vessels loaded:', vessels?.length || 0, vessels);
         console.log('[Port3DView] Cranes loaded:', cranes?.length || 0, cranes);
 
-        this.docks = docks || [];
-        this.areas = areas || [];
-        this.vessels = vessels || [];
-        this.cranes = cranes || [];
+      this.docks = docks || [];
+      this.areas = areas || [];
+      this.vessels = vessels || [];
+      this.cranes = cranes || [];
+      this.totalElements = this.docks.length + this.areas.length + this.vessels.length + this.cranes.length;
 
-        if (this.vessels.length === 0) {
-          console.warn('[Port3DView] No vessels found in database. Create vessels via /admin/vessels to see them in 3D view.');
-        }
-        if (this.cranes.length === 0) {
+      const enableSpotlight = true; // Always enable per US 4.2.5 regardless of element count
+      const enableSmoothReset = this.totalElements >= 5;
+      this.useSmoothReset = enableSmoothReset;
+
+      const camera = this.objects[0] as Camera;
+      camera.setSmoothResetEnabled(enableSmoothReset);
+      this.selectionSpotlight.setEnabled(enableSpotlight);
+
+      if (this.vessels.length === 0) {
+        console.warn('[Port3DView] No vessels found in database. Create vessels via /admin/vessels to see them in 3D view.');
+      }
+      if (this.cranes.length === 0) {
           console.warn('[Port3DView] No cranes (kind=FixedCrane) found in database. Create FixedCrane resources via /admin/physical-resources to see them in 3D view.');
         }
 
@@ -243,6 +262,11 @@ export class Port3DViewComponent implements OnInit {
 
   closeObjectInfo(): void {
     this.selectedObjectInfo = null;
+  }
+
+  resetView(): void {
+    const camera = this.objects[0] as Camera;
+    camera.resetToDefaultOverview(this.useSmoothReset);
   }
 
   // Type guard helper methods for template
