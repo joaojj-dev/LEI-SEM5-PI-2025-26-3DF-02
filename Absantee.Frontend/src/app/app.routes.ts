@@ -6,6 +6,7 @@ import { AccessDeniedComponent } from './pages/access-denied.component';
 import { UserManagementComponent } from './admin/user-management/user-management.component';
 import { RoleBasedContentDemoComponent } from './pages/role-based-content-demo.component';
 import { PlanningSchedulingComponent } from './planning/planning-scheduling.component';
+import { OperationsExecutionComponent } from './operations/operations-execution.component';
 
 export const routes: Routes = [
   {
@@ -45,6 +46,12 @@ export const routes: Routes = [
     component: PlanningSchedulingComponent,
     canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
     title: 'Planning Scheduling'
+  },
+  {
+    path: 'operations-execution',
+    component: OperationsExecutionComponent,
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator', 'PortAuthorityOfficer'])],
+    title: 'Operations & Execution Management'
   },
 
   //sgrai - US3.3.2 (PORT 3D VIEW)

@@ -1,0 +1,131 @@
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { PlanningService } from '../services/planning.service';
+import { OemService } from '../services/oem.service';
+import { PlanningResponse } from '../models/planning-response';
+import { OperationPlanPayload, PlannedOperation } from '../models/operation-plan';
+import { AuthService } from '../auth/auth.service';
+
+interface AlgorithmOption {
+  value: string;
+  label: string;
+  description: string;
+}
+
+@Component({
+  selector: 'app-operations-execution',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  templateUrl: './operations-execution.component.html',
+  styleUrls: ['./operations-execution.component.css']
+})
+export class OperationsExecutionComponent {
+  form: FormGroup;
+  loading = false;
+  saving = false;
+  error: string | null = null;
+  saveSuccess = false;
+  previewPlan: OperationPlanPayload | null = null;
+  planResult: PlanningResponse | null = null;
+  get selectedAlgorithmDescription(): string {
+    const selected = this.form.get('algorithm')?.value as string | null;
+    return this.algorithms.find(a => a.value === selected)?.description ?? '';
+  }
+
+  algorithms: AlgorithmOption[] = [
+    { value: 'optimal', label: 'EDD-Based Optimal', description: 'Qualidade máxima (single crane)' },
+    { value: 'greedy', label: 'FCFS Greedy', description: 'Resposta rápida para planeamento ágil' },
+    { value: 'multi-crane', label: 'Multi-Crane Adaptive', description: 'Ativa multi-grua apenas se reduzir atrasos' },
+    { value: 'genetic', label: 'Genetic Algorithm', description: 'Heurística GA com parâmetros ajustáveis' }
+  ];
+
+  constructor(
+    private fb: FormBuilder,
+    private planningService: PlanningService,
+    private oemService: OemService,
+    private authService: AuthService
+  ) {
+    this.form = this.fb.group({
+      targetDate: ['', Validators.required],
+      algorithm: ['optimal', Validators.required]
+    });
+  }
+
+  generatePlans(): void {
+    if (this.form.invalid) return;
+    this.loading = true;
+    this.error = null;
+    this.saveSuccess = false;
+    this.previewPlan = null;
+    this.planResult = null;
+
+    const targetDate = new Date(this.form.value.targetDate);
+    const algorithm = this.form.value.algorithm;
+
+    this.planningService.computeSchedule({
+      targetDate: targetDate.toISOString(),
+      algorithm
+    }).subscribe({
+      next: (res) => {
+        this.planResult = res;
+        this.previewPlan = this.buildPlanPayload(targetDate, algorithm, res);
+        this.loading = false;
+      },
+      error: (err) => {
+        this.error = err?.error?.message || err.message || 'Falha ao gerar planos';
+        this.loading = false;
+      }
+    });
+  }
+
+  savePlan(): void {
+    if (!this.previewPlan) return;
+    this.saving = true;
+    this.error = null;
+    this.saveSuccess = false;
+
+    this.oemService.createOperationPlan(this.previewPlan).subscribe({
+      next: () => {
+        this.saving = false;
+        this.saveSuccess = true;
+      },
+      error: (err) => {
+        this.error = err?.error?.message || err.message || 'Falha ao guardar plano';
+        this.saving = false;
+      }
+    });
+  }
+
+  private buildPlanPayload(targetDate: Date, algorithm: string, res: PlanningResponse): OperationPlanPayload {
+    const operations: PlannedOperation[] =
+      (res as any).schedule?.map((t: any) => ({
+        taskId: t.taskId ?? t.TaskId ?? t.task_id,
+        vesselId: t.vesselId ?? t.VesselId ?? t.vessel_id,
+        vesselName: t.vesselName ?? t.VesselName,
+        dockId: t.dockId ?? t.DockId ?? t.dock_id,
+        craneId: t.craneId ?? t.CraneId ?? t.crane_id,
+        staffId: t.staffId ?? t.StaffId ?? t.staff_id,
+        storageAreaId: t.storageAreaId ?? t.StorageAreaId ?? t.storage_area_id,
+        startTime: t.startTime ?? t.StartTime ?? t.start_time,
+        endTime: t.endTime ?? t.EndTime ?? t.end_time,
+        operationType: t.operationType ?? t.OperationType ?? t.operation_type,
+        delayMinutes: t.delayMinutes ?? t.DelayMinutes ?? t.delay_minutes,
+        numCranesUsed: t.numCranesUsed ?? t.NumCranesUsed ?? t.num_cranes_used,
+        isMultiCrane: t.isMultiCrane ?? t.IsMultiCrane ?? t.is_multi_crane
+      })) || [];
+
+    const author = this.authService.getUserName() || 'logistics-operator';
+
+    return {
+      planName: `Operation Plan - ${targetDate.toISOString().slice(0, 10)}`,
+      planningRunId: (res as any).planId || (res as any).PlanId,
+      targetDate: targetDate.toISOString(),
+      algorithmUsed: algorithm,
+      createdBy: author,
+      createdAt: new Date().toISOString(),
+      notes: res.message,
+      operations
+    };
+  }
+}

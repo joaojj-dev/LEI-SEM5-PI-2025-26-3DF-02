@@ -28,7 +28,7 @@ export class MenuService {
    * Menu items are filtered based on user's actual permissions
    */
   private allMenuItems: MenuItem[] = [
-    // Dashboard menu 
+    // Dashboard menu
     {
       label: 'Dashboard',
       route: '/dashboard',
@@ -114,6 +114,15 @@ export class MenuService {
           allowedPermissions: [
             'run_scheduling',
             'view_schedules',
+            'view_all'
+          ]
+        },
+        {
+          label: 'Operations & Execution Mgmt',
+          route: '/operations-execution',
+          allowedPermissions: [
+            'manage_operations',
+            'view_operations',
             'view_all'
           ]
         },
