@@ -77,6 +77,47 @@ services:
     ports:
       - "4200:80"
 
+  oem-api:
+    image: joaomilhomens/absantee-oem:${OEM_TAG:-latest}
+    container_name: absantee-oem-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:80
+      ConnectionStrings__DefaultConnection: "Host=oem-postgres;Port=5432;Username=${OEM_POSTGRES_USER};Password=${OEM_POSTGRES_PASSWORD};Database=${OEM_POSTGRES_DB}"
+      Keycloak__Authority: ${KEYCLOAK_URL}/realms/absantee
+      Keycloak__RequireHttpsMetadata: "false"
+      CORS__AllowedOrigins: ${FRONTEND_URL}
+    depends_on:
+      oem-postgres:
+        condition: service_started
+      keycloak:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - absantee-network
+    ports:
+      - "5010:80"
+
+  oem-postgres:
+    image: postgres:16
+    container_name: absantee-oem-postgres
+    environment:
+      POSTGRES_USER: ${OEM_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${OEM_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${OEM_POSTGRES_DB}
+    volumes:
+      - /home/docker-data/oem-postgres:/var/lib/postgresql/data
+    restart: unless-stopped
+    ports:
+      - "5442:5432"
+    networks:
+      - absantee-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${OEM_POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   postgres-data:
   keycloak-data:

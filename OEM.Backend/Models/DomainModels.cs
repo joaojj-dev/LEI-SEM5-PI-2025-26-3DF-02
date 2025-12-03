@@ -1,0 +1,89 @@
+using OEM.Backend.Services;
+
+namespace OEM.Backend.Models;
+
+public class OperationPlan : IEntityWithId
+{
+    public Guid Id { get; set; }
+    public string PlanName { get; set; } = string.Empty;
+    public string PlanningRunId { get; set; } = string.Empty;
+    public DateTimeOffset GeneratedAt { get; set; } = DateTimeOffset.UtcNow;
+    public string StrategyUsed { get; set; } = string.Empty;
+    public string TargetDate { get; set; } = string.Empty;
+    public string CreatedBy { get; set; } = string.Empty;
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public string Status { get; set; } = "Draft";
+    public string? Notes { get; set; }
+    public List<PlannedOperation> Operations { get; set; } = [];
+}
+
+public class VesselVisitExecution : IEntityWithId
+{
+    public Guid Id { get; set; }
+    public string VesselId { get; set; } = string.Empty;
+    public string VesselName { get; set; } = string.Empty;
+    public DateTimeOffset ActualArrival { get; set; }
+    public DateTimeOffset? ActualDeparture { get; set; }
+    public string Berth { get; set; } = string.Empty;
+    public string? CraneIds { get; set; }
+    public string? StaffIds { get; set; }
+    public Guid? OperationPlanId { get; set; }
+    public string? Notes { get; set; }
+}
+
+public class PlannedOperation : IEntityWithId
+{
+    public Guid Id { get; set; }
+    public string? TaskId { get; set; }
+    public string? VesselId { get; set; }
+    public string? VesselName { get; set; }
+    public string? DockId { get; set; }
+    public string? CraneId { get; set; }
+    public string? StaffId { get; set; }
+    public string? StorageAreaId { get; set; }
+    public DateTimeOffset? StartTime { get; set; }
+    public DateTimeOffset? EndTime { get; set; }
+    public string? OperationType { get; set; }
+    public int? DelayMinutes { get; set; }
+    public int? NumCranesUsed { get; set; }
+    public bool? IsMultiCrane { get; set; }
+}
+
+public class IncidentType : IEntityWithId
+{
+    public Guid Id { get; set; }
+    public string Code { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Severity { get; set; } = "Info";
+    public string? Description { get; set; }
+}
+
+public class Incident : IEntityWithId
+{
+    public Guid Id { get; set; }
+    public Guid IncidentTypeId { get; set; }
+    public Guid VesselVisitExecutionId { get; set; }
+    public string Summary { get; set; } = string.Empty;
+    public string? Impact { get; set; }
+    public DateTimeOffset OccurredAt { get; set; } = DateTimeOffset.UtcNow;
+    public string? Resolution { get; set; }
+}
+
+public class ComplementaryTaskCategory : IEntityWithId
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? Description { get; set; }
+}
+
+public class ComplementaryTask : IEntityWithId
+{
+    public Guid Id { get; set; }
+    public Guid VesselVisitExecutionId { get; set; }
+    public Guid CategoryId { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string? Impact { get; set; }
+    public DateTimeOffset StartTime { get; set; }
+    public DateTimeOffset? EndTime { get; set; }
+    public string? ResourcesUsed { get; set; }
+}

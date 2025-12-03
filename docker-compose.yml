@@ -131,6 +131,7 @@ services:
         API_URL: ${API_URL:-http://backend:80}
         KEYCLOAK_URL: ${KEYCLOAK_URL:-http://localhost:8080}
         PLANNING_API_URL: ${PLANNING_API_URL:-http://planning-api:80}
+        OEM_API_URL: ${OEM_API_URL:-http://oem-api:80}
     container_name: absantee-frontend
     ports:
       - "4200:80"
@@ -141,10 +142,55 @@ services:
       - absantee-network
     restart: unless-stopped
 
+  # OEM Backend (Operations & Execution Management)
+  oem-api:
+    build:
+      context: .
+      dockerfile: OEM.Backend/Dockerfile
+    container_name: absantee-oem-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://+:80
+      ConnectionStrings__DefaultConnection: "Host=oem-postgres;Port=5432;Username=${OEM_POSTGRES_USER:-oem};Password=${OEM_POSTGRES_PASSWORD:-oem};Database=${OEM_POSTGRES_DB:-absantee_oem}"
+      Keycloak__Authority: ${KEYCLOAK_AUTHORITY:-http://keycloak:8080/realms/absantee}
+      Keycloak__RequireHttpsMetadata: "false"
+      CORS__AllowedOrigins: ${FRONTEND_URL:-http://localhost:4200}
+    ports:
+      - "${OEM_API_PORT:-5010}:80"
+    depends_on:
+      - oem-postgres
+      - keycloak
+    networks:
+      - absantee-network
+    restart: unless-stopped
+
+  # Dedicated Postgres for OEM module
+  oem-postgres:
+    image: postgres:16
+    container_name: absantee-oem-postgres
+    environment:
+      POSTGRES_USER: ${OEM_POSTGRES_USER:-oem}
+      POSTGRES_PASSWORD: ${OEM_POSTGRES_PASSWORD:-oem}
+      POSTGRES_DB: ${OEM_POSTGRES_DB:-absantee_oem}
+    ports:
+      - "${OEM_POSTGRES_PORT:-5442}:5432"
+    volumes:
+      - oem-postgres-data:/var/lib/postgresql/data
+    networks:
+      - absantee-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${OEM_POSTGRES_USER:-oem}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
 volumes:
   postgres-data:
     driver: local
   keycloak-data:
+    driver: local
+  oem-postgres-data:
     driver: local
 
 networks:

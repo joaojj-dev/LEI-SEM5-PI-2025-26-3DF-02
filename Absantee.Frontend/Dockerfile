@@ -9,6 +9,7 @@ WORKDIR /app
 ARG API_URL
 ARG KEYCLOAK_URL
 ARG PLANNING_API_URL
+ARG OEM_API_URL
 ARG ANGULAR_CONFIGURATION=production
 
 # Copiar package.json e package-lock.json
@@ -27,6 +28,7 @@ export const environment = {
   production: true,
   apiUrl: "\${API_URL}",
   planningApiBaseUrl: "\${PLANNING_API_URL}",
+  oemApiBaseUrl: "\${OEM_API_URL}",
   keycloakUrl: "\${KEYCLOAK_URL}"
 };
 EOF

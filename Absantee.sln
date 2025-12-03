@@ -17,7 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebApi.IntegrationTests", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Planning.WebApi", "Planning.WebApi\Planning.WebApi.csproj", "{1C311FCB-91B9-43E3-8C74-687FB0C203F0}"
 EndProject
-
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OEM.Backend", "OEM.Backend\OEM.Backend.csproj", "{FB347815-94D1-4DD7-9CB2-06B0DEB2D007}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -59,5 +60,9 @@ Global
 		{496D3D2F-8BE0-44AF-8DCB-E6A995FA1AAA}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{496D3D2F-8BE0-44AF-8DCB-E6A995FA1AAA}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{496D3D2F-8BE0-44AF-8DCB-E6A995FA1AAA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FB347815-94D1-4DD7-9CB2-06B0DEB2D007}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FB347815-94D1-4DD7-9CB2-06B0DEB2D007}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FB347815-94D1-4DD7-9CB2-06B0DEB2D007}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FB347815-94D1-4DD7-9CB2-06B0DEB2D007}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
