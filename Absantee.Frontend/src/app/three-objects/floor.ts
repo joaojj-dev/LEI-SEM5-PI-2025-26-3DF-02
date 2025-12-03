@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export class Floor {
   scene: THREE.Scene | null = null;
   mesh: THREE.Mesh | null = null;
-  material: THREE.MeshStandardMaterial | null = null;
+  material: THREE.MeshPhysicalMaterial | null = null;
   textureLoader: THREE.TextureLoader;
   dispMap: THREE.Texture;
 
@@ -21,20 +21,19 @@ export class Floor {
     this.dispMap.magFilter = THREE.LinearFilter;
     this.dispMap.minFilter = THREE.LinearFilter;
 
-    this.material = new THREE.MeshStandardMaterial({
-      color: 0x0066cc,
+    this.material = new THREE.MeshPhysicalMaterial({
+      color: 0x1010ef,
       displacementMap: this.dispMap,
-      displacementScale: 2,
+      displacementScale: 1.5,
       normalMap: this.dispMap,
-      roughness: 0.7,
-      metalness: 0.1
+      roughness: 0,
+      metalness: 0.2
     });
 
     this.mesh = new THREE.Mesh(geometry, this.material);
     this.mesh.rotation.x = -Math.PI / 2;
     this.mesh.position.y = -0.1;
     this.mesh.receiveShadow = true;
-    this.mesh.castShadow = false; // Floor doesn't cast shadows, only receives
 
     scene.add(this.mesh);
   }

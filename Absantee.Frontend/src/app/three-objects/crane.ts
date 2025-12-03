@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { TextureConfigService } from '../services/texture-config.service';
-import {enableShadows} from './shadow-helper';
 
 export class Crane {
   scene: THREE.Scene | null = null;
@@ -125,7 +124,11 @@ export class Crane {
 
     this.mesh.position.set(this.position.x, this.position.y, this.position.z);
     this.mesh.rotation.y = this.rotation;
-    enableShadows(this.mesh);
+    this.mesh.userData = {
+      data: this.craneData,
+      type: 'crane',
+      isClickable: true
+    }
     scene.add(this.mesh);
   }
 
@@ -169,7 +172,6 @@ export class Crane {
     const cabin = new THREE.Mesh(cabinGeometry, cabinMaterial);
     cabin.position.set(0, 23.5, -1);
     cabin.castShadow = true;
-    cabin.receiveShadow = true;
     this.mesh!.add(cabin);
 
     // Add cabin windows
@@ -184,20 +186,15 @@ export class Crane {
 
     const window = new THREE.Mesh(windowGeometry, windowMaterial);
     window.position.set(0, 23.5, 0.01);
-    window.castShadow = true;
-    window.receiveShadow = true;
+    window.userData = this.craneData;
     this.mesh!.add(window);
   }
 
   update(deltaTime: number): void {
-    // Add subtle animation to the crane
     if (this.mesh && this.hook) {
-      // Simulate slight swaying of the hook
       const time = Date.now() * 0.001;
       this.hook.position.x = Math.sin(time * 0.5) * 0.1;
 
-      // Optional: rotate the jib slowly
-      // this.mesh.children[3].rotation.y = Math.sin(time * 0.2) * 0.2;
     }
   }
 
@@ -233,3 +230,4 @@ export class Crane {
   onBlur(): void {}
   sizeUpdate(): void {}
 }
+

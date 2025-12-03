@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {ThreeObject} from '../three-environment/threeObject';
-import {enableShadows} from './shadow-helper';
 
 export class storageArea implements ThreeObject {
   scene: THREE.Scene;
@@ -24,9 +23,11 @@ export class storageArea implements ThreeObject {
     this.mesh.rotateY(this.rotation)
     this.mesh.position.y -= 0.75;
     this.mesh.rotateX(Math.PI / 8)
-
-    enableShadows(this.mesh);
-
+    this.mesh.userData = {
+      data: this.areaData,
+      type: 'storageArea',
+      isClickable: true
+    }
     this.scene.add(areaModel);
   }
 
