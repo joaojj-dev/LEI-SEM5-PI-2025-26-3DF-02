@@ -16,9 +16,8 @@ export class AmbientLight implements ThreeObject {
   directionalLight: THREE.DirectionalLight;
 
   private shadowMapSize = 2048;
-  private directionalDistance = 10;
-
-  lightPosition : THREE.Vector3 = new THREE.Vector3(100, 100, 100);
+  private sunDirection = new THREE.Vector3(1, 1.4, 1).normalize();
+  private sunDistance = 140;
 
   start(scene : THREE.Scene, canvas: ElementRef<HTMLCanvasElement>): void {
     this.scene = scene;
@@ -27,12 +26,12 @@ export class AmbientLight implements ThreeObject {
     this.scene.add(this.ambientLight);
 
     this.hemiLight = new THREE.HemisphereLight(0xffffee, 0x444455, 0.2); // Increased for better ambient occlusion
-    this.hemiLight.position.set(this.lightPosition.x, this.lightPosition.y, this.lightPosition.z);
+    this.hemiLight.position.copy(this.sunDirection).multiplyScalar(this.sunDistance);
     this.scene.add(this.hemiLight);
 
     this.directionalLight = new THREE.DirectionalLight(0xffffff, 1.2); // Increased for stronger shadows
     // Position light from above at an angle for better shadow visibility
-    this.directionalLight.position.set(50, 100, 50);
+    this.directionalLight.position.copy(this.sunDirection).multiplyScalar(this.sunDistance);
     this.directionalLight.castShadow = true;
 
     this.directionalLight.shadow.mapSize.width = this.shadowMapSize;
@@ -52,9 +51,9 @@ export class AmbientLight implements ThreeObject {
     shadowCamera.updateProjectionMatrix();
 
     // Target at scene center by default (keeps illumination coherent across camera angles)
-    this.directionalLight.target.position.set(0, 0, 0);
     this.scene.add(this.directionalLight);
     this.scene.add(this.directionalLight.target);
+    this.updateDirectionalAnchor(new THREE.Vector3(0, 0, 0));
 
     // Implement camera change hook so the environment can call this to keep lighting consistent
     this.onCameraChanged = (camera: THREE.Camera) => {
@@ -63,14 +62,13 @@ export class AmbientLight implements ThreeObject {
       const camPos = new THREE.Vector3();
       camera.getWorldPosition(camPos);
 
-      // Place the directional light slightly ahead of the camera so the lit side remains consistent
-      const dir = camPos.clone().normalize();
-      const dist = Math.max(this.directionalDistance, camPos.length(), 5);
-      this.directionalLight.position.copy(dir.multiplyScalar(dist));
+      // Keep light direction fixed; move light/target together so shadows stay aligned with the sun
+      const anchor = new THREE.Vector3(camPos.x, 0, camPos.z);
+      this.updateDirectionalAnchor(anchor);
 
       // Update shadow camera frustum to cover area around scene center proportional to camera distance
       const sc = this.directionalLight.shadow.camera as THREE.OrthographicCamera;
-      const shadowSize = Math.min(Math.max(dist, 50), 150); // Adjusted for larger scene
+      const shadowSize = Math.min(Math.max(anchor.length(), 60), 140); // Adjusted for larger scene
       sc.left = -shadowSize;
       sc.right = shadowSize;
       sc.top = shadowSize;
@@ -84,6 +82,17 @@ export class AmbientLight implements ThreeObject {
 
   }
 
+  private updateDirectionalAnchor(anchor: THREE.Vector3) {
+    if (!this.directionalLight) return;
+
+    this.directionalLight.target.position.copy(anchor);
+    this.directionalLight.position.copy(
+      anchor.clone().add(this.sunDirection.clone().multiplyScalar(this.sunDistance))
+    );
+    this.directionalLight.target.updateMatrixWorld();
+    this.directionalLight.updateMatrixWorld();
+  }
+
   sunModel : THREE.Object3D;
   sunLoaded : boolean = false;
 
@@ -91,7 +100,7 @@ export class AmbientLight implements ThreeObject {
     this.sunLoaded = true;
     this.sunModel = gltf.scene;
     this.sunModel.scale.set(0.5, 0.5, 0.5);
-    this.sunModel.position.set(this.lightPosition.x, this.lightPosition.y, this.lightPosition.z);
+    this.sunModel.position.copy(this.sunDirection).multiplyScalar(10);
     enableShadows(this.sunModel, { cast: false, receive: false });
     this.directionalLight.add(this.sunModel);
   }
