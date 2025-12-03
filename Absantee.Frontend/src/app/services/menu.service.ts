@@ -118,8 +118,17 @@ export class MenuService {
           ]
         },
         {
-          label: 'Operations & Execution Mgmt',
+          label: 'Operations & Execution Management',
           route: '/operations-execution',
+          allowedPermissions: [
+            'manage_operations',
+            'view_operations',
+            'view_all'
+          ]
+        },
+        {
+          label: 'Operation Plans',
+          route: '/operation-plans',
           allowedPermissions: [
             'manage_operations',
             'view_operations',

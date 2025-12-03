@@ -29,4 +29,5 @@ export interface OperationPlanPayload {
 export interface OperationPlanResponse extends OperationPlanPayload {
   id: string;
   generatedAt?: string;
+  status?: string;
 }

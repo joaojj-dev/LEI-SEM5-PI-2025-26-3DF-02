@@ -53,6 +53,12 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator', 'PortAuthorityOfficer'])],
     title: 'Operations & Execution Management'
   },
+  {
+    path: 'operation-plans',
+    loadComponent: () => import('./operations/operation-plans-list.component').then(m => m.OperationPlansListComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator', 'PortAuthorityOfficer'])],
+    title: 'Operation Plans'
+  },
 
   //sgrai - US3.3.2 (PORT 3D VIEW)
   {

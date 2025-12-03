@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { PlanningService } from '../services/planning.service';
 import { OemService } from '../services/oem.service';
 import { PlanningResponse } from '../models/planning-response';
@@ -16,7 +17,7 @@ interface AlgorithmOption {
 @Component({
   selector: 'app-operations-execution',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule],
   templateUrl: './operations-execution.component.html',
   styleUrls: ['./operations-execution.component.css']
 })
@@ -104,14 +105,14 @@ export class OperationsExecutionComponent {
   private buildPlanPayload(targetDate: Date, algorithm: string, res: PlanningResponse): OperationPlanPayload {
     const operations: PlannedOperation[] =
       (res as any).schedule?.map((t: any) => ({
-        taskId: t.taskId ?? t.TaskId ?? t.task_id,
-        notificationId: t.notificationId ?? t.NotificationId ?? t.notification_id,
-        vesselId: t.vesselId ?? t.VesselId ?? t.vessel_id,
+        taskId: this.toStringId(t.taskId ?? t.TaskId ?? t.task_id),
+        notificationId: this.toStringId(t.notificationId ?? t.NotificationId ?? t.notification_id),
+        vesselId: this.toStringId(t.vesselId ?? t.VesselId ?? t.vessel_id),
         vesselName: t.vesselName ?? t.VesselName,
-        dockId: t.dockId ?? t.DockId ?? t.dock_id,
-        craneId: t.craneId ?? t.CraneId ?? t.crane_id,
-        staffId: t.staffId ?? t.StaffId ?? t.staff_id,
-        storageAreaId: t.storageAreaId ?? t.StorageAreaId ?? t.storage_area_id,
+        dockId: this.toStringId(t.dockId ?? t.DockId ?? t.dock_id),
+        craneId: this.toStringId(t.craneId ?? t.CraneId ?? t.crane_id),
+        staffId: this.toStringId(t.staffId ?? t.StaffId ?? t.staff_id),
+        storageAreaId: this.toStringId(t.storageAreaId ?? t.StorageAreaId ?? t.storage_area_id),
         startTime: t.startTime ?? t.StartTime ?? t.start_time,
         endTime: t.endTime ?? t.EndTime ?? t.end_time,
         operationType: t.operationType ?? t.OperationType ?? t.operation_type,
@@ -132,5 +133,10 @@ export class OperationsExecutionComponent {
       notes: res.message,
       operations
     };
+  }
+
+  private toStringId(value: any): string | undefined {
+    if (value === null || value === undefined) return undefined;
+    return String(value);
   }
 }

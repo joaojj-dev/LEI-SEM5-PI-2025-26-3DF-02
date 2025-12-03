@@ -33,6 +33,20 @@
   line-height: 1.6;
 }
 
+.hero-actions {
+  margin-top: 0.75rem;
+}
+
+.hero-actions a {
+  color: #48ffd2;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.hero-actions a:hover {
+  text-decoration: underline;
+}
+
 .card {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(152, 165, 255, 0.2);

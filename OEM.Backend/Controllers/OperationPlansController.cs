@@ -18,7 +18,31 @@ public class OperationPlansController : ControllerBase
 
     [HttpGet]
     [Authorize(Policy = "Operations.Read")]
-    public ActionResult<IEnumerable<OperationPlan>> GetAll() => Ok(_store.GetAll());
+    public ActionResult<IEnumerable<OperationPlan>> GetAll([FromQuery] DateTimeOffset? from, [FromQuery] DateTimeOffset? to, [FromQuery] string? vesselId)
+    {
+        var plans = _store.GetAll();
+
+        if (from.HasValue)
+        {
+            plans = plans.Where(p => PlanDate(p) >= from.Value);
+        }
+
+        if (to.HasValue)
+        {
+            plans = plans.Where(p => PlanDate(p) <= to.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(vesselId))
+        {
+            var term = vesselId.Trim();
+            plans = plans.Where(p =>
+                p.Operations.Any(op =>
+                    (!string.IsNullOrWhiteSpace(op.VesselId) && op.VesselId.Contains(term, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrWhiteSpace(op.VesselName) && op.VesselName.Contains(term, StringComparison.OrdinalIgnoreCase))));
+        }
+
+        return Ok(plans.OrderByDescending(p => PlanDate(p)).ThenBy(p => p.PlanName));
+    }
 
     [HttpGet("{id:guid}")]
     [Authorize(Policy = "Operations.Read")]
@@ -116,6 +140,24 @@ public class OperationPlansController : ControllerBase
     {
         var deleted = _store.Delete(id);
         return deleted ? NoContent() : NotFound();
+    }
+
+    private static DateTimeOffset PlanDate(OperationPlan p)
+    {
+        // Prefer earliest operation start, then TargetDate, then GeneratedAt.
+        var opStart = p.Operations
+            .Where(op => op.StartTime.HasValue)
+            .Select(op => op.StartTime!.Value)
+            .OrderBy(d => d)
+            .FirstOrDefault();
+        if (opStart != default) return opStart;
+
+        if (DateTimeOffset.TryParse(p.TargetDate, out var target))
+        {
+            return target;
+        }
+
+        return p.GeneratedAt;
     }
 }
 

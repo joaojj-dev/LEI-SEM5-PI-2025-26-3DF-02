@@ -16,10 +16,46 @@ bool HasAnyRole(ClaimsPrincipal? user, params string[] roles)
         .Select(r => r.Replace("-", string.Empty).Replace("_", string.Empty).ToLowerInvariant())
         .ToArray();
 
-    var userRoles = user.Claims
+    var userRoles = new List<string>();
+
+    // Direct role claims
+    userRoles.AddRange(user.Claims
         .Where(c => c.Type == ClaimTypes.Role || c.Type == "roles")
-        .Select(c => c.Value?.Replace("-", string.Empty).Replace("_", string.Empty).ToLowerInvariant())
-        .Where(v => !string.IsNullOrWhiteSpace(v));
+        .Select(c => c.Value));
+
+    // Keycloak realm_access / resource_access
+    foreach (var claim in user.Claims.Where(c => c.Type == "realm_access" || c.Type == "resource_access"))
+    {
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(claim.Value);
+            if (doc.RootElement.TryGetProperty("roles", out var rolesArray) && rolesArray.ValueKind == System.Text.Json.JsonValueKind.Array)
+            {
+                userRoles.AddRange(rolesArray.EnumerateArray().Select(x => x.GetString() ?? string.Empty));
+            }
+            else
+            {
+                foreach (var prop in doc.RootElement.EnumerateObject())
+                {
+                    if (prop.Value.ValueKind == System.Text.Json.JsonValueKind.Object &&
+                        prop.Value.TryGetProperty("roles", out var ra) &&
+                        ra.ValueKind == System.Text.Json.JsonValueKind.Array)
+                    {
+                        userRoles.AddRange(ra.EnumerateArray().Select(x => x.GetString() ?? string.Empty));
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // ignore parsing issues
+        }
+    }
+
+    userRoles = userRoles
+        .Select(c => c?.Replace("-", string.Empty).Replace("_", string.Empty).ToLowerInvariant())
+        .Where(v => !string.IsNullOrWhiteSpace(v))
+        .ToList();
 
     return userRoles.Any(role => normalizedRequired.Any(required => string.Equals(role, required, StringComparison.OrdinalIgnoreCase)));
 }
