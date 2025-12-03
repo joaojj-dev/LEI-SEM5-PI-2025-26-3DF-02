@@ -1,9 +1,9 @@
 <div class="oem-page">
   <section class="hero">
     <div class="eyebrow">Operations & Execution Management</div>
-    <h1>Gerar planos de operação a partir do Scheduling</h1>
+    <h1>Generate operation plans from Scheduling</h1>
     <p class="subtitle">
-      Selecione o dia e o algoritmo de scheduling. Visualize as operações geradas antes de gravar no módulo OEM para monitorização e ajustes posteriores.
+      Select the day and scheduling algorithm. Preview the generated operations before storing them in the OEM module for monitoring and later adjustments.
     </p>
   </section>
 
@@ -11,12 +11,12 @@
     <form [formGroup]="form" (ngSubmit)="generatePlans()">
       <div class="form-grid">
         <label class="field">
-          <span>Dia alvo</span>
+          <span>Target day</span>
           <input type="date" formControlName="targetDate" />
         </label>
 
         <label class="field">
-          <span>Algoritmo</span>
+          <span>Algorithm</span>
           <select formControlName="algorithm">
             <option *ngFor="let algo of algorithms" [value]="algo.value">
               {{ algo.label }}
@@ -30,7 +30,7 @@
 
       <div class="actions">
         <button type="submit" [disabled]="loading || form.invalid">
-          {{ loading ? 'A gerar…' : 'Gerar planos' }}
+          {{ loading ? 'Generating…' : 'Generate plans' }}
         </button>
       </div>
     </form>
@@ -42,28 +42,30 @@
 
   <section *ngIf="previewPlan" class="card preview-card">
     <div class="section-title">
-      <h3>Pré-visualização do plano</h3>
-      <p>Revise antes de gravar no OEM</p>
+      <h3>Plan preview</h3>
+      <p>Review before saving to OEM</p>
     </div>
 
     <div class="meta">
-      <div><strong>Plano:</strong> {{ previewPlan.planName }}</div>
-      <div><strong>Data alvo:</strong> {{ previewPlan.targetDate | date }}</div>
-      <div><strong>Algoritmo:</strong> {{ previewPlan.algorithmUsed }}</div>
-      <div><strong>Autor:</strong> {{ previewPlan.createdBy }}</div>
-      <div><strong>Operações:</strong> {{ previewPlan.operations.length }}</div>
+      <div><strong>Plan:</strong> {{ previewPlan.planName }}</div>
+      <div><strong>Target date:</strong> {{ previewPlan.targetDate | date }}</div>
+      <div><strong>Algorithm:</strong> {{ previewPlan.algorithmUsed }}</div>
+      <div><strong>Author:</strong> {{ previewPlan.createdBy }}</div>
+      <div><strong>Operations:</strong> {{ previewPlan.operations.length }}</div>
     </div>
 
     <div class="operations-table" *ngIf="previewPlan.operations.length > 0">
       <div class="op header">
-        <span>Navio</span>
-        <span>Berço</span>
-        <span>Início</span>
-        <span>Fim</span>
-        <span>Recurso</span>
-        <span>Tipo</span>
+        <span>VVN</span>
+        <span>Vessel</span>
+        <span>Berth</span>
+        <span>Start</span>
+        <span>End</span>
+        <span>Resource</span>
+        <span>Type</span>
       </div>
       <div class="op" *ngFor="let op of previewPlan.operations">
+        <span>{{ op.notificationId || '—' }}</span>
         <span>{{ op.vesselName || op.vesselId || '—' }}</span>
         <span>{{ op.dockId || '—' }}</span>
         <span>{{ op.startTime | date: 'short' }}</span>
@@ -74,26 +76,26 @@
     </div>
 
     <div class="actions">
-      <button class="ghost" type="button" (click)="generatePlans()" [disabled]="loading">Regenerar</button>
+      <button class="ghost" type="button" (click)="generatePlans()" [disabled]="loading">Regenerate</button>
       <button type="button" (click)="savePlan()" [disabled]="saving">
-        {{ saving ? 'A guardar…' : 'Guardar no OEM' }}
+        {{ saving ? 'Saving…' : 'Save to OEM' }}
       </button>
     </div>
 
     <div *ngIf="saveSuccess" class="success">
-      Plano guardado no OEM.
+      Plan saved to OEM.
     </div>
   </section>
 
   <section *ngIf="planResult" class="card metrics-card">
     <div class="section-title">
-      <h3>Resultado do Scheduling</h3>
-      <p>Status: {{ planResult.status || 'N/A' }} • Mensagem: {{ planResult.message }}</p>
+      <h3>Scheduling result</h3>
+      <p>Status: {{ planResult.status || 'N/A' }} • Message: {{ planResult.message }}</p>
     </div>
     <div class="meta">
-      <div><strong>Tempo de cálculo:</strong> {{ planResult.computationTimeSeconds || '?' }}s</div>
-      <div><strong>Atraso total:</strong> {{ planResult.totalDelayMinutes || 0 }} min</div>
-      <div><strong>Feasible:</strong> {{ planResult.isFeasible ? 'Sim' : 'Não/Parcial' }}</div>
+      <div><strong>Computation time:</strong> {{ planResult.computationTimeSeconds || '?' }}s</div>
+      <div><strong>Total delay:</strong> {{ planResult.totalDelayMinutes || 0 }} min</div>
+      <div><strong>Feasible:</strong> {{ planResult.isFeasible ? 'Yes' : 'No/Partial' }}</div>
       <div><strong>Warnings:</strong> {{ planResult.warnings.length || 0 }}</div>
     </div>
   </section>

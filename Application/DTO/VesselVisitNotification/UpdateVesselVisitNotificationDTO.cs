@@ -2,6 +2,7 @@
 
 public class UpdateVesselVisitNotificationDTO
 {
+    public int? VesselId { get; set; }
     public DateTime? EstimatedArrival { get; set; }
     public DateTime? EstimatedDeparture { get; set; }
     public int? PreferredDockId { get; set; }

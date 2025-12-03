@@ -1,5 +1,6 @@
 export interface PlannedOperation {
   taskId?: string;
+  notificationId?: string;
   vesselId?: string;
   vesselName?: string;
   dockId?: string;

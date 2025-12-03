@@ -79,6 +79,14 @@ public class VesselVisitNotificationService : IVesselVisitNotificationService
         if (notification.Status == NotificationStatus.Rejected)
             notification.ReactivateAfterRejection();
 
+        if (dto.VesselId.HasValue && dto.VesselId.Value != notification.Vessel.Id)
+        {
+            var vessel = await _vesselRepository.GetVesselById(dto.VesselId.Value);
+            if (vessel == null)
+                throw new ArgumentException($"Vessel with ID {dto.VesselId.Value} not found");
+            notification.UpdateVessel(vessel);
+        }
+
         // If both arrival and departure are provided, update them together to validate against each other
         if (dto.EstimatedArrival.HasValue && dto.EstimatedDeparture.HasValue)
         {

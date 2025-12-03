@@ -3,6 +3,7 @@ using System.Text.Json;
 using Planning.WebApi.Models;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Http;
+using System.Globalization;
 
 namespace Planning.WebApi.Services;
 
@@ -106,21 +107,7 @@ public class PlanningService : IPlanningService
                 preferred_dock = n.PreferredDockId,
                 arrival = n.EstimatedArrival.ToString("o"),
                 desired_departure = n.EstimatedDeparture.ToString("o"),
-                operations = new[]
-                {
-                    new {
-                        type = "unloading",
-                        containers = n.CargoManifest?.ContainersToUnload?.Count ?? 0,
-                        duration = CalculateOperationTime(n.CargoManifest?.ContainersToUnload),
-                        storage_area_id = storageAreas.FirstOrDefault()?.Id ?? 1
-                    },
-                    new {
-                        type = "loading",
-                        containers = n.CargoManifest?.ContainersToLoad?.Count ?? 0,
-                        duration = CalculateOperationTime(n.CargoManifest?.ContainersToLoad),
-                        storage_area_id = storageAreas.FirstOrDefault()?.Id ?? 1
-                    }
-                }.Where(op => op.containers > 0).ToList()
+                operations = BuildOperationsForManifest(n.CargoManifest, storageAreas)
             }).ToList();
 
             _logger.LogInformation("=== RESOURCES BEFORE FILTERING ===");
@@ -244,7 +231,7 @@ public class PlanningService : IPlanningService
 
             var schedule = prologTasks.Select(task =>
             {
-                var notification = notifications.FirstOrDefault(n => n.VesselId == task.VesselId);
+                var notification = FindNotificationForTask(task, notifications);
 
                 var storageArea = storageAreas.FirstOrDefault(sa =>
                     sa.ServedDocks.Contains(task.DockId));
@@ -317,10 +304,22 @@ public class PlanningService : IPlanningService
         var allNotifications = JsonSerializer.Deserialize<List<VesselVisitNotificationResponseDTO>>(json,
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
 
+        var allowedStatuses = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "Approved",
+            "Accepted",
+            "InProgress",
+            "In Progress"
+        };
+
         var filtered = allNotifications
-            .Where(n => (n.Status == "Approved" || n.Status == "InProgress")
-                        && n.EstimatedArrival <= endOfDay
-                        && n.EstimatedDeparture >= startOfDay)
+            .Where(n =>
+            {
+                var status = n.Status?.Trim();
+                if (string.IsNullOrEmpty(status) || !allowedStatuses.Contains(status)) return false;
+
+                return n.EstimatedArrival <= endOfDay && n.EstimatedDeparture >= startOfDay;
+            })
             .OrderBy(n => n.EstimatedArrival)
             .ToList();
 
@@ -381,6 +380,38 @@ public class PlanningService : IPlanningService
 
         // 10 minutos por container
         return containers.Count * 10;
+    }
+
+    private List<object> BuildOperationsForManifest(CargoManifestDto? manifest, List<StorageAreaDto> storageAreas)
+    {
+        var operations = new List<object>();
+        var storageAreaId = storageAreas.FirstOrDefault()?.Id ?? 1;
+
+        var unloadCount = manifest?.ContainersToUnload?.Count ?? 0;
+        if (unloadCount > 0)
+        {
+            operations.Add(new
+            {
+                type = "unloading",
+                containers = unloadCount,
+                duration = CalculateOperationTime(manifest!.ContainersToUnload),
+                storage_area_id = storageAreaId
+            });
+        }
+
+        var loadCount = manifest?.ContainersToLoad?.Count ?? 0;
+        if (loadCount > 0)
+        {
+            operations.Add(new
+            {
+                type = "loading",
+                containers = loadCount,
+                duration = CalculateOperationTime(manifest!.ContainersToLoad),
+                storage_area_id = storageAreaId
+            });
+        }
+
+        return operations;
     }
 
     private string FormatSchedule(ScheduleDto? schedule)
@@ -450,6 +481,49 @@ public class PlanningService : IPlanningService
             mode = string.IsNullOrWhiteSpace(request.GeneticParameters.Mode)
                 ? "single"
                 : request.GeneticParameters.Mode!.Trim().ToLowerInvariant()
+        };
+    }
+
+    private VesselVisitNotificationResponseDTO? FindNotificationForTask(PrologScheduledTask task, List<VesselVisitNotificationResponseDTO> notifications)
+    {
+        // Try to match by vessel and time overlap if possible
+        DateTime? taskStart = null;
+        if (DateTime.TryParse(task.StartTime, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var parsed))
+        {
+            taskStart = parsed;
+        }
+
+        var candidates = notifications.Where(n => n.VesselId == task.VesselId).ToList();
+        if (taskStart.HasValue)
+        {
+            var overlapping = candidates
+                .Where(n =>
+                {
+                    var arrival = NormalizeToUtc(n.EstimatedArrival);
+                    var departure = NormalizeToUtc(n.EstimatedDeparture);
+                    return arrival <= taskStart.Value && departure >= taskStart.Value;
+                })
+                .OrderBy(n => n.EstimatedArrival)
+                .FirstOrDefault();
+            if (overlapping != null) return overlapping;
+
+            // Fallback: pick the visit whose arrival is closest to the task start
+            var closest = candidates
+                .OrderBy(n => Math.Abs((NormalizeToUtc(n.EstimatedArrival) - taskStart.Value).TotalMinutes))
+                .FirstOrDefault();
+            if (closest != null) return closest;
+        }
+
+        return candidates.FirstOrDefault();
+    }
+
+    private static DateTime NormalizeToUtc(DateTime dt)
+    {
+        return dt.Kind switch
+        {
+            DateTimeKind.Utc => dt,
+            DateTimeKind.Local => dt.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(dt, DateTimeKind.Utc)
         };
     }
 
@@ -535,6 +609,9 @@ public class PlanningService : IPlanningService
     {
         [JsonPropertyName("task_id")]
         public int TaskId { get; set; }
+
+        [JsonPropertyName("container_id")]
+        public string? ContainerId { get; set; }
 
         [JsonPropertyName("vessel_id")]
         public int VesselId { get; set; }

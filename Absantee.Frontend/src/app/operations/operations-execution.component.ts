@@ -33,11 +33,15 @@ export class OperationsExecutionComponent {
     return this.algorithms.find(a => a.value === selected)?.description ?? '';
   }
 
+  private getAlgorithmLabel(value: string): string {
+    return this.algorithms.find(a => a.value === value)?.label ?? value;
+  }
+
   algorithms: AlgorithmOption[] = [
-    { value: 'optimal', label: 'EDD-Based Optimal', description: 'Qualidade máxima (single crane)' },
-    { value: 'greedy', label: 'FCFS Greedy', description: 'Resposta rápida para planeamento ágil' },
-    { value: 'multi-crane', label: 'Multi-Crane Adaptive', description: 'Ativa multi-grua apenas se reduzir atrasos' },
-    { value: 'genetic', label: 'Genetic Algorithm', description: 'Heurística GA com parâmetros ajustáveis' }
+    { value: 'optimal', label: 'EDD-Based Optimal', description: 'Highest quality (single crane)' },
+    { value: 'greedy', label: 'FCFS Greedy', description: 'Fast response for agile planning' },
+    { value: 'multi-crane', label: 'Multi-Crane Adaptive', description: 'Uses multiple cranes only when it reduces delays' },
+    { value: 'genetic', label: 'Genetic Algorithm', description: 'GA heuristic with adjustable parameters' }
   ];
 
   constructor(
@@ -73,7 +77,7 @@ export class OperationsExecutionComponent {
         this.loading = false;
       },
       error: (err) => {
-        this.error = err?.error?.message || err.message || 'Falha ao gerar planos';
+        this.error = err?.error?.message || err.message || 'Failed to generate plans';
         this.loading = false;
       }
     });
@@ -91,7 +95,7 @@ export class OperationsExecutionComponent {
         this.saveSuccess = true;
       },
       error: (err) => {
-        this.error = err?.error?.message || err.message || 'Falha ao guardar plano';
+        this.error = err?.error?.message || err.message || 'Failed to save plan';
         this.saving = false;
       }
     });
@@ -101,6 +105,7 @@ export class OperationsExecutionComponent {
     const operations: PlannedOperation[] =
       (res as any).schedule?.map((t: any) => ({
         taskId: t.taskId ?? t.TaskId ?? t.task_id,
+        notificationId: t.notificationId ?? t.NotificationId ?? t.notification_id,
         vesselId: t.vesselId ?? t.VesselId ?? t.vessel_id,
         vesselName: t.vesselName ?? t.VesselName,
         dockId: t.dockId ?? t.DockId ?? t.dock_id,
@@ -121,7 +126,7 @@ export class OperationsExecutionComponent {
       planName: `Operation Plan - ${targetDate.toISOString().slice(0, 10)}`,
       planningRunId: (res as any).planId || (res as any).PlanId,
       targetDate: targetDate.toISOString(),
-      algorithmUsed: algorithm,
+      algorithmUsed: this.getAlgorithmLabel(algorithm),
       createdBy: author,
       createdAt: new Date().toISOString(),
       notes: res.message,

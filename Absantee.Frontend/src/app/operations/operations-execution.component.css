@@ -65,6 +65,11 @@
   color: #f8f9ff;
 }
 
+.field select option {
+  color: #000000;
+}
+
+
 .hint {
   color: #9fb4ff;
   font-weight: 400;
@@ -144,7 +149,7 @@ button:disabled {
 
 .op {
   display: grid;
-  grid-template-columns: repeat(6, minmax(100px, 1fr));
+  grid-template-columns: repeat(7, minmax(100px, 1fr));
   gap: 0.5rem;
   padding: 0.6rem 0.75rem;
   align-items: center;
