@@ -1,0 +1,63 @@
+<div class="plans-page">
+  <section class="hero">
+    <div class="eyebrow">Operations & Execution</div>
+    <h1>Operation Plans</h1>
+    <p class="subtitle">Search by period or vessel and review plan summaries.</p>
+    <div class="hero-actions">
+      <a routerLink="/operations-execution">← Back to Operations & Execution</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <form [formGroup]="form" (ngSubmit)="load()" class="filters">
+      <label>
+        <span>From</span>
+        <input type="date" formControlName="from" />
+      </label>
+      <label>
+        <span>To</span>
+        <input type="date" formControlName="to" />
+      </label>
+      <label>
+        <span>Vessel ID/Name</span>
+        <input type="text" formControlName="vesselId" placeholder="e.g., IMO1234567" />
+      </label>
+      <button type="submit" [disabled]="loading">Search</button>
+    </form>
+    <div *ngIf="error" class="error">{{ error }}</div>
+  </section>
+
+  <section class="card">
+    <div class="table-header">
+      <div class="title">Plans</div>
+      <div class="meta">{{ rows.length }} result(s)</div>
+    </div>
+    <div class="table">
+      <div class="row head">
+        <span (click)="setSort('planName')">Plan</span>
+        <span>Target date</span>
+        <span (click)="setSort('start')">Start</span>
+        <span>End</span>
+        <span (click)="setSort('vessels')">Vessels</span>
+        <span>Docks</span>
+        <span>Resources</span>
+        <span (click)="setSort('delayMinutes')">Delay (min)</span>
+      </div>
+      <div class="row" *ngFor="let r of rows">
+        <span class="mono">{{ r.planName }}</span>
+        <span>{{ r.targetDate | date }}</span>
+        <span>{{ r.start ? (r.start | date: 'short') : '—' }}</span>
+        <span>{{ r.end ? (r.end | date: 'short') : '—' }}</span>
+        <span>{{ r.vessels || '—' }}</span>
+        <span>{{ r.docks || '—' }}</span>
+        <span>
+          <strong>Cranes:</strong> {{ r.cranes || '—' }}<br />
+          <strong>Staff:</strong> {{ r.staff || '—' }}
+        </span>
+        <span>{{ r.delayMinutes || 0 }}</span>
+      </div>
+    </div>
+    <div *ngIf="loading" class="hint">Loading…</div>
+    <div *ngIf="!loading && !rows.length" class="hint">No plans for the selected filters.</div>
+  </section>
+</div>
