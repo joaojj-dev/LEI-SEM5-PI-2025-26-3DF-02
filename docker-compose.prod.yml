@@ -68,6 +68,21 @@ services:
     ports:
       - "5005:80"
 
+  prolog:
+    image: joaomilhomens/absantee-prolog:${PROLOG_TAG:-latest}
+    container_name: absantee-prolog
+    restart: unless-stopped
+    networks:
+      - absantee-network
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5000/api/pp/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
   frontend:
     image: joaomilhomens/absantee-frontend:${FRONTEND_TAG:-latest}
     container_name: absantee-frontend

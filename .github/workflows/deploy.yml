@@ -165,6 +165,24 @@ jobs:
           tags: |
             ${{ env.DOCKERHUB_USER }}/absantee-frontend:latest
 
+      - name: Build & push Prolog Image
+        uses: docker/build-push-action@v6
+        with:
+          context: prolog
+          file: prolog/Dockerfile
+          push: true
+          tags: |
+            ${{ env.DOCKERHUB_USER }}/absantee-prolog:latest
+
+      - name: Build & push OEM API Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: OEM.Backend/Dockerfile
+          push: true
+          tags: |
+            ${{ env.DOCKERHUB_USER }}/absantee-oem:latest
+
   deploy:
     needs: build-and-push
     if: ${{ always() }}
@@ -205,6 +223,10 @@ jobs:
           FRONTEND_TAG=latest
           PLANNING_TAG=latest
           PROLOG_TAG=latest
+          OEM_TAG=latest
+          OEM_POSTGRES_USER=oem
+          OEM_POSTGRES_PASSWORD=oem
+          OEM_POSTGRES_DB=absantee_oem
           
           # Email Configuration (Gmail SMTP)
           EMAIL_SMTP_HOST=smtp.gmail.com
@@ -280,7 +302,7 @@ jobs:
           sudo -u github docker compose -f /home/github/deploy/absantee/docker-compose.prod.yml logs --no-log-prefix > "$LOG_DIR/docker-compose.log" || true
           if [ ! -s "$LOG_DIR/docker-compose.log" ]; then echo "No compose logs captured." > "$LOG_DIR/docker-compose.log"; fi
 
-          for service in backend frontend keycloak; do
+          for service in backend frontend keycloak oem-api prolog; do
             log_path="$LOG_DIR/$service.log"
             if sudo -u github docker logs --tail 500 "absantee-$service" > "$log_path"; then
               if [ ! -s "$log_path" ]; then echo "No logs captured for $service." > "$log_path"; fi
