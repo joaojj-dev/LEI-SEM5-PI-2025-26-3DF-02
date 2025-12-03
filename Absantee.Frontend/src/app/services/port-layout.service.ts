@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, forkJoin, of } from 'rxjs';
 import { map, tap, catchError } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { Dock, StorageArea, Vessel, Crane } from '../models/port-layout.models';
 
 @Injectable({ providedIn: 'root' })
 export class PortLayoutService {
@@ -10,21 +11,21 @@ export class PortLayoutService {
 
   constructor(private http: HttpClient) {}
 
-  getDocks(): Observable<any[]> {
+  getDocks(): Observable<Dock[]> {
     console.log('[PortLayoutService] GET', `${this.apiUrl}/dock`);
-    return this.http.get<any[]>(`${this.apiUrl}/dock`).pipe(
+    return this.http.get<Dock[]>(`${this.apiUrl}/dock`).pipe(
       tap(data => console.log('[PortLayoutService] Docks response:', data?.length || 0, 'items'))
     );
   }
 
-  getStorageAreas(): Observable<any[]> {
+  getStorageAreas(): Observable<StorageArea[]> {
     console.log('[PortLayoutService] GET', `${this.apiUrl}/StorageArea`);
-    return this.http.get<any[]>(`${this.apiUrl}/StorageArea`).pipe(
+    return this.http.get<StorageArea[]>(`${this.apiUrl}/StorageArea`).pipe(
       tap(data => console.log('[PortLayoutService] Storage areas response:', data?.length || 0, 'items'))
     );
   }
 
-  getVessels(): Observable<any[]> {
+  getVessels(): Observable<Vessel[]> {
     console.log('[PortLayoutService] GET', `${this.apiUrl}/vessels`);
     return this.http.get<any[]>(`${this.apiUrl}/vessels`).pipe(
       tap(data => console.log('[PortLayoutService] Vessels response:', data?.length || 0, 'items')),
@@ -32,8 +33,12 @@ export class PortLayoutService {
         id: v.id ?? v.Id,
         name: v.name ?? v.Name,
         imoNumber: v.imoNumber ?? v.ImoNumber,
+        imo: v.imo ?? v.Imo,
+        callSign: v.callSign ?? v.CallSign,
+        mmsi: v.mmsi ?? v.Mmsi,
         type: v.type ?? v.Type,
-        operator: v.operator ?? v.Operator
+        operator: v.operator ?? v.Operator,
+        vesselType: v.vesselType ?? v.VesselType
       })))
     );
   }
@@ -56,7 +61,7 @@ export class PortLayoutService {
     );
   }
 
-  getCranes(): Observable<any[]> {
+  getCranes(): Observable<Crane[]> {
     // Fetch both FixedCrane and MobileCrane resources
     return forkJoin({
       fixed: this.getPhysicalResourcesByKind('FixedCrane').pipe(

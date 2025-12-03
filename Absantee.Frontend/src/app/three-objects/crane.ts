@@ -54,6 +54,7 @@ export class Crane {
     const platform = new THREE.Mesh(platformGeometry, materials.structure);
     platform.position.y = 2.3;
     platform.castShadow = true;
+    platform.receiveShadow = true;
     this.mesh.add(platform);
 
     // Create tower/mast
@@ -61,6 +62,7 @@ export class Crane {
     const tower = new THREE.Mesh(towerGeometry, materials.structure);
     tower.position.y = 12.5;
     tower.castShadow = true;
+    tower.receiveShadow = true;
     this.mesh.add(tower);
 
     // Create horizontal jib (boom)
@@ -71,6 +73,7 @@ export class Crane {
     const jib = new THREE.Mesh(jibGeometry, materials.structure);
     jib.position.z = 12.5;
     jib.castShadow = true;
+    jib.receiveShadow = true;
     jibGroup.add(jib);
 
     // Create counter-jib (back part)
@@ -78,6 +81,7 @@ export class Crane {
     const counterJib = new THREE.Mesh(counterJibGeometry, materials.structure);
     counterJib.position.z = -4;
     counterJib.castShadow = true;
+    counterJib.receiveShadow = true;
     jibGroup.add(counterJib);
 
     // Add counterweight
@@ -85,6 +89,7 @@ export class Crane {
     const counterweight = new THREE.Mesh(counterweightGeometry, materials.structure);
     counterweight.position.set(0, -1, -7);
     counterweight.castShadow = true;
+    counterweight.receiveShadow = true;
     jibGroup.add(counterweight);
 
     this.mesh.add(jibGroup);
@@ -94,6 +99,7 @@ export class Crane {
     const trolley = new THREE.Mesh(trolleyGeometry, materials.structure);
     trolley.position.set(0, 21.5, 12);
     trolley.castShadow = true;
+    trolley.receiveShadow = true;
     this.mesh.add(trolley);
 
     // Create cable
@@ -101,6 +107,7 @@ export class Crane {
     const cable = new THREE.Mesh(cableGeometry, materials.cable);
     cable.position.set(0, 14, 12);
     cable.castShadow = true;
+    cable.receiveShadow = true;
     this.mesh.add(cable);
 
     // Create hook
@@ -108,6 +115,7 @@ export class Crane {
     this.hook = new THREE.Mesh(hookGeometry, materials.hook);
     this.hook.position.set(0, 6.5, 12);
     this.hook.castShadow = true;
+    this.hook.receiveShadow = true;
     this.mesh.add(this.hook);
 
     // Add hook details (shackle)
@@ -115,6 +123,8 @@ export class Crane {
     const shackle = new THREE.Mesh(shackleGeometry, materials.hook);
     shackle.position.set(0, 7.2, 12);
     shackle.rotation.x = Math.PI / 2;
+    shackle.castShadow = true;
+    shackle.receiveShadow = true;
     this.mesh.add(shackle);
 
     // Add diagonal supports for tower
@@ -125,6 +135,11 @@ export class Crane {
 
     this.mesh.position.set(this.position.x, this.position.y, this.position.z);
     this.mesh.rotation.y = this.rotation;
+    this.mesh.userData = {
+      data: this.craneData,
+      type: 'crane',
+      isClickable: true
+    }
     enableShadows(this.mesh);
     scene.add(this.mesh);
   }
@@ -183,21 +198,18 @@ export class Crane {
     });
 
     const window = new THREE.Mesh(windowGeometry, windowMaterial);
-    window.position.set(0, 23.5, 0.01);
     window.castShadow = true;
     window.receiveShadow = true;
+    window.position.set(0, 23.5, 0.01);
+    window.userData = this.craneData;
     this.mesh!.add(window);
   }
 
   update(deltaTime: number): void {
-    // Add subtle animation to the crane
     if (this.mesh && this.hook) {
-      // Simulate slight swaying of the hook
       const time = Date.now() * 0.001;
       this.hook.position.x = Math.sin(time * 0.5) * 0.1;
 
-      // Optional: rotate the jib slowly
-      // this.mesh.children[3].rotation.y = Math.sin(time * 0.2) * 0.2;
     }
   }
 
@@ -233,3 +245,4 @@ export class Crane {
   onBlur(): void {}
   sizeUpdate(): void {}
 }
+

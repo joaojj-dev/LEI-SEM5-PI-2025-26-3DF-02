@@ -1,7 +1,5 @@
 import * as THREE from 'three';
-import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {ThreeEnvironment} from '../three-environment/three-environment';
-import {Vector3} from 'three';
 import {enableShadows} from './shadow-helper';
 
 export class Dock {
@@ -23,9 +21,12 @@ export class Dock {
     dockModel.position.set(this.position.x, this.position.y, this.position.z);
     dockModel.rotation.y = this.rotation;
     this.mesh = gltf.scene;
-
+    this.mesh.userData = {
+      data: this.dockData,
+      type: 'dock',
+      isClickable: true
+    }
     enableShadows(this.mesh);
-
     this.scene.add(dockModel);
   }
 

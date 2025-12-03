@@ -24,9 +24,12 @@ export class storageArea implements ThreeObject {
     this.mesh.rotateY(this.rotation)
     this.mesh.position.y -= 0.75;
     this.mesh.rotateX(Math.PI / 8)
-
+    this.mesh.userData = {
+      data: this.areaData,
+      type: 'storageArea',
+      isClickable: true
+    }
     enableShadows(this.mesh);
-
     this.scene.add(areaModel);
   }
 

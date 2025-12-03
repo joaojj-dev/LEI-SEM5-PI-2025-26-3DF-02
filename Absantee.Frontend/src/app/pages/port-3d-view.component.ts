@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ThreeEnvironment } from '../three-environment/three-environment';
 import { Dock } from '../three-objects/dock';
@@ -12,53 +12,63 @@ import {TextureConfigService} from '../services/texture-config.service';
 import {Vessel} from '../three-objects/vessel';
 import {Crane} from '../three-objects/crane';
 import {Land} from '../three-objects/Land';
+import {
+  Dock as DockModel,
+  StorageArea as StorageAreaModel,
+  Vessel as VesselModel,
+  Crane as CraneModel,
+  ObjectUserData
+} from '../models/port-layout.models';
 
 @Component({
   selector: 'app-port-3d-view',
   standalone: true,
   imports: [CommonModule, ThreeEnvironment],
-  template: `
-    <div style="padding: 20px;">
-      <h2>Port 3D Visualization</h2>
-
-      <div *ngIf="loading" style="padding: 20px; text-align: center;">
-        Loading port layout...
-      </div>
-
-      <div *ngIf="error" style="padding: 20px; background: #fee; border: 1px solid #c00; border-radius: 4px;">
-        <h3>Error loading port layout</h3>
-        <p>{{ error }}</p>
-        <button (click)="retryLoad()" style="padding: 8px 16px; cursor: pointer;">Retry</button>
-      </div>
-
-      <div *ngIf="!loading && !error">
-        <div style="margin-bottom: 10px;">
-          <strong>Loaded:</strong> {{ docks.length }} docks, {{ areas.length }} storage areas
-        </div>
-        <app-three-environment [size]="canvasSize" [objects]="objects"></app-three-environment>
-      </div>
-    </div>
-  `
+  templateUrl: './port-3d-view.component.html'
 })
 export class Port3DViewComponent implements OnInit {
   canvasSize = { width: 0, height: 0 };
-  objects: any[] = [new Camera(), new Sky(), new Land()];
+  objects: any[] = [new Camera(true), new Sky(), new Land()];
   loading = true;
   error: string | null = null;
 
-  docks: any[] = [];
-  areas: any[] = [];
-  vessels: any[] = [];
-  cranes: any[] = [];
+  currentControlMode: 'orbit' | 'fly' = 'orbit';
+  controlls : { [key: string]: string } = {
+    'orbit': 'In orbit mode:\ndrag rmb to rotate the camera\nscroll to zoom in/out',
+    'fly': 'In fly mode:\nW to move forward\nS to move backward\nA to move left\nD to move right\nShift to move down\nSpace to move up'
+  };
 
-  constructor(private portLayoutService: PortLayoutService,
-              private textureService: TextureConfigService) {}
+  docks: DockModel[] = [];
+  areas: StorageAreaModel[] = [];
+  vessels: VesselModel[] = [];
+  cranes: CraneModel[] = [];
+  selectedObjectInfo: ObjectUserData | null = null;
+
+  constructor(
+    private portLayoutService: PortLayoutService,
+    private textureService: TextureConfigService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.updateCanvasSize();
     window.addEventListener('resize', () => this.updateCanvasSize());
 
     console.log('[Port3DView] Initializing with canvas size:', this.canvasSize);
+
+    this.objects[0].controls.orbit = true;
+
+    // Set up callback for when objects are clicked
+    (this.objects[0] as Camera).onObjectClicked = (userData: ObjectUserData) => {
+      console.log('Object selected in component:', userData);
+      console.log('Setting selectedObjectInfo to:', userData);
+      this.selectedObjectInfo = userData;
+      console.log('selectedObjectInfo is now:', this.selectedObjectInfo);
+      // Manually trigger change detection since this is called from outside Angular zone
+      this.cdr.detectChanges();
+      console.log('Change detection triggered');
+    };
+
     this.loadPortLayout();
   }
 
@@ -104,10 +114,10 @@ export class Port3DViewComponent implements OnInit {
         this.cranes = cranes || [];
 
         if (this.vessels.length === 0) {
-          console.warn('[Port3DView] ⚠️ No vessels found in database. Create vessels via /admin/vessels to see them in 3D view.');
+          console.warn('[Port3DView] No vessels found in database. Create vessels via /admin/vessels to see them in 3D view.');
         }
         if (this.cranes.length === 0) {
-          console.warn('[Port3DView] ⚠️ No cranes (kind=FixedCrane) found in database. Create FixedCrane resources via /admin/physical-resources to see them in 3D view.');
+          console.warn('[Port3DView] No cranes (kind=FixedCrane) found in database. Create FixedCrane resources via /admin/physical-resources to see them in 3D view.');
         }
 
         this.buildPortScene(this.docks, this.areas, this.vessels, this.cranes);
@@ -120,18 +130,15 @@ export class Port3DViewComponent implements OnInit {
       });
   }
 
-  private buildPortScene(docks: any[], areas: any[], vessels: any[], cranes: any[]): void {
+  private buildPortScene(docks: DockModel[], areas: StorageAreaModel[], vessels: VesselModel[], cranes: CraneModel[]): void {
     console.log('[Port3DView] Building 3D scene with enhanced materials and textures...');
 
-    // Add lighting
     this.objects.push(new AmbientLight());
 
     const layout = this.calculateLayout(docks, areas, cranes, vessels);
 
-    // Add floor
     this.objects.push(new Floor(2000, 2000));
 
-    // Create docks with texture service
     docks.forEach((dock, i) => {
       const dockObj = new Dock(dock, i);
       dockObj.position = layout.dockPositions[i];
@@ -147,29 +154,29 @@ export class Port3DViewComponent implements OnInit {
     areas.forEach((area, i) => {
       const areaObj = new storageArea(area, i);
       areaObj.position = layout.areaPositions[i];
-      areaObj.rotation = layout.areaPositions[i].rotation;
+      areaObj.rotation = layout.areaPositions[i].rotation!;
       this.objects.push(areaObj);
     });
 
     // Create vessels from database
     const vesselPositions = layout.vesselPositions;
-    vesselPositions.forEach((vessels:any[], index:number) => {
+    vesselPositions.forEach((position, index) => {
       const vessel = new Vessel({type: 'cargo'}, index, this.textureService);
-      vessel.position.x = vesselPositions[index].x;
-      vessel.position.y = vesselPositions[index].y;
-      vessel.position.z = vesselPositions[index].z;
-      vessel.rotation = vesselPositions[index].rotation;
+      vessel.position.x = position.x;
+      vessel.position.y = position.y;
+      vessel.position.z = position.z;
+      vessel.rotation = position.rotation!;
       this.objects.push(vessel);
     });
 
     // Create cranes from database
-    const cranePositions: any[] = layout.cranesPositions;
-    cranePositions.forEach((cranes, index) => {
-      const crane = new Crane(cranes, index, this.textureService);
-      crane.position.x = cranePositions[index].x;
-      crane.position.y = cranePositions[index].y;
-      crane.position.z = cranePositions[index].z;
-      crane.rotation = cranePositions[index].rotation;
+    const cranePositions = layout.cranesPositions;
+    cranePositions.forEach((position, index) => {
+      const crane = new Crane(cranes[index], index, this.textureService);
+      crane.position.x = position.x;
+      crane.position.y = position.y;
+      crane.position.z = position.z;
+      crane.rotation = position.rotation!;
       this.objects.push(crane);
     });
 
@@ -177,7 +184,17 @@ export class Port3DViewComponent implements OnInit {
     console.log('[Port3DView] Materials include: color maps, roughness maps, and bump maps');
   }
 
-  private calculateLayout(docks: any[], areas: any[], cranes: any[], vessels:any[]): any {
+  private calculateLayout(
+    docks: DockModel[],
+    areas: StorageAreaModel[],
+    cranes: CraneModel[],
+    vessels: VesselModel[]
+  ): {
+    dockPositions: { x: number; y: number; z: number; rotation?: number }[];
+    areaPositions: { x: number; y: number; z: number; rotation?: number }[];
+    cranesPositions: { x: number; y: number; z: number; rotation?: number }[];
+    vesselPositions: { x: number; y: number; z: number; rotation?: number }[];
+  } {
     const dockPositions: { x: number; y: number; z: number; rotation?: number }[] = [];
     const areaPositions: { x: number; y: number; z: number; rotation?: number }[] = [];
     const cranesPositions: { x: number; y: number; z: number; rotation?: number }[] = [];
@@ -222,5 +239,31 @@ export class Port3DViewComponent implements OnInit {
     }
 
     return { dockPositions , areaPositions, cranesPositions, vesselPositions};
+  }
+
+  closeObjectInfo(): void {
+    this.selectedObjectInfo = null;
+  }
+
+  // Type guard helper methods for template
+  asDock(data: any): DockModel {
+    return data as DockModel;
+  }
+
+  asStorageArea(data: any): StorageAreaModel {
+    return data as StorageAreaModel;
+  }
+
+  asVessel(data: any): VesselModel {
+    return data as VesselModel;
+  }
+
+  asCrane(data: any): CraneModel {
+    return data as CraneModel;
+  }
+
+  // Helper to convert distancesToDocks object to array for ngFor
+  getDistancesToDocksEntries(distancesToDocks: { [dockName: string]: number }): { key: string; value: number }[] {
+    return Object.entries(distancesToDocks).map(([key, value]) => ({ key, value }));
   }
 }

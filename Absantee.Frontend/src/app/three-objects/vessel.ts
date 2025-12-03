@@ -48,10 +48,12 @@ export class Vessel implements ThreeObject{
     this.mesh.position.set(this.position.x, this.position.y, this.position.z);
     this.mesh.rotateY(this.rotation);
     this.mesh.scale.set(0.2, 0.2, 0.2);
-
+    this.mesh.userData = {
+      data: this.vesselData,
+      type: 'vessel',
+      isClickable: true
+    }
     enableShadows(this.mesh);
-
-    console.log(`[Vessel] Loaded model at position (${this.position.x}, ${this.position.y}, ${this.position.z}), enabled shadows`);
 
     this.scene.add(this.mesh);
   }
@@ -72,3 +74,4 @@ export class Vessel implements ThreeObject{
   onBlur(): void {}
   sizeUpdate(): void {}
 }
+
