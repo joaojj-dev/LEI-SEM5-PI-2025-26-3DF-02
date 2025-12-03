@@ -74,9 +74,9 @@ export class Camera implements ThreeObject {
       }
     });
 
-    this.pointer = new PointerLockControls(this.camera, canvas.nativeElement.parentElement);
-
     this.camera = new THREE.PerspectiveCamera(75, this.variables.size.width / this.variables.size.height, 0.1, 1000);
+
+    this.pointer = new PointerLockControls(this.camera, canvas.nativeElement.parentElement);
 
     if (this.controls.orbit) {
       let pos = this.center.clone();
@@ -103,6 +103,7 @@ export class Camera implements ThreeObject {
   }
 
   update(delta: number): void {
+    let moved = false;
     // Handle smooth camera animation
     if (this.animationState.isAnimating) {
       this.animationState.progress += delta / this.variables.animationDuration;
@@ -140,6 +141,7 @@ export class Camera implements ThreeObject {
       direction.normalize();
       direction.multiplyScalar(this.constants.cameraSpeed * delta);
       this.camera.position.add(direction);
+      moved = true;
     }
     if (this.controls.backward) {
       const direction = new THREE.Vector3();
@@ -147,6 +149,7 @@ export class Camera implements ThreeObject {
       direction.normalize();
       direction.multiplyScalar(-1 * this.constants.cameraSpeed * delta);
       this.camera.position.add(direction);
+      moved = true;
     }
     if (this.controls.left) {
       const direction = new THREE.Vector3();
@@ -155,6 +158,7 @@ export class Camera implements ThreeObject {
       const left = new THREE.Vector3().crossVectors(this.camera.up, direction).normalize();
       left.multiplyScalar(this.constants.cameraSpeed * delta);
       this.camera.position.add(left);
+      moved = true;
     }
     if (this.controls.right) {
       const direction = new THREE.Vector3();
@@ -163,17 +167,21 @@ export class Camera implements ThreeObject {
       const right = new THREE.Vector3().crossVectors(direction, this.camera.up).normalize();
       right.multiplyScalar(this.constants.cameraSpeed * delta);
       this.camera.position.add(right);
+      moved = true;
     }
     if (this.controls.flyUp) {
       const up = new THREE.Vector3().copy(this.camera.up).normalize();
       up.multiplyScalar(this.constants.cameraSpeed * delta);
       this.camera.position.add(up);
+      moved = true;
     }
     if (this.controls.flyDown) {
       const down = new THREE.Vector3().copy(this.camera.up).normalize();
       down.multiplyScalar(-1 * this.constants.cameraSpeed * delta);
       this.camera.position.add(down);
+      moved = true;
     }
+    this.cameraUpdater(this.camera);
   }
 
   private easeInOutCubic(t: number): number {

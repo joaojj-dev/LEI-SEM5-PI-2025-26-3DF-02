@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { TextureConfigService } from '../services/texture-config.service';
+import {enableShadows} from './shadow-helper';
 
 export class Crane {
   scene: THREE.Scene | null = null;
@@ -53,6 +54,7 @@ export class Crane {
     const platform = new THREE.Mesh(platformGeometry, materials.structure);
     platform.position.y = 2.3;
     platform.castShadow = true;
+    platform.receiveShadow = true;
     this.mesh.add(platform);
 
     // Create tower/mast
@@ -60,6 +62,7 @@ export class Crane {
     const tower = new THREE.Mesh(towerGeometry, materials.structure);
     tower.position.y = 12.5;
     tower.castShadow = true;
+    tower.receiveShadow = true;
     this.mesh.add(tower);
 
     // Create horizontal jib (boom)
@@ -70,6 +73,7 @@ export class Crane {
     const jib = new THREE.Mesh(jibGeometry, materials.structure);
     jib.position.z = 12.5;
     jib.castShadow = true;
+    jib.receiveShadow = true;
     jibGroup.add(jib);
 
     // Create counter-jib (back part)
@@ -77,6 +81,7 @@ export class Crane {
     const counterJib = new THREE.Mesh(counterJibGeometry, materials.structure);
     counterJib.position.z = -4;
     counterJib.castShadow = true;
+    counterJib.receiveShadow = true;
     jibGroup.add(counterJib);
 
     // Add counterweight
@@ -84,6 +89,7 @@ export class Crane {
     const counterweight = new THREE.Mesh(counterweightGeometry, materials.structure);
     counterweight.position.set(0, -1, -7);
     counterweight.castShadow = true;
+    counterweight.receiveShadow = true;
     jibGroup.add(counterweight);
 
     this.mesh.add(jibGroup);
@@ -93,6 +99,7 @@ export class Crane {
     const trolley = new THREE.Mesh(trolleyGeometry, materials.structure);
     trolley.position.set(0, 21.5, 12);
     trolley.castShadow = true;
+    trolley.receiveShadow = true;
     this.mesh.add(trolley);
 
     // Create cable
@@ -100,6 +107,7 @@ export class Crane {
     const cable = new THREE.Mesh(cableGeometry, materials.cable);
     cable.position.set(0, 14, 12);
     cable.castShadow = true;
+    cable.receiveShadow = true;
     this.mesh.add(cable);
 
     // Create hook
@@ -107,6 +115,7 @@ export class Crane {
     this.hook = new THREE.Mesh(hookGeometry, materials.hook);
     this.hook.position.set(0, 6.5, 12);
     this.hook.castShadow = true;
+    this.hook.receiveShadow = true;
     this.mesh.add(this.hook);
 
     // Add hook details (shackle)
@@ -114,6 +123,8 @@ export class Crane {
     const shackle = new THREE.Mesh(shackleGeometry, materials.hook);
     shackle.position.set(0, 7.2, 12);
     shackle.rotation.x = Math.PI / 2;
+    shackle.castShadow = true;
+    shackle.receiveShadow = true;
     this.mesh.add(shackle);
 
     // Add diagonal supports for tower
@@ -129,6 +140,7 @@ export class Crane {
       type: 'crane',
       isClickable: true
     }
+    enableShadows(this.mesh);
     scene.add(this.mesh);
   }
 
@@ -172,6 +184,7 @@ export class Crane {
     const cabin = new THREE.Mesh(cabinGeometry, cabinMaterial);
     cabin.position.set(0, 23.5, -1);
     cabin.castShadow = true;
+    cabin.receiveShadow = true;
     this.mesh!.add(cabin);
 
     // Add cabin windows
@@ -185,6 +198,8 @@ export class Crane {
     });
 
     const window = new THREE.Mesh(windowGeometry, windowMaterial);
+    window.castShadow = true;
+    window.receiveShadow = true;
     window.position.set(0, 23.5, 0.01);
     window.userData = this.craneData;
     this.mesh!.add(window);

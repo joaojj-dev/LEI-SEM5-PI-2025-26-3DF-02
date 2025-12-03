@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {enableShadows} from './shadow-helper';
 
 export class Floor {
   scene: THREE.Scene | null = null;
@@ -34,7 +35,8 @@ export class Floor {
     this.mesh.rotation.x = -Math.PI / 2;
     this.mesh.position.y = -0.1;
     this.mesh.receiveShadow = true;
-
+    this.mesh.castShadow = false;
+    enableShadows(this.mesh);
     scene.add(this.mesh);
   }
 

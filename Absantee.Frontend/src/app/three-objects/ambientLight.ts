@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { ThreeObject } from '../three-environment/threeObject';
 import {ElementRef} from '@angular/core';
-import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {ThreeEnvironment} from '../three-environment/three-environment';
 import {enableShadows} from './shadow-helper';
 

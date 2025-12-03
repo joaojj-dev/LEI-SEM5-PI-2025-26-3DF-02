@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { TextureConfigService } from '../services/texture-config.service';
 import {ThreeObject} from '../three-environment/threeObject';
 import {ThreeEnvironment} from '../three-environment/three-environment';
+import {enableShadows} from './shadow-helper';
 
 export class Vessel implements ThreeObject{
   scene: THREE.Scene;
@@ -52,6 +53,8 @@ export class Vessel implements ThreeObject{
       type: 'vessel',
       isClickable: true
     }
+    enableShadows(this.mesh);
+
     this.scene.add(this.mesh);
   }
 

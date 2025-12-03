@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {ThreeObject} from '../three-environment/threeObject';
+import {enableShadows} from './shadow-helper';
 
 export class storageArea implements ThreeObject {
   scene: THREE.Scene;
@@ -28,6 +29,7 @@ export class storageArea implements ThreeObject {
       type: 'storageArea',
       isClickable: true
     }
+    enableShadows(this.mesh);
     this.scene.add(areaModel);
   }
 

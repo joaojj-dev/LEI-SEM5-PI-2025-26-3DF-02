@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {ThreeEnvironment} from '../three-environment/three-environment';
+import {enableShadows} from './shadow-helper';
 
 export class Dock {
   scene: THREE.Scene;
@@ -25,6 +26,7 @@ export class Dock {
       type: 'dock',
       isClickable: true
     }
+    enableShadows(this.mesh);
     this.scene.add(dockModel);
   }
 
