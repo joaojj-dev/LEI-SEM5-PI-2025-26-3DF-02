@@ -53,6 +53,7 @@
       </div>
     </div>
 
+    <!-- Note: per-row inline moderation inputs are shown when initiating approve/reject -->
     <div class="error" *ngIf="errorMessage">
       <p>{{ errorMessage }}</p>
     </div>
@@ -131,12 +132,25 @@
               <button *ngIf="canResume(n)" type="button" class="ghost" (click)="doAction('resume', n)">
                 {{ 'VESSEL_VISIT.RESUME' | translate }}
               </button>
-              <button *ngIf="canModerate(n)" type="button" class="primary" (click)="doAction('approve', n)">
-                {{ 'VESSEL_VISIT.APPROVE' | translate }}
-              </button>
-              <button *ngIf="canModerate(n)" type="button" class="danger" (click)="doAction('reject', n)">
-                {{ 'VESSEL_VISIT.REJECT' | translate }}
-              </button>
+              <!-- If this row has a pending action, show inline confirm form -->
+              <div *ngIf="pendingActionId === n.id" class="pending-action">
+                <label style="margin-right:6px">{{ 'VESSEL_VISIT.OFFICER_ID' | translate }}</label>
+                <input type="number" [(ngModel)]="pendingOfficerId" style="width:100px; margin-right:8px" />
+                <ng-container *ngIf="pendingActionType === 'reject'">
+                  <label style="margin-right:6px">{{ 'VESSEL_VISIT.REJECTION_REASON' | translate }}</label>
+                  <input type="text" [(ngModel)]="pendingReason" style="width:220px; margin-right:8px" />
+                </ng-container>
+                <button type="button" class="primary" (click)="confirmPendingAction(n)">{{ 'VESSEL_VISIT.CONFIRM' | translate }}</button>
+                <button type="button" class="ghost" (click)="cancelPendingAction()">{{ 'VESSEL_VISIT.CANCEL' | translate }}</button>
+              </div>
+              <div *ngIf="pendingActionId !== n.id">
+                <button *ngIf="canModerate(n)" type="button" class="primary" (click)="startPendingAction('approve', n)">
+                  {{ 'VESSEL_VISIT.APPROVE' | translate }}
+                </button>
+                <button *ngIf="canModerate(n)" type="button" class="danger" (click)="startPendingAction('reject', n)">
+                  {{ 'VESSEL_VISIT.REJECT' | translate }}
+                </button>
+              </div>
             </td>
           </tr>
         </tbody>

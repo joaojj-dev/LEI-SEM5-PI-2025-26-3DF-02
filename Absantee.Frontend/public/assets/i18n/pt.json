@@ -336,6 +336,8 @@
   "VESSEL_VISIT": {
     "TITLE": "Notificações de Visita de Embarcações",
     "DESCRIPTION": "Gerir notificações de visitas de embarcações e aprovações.",
+    "OFFICER_ID": "OfficerId",
+    "REJECTION_REASON": "Razão da Rejeição",
     "NEW": "Nova Notificação",
     "EDIT": "Editar",
     "DELETE": "Eliminar",

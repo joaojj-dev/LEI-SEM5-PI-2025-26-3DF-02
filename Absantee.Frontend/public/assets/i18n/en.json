@@ -339,6 +339,8 @@
   "VESSEL_VISIT": {
     "TITLE": "Vessel Visit Notifications",
     "DESCRIPTION": "Manage vessel visit notifications and approvals.",
+    "OFFICER_ID": "OfficerId",
+    "REJECTION_REASON": "Rejection reason",
     "NEW": "New Notification",
     "EDIT": "Edit",
     "DELETE": "Delete",

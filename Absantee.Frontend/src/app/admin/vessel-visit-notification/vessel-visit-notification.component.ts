@@ -47,6 +47,11 @@ export class VesselVisitNotificationComponent implements OnInit {
 
   actionOfficerId: number | null = null;
   actionReason = '';
+  // Pending per-row action state (used to show inline confirm form)
+  pendingActionId: number | null = null;
+  pendingActionType: 'approve' | 'reject' | null = null;
+  pendingOfficerId: number | null = null;
+  pendingReason = '';
 
   availableDocks: DockDto[] = [];
   availableVessels: any[] = [];
@@ -219,14 +224,65 @@ export class VesselVisitNotificationComponent implements OnInit {
     });
   }
 
-  doAction(action: 'submit' | 'withdraw' | 'resume' | 'approve' | 'reject', item: VesselVisitNotification): void {
+  // Start a pending approve/reject action for a specific notification. This shows inline inputs.
+  startPendingAction(action: 'approve' | 'reject', item: VesselVisitNotification): void {
+    if (!this.canModerate(item)) return;
     this.actionError = '';
-    if ((action === 'approve' || action === 'reject') && (!this.actionOfficerId || this.actionOfficerId <= 0)) {
+    this.pendingActionId = item.id;
+    this.pendingActionType = action;
+    // prefill from global if present
+    this.pendingOfficerId = this.actionOfficerId || null;
+    this.pendingReason = this.actionReason || '';
+  }
+
+  cancelPendingAction(): void {
+    this.pendingActionId = null;
+    this.pendingActionType = null;
+    this.pendingOfficerId = null;
+    this.pendingReason = '';
+  }
+
+  confirmPendingAction(item: VesselVisitNotification): void {
+    this.actionError = '';
+    if (!this.pendingActionType || this.pendingActionId !== item.id) return;
+    if (!this.pendingOfficerId || this.pendingOfficerId <= 0) {
       this.actionError = 'Indique o OfficerId para aprovar ou rejeitar.';
       return;
     }
-    if (action === 'reject' && !this.actionReason.trim()) {
+    if (this.pendingActionType === 'reject' && !this.pendingReason.trim()) {
       this.actionError = 'Indique a razao da rejeicao.';
+      return;
+    }
+
+    let obs;
+    if (this.pendingActionType === 'approve') {
+      obs = this.svc.approve(item.id, Number(this.pendingOfficerId));
+    } else {
+      obs = this.svc.reject(item.id, Number(this.pendingOfficerId), this.pendingReason);
+    }
+
+    obs?.subscribe({
+      next: () => {
+        this.feedback.showSuccess('Estado atualizado');
+        // update global action fields as well
+        this.actionOfficerId = this.pendingOfficerId;
+        this.actionReason = this.pendingReason;
+        this.cancelPendingAction();
+        this.loadNotifications();
+      },
+      error: err => {
+        console.error('[VVN] action error', err);
+        this.actionError = err?.error?.error || err?.message || 'Erro ao atualizar estado.';
+      }
+    });
+  }
+
+  // doAction kept for non-moderation actions (submit/withdraw/resume)
+  doAction(action: 'submit' | 'withdraw' | 'resume' | 'approve' | 'reject', item: VesselVisitNotification): void {
+    this.actionError = '';
+    if (action === 'approve' || action === 'reject') {
+      // open inline form instead of directly performing the action
+      this.startPendingAction(action, item);
       return;
     }
 
@@ -235,8 +291,6 @@ export class VesselVisitNotificationComponent implements OnInit {
       case 'submit': obs = this.svc.submit(item.id); break;
       case 'withdraw': obs = this.svc.withdraw(item.id); break;
       case 'resume': obs = this.svc.resume(item.id); break;
-      case 'approve': obs = this.svc.approve(item.id, Number(this.actionOfficerId)); break;
-      case 'reject': obs = this.svc.reject(item.id, Number(this.actionOfficerId), this.actionReason); break;
     }
 
     obs?.subscribe({
