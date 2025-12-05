@@ -112,6 +112,9 @@
     <h3>Scheduling Results</h3>
 
     <div class="summary">
+      <div *ngIf="result.algorithm === 'genetic' && result.metrics?.singleCrane" class="ga-summary-title">
+        Genetic {{ result.strategyUsed === 'multi_crane' ? 'Multi-Crane' : 'Single-Crane' }} Metrics
+      </div>
       <div class="summary-grid">
         <div class="summary-item">
           <span class="summary-label">Status:</span>
@@ -146,7 +149,13 @@
         </div>
         <div class="summary-item">
           <span class="summary-label">Tasks Scheduled:</span>
-          <span class="summary-value">{{ result.schedule?.length || 0 }}</span>
+          <span class="summary-value">{{ result.schedule?.length ?? 0 }}</span>
+        </div>
+        <div *ngIf="result.algorithm === 'genetic' && result.metrics?.singleCrane" class="summary-item">
+          <span class="summary-label">Crane Time:</span>
+          <span class="summary-value">
+            {{ ((result.metrics?.singleCrane?.craneHours ?? 0) * 60) | number:'1.0-0' }} minutes
+          </span>
         </div>
         <div *ngIf="result.strategyUsed" class="summary-item">
           <span class="summary-label">Strategy Used:</span>
@@ -166,9 +175,9 @@
       </div>
     </div>
 
-    <!-- Multi-Crane Metrics Comparison (US 3.4.5) -->
-    <div *ngIf="result.metrics" class="metrics-comparison">
-      <h4>📊 Strategy Comparison Metrics</h4>
+    <!-- Multi-Crane Metrics Comparison (US 3.4.5) for non-genetic algorithms -->
+    <div *ngIf="result.metrics && result.algorithm !== 'genetic'" class="metrics-comparison">
+      <h4>Strategy Comparison Metrics</h4>
       <div class="metrics-grid">
         <div class="metric-card">
           <h5>Single-Crane Strategy</h5>
@@ -273,7 +282,6 @@
                   class="crane-count-badge"
                   [class.multi-crane-badge]="task.numCranesUsed > 1">
               {{ task.numCranesUsed }}
-              <span *ngIf="task.isMultiCrane" class="multi-icon">🏗️</span>
             </span>
             <span *ngIf="!task.numCranesUsed">1</span>
           </td>

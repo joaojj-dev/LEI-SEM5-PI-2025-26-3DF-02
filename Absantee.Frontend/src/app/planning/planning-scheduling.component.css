@@ -300,16 +300,26 @@
   background: rgba(90, 200, 250, 0.2);
 }
 
-.multi-icon {
-  font-size: 0.9rem;
-}
 
 .strategy-badge {
-  padding: 0.25rem 0.5rem;
-  border-radius: 8px;
+  display: inline-block;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
   font-weight: 700;
   text-transform: capitalize;
-  background: rgba(90, 200, 250, 0.2);
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fefefe;
+}
+.strategy-badge.single-crane {
+  border-color: rgba(92, 214, 171, 0.5);
+  background: rgba(92, 214, 171, 0.15);
+  color: #2edfa6;
+}
+.strategy-badge.multi-crane {
+  border-color: rgba(255, 152, 0, 0.5);
+  background: rgba(255, 152, 0, 0.12);
+  color: #ff9800;
 }
 
 .status-success { color: #7df3c0; }
@@ -318,6 +328,12 @@
 .has-delay { color: #ffd166; }
 .feasible-yes { color: #7df3c0; }
 .feasible-no  { color: #ff6b6b; }
+.ga-summary-title {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  color: #dbe4ff;
+  letter-spacing: 0.02em;
+}
 
 .summary-grid {
   display: grid;

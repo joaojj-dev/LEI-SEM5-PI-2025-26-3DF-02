@@ -542,13 +542,12 @@ find_optimal_crane_allocation(
                 ArrivalTime,
                 DesiredDep,
                 BaseDuration,
-                NumContainers,
-                SingleDelayMinutes,
-                DockState,
-                CraneState,
-                StaffState,
-                OptimalAllocation
-            )
+            NumContainers,
+            DockState,
+            CraneState,
+            StaffState,
+            OptimalAllocation
+        )
         )
     ;   OptimalAllocation = failed
     ).
@@ -561,7 +560,6 @@ try_multi_crane_allocation(
     DesiredDep,
     BaseDuration,
     NumContainers,
-    SingleDelayMinutes,
     DockState,
     FirstCrane,
     FirstStaff,
@@ -596,20 +594,13 @@ try_multi_crane_allocation(
         MultiDelaySeconds is max(0, MultiEnd - DesiredDep),
         MultiDelayMinutes is MultiDelaySeconds / 60,
 
-        % Use multi-crane if delay reduction is significant (>15%)
-        DelayReduction is SingleDelayMinutes - MultiDelayMinutes,
-        ImprovementPercent is (DelayReduction / max(1, SingleDelayMinutes)) * 100,
-
-        (   ImprovementPercent >= 15
-        ->  OptimalAllocation = allocation(
-                NumCranes,
-                [FirstCrane, SecondCrane],
-                [FirstStaff, SecondStaff],
-                DockState,
-                AdjustedDuration
-            )
-        ;   % Multi-crane doesn't help enough, use single
-            OptimalAllocation = allocation(1, [FirstCrane], [FirstStaff], DockState, BaseDuration)
+        % Prefer multi-crane when a second crane and staff are available
+        OptimalAllocation = allocation(
+            NumCranes,
+            [FirstCrane, SecondCrane],
+            [FirstStaff, SecondStaff],
+            DockState,
+            AdjustedDuration
         )
     ;   % Can't find second crane, use single
         OptimalAllocation = allocation(1, [FirstCrane], [FirstStaff], DockState, BaseDuration)
