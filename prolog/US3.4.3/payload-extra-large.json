@@ -1,0 +1,1044 @@
+{
+    "vessels": [
+        {
+            "vessel_id": 1,
+            "arrival": "2025-11-24T08:00:00Z",
+            "desired_departure": "2025-11-24T16:00:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 2,
+                    "duration": 90,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 2,
+                    "duration": 75,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 2,
+            "arrival": "2025-11-24T08:30:00Z",
+            "desired_departure": "2025-11-24T16:30:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 3,
+                    "duration": 100,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 3,
+                    "duration": 60,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 3,
+            "arrival": "2025-11-24T09:00:00Z",
+            "desired_departure": "2025-11-24T17:00:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 1,
+                    "duration": 80,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 1,
+                    "duration": 75,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 4,
+            "arrival": "2025-11-24T09:30:00Z",
+            "desired_departure": "2025-11-24T17:30:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 2,
+                    "duration": 90,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 2,
+                    "duration": 60,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 5,
+            "arrival": "2025-11-24T10:00:00Z",
+            "desired_departure": "2025-11-24T18:00:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 3,
+                    "duration": 100,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 3,
+                    "duration": 75,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 6,
+            "arrival": "2025-11-24T10:30:00Z",
+            "desired_departure": "2025-11-24T18:30:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 1,
+                    "duration": 80,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 1,
+                    "duration": 60,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 7,
+            "arrival": "2025-11-24T11:00:00Z",
+            "desired_departure": "2025-11-24T19:00:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 2,
+                    "duration": 90,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 2,
+                    "duration": 75,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 8,
+            "arrival": "2025-11-24T11:30:00Z",
+            "desired_departure": "2025-11-24T19:30:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 3,
+                    "duration": 100,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 3,
+                    "duration": 60,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 9,
+            "arrival": "2025-11-24T12:00:00Z",
+            "desired_departure": "2025-11-24T20:00:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 1,
+                    "duration": 80,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 1,
+                    "duration": 75,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 10,
+            "arrival": "2025-11-24T12:30:00Z",
+            "desired_departure": "2025-11-24T20:30:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 2,
+                    "duration": 90,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 2,
+                    "duration": 60,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 11,
+            "arrival": "2025-11-24T13:00:00Z",
+            "desired_departure": "2025-11-24T21:00:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 3,
+                    "duration": 100,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 3,
+                    "duration": 75,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 12,
+            "arrival": "2025-11-24T13:30:00Z",
+            "desired_departure": "2025-11-24T21:30:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 1,
+                    "duration": 80,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 1,
+                    "duration": 60,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 13,
+            "arrival": "2025-11-24T14:00:00Z",
+            "desired_departure": "2025-11-24T22:00:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 2,
+                    "duration": 90,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 2,
+                    "duration": 75,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 14,
+            "arrival": "2025-11-24T14:30:00Z",
+            "desired_departure": "2025-11-24T22:30:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 3,
+                    "duration": 100,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 3,
+                    "duration": 60,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 15,
+            "arrival": "2025-11-24T15:00:00Z",
+            "desired_departure": "2025-11-24T23:00:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 1,
+                    "duration": 80,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 1,
+                    "duration": 75,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 16,
+            "arrival": "2025-11-24T15:30:00Z",
+            "desired_departure": "2025-11-24T23:30:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 2,
+                    "duration": 90,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 2,
+                    "duration": 60,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 17,
+            "arrival": "2025-11-24T16:00:00Z",
+            "desired_departure": "2025-11-25T00:00:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 3,
+                    "duration": 100,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 3,
+                    "duration": 75,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 18,
+            "arrival": "2025-11-24T16:30:00Z",
+            "desired_departure": "2025-11-25T00:30:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 1,
+                    "duration": 80,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 1,
+                    "duration": 60,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 19,
+            "arrival": "2025-11-24T17:00:00Z",
+            "desired_departure": "2025-11-25T01:00:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 2,
+                    "duration": 90,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 2,
+                    "duration": 75,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 20,
+            "arrival": "2025-11-24T17:30:00Z",
+            "desired_departure": "2025-11-25T01:30:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 3,
+                    "duration": 100,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 3,
+                    "duration": 60,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 21,
+            "arrival": "2025-11-24T18:00:00Z",
+            "desired_departure": "2025-11-25T02:00:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 1,
+                    "duration": 80,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 1,
+                    "duration": 75,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 22,
+            "arrival": "2025-11-24T18:30:00Z",
+            "desired_departure": "2025-11-25T02:30:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 2,
+                    "duration": 90,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 2,
+                    "duration": 60,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 23,
+            "arrival": "2025-11-24T19:00:00Z",
+            "desired_departure": "2025-11-25T03:00:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 3,
+                    "duration": 100,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 3,
+                    "duration": 75,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 24,
+            "arrival": "2025-11-24T19:30:00Z",
+            "desired_departure": "2025-11-25T03:30:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 1,
+                    "duration": 80,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 1,
+                    "duration": 60,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 25,
+            "arrival": "2025-11-24T20:00:00Z",
+            "desired_departure": "2025-11-25T04:00:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 2,
+                    "duration": 90,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 2,
+                    "duration": 75,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 26,
+            "arrival": "2025-11-24T20:30:00Z",
+            "desired_departure": "2025-11-25T04:30:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 3,
+                    "duration": 100,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 3,
+                    "duration": 60,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 27,
+            "arrival": "2025-11-24T21:00:00Z",
+            "desired_departure": "2025-11-25T05:00:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 1,
+                    "duration": 80,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 1,
+                    "duration": 75,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 28,
+            "arrival": "2025-11-24T21:30:00Z",
+            "desired_departure": "2025-11-25T05:30:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 2,
+                    "duration": 90,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 2,
+                    "duration": 60,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 29,
+            "arrival": "2025-11-24T22:00:00Z",
+            "desired_departure": "2025-11-25T06:00:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 3,
+                    "duration": 100,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 3,
+                    "duration": 75,
+                    "type": "loading"
+                }
+            ]
+        },
+        {
+            "vessel_id": 30,
+            "arrival": "2025-11-24T22:30:00Z",
+            "desired_departure": "2025-11-25T06:30:00Z",
+            "operations": [
+                {
+                    "storage_area_id": 1,
+                    "duration": 80,
+                    "type": "unloading"
+                },
+                {
+                    "storage_area_id": 1,
+                    "duration": 60,
+                    "type": "loading"
+                }
+            ]
+        }
+    ],
+    "docks": [
+        {
+            "name": "Dock A",
+            "id": 1,
+            "location": "North",
+            "max_draft": 14
+        },
+        {
+            "name": "Dock B",
+            "id": 2,
+            "location": "East",
+            "max_draft": 15
+        },
+        {
+            "name": "Dock C",
+            "id": 3,
+            "location": "West",
+            "max_draft": 16
+        },
+        {
+            "name": "Dock D",
+            "id": 4,
+            "location": "South",
+            "max_draft": 14
+        },
+        {
+            "name": "Dock E",
+            "id": 5,
+            "location": "Central",
+            "max_draft": 15
+        },
+        {
+            "name": "Dock F",
+            "id": 6,
+            "location": "Harbor",
+            "max_draft": 16
+        },
+        {
+            "name": "Dock G",
+            "id": 7,
+            "location": "Quay",
+            "max_draft": 14
+        },
+        {
+            "name": "Dock H",
+            "id": 8,
+            "location": "Terminal",
+            "max_draft": 15
+        },
+        {
+            "name": "Dock I",
+            "id": 9,
+            "location": "Outer",
+            "max_draft": 16
+        },
+        {
+            "name": "Dock J",
+            "id": 10,
+            "location": "Inner",
+            "max_draft": 14
+        }
+    ],
+    "cranes": [
+        {
+            "capacity": 35,
+            "setup_time": 5,
+            "id": "CR1",
+            "numeric_id": 1,
+            "qualifications": [
+                "STS Crane Operator"
+            ]
+        },
+        {
+            "capacity": 40,
+            "setup_time": 6,
+            "id": "CR2",
+            "numeric_id": 2,
+            "qualifications": [
+                "STS Crane Operator"
+            ]
+        },
+        {
+            "capacity": 45,
+            "setup_time": 7,
+            "id": "CR3",
+            "numeric_id": 3,
+            "qualifications": [
+                "STS Crane Operator"
+            ]
+        },
+        {
+            "capacity": 35,
+            "setup_time": 8,
+            "id": "CR4",
+            "numeric_id": 4,
+            "qualifications": [
+                "STS Crane Operator"
+            ]
+        },
+        {
+            "capacity": 40,
+            "setup_time": 5,
+            "id": "CR5",
+            "numeric_id": 5,
+            "qualifications": [
+                "STS Crane Operator"
+            ]
+        },
+        {
+            "capacity": 45,
+            "setup_time": 6,
+            "id": "CR6",
+            "numeric_id": 6,
+            "qualifications": [
+                "STS Crane Operator"
+            ]
+        },
+        {
+            "capacity": 35,
+            "setup_time": 7,
+            "id": "CR7",
+            "numeric_id": 7,
+            "qualifications": [
+                "STS Crane Operator"
+            ]
+        },
+        {
+            "capacity": 40,
+            "setup_time": 8,
+            "id": "CR8",
+            "numeric_id": 8,
+            "qualifications": [
+                "STS Crane Operator"
+            ]
+        },
+        {
+            "capacity": 45,
+            "setup_time": 5,
+            "id": "CR9",
+            "numeric_id": 9,
+            "qualifications": [
+                "STS Crane Operator"
+            ]
+        },
+        {
+            "capacity": 35,
+            "setup_time": 6,
+            "id": "CR10",
+            "numeric_id": 10,
+            "qualifications": [
+                "STS Crane Operator"
+            ]
+        },
+        {
+            "capacity": 40,
+            "setup_time": 7,
+            "id": "CR11",
+            "numeric_id": 11,
+            "qualifications": [
+                "STS Crane Operator"
+            ]
+        },
+        {
+            "capacity": 45,
+            "setup_time": 8,
+            "id": "CR12",
+            "numeric_id": 12,
+            "qualifications": [
+                "STS Crane Operator"
+            ]
+        },
+        {
+            "capacity": 35,
+            "setup_time": 5,
+            "id": "CR13",
+            "numeric_id": 13,
+            "qualifications": [
+                "STS Crane Operator"
+            ]
+        },
+        {
+            "capacity": 40,
+            "setup_time": 6,
+            "id": "CR14",
+            "numeric_id": 14,
+            "qualifications": [
+                "STS Crane Operator"
+            ]
+        },
+        {
+            "capacity": 45,
+            "setup_time": 7,
+            "id": "CR15",
+            "numeric_id": 15,
+            "qualifications": [
+                "STS Crane Operator"
+            ]
+        },
+        {
+            "capacity": 35,
+            "setup_time": 8,
+            "id": "CR16",
+            "numeric_id": 16,
+            "qualifications": [
+                "STS Crane Operator"
+            ]
+        }
+    ],
+    "staff": [
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP1",
+            "numeric_id": 1
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP2",
+            "numeric_id": 2
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP3",
+            "numeric_id": 3
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP4",
+            "numeric_id": 4
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP5",
+            "numeric_id": 5
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP6",
+            "numeric_id": 6
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP7",
+            "numeric_id": 7
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP8",
+            "numeric_id": 8
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP9",
+            "numeric_id": 9
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP10",
+            "numeric_id": 10
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP11",
+            "numeric_id": 11
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP12",
+            "numeric_id": 12
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP13",
+            "numeric_id": 13
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP14",
+            "numeric_id": 14
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP15",
+            "numeric_id": 15
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP16",
+            "numeric_id": 16
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP17",
+            "numeric_id": 17
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP18",
+            "numeric_id": 18
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP19",
+            "numeric_id": 19
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP20",
+            "numeric_id": 20
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP21",
+            "numeric_id": 21
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP22",
+            "numeric_id": 22
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP23",
+            "numeric_id": 23
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP24",
+            "numeric_id": 24
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP25",
+            "numeric_id": 25
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP26",
+            "numeric_id": 26
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP27",
+            "numeric_id": 27
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP28",
+            "numeric_id": 28
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP29",
+            "numeric_id": 29
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP30",
+            "numeric_id": 30
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP31",
+            "numeric_id": 31
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP32",
+            "numeric_id": 32
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP33",
+            "numeric_id": 33
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP34",
+            "numeric_id": 34
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP35",
+            "numeric_id": 35
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP36",
+            "numeric_id": 36
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP37",
+            "numeric_id": 37
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP38",
+            "numeric_id": 38
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP39",
+            "numeric_id": 39
+        },
+        {
+            "qualifications": [
+                "STS Crane Operator"
+            ],
+            "id": "OP40",
+            "numeric_id": 40
+        }
+    ],
+    "storage_areas": [
+        {
+            "capacity": 1500,
+            "served_docks": [
+                1,
+                2,
+                3,
+                4
+            ],
+            "name": "Yard Alpha",
+            "id": 1,
+            "current_occupancy": 300
+        },
+        {
+            "capacity": 1200,
+            "served_docks": [
+                3,
+                4,
+                5,
+                6
+            ],
+            "name": "Yard Beta",
+            "id": 2,
+            "current_occupancy": 250
+        },
+        {
+            "capacity": 1000,
+            "served_docks": [
+                6,
+                7,
+                8,
+                9,
+                10
+            ],
+            "name": "Yard Gamma",
+            "id": 3,
+            "current_occupancy": 200
+        }
+    ],
+    "time_limit_seconds": 10
+}

@@ -39,9 +39,14 @@ public class PlanningController : ControllerBase
             return BadRequest(new { Message = "TargetDate is required" });
         }
 
+        if (request.TimeLimitSeconds is < 0)
+        {
+            return BadRequest(new { Message = "TimeLimitSeconds must be zero or positive." });
+        }
+
         if (!IsSupportedAlgorithm(request.Algorithm))
         {
-            return BadRequest(new { Message = "Unsupported algorithm. Use optimal, greedy, multi-crane or genetic." });
+            return BadRequest(new { Message = "Unsupported algorithm. Use auto, optimal, greedy, multi-crane or genetic." });
         }
 
         if (string.Equals(request.Algorithm?.Trim(), "genetic", StringComparison.OrdinalIgnoreCase))
@@ -139,6 +144,6 @@ public class PlanningController : ControllerBase
         if (string.IsNullOrWhiteSpace(algorithm)) return true;
 
         var normalized = algorithm.Trim().ToLowerInvariant();
-        return normalized is "optimal" or "greedy" or "multi-crane" or "multicrane" or "genetic";
+        return normalized is "auto" or "optimal" or "greedy" or "multi-crane" or "multicrane" or "genetic";
     }
 }

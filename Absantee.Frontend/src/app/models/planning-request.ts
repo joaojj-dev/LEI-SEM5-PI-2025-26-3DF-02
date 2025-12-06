@@ -1,8 +1,10 @@
 export interface PlanningRequest {
   /** Target date for the plan (ISO string) */
   targetDate: string;
-  /** Algorithm: optimal | greedy | multi-crane | genetic */
-  algorithm: 'optimal' | 'greedy' | 'multi-crane' | 'genetic';
+  /** Algorithm: auto | optimal | greedy | multi-crane | genetic */
+  algorithm: 'auto' | 'optimal' | 'greedy' | 'multi-crane' | 'genetic';
+  /** Optional global time limit in seconds for the computation (used by auto selector). */
+  timeLimitSeconds?: number;
   /** Optional parameters for the genetic algorithm */
   geneticParameters?: GeneticParameters;
 }

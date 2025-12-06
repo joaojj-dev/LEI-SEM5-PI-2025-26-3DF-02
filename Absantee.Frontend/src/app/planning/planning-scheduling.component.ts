@@ -27,6 +27,11 @@ export class PlanningSchedulingComponent implements OnInit {
   // Algorithm options
   algorithms = [
     {
+      value: 'auto',
+      label: 'Auto-Select (default)',
+      description: 'Chooses optimal/heuristic/genetic based on problem size and available time'
+    },
+    {
       value: 'optimal',
       label: 'EDD-Based Optimal (Single Crane)',
       description: 'Best solution quality with single crane allocation, may take longer for large datasets'
@@ -56,7 +61,8 @@ export class PlanningSchedulingComponent implements OnInit {
   ngOnInit(): void {
     this.form = this.fb.group({
       targetDate: ['', Validators.required],
-      algorithm: ['optimal', Validators.required],
+      algorithm: ['auto', Validators.required],
+      timeLimitSeconds: [null],
       populationSize: [null],
       generations: [null],
       mutationRate: [null],
@@ -65,10 +71,32 @@ export class PlanningSchedulingComponent implements OnInit {
       mode: ['single']
     });
 
+    // Apply/clear GA validators when algorithm changes
+    this.form.get('algorithm')?.valueChanges.subscribe(algo => {
+      const controls = ['populationSize', 'generations', 'mutationRate', 'crossoverRate', 'timeBudgetSeconds', 'mode'];
+      controls.forEach(c => {
+        const control = this.form.get(c);
+        if (!control) return;
+        if (algo === 'genetic') {
+          if (c === 'mutationRate' || c === 'crossoverRate') {
+            control.setValidators([Validators.required, Validators.min(0), Validators.max(1)]);
+          } else if (c === 'populationSize' || c === 'generations') {
+            control.setValidators([Validators.required, Validators.min(1)]);
+          } else {
+            control.clearValidators();
+          }
+        } else {
+          control.clearValidators();
+          control.setValue(null, { emitEvent: false });
+        }
+        control.updateValueAndValidity({ emitEvent: false });
+      });
+    });
+
     // Support selecting algorithm via query param (?algo=greedy or ?algo=multi-crane)
     const params = new URLSearchParams(window.location.search);
     const algoParam = params.get('algo');
-    if (algoParam && ['optimal', 'greedy', 'multi-crane', 'genetic'].includes(algoParam)) {
+    if (algoParam && ['auto', 'optimal', 'greedy', 'multi-crane', 'genetic'].includes(algoParam)) {
       this.form.patchValue({ algorithm: algoParam });
     }
   }
@@ -82,19 +110,26 @@ export class PlanningSchedulingComponent implements OnInit {
 
     const targetDate = new Date(this.form.value.targetDate);
     const algorithm = this.form.value.algorithm;
+    const timeLimitSeconds = this.form.value.timeLimitSeconds;
 
     const req: PlanningRequest = {
       targetDate: targetDate.toISOString(),
-      algorithm: algorithm
+      algorithm: algorithm,
+      timeLimitSeconds: timeLimitSeconds ?? undefined
     };
 
     if (algorithm === 'genetic') {
+      // Default sensible values if user leaves blank
+      const population = this.form.value.populationSize ?? 40;
+      const generations = this.form.value.generations ?? 80;
+      const mutationRate = this.form.value.mutationRate ?? 0.1;
+      const crossoverRate = this.form.value.crossoverRate ?? 0.8;
       req.geneticParameters = {
-        populationSize: this.form.value.populationSize,
-        generations: this.form.value.generations,
-        mutationRate: this.form.value.mutationRate,
-        crossoverRate: this.form.value.crossoverRate,
-        timeBudgetSeconds: this.form.value.timeBudgetSeconds,
+        populationSize: population,
+        generations: generations,
+        mutationRate: mutationRate,
+        crossoverRate: crossoverRate,
+        timeBudgetSeconds: this.form.value.timeBudgetSeconds ?? 0,
         mode: this.form.value.mode
       };
     }
@@ -111,6 +146,9 @@ export class PlanningSchedulingComponent implements OnInit {
             (res as any).TotalDelayMinutes ??
             (res as any).total_delay_minutes ??
             0,
+          selectionReason: (res as any).selectionReason ?? (res as any).selection_reason,
+          selectionMetrics: normalizeSelectionMetrics((res as any).selectionMetrics ?? (res as any).selection_metrics),
+          selectionPolicy: normalizeSelectionPolicy((res as any).selectionPolicy ?? (res as any).selection_policy),
           computationTimeSeconds:
             (res as any).computationTimeSeconds ??
             (res as any).ComputationTimeSeconds ??
@@ -187,5 +225,36 @@ function normalizeMetrics(raw: any) {
       craneHoursIncrease: comparison.crane_hours_increase ?? comparison.craneHoursIncrease,
       strategyChosen: comparison.strategy_chosen ?? comparison.strategyChosen
     }
+  };
+}
+
+function normalizeSelectionMetrics(raw: any) {
+  if (!raw) return undefined;
+  return {
+    vessels: raw.vessels ?? 0,
+    operations: raw.operations ?? 0,
+    cranes: raw.cranes ?? 0,
+    staff: raw.staff ?? 0,
+    storageAreas: raw.storage_areas ?? raw.storageAreas ?? 0,
+    score: raw.score ?? 0,
+    scale: raw.scale,
+    timeLimitSeconds: raw.time_limit_seconds ?? raw.timeLimitSeconds ?? 0,
+    timeClass: raw.time_class ?? raw.timeClass
+  };
+}
+
+function normalizeSelectionPolicy(raw: any) {
+  if (!raw) return undefined;
+  const weights = raw.weights || {};
+  return {
+    weights: {
+      vessels: weights.vessels ?? 0,
+      operations: weights.operations ?? 0,
+      cranes: weights.cranes ?? 0
+    },
+    smallMaxScore: raw.small_max_score ?? raw.smallMaxScore ?? 0,
+    mediumMaxScore: raw.medium_max_score ?? raw.mediumMaxScore ?? 0,
+    tightTimeLimitSeconds: raw.tight_time_limit_seconds ?? raw.tightTimeLimitSeconds ?? 0,
+    relaxedTimeLimitSeconds: raw.relaxed_time_limit_seconds ?? raw.relaxedTimeLimitSeconds ?? 0
   };
 }

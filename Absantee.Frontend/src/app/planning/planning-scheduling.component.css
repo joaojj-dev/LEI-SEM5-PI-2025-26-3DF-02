@@ -378,6 +378,34 @@
   font-weight: 600;
 }
 
+.helper-text {
+  display: block;
+  margin-top: 0.25rem;
+  color: #c2ccff;
+  font-size: 0.85rem;
+}
+
+.selection-banner {
+  padding: 0.9rem 1.1rem;
+  border-radius: 10px;
+  background: rgba(124, 199, 255, 0.12);
+  border: 1px solid rgba(124, 199, 255, 0.35);
+  color: #e8f4ff;
+  margin-bottom: 1rem;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+}
+
+.selection-banner .selection-reason {
+  font-size: 0.95rem;
+  color: #d9e8ff;
+}
+
+.selection-banner .selection-metrics {
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  color: #b5c8ff;
+}
+
 .feasible-yes {
   color: #28a745;
 }

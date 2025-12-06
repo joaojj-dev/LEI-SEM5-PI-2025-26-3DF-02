@@ -156,7 +156,8 @@ public class PlanningService : IPlanningService
                     current_occupancy = sa.CurrentOccupancy,
                     served_docks = sa.ServedDocks
                 }).ToList(),
-                @params = algorithm == "genetic" ? geneticParams : null
+                @params = geneticParams,
+                time_limit_seconds = request.TimeLimitSeconds ?? 0
             };
 
             _logger.LogInformation("=== PROLOG REQUEST DATA ===");
@@ -180,7 +181,13 @@ public class PlanningService : IPlanningService
             var prologBaseUrl = _configuration["PrologService:Url"];
             string prologUrl;
 
-            if (algorithm == "greedy")
+            if (algorithm == "auto")
+            {
+                prologUrl = prologBaseUrl?.Replace("/vessel-scheduling", "/vessel-scheduling-auto")
+                    ?? "http://localhost:5000/api/pp/vessel-scheduling-auto";
+                _logger.LogInformation("Using AUTO selection mode (Prolog will pick algorithm). TimeLimitSeconds={TimeLimit}", request.TimeLimitSeconds);
+            }
+            else if (algorithm == "greedy")
             {
                 prologUrl = prologBaseUrl?.Replace("/vessel-scheduling", "/vessel-scheduling-greedy")
                     ?? "http://localhost:5000/api/pp/vessel-scheduling-greedy";
@@ -225,6 +232,16 @@ public class PlanningService : IPlanningService
             if (prologResponse == null)
             {
                 throw new Exception("Failed to deserialize Prolog response");
+            }
+
+            if (!string.IsNullOrWhiteSpace(prologResponse.SelectionReason))
+            {
+                _logger.LogInformation("Prolog selected algorithm: {Algorithm}. Reason: {Reason}. Score={Score}, TimeLimit={TimeLimit}s, Scale={Scale}",
+                    prologResponse.Algorithm ?? algorithm,
+                    prologResponse.SelectionReason,
+                    prologResponse.SelectionMetrics?.Score,
+                    prologResponse.SelectionMetrics?.TimeLimitSeconds,
+                    prologResponse.SelectionMetrics?.Scale);
             }
 
             var prologTasks = prologResponse.Schedule ?? new List<PrologScheduledTask>();
@@ -272,7 +289,10 @@ public class PlanningService : IPlanningService
                 ComputationTimeSeconds = prologResponse.ComputationTimeSeconds,
                 StrategyUsed = prologResponse.StrategyUsed,
                 MultiCraneNeeded = prologResponse.MultiCraneNeeded,
-                Metrics = MapMetrics(prologResponse.Metrics)
+                Metrics = MapMetrics(prologResponse.Metrics),
+                SelectionReason = prologResponse.SelectionReason,
+                SelectionMetrics = MapSelectionMetrics(prologResponse.SelectionMetrics),
+                SelectionPolicy = MapSelectionPolicy(prologResponse.SelectionPolicy)
             };
         }
         catch (Exception ex)
@@ -423,17 +443,18 @@ public class PlanningService : IPlanningService
 
     private static string NormalizeAlgorithm(string? algorithm)
     {
-        if (string.IsNullOrWhiteSpace(algorithm)) return "optimal";
+        if (string.IsNullOrWhiteSpace(algorithm)) return "auto";
 
         var normalized = algorithm.Trim().ToLowerInvariant();
         return normalized switch
         {
+            "auto" => "auto",
             "optimal" => "optimal",
             "greedy" => "greedy",
             "genetic" => "genetic",
             "multi-crane" => "multi-crane",
             "multicrane" => "multi-crane",
-            _ => "optimal"
+            _ => "auto"
         };
     }
 
@@ -464,6 +485,43 @@ public class PlanningService : IPlanningService
                 CraneHoursIncrease = metrics.Comparison.CraneHoursIncrease,
                 StrategyChosen = metrics.Comparison.StrategyChosen
             }
+        };
+    }
+
+    private SelectionMetrics? MapSelectionMetrics(PrologSelectionMetrics? metrics)
+    {
+        if (metrics == null) return null;
+
+        return new SelectionMetrics
+        {
+            Vessels = metrics.Vessels,
+            Operations = metrics.Operations,
+            Cranes = metrics.Cranes,
+            Staff = metrics.Staff,
+            StorageAreas = metrics.StorageAreas,
+            Score = metrics.Score,
+            Scale = metrics.Scale,
+            TimeLimitSeconds = metrics.TimeLimitSeconds,
+            TimeClass = metrics.TimeClass
+        };
+    }
+
+    private SelectionPolicy? MapSelectionPolicy(PrologSelectionPolicy? policy)
+    {
+        if (policy == null) return null;
+
+        return new SelectionPolicy
+        {
+            Weights = new SelectionWeights
+            {
+                Vessels = policy.Weights?.Vessels ?? 0,
+                Operations = policy.Weights?.Operations ?? 0,
+                Cranes = policy.Weights?.Cranes ?? 0
+            },
+            SmallMaxScore = policy.SmallMaxScore,
+            MediumMaxScore = policy.MediumMaxScore,
+            TightTimeLimitSeconds = policy.TightTimeLimitSeconds,
+            RelaxedTimeLimitSeconds = policy.RelaxedTimeLimitSeconds
         };
     }
 
@@ -561,6 +619,15 @@ public class PlanningService : IPlanningService
 
         [JsonPropertyName("metrics")]
         public PrologMetrics? Metrics { get; set; }
+
+        [JsonPropertyName("selection_reason")]
+        public string? SelectionReason { get; set; }
+
+        [JsonPropertyName("selection_metrics")]
+        public PrologSelectionMetrics? SelectionMetrics { get; set; }
+
+        [JsonPropertyName("selection_policy")]
+        public PrologSelectionPolicy? SelectionPolicy { get; set; }
     }
 
     private class PrologMetrics
@@ -603,6 +670,66 @@ public class PlanningService : IPlanningService
 
         [JsonPropertyName("strategy_chosen")]
         public string? StrategyChosen { get; set; }
+    }
+
+    private class PrologSelectionMetrics
+    {
+        [JsonPropertyName("vessels")]
+        public int Vessels { get; set; }
+
+        [JsonPropertyName("operations")]
+        public int Operations { get; set; }
+
+        [JsonPropertyName("cranes")]
+        public int Cranes { get; set; }
+
+        [JsonPropertyName("staff")]
+        public int Staff { get; set; }
+
+        [JsonPropertyName("storage_areas")]
+        public int StorageAreas { get; set; }
+
+        [JsonPropertyName("score")]
+        public double Score { get; set; }
+
+        [JsonPropertyName("scale")]
+        public string? Scale { get; set; }
+
+        [JsonPropertyName("time_limit_seconds")]
+        public double TimeLimitSeconds { get; set; }
+
+        [JsonPropertyName("time_class")]
+        public string? TimeClass { get; set; }
+    }
+
+    private class PrologSelectionPolicy
+    {
+        [JsonPropertyName("weights")]
+        public PrologSelectionWeights Weights { get; set; } = new();
+
+        [JsonPropertyName("small_max_score")]
+        public int SmallMaxScore { get; set; }
+
+        [JsonPropertyName("medium_max_score")]
+        public int MediumMaxScore { get; set; }
+
+        [JsonPropertyName("tight_time_limit_seconds")]
+        public int TightTimeLimitSeconds { get; set; }
+
+        [JsonPropertyName("relaxed_time_limit_seconds")]
+        public int RelaxedTimeLimitSeconds { get; set; }
+    }
+
+    private class PrologSelectionWeights
+    {
+        [JsonPropertyName("vessels")]
+        public int Vessels { get; set; }
+
+        [JsonPropertyName("operations")]
+        public int Operations { get; set; }
+
+        [JsonPropertyName("cranes")]
+        public int Cranes { get; set; }
     }
 
     private class PrologScheduledTask

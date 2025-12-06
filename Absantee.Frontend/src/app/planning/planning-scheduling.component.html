@@ -8,7 +8,20 @@
         type="date"
         id="targetDate"
         formControlName="targetDate"
-        required>
+        required
+        class="date-input">
+    </div>
+
+    <div class="form-group">
+      <label for="timeLimitSeconds">Computation Time Limit (seconds, optional):</label>
+      <input
+        type="number"
+        id="timeLimitSeconds"
+        formControlName="timeLimitSeconds"
+        min="0"
+        placeholder="e.g., 5 for fast response"
+        class="date-input">
+      <small class="helper-text">Auto mode treats very small time limits (&lt;=5s) as time-constrained.</small>
     </div>
 
     <div class="form-group">
@@ -33,6 +46,12 @@
           <strong>When to use {{ selectedAlgorithm.label }}:</strong>
         </p>
         <ul class="help-list">
+          <ng-container *ngIf="selectedAlgorithm.value === 'auto'">
+            <li>Default mode: system picks for you</li>
+            <li>Optimal for small instances (score &lt;= 80 ≈ up to ~8 vessels with few ops)</li>
+            <li>Greedy for medium instances (score &lt;= 180)</li>
+            <li>Genetic for large or time-constrained (time limit &lt;= 5s)</li>
+          </ng-container>
           <ng-container *ngIf="selectedAlgorithm.value === 'optimal'">
             <li>Small to medium problem size (&lt; 20 vessels)</li>
             <li>Solution quality is critical</li>
@@ -66,19 +85,19 @@
       <div class="ga-grid">
         <label>
           Population
-          <input type="number" formControlName="populationSize" min="5" placeholder="e.g. 50" />
+          <input type="number" formControlName="populationSize" min="5" placeholder="e.g. 50" required />
         </label>
         <label>
           Generations
-          <input type="number" formControlName="generations" min="1" placeholder="e.g. 80" />
+          <input type="number" formControlName="generations" min="1" placeholder="e.g. 80" required />
         </label>
         <label>
           Mutation Rate
-          <input type="number" step="0.01" min="0" max="1" formControlName="mutationRate" placeholder="e.g. 0.1" />
+          <input type="number" step="0.01" min="0" max="1" formControlName="mutationRate" placeholder="e.g. 0.1" required />
         </label>
         <label>
           Crossover Rate
-          <input type="number" step="0.01" min="0" max="1" formControlName="crossoverRate" placeholder="e.g. 0.8" />
+          <input type="number" step="0.01" min="0" max="1" formControlName="crossoverRate" placeholder="e.g. 0.8" required />
         </label>
         <label>
           Time Budget (sec)
@@ -110,6 +129,16 @@
 
   <div *ngIf="result && !loading">
     <h3>Scheduling Results</h3>
+
+    <div *ngIf="result.selectionReason" class="selection-banner">
+      <div><strong>Selected:</strong> {{ result.algorithm || 'auto' }}</div>
+      <div class="selection-reason">{{ result.selectionReason }}</div>
+      <div *ngIf="result.selectionMetrics" class="selection-metrics">
+        Scale: {{ result.selectionMetrics?.scale || 'n/a' }} |
+        Score: {{ result.selectionMetrics?.score | number:'1.0-0' }} |
+        Time limit: {{ result.selectionMetrics?.timeLimitSeconds || 0 }}s
+      </div>
+    </div>
 
     <div class="summary">
       <div *ngIf="result.algorithm === 'genetic' && result.metrics?.singleCrane" class="ga-summary-title">

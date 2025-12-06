@@ -9,6 +9,9 @@ export interface PlanningResponse {
   algorithm?: string;
   strategyUsed?: 'single_crane' | 'multi_crane';
   multiCraneNeeded?: boolean;
+  selectionReason?: string;
+  selectionMetrics?: SelectionMetrics;
+  selectionPolicy?: SelectionPolicy;
   warnings: string[];
   schedule: ScheduledTask[];
   metrics?: PlanningMetrics;
@@ -49,4 +52,30 @@ export interface ComparisonMetrics {
   delayReductionPercent: number;
   craneHoursIncrease: number;
   strategyChosen?: string;
+}
+
+export interface SelectionMetrics {
+  vessels: number;
+  operations: number;
+  cranes: number;
+  staff: number;
+  storageAreas: number;
+  score: number;
+  scale?: string;
+  timeLimitSeconds: number;
+  timeClass?: string;
+}
+
+export interface SelectionPolicy {
+  weights: SelectionWeights;
+  smallMaxScore: number;
+  mediumMaxScore: number;
+  tightTimeLimitSeconds: number;
+  relaxedTimeLimitSeconds: number;
+}
+
+export interface SelectionWeights {
+  vessels: number;
+  operations: number;
+  cranes: number;
 }

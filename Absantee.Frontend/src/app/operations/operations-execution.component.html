@@ -19,6 +19,12 @@
         </label>
 
         <label class="field">
+          <span>Computation Time Limit (sec, optional)</span>
+          <input type="number" formControlName="timeLimitSeconds" min="0" placeholder="e.g. 5" />
+          <small class="hint">Used by Auto mode to decide if the case is time-constrained.</small>
+        </label>
+
+        <label class="field">
           <span>Algorithm</span>
           <select formControlName="algorithm">
             <option *ngFor="let algo of algorithms" [value]="algo.value">
@@ -29,6 +35,39 @@
             {{ selectedAlgorithmDescription }}
           </small>
         </label>
+      </div>
+
+      <div class="ga-params" *ngIf="form.value.algorithm === 'genetic'">
+        <h4>Genetic Algorithm Parameters</h4>
+        <div class="ga-grid">
+          <label>
+            Population
+            <input type="number" formControlName="populationSize" min="5" placeholder="e.g. 40" required />
+          </label>
+          <label>
+            Generations
+            <input type="number" formControlName="generations" min="1" placeholder="e.g. 80" required />
+          </label>
+          <label>
+            Mutation Rate
+            <input type="number" step="0.01" min="0" max="1" formControlName="mutationRate" placeholder="e.g. 0.1" required />
+          </label>
+          <label>
+            Crossover Rate
+            <input type="number" step="0.01" min="0" max="1" formControlName="crossoverRate" placeholder="e.g. 0.8" required />
+          </label>
+          <label>
+            Time Budget (sec)
+            <input type="number" formControlName="timeBudgetSeconds" min="0" placeholder="e.g. 3" />
+          </label>
+          <label>
+            Mode
+            <select formControlName="mode">
+              <option value="single">Single Crane</option>
+              <option value="multi">Multi-Crane</option>
+            </select>
+          </label>
+        </div>
       </div>
 
       <div class="actions">
@@ -53,6 +92,14 @@
       <div><strong>Plan:</strong> {{ previewPlan.planName }}</div>
       <div><strong>Target date:</strong> {{ previewPlan.targetDate | date }}</div>
       <div><strong>Algorithm:</strong> {{ previewPlan.algorithmUsed }}</div>
+      <div *ngIf="planResult?.selectionReason" class="selection-reason">
+        <strong>Reason:</strong> {{ planResult?.selectionReason }}
+      </div>
+      <div *ngIf="planResult?.selectionMetrics" class="selection-metrics">
+        <strong>Scale:</strong> {{ planResult?.selectionMetrics?.scale || 'n/a' }} •
+        <strong>Score:</strong> {{ planResult?.selectionMetrics?.score || 0 }} •
+        <strong>Time limit:</strong> {{ planResult?.selectionMetrics?.timeLimitSeconds || 0 }}s
+      </div>
       <div><strong>Author:</strong> {{ previewPlan.createdBy }}</div>
       <div><strong>Operations:</strong> {{ previewPlan.operations.length }}</div>
     </div>

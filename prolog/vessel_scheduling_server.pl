@@ -14,6 +14,21 @@
 :- http_handler('/api/pp/vessel-scheduling-greedy', handle_vessel_schedule_greedy, []).
 :- http_handler('/api/pp/vessel-scheduling-multi-crane', handle_vessel_schedule_multi_crane, []).
 :- http_handler('/api/pp/vessel-scheduling-genetic', handle_genetic_schedule, []).
+:- http_handler('/api/pp/vessel-scheduling-auto', handle_vessel_schedule_auto, []).
+
+% ---------------------------------------------------------------------------
+% Algorithm selection policy (configurable thresholds/weights)
+% ---------------------------------------------------------------------------
+algorithm_policy_thresholds(_{
+    % Score weights: total_score = vessels*V + operations*O + cranes*C
+    weights: _{vessels: 5, operations: 2, cranes: 1},
+    % Score breakpoints
+    small_max_score: 80,
+    medium_max_score: 180,
+    % Time limits (seconds) for "time constrained" classification
+    tight_time_limit_seconds: 5,
+    relaxed_time_limit_seconds: 20
+}).
 
 handle_health(_Request) :-
     cors_enable,
@@ -69,6 +84,146 @@ handle_vessel_schedule_greedy(Request) :-
 
     reply_json(ResultWithTime).
 
+handle_vessel_schedule_auto(Request) :-
+    cors_enable(Request, [methods([post])]),
+    http_read_json_dict(Request, Data),
+
+    Vessels = Data.get(vessels),
+    Docks = Data.get(docks),
+    Cranes = Data.get(cranes),
+    Staff = Data.get(staff),
+    StorageAreas = Data.get(storage_areas),
+    RawParams = Data.get(params, _{}),
+    normalize_params(RawParams, Params),
+    TimeLimit = Data.get(time_limit_seconds, 0),
+
+    algorithm_policy_thresholds(Thresholds),
+    problem_selection_metrics(
+        Vessels, Cranes, Staff, StorageAreas, TimeLimit, Thresholds, Metrics
+    ),
+    pick_algorithm(Metrics, SelectedAlgorithm, Reason),
+
+    format(user_output, 'AUTO scheduling selection => ~w (~w)~n', [SelectedAlgorithm, Reason]),
+
+    run_algorithm(SelectedAlgorithm, Vessels, Docks, Cranes, Staff, StorageAreas, Params, BaseResult, ComputationTime),
+
+    FinalTime = BaseResult.get(computation_time_seconds, ComputationTime),
+    ResultWithMeta = BaseResult.put(_{
+        computation_time_seconds: FinalTime,
+        algorithm: SelectedAlgorithm,
+        selection_reason: Reason,
+        selection_metrics: Metrics,
+        selection_policy: Thresholds
+    }),
+
+    reply_json(ResultWithMeta).
+
+% ---------------------------------------------------------------------------
+% Algorithm auto-selection helpers
+% ---------------------------------------------------------------------------
+
+problem_selection_metrics(Vessels, Cranes, Staff, StorageAreas, TimeLimit, Thresholds, Metrics) :-
+    length(Vessels, VesselCount),
+    length(Cranes, CraneCount),
+    length(Staff, StaffCount),
+    length(StorageAreas, StorageCount),
+    count_operations(Vessels, OperationCount),
+
+    % Weighted score captures combined scale
+    Weights = Thresholds.weights,
+    Score is VesselCount * Weights.vessels + OperationCount * Weights.operations + CraneCount * Weights.cranes,
+
+    classify_scale(Score, Thresholds, Scale),
+    classify_time(TimeLimit, Thresholds, TimeClass),
+
+    Metrics = _{
+        vessels: VesselCount,
+        operations: OperationCount,
+        cranes: CraneCount,
+        staff: StaffCount,
+        storage_areas: StorageCount,
+        score: Score,
+        scale: Scale,
+        time_limit_seconds: TimeLimit,
+        time_class: TimeClass
+    }.
+
+count_operations([], 0).
+count_operations([V|Rest], Total) :-
+    Ops = V.get(operations, []),
+    length(Ops, Count),
+    count_operations(Rest, RestCount),
+    Total is Count + RestCount.
+
+classify_scale(Score, Thresholds, small) :-
+    Score =< Thresholds.small_max_score,
+    !.
+classify_scale(Score, Thresholds, medium) :-
+    Score =< Thresholds.medium_max_score,
+    !.
+classify_scale(_, _, large).
+
+classify_time(TimeLimit, Thresholds, none) :-
+    TimeLimit =< 0,
+    !.
+classify_time(TimeLimit, Thresholds, tight) :-
+    TimeLimit =< Thresholds.tight_time_limit_seconds,
+    !.
+classify_time(TimeLimit, Thresholds, moderate) :-
+    TimeLimit =< Thresholds.relaxed_time_limit_seconds,
+    !.
+classify_time(_, _, relaxed).
+
+pick_algorithm(Metrics, Algorithm, Reason) :-
+    Scale = Metrics.scale,
+    TimeClass = Metrics.time_class,
+    TimeLimit = Metrics.time_limit_seconds,
+    Score = Metrics.score,
+    (   TimeClass = tight
+    ->  Algorithm = "genetic",
+        format(string(Reason), "Time limit (~2f s) is tight -> using genetic algorithm", [TimeLimit])
+    ;   Scale = small
+    ->  Algorithm = "optimal",
+        format(string(Reason), "Small instance (score=~2f) -> using optimal (EDD-based)", [Score])
+    ;   Scale = medium
+    ->  Algorithm = "greedy",
+        format(string(Reason), "Medium instance (score=~2f) -> using heuristic greedy", [Score])
+    ;   Algorithm = "genetic",
+        format(string(Reason), "Large instance (score=~2f) -> using genetic algorithm", [Score])
+    ).
+
+run_algorithm("optimal", Vessels, Docks, Cranes, Staff, StorageAreas, _, Result, ComputationTime) :-
+    get_time(StartTime),
+    optimize_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, BaseResult),
+    get_time(EndTime),
+    ComputationTime is EndTime - StartTime,
+    Result = BaseResult.put(_{algorithm: "optimal"}).
+run_algorithm("greedy", Vessels, Docks, Cranes, Staff, StorageAreas, _, Result, ComputationTime) :-
+    get_time(StartTime),
+    greedy_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, BaseResult),
+    get_time(EndTime),
+    ComputationTime is EndTime - StartTime,
+    Result = BaseResult.put(_{algorithm: "greedy"}).
+run_algorithm("multi-crane", Vessels, Docks, Cranes, Staff, StorageAreas, _, Result, ComputationTime) :-
+    get_time(StartTime),
+    optimize_schedule_with_multi_crane(Vessels, Docks, Cranes, Staff, StorageAreas, BaseResult),
+    get_time(EndTime),
+    ComputationTime is EndTime - StartTime,
+    Result = BaseResult.put(_{algorithm: "multi-crane"}).
+run_algorithm("genetic", Vessels, Docks, Cranes, Staff, StorageAreas, ParamsIn, Result, ComputationTime) :-
+    normalize_params(ParamsIn, Params),
+    get_time(StartTime),
+    genetic_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Params, BaseResult),
+    get_time(EndTime),
+    ComputationTime is EndTime - StartTime,
+    Result = BaseResult.put(_{algorithm: "genetic"}).
+run_algorithm(_, Vessels, Docks, Cranes, Staff, StorageAreas, Params, Result, ComputationTime) :-
+    % Default fallback to greedy if algo not recognized
+    run_algorithm("greedy", Vessels, Docks, Cranes, Staff, StorageAreas, Params, Result, ComputationTime).
+
+normalize_params(Params, Clean) :-
+    (   is_dict(Params) -> Clean = Params ; Clean = _{}).
+
 handle_vessel_schedule_multi_crane(Request) :-
     cors_enable(Request, [methods([post])]),
     http_read_json_dict(Request, Data),
@@ -102,7 +257,8 @@ handle_genetic_schedule(Request) :-
     Cranes = Data.get(cranes),
     Staff = Data.get(staff),
     StorageAreas = Data.get(storage_areas),
-    Params = Data.get(params, _{}),
+    RawParams = Data.get(params, _{}),
+    normalize_params(RawParams, Params),
 
     get_time(StartTime),
     genetic_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Params, Result),

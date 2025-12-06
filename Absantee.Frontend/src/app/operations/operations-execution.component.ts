@@ -39,6 +39,7 @@ export class OperationsExecutionComponent {
   }
 
   algorithms: AlgorithmOption[] = [
+    { value: 'auto', label: 'Auto-Select', description: 'Backend picks optimal/heuristic/genetic based on scale/time limit' },
     { value: 'optimal', label: 'EDD-Based Optimal', description: 'Highest quality (single crane)' },
     { value: 'greedy', label: 'FCFS Greedy', description: 'Fast response for agile planning' },
     { value: 'multi-crane', label: 'Multi-Crane Adaptive', description: 'Uses multiple cranes only when it reduces delays' },
@@ -53,7 +54,36 @@ export class OperationsExecutionComponent {
   ) {
     this.form = this.fb.group({
       targetDate: ['', Validators.required],
-      algorithm: ['optimal', Validators.required]
+      algorithm: ['auto', Validators.required],
+      timeLimitSeconds: [null],
+      populationSize: [null],
+      generations: [null],
+      mutationRate: [null],
+      crossoverRate: [null],
+      timeBudgetSeconds: [null],
+      mode: ['single']
+    });
+
+    // Toggle GA validators when algorithm changes
+    this.form.get('algorithm')?.valueChanges.subscribe(algo => {
+      const fields = ['populationSize', 'generations', 'mutationRate', 'crossoverRate', 'timeBudgetSeconds', 'mode'];
+      fields.forEach(f => {
+        const control = this.form.get(f);
+        if (!control) return;
+        if (algo === 'genetic') {
+          if (f === 'populationSize' || f === 'generations') {
+            control.setValidators([Validators.required, Validators.min(1)]);
+          } else if (f === 'mutationRate' || f === 'crossoverRate') {
+            control.setValidators([Validators.required, Validators.min(0), Validators.max(1)]);
+          } else {
+            control.clearValidators();
+          }
+        } else {
+          control.clearValidators();
+          control.setValue(null, { emitEvent: false });
+        }
+        control.updateValueAndValidity({ emitEvent: false });
+      });
     });
   }
 
@@ -68,10 +98,29 @@ export class OperationsExecutionComponent {
     const targetDate = new Date(this.form.value.targetDate);
     const algorithm = this.form.value.algorithm;
 
-    this.planningService.computeSchedule({
+    const req: any = {
       targetDate: targetDate.toISOString(),
-      algorithm
-    }).subscribe({
+      algorithm,
+      timeLimitSeconds: this.form.value.timeLimitSeconds ?? undefined
+    };
+
+    if (algorithm === 'genetic') {
+      // Default sensible values if not filled
+      const population = this.form.value.populationSize ?? 40;
+      const generations = this.form.value.generations ?? 80;
+      const mutationRate = this.form.value.mutationRate ?? 0.1;
+      const crossoverRate = this.form.value.crossoverRate ?? 0.8;
+      req.geneticParameters = {
+        populationSize: population,
+        generations: generations,
+        mutationRate: mutationRate,
+        crossoverRate: crossoverRate,
+        timeBudgetSeconds: this.form.value.timeBudgetSeconds ?? 0,
+        mode: this.form.value.mode
+      };
+    }
+
+    this.planningService.computeSchedule(req).subscribe({
       next: (res) => {
         this.planResult = res;
         this.previewPlan = this.buildPlanPayload(targetDate, algorithm, res);
@@ -122,15 +171,19 @@ export class OperationsExecutionComponent {
       })) || [];
 
     const author = this.authService.getUserName() || 'logistics-operator';
+    const selectedAlgo = res.algorithm || this.getAlgorithmLabel(algorithm);
+    const selectionNote = res.selectionReason
+      ? `Auto selection: ${res.selectionReason}`
+      : res.message;
 
     return {
       planName: `Operation Plan - ${targetDate.toISOString().slice(0, 10)}`,
       planningRunId: (res as any).planId || (res as any).PlanId,
       targetDate: targetDate.toISOString(),
-      algorithmUsed: this.getAlgorithmLabel(algorithm),
+      algorithmUsed: selectedAlgo,
       createdBy: author,
       createdAt: new Date().toISOString(),
-      notes: res.message,
+      notes: selectionNote,
       operations
     };
   }

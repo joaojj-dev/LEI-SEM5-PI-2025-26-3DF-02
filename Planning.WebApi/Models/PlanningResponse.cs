@@ -12,9 +12,41 @@ public class PlanningResponse
     public string Algorithm { get; set; } = string.Empty;
     public string? StrategyUsed { get; set; }
     public bool? MultiCraneNeeded { get; set; }
+    public string? SelectionReason { get; set; }
+    public SelectionMetrics? SelectionMetrics { get; set; }
+    public SelectionPolicy? SelectionPolicy { get; set; }
     public List<ScheduledTaskDetail> Schedule { get; set; } = new();
     public List<string> Warnings { get; set; } = new();
     public PlanningMetrics? Metrics { get; set; }
+}
+
+public class SelectionMetrics
+{
+    public int Vessels { get; set; }
+    public int Operations { get; set; }
+    public int Cranes { get; set; }
+    public int Staff { get; set; }
+    public int StorageAreas { get; set; }
+    public double Score { get; set; }
+    public string? Scale { get; set; }
+    public double TimeLimitSeconds { get; set; }
+    public string? TimeClass { get; set; }
+}
+
+public class SelectionPolicy
+{
+    public SelectionWeights Weights { get; set; } = new();
+    public int SmallMaxScore { get; set; }
+    public int MediumMaxScore { get; set; }
+    public int TightTimeLimitSeconds { get; set; }
+    public int RelaxedTimeLimitSeconds { get; set; }
+}
+
+public class SelectionWeights
+{
+    public int Vessels { get; set; }
+    public int Operations { get; set; }
+    public int Cranes { get; set; }
 }
 
 public class PlanningMetrics
