@@ -1,4 +1,5 @@
 export interface PlannedOperation {
+  id?: string;
   taskId?: string;
   notificationId?: string;
   vesselId?: string;
@@ -30,4 +31,28 @@ export interface OperationPlanResponse extends OperationPlanPayload {
   id: string;
   generatedAt?: string;
   status?: string;
+  lastModifiedBy?: string;
+  lastModifiedAt?: string;
+  lastModificationReason?: string;
+}
+
+export interface OperationPlanUpdateRequest {
+  planName?: string;
+  status?: string;
+  notes?: string;
+  operations?: PlannedOperation[];
+  modificationReason: string;
+  modifiedBy?: string;
+}
+
+export interface ValidationWarning {
+  field: string;
+  message: string;
+  severity: 'Warning' | 'Error';
+}
+
+export interface UpdateResponse {
+  message: string;
+  warnings: ValidationWarning[];
+  plan: OperationPlanResponse;
 }

@@ -1,0 +1,154 @@
+<div class="container">
+  <div class="header">
+    <h2>Edit Operation Plan</h2>
+    <div class="actions">
+      <button type="button" class="btn-secondary" (click)="cancel()" [disabled]="saving">Cancel</button>
+      <button type="button" class="btn-primary" (click)="onSubmit()" [disabled]="saving || loading || form.invalid">
+        {{ saving ? 'Saving...' : 'Save Changes' }}
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading">Loading plan...</div>
+
+  <div *ngIf="error" class="alert alert-error">
+    <strong>Error:</strong> {{ error }}
+  </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">
+    <strong>Success:</strong> {{ successMessage }}
+  </div>
+
+  <div *ngIf="warnings.length > 0" class="warnings-section">
+    <h3>⚠️ Validation Warnings</h3>
+    <div *ngFor="let warning of warnings" [ngClass]="['alert', getWarningClass(warning.severity)]">
+      <strong>{{ warning.field }}:</strong> {{ warning.message }}
+    </div>
+  </div>
+
+  <div *ngIf="plan && !loading" class="plan-metadata">
+    <p><strong>Plan ID:</strong> {{ plan.id }}</p>
+    <p><strong>Created By:</strong> {{ plan.createdBy }} on {{ plan.createdAt | date:'short' }}</p>
+    <p *ngIf="plan.lastModifiedBy"><strong>Last Modified:</strong> {{ plan.lastModifiedBy }} on {{ plan.lastModifiedAt | date:'short' }}</p>
+    <p *ngIf="plan.lastModificationReason"><strong>Last Reason:</strong> {{ plan.lastModificationReason }}</p>
+  </div>
+
+  <form [formGroup]="form" *ngIf="!loading" class="edit-form">
+    <!-- Plan Information -->
+    <section class="form-section">
+      <h3>Plan Information</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="planName">Plan Name *</label>
+          <input id="planName" type="text" formControlName="planName" class="form-control" />
+          <div *ngIf="form.get('planName')?.invalid && form.get('planName')?.touched" class="field-error">
+            Plan name is required
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="status">Status</label>
+          <select id="status" formControlName="status" class="form-control">
+            <option value="Draft">Draft</option>
+            <option value="Active">Active</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="notes">Notes</label>
+        <textarea id="notes" formControlName="notes" class="form-control" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="modificationReason">Reason for Changes *</label>
+        <textarea id="modificationReason" formControlName="modificationReason" class="form-control" rows="2"
+                  placeholder="Explain why these changes are being made (required for audit)"></textarea>
+        <div *ngIf="form.get('modificationReason')?.invalid && form.get('modificationReason')?.touched" class="field-error">
+          Modification reason is required for auditing purposes
+        </div>
+      </div>
+    </section>
+
+    <!-- Operations List -->
+    <section class="form-section">
+      <div class="section-header">
+        <h3>Planned Operations ({{ operations.length }})</h3>
+        <button type="button" class="btn-secondary btn-sm" (click)="addOperation()">+ Add Operation</button>
+      </div>
+
+      <div formArrayName="operations" class="operations-list">
+        <div *ngFor="let opGroup of operations.controls; let i = index" [formGroupName]="i" class="operation-card">
+          <div class="operation-header">
+            <h4>Operation {{ i + 1 }}</h4>
+            <button type="button" class="btn-danger btn-sm" (click)="removeOperation(i)">Remove</button>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Vessel ID</label>
+              <input type="text" formControlName="vesselId" class="form-control" readonly />
+            </div>
+            <div class="form-group">
+              <label>Vessel Name</label>
+              <input type="text" formControlName="vesselName" class="form-control" readonly />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Dock ID</label>
+              <input type="text" formControlName="dockId" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>Crane ID *</label>
+              <input type="text" formControlName="craneId" class="form-control" />
+              <div *ngIf="opGroup.get('craneId')?.invalid && opGroup.get('craneId')?.touched" class="field-error">
+                Crane is required
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Staff ID *</label>
+              <input type="text" formControlName="staffId" class="form-control" />
+              <div *ngIf="opGroup.get('staffId')?.invalid && opGroup.get('staffId')?.touched" class="field-error">
+                Staff is required
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Start Time *</label>
+              <input type="datetime-local" formControlName="startTime" class="form-control" />
+              <div *ngIf="opGroup.get('startTime')?.invalid && opGroup.get('startTime')?.touched" class="field-error">
+                Start time is required
+              </div>
+            </div>
+            <div class="form-group">
+              <label>End Time *</label>
+              <input type="datetime-local" formControlName="endTime" class="form-control" />
+              <div *ngIf="opGroup.get('endTime')?.invalid && opGroup.get('endTime')?.touched" class="field-error">
+                End time is required
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Operation Type</label>
+              <input type="text" formControlName="operationType" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>Delay (minutes)</label>
+              <input type="number" formControlName="delayMinutes" class="form-control" />
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="operations.length === 0" class="empty-state">
+          No operations defined. Click "Add Operation" to create one.
+        </div>
+      </div>
+    </section>
+  </form>
+</div>
+

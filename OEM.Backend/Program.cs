@@ -98,6 +98,9 @@ builder.Services.AddSingleton<IEntityStore<Incident>, InMemoryEntityStore<Incide
 builder.Services.AddSingleton<IEntityStore<ComplementaryTaskCategory>, InMemoryEntityStore<ComplementaryTaskCategory>>();
 builder.Services.AddSingleton<IEntityStore<ComplementaryTask>, InMemoryEntityStore<ComplementaryTask>>();
 
+// Validation service for operation plans (US 4.1.4)
+builder.Services.AddScoped<IOperationPlanValidationService, OperationPlanValidationService>();
+
 // CORS for SPA integration
 builder.Services.AddCors(options =>
 {

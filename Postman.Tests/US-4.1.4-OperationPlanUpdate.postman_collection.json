@@ -1,0 +1,224 @@
+{
+  "info": {
+    "name": "US 4.1.4 - Operation Plan Update",
+    "description": "Collection to test manual Operation Plan update with validation and logging",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Create Operation Plan (Setup)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"planName\": \"Test Plan for Update\",\n  \"planningRunId\": \"run-test-001\",\n  \"targetDate\": \"2025-12-10\",\n  \"algorithmUsed\": \"optimal\",\n  \"createdBy\": \"test-operator\",\n  \"notes\": \"Initial plan for testing updates\",\n  \"operations\": [\n    {\n      \"vesselId\": \"IMO1234567\",\n      \"vesselName\": \"Test Vessel Alpha\",\n      \"dockId\": \"DOCK-01\",\n      \"craneId\": \"CRANE-01\",\n      \"staffId\": \"STAFF-01\",\n      \"startTime\": \"2025-12-10T08:00:00Z\",\n      \"endTime\": \"2025-12-10T12:00:00Z\",\n      \"operationType\": \"unload\",\n      \"delayMinutes\": 0\n    },\n    {\n      \"vesselId\": \"IMO7654321\",\n      \"vesselName\": \"Test Vessel Beta\",\n      \"dockId\": \"DOCK-02\",\n      \"craneId\": \"CRANE-02\",\n      \"staffId\": \"STAFF-02\",\n      \"startTime\": \"2025-12-10T13:00:00Z\",\n      \"endTime\": \"2025-12-10T17:00:00Z\",\n      \"operationType\": \"load\",\n      \"delayMinutes\": 0\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{oem_api_url}}/api/operation-plans",
+          "host": ["{{oem_api_url}}"],
+          "path": ["api", "operation-plans"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. Get Operation Plan by ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{oem_api_url}}/api/operation-plans/{{plan_id}}",
+          "host": ["{{oem_api_url}}"],
+          "path": ["api", "operation-plans", "{{plan_id}}"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. Update Plan - Success with Warnings",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"planName\": \"Updated Test Plan\",\n  \"status\": \"Active\",\n  \"notes\": \"Updated after customer request\",\n  \"operations\": [\n    {\n      \"id\": \"{{operation_1_id}}\",\n      \"vesselId\": \"IMO1234567\",\n      \"vesselName\": \"Test Vessel Alpha\",\n      \"dockId\": \"DOCK-01\",\n      \"craneId\": \"CRANE-03\",\n      \"staffId\": \"STAFF-03\",\n      \"startTime\": \"2025-12-10T09:00:00Z\",\n      \"endTime\": \"2025-12-10T13:00:00Z\",\n      \"operationType\": \"unload\",\n      \"delayMinutes\": 60\n    }\n  ],\n  \"modificationReason\": \"Changed crane and staff due to maintenance on CRANE-01. Adjusted start time by 1 hour.\",\n  \"modifiedBy\": \"logistics-operator\"\n}"
+        },
+        "url": {
+          "raw": "{{oem_api_url}}/api/operation-plans/{{plan_id}}",
+          "host": ["{{oem_api_url}}"],
+          "path": ["api", "operation-plans", "{{plan_id}}"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. Update Plan - Missing Modification Reason (Error)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"planName\": \"Updated Test Plan\",\n  \"status\": \"Active\",\n  \"notes\": \"Trying to update without reason\",\n  \"operations\": [\n    {\n      \"vesselId\": \"IMO1234567\",\n      \"vesselName\": \"Test Vessel Alpha\",\n      \"dockId\": \"DOCK-01\",\n      \"craneId\": \"CRANE-01\",\n      \"staffId\": \"STAFF-01\",\n      \"startTime\": \"2025-12-10T08:00:00Z\",\n      \"endTime\": \"2025-12-10T12:00:00Z\",\n      \"operationType\": \"unload\"\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{oem_api_url}}/api/operation-plans/{{plan_id}}",
+          "host": ["{{oem_api_url}}"],
+          "path": ["api", "operation-plans", "{{plan_id}}"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5. Update Plan - Invalid Times (Error)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"planName\": \"Updated Test Plan\",\n  \"operations\": [\n    {\n      \"vesselId\": \"IMO1234567\",\n      \"vesselName\": \"Test Vessel Alpha\",\n      \"dockId\": \"DOCK-01\",\n      \"craneId\": \"CRANE-01\",\n      \"staffId\": \"STAFF-01\",\n      \"startTime\": \"2025-12-10T12:00:00Z\",\n      \"endTime\": \"2025-12-10T08:00:00Z\",\n      \"operationType\": \"unload\"\n    }\n  ],\n  \"modificationReason\": \"Testing invalid time range\",\n  \"modifiedBy\": \"logistics-operator\"\n}"
+        },
+        "url": {
+          "raw": "{{oem_api_url}}/api/operation-plans/{{plan_id}}",
+          "host": ["{{oem_api_url}}"],
+          "path": ["api", "operation-plans", "{{plan_id}}"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6. Create Conflicting Plan (Setup)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"planName\": \"Conflicting Plan\",\n  \"planningRunId\": \"run-conflict-001\",\n  \"targetDate\": \"2025-12-10\",\n  \"algorithmUsed\": \"greedy\",\n  \"createdBy\": \"test-operator\",\n  \"status\": \"Active\",\n  \"operations\": [\n    {\n      \"vesselId\": \"IMO9999999\",\n      \"vesselName\": \"Conflict Vessel\",\n      \"dockId\": \"DOCK-01\",\n      \"craneId\": \"CRANE-05\",\n      \"staffId\": \"STAFF-05\",\n      \"startTime\": \"2025-12-10T10:00:00Z\",\n      \"endTime\": \"2025-12-10T14:00:00Z\",\n      \"operationType\": \"unload\"\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{oem_api_url}}/api/operation-plans",
+          "host": ["{{oem_api_url}}"],
+          "path": ["api", "operation-plans"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7. Update Plan - Resource Conflict (Warning)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"planName\": \"Plan with Crane Conflict\",\n  \"operations\": [\n    {\n      \"vesselId\": \"IMO1234567\",\n      \"vesselName\": \"Test Vessel Alpha\",\n      \"dockId\": \"DOCK-01\",\n      \"craneId\": \"CRANE-05\",\n      \"staffId\": \"STAFF-01\",\n      \"startTime\": \"2025-12-10T11:00:00Z\",\n      \"endTime\": \"2025-12-10T13:00:00Z\",\n      \"operationType\": \"unload\"\n    }\n  ],\n  \"modificationReason\": \"Attempting to use crane that is busy with another vessel (should trigger warning)\",\n  \"modifiedBy\": \"logistics-operator\"\n}"
+        },
+        "url": {
+          "raw": "{{oem_api_url}}/api/operation-plans/{{plan_id}}",
+          "host": ["{{oem_api_url}}"],
+          "path": ["api", "operation-plans", "{{plan_id}}"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "8. Get All Plans (Verify Changes)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{oem_api_url}}/api/operation-plans",
+          "host": ["{{oem_api_url}}"],
+          "path": ["api", "operation-plans"]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "oem_api_url",
+      "value": "http://localhost:5000",
+      "type": "default"
+    },
+    {
+      "key": "access_token",
+      "value": "YOUR_JWT_TOKEN_HERE",
+      "type": "default"
+    },
+    {
+      "key": "plan_id",
+      "value": "GENERATED_PLAN_ID_FROM_STEP_1",
+      "type": "default"
+    },
+    {
+      "key": "operation_1_id",
+      "value": "GENERATED_OPERATION_ID_FROM_STEP_1",
+      "type": "default"
+    }
+  ]
+}
+

@@ -94,10 +94,22 @@
 
 .row {
   display: grid;
-  grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr 1fr 1.3fr 0.6fr;
+  grid-template-columns: 1.2fr 1fr 1fr 1fr 1fr 1fr 1.3fr 0.6fr 0.8fr;
   gap: 0.5rem;
   padding: 0.65rem 0.8rem;
   align-items: center;
+}
+
+.edit-link {
+  color: #48ffd2;
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.edit-link:hover {
+  text-decoration: underline;
+  color: #75ffb1;
 }
 
 .row.head {

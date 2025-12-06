@@ -59,6 +59,18 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator', 'PortAuthorityOfficer'])],
     title: 'Operation Plans'
   },
+  {
+    path: 'operations/plans',
+    loadComponent: () => import('./operations/operation-plans-list.component').then(m => m.OperationPlansListComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator', 'PortAuthorityOfficer'])],
+    title: 'Operation Plans'
+  },
+  {
+    path: 'operations/plans/edit/:id',
+    loadComponent: () => import('./operations/operation-plan-edit.component').then(m => m.OperationPlanEditComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator', 'PortAuthorityOfficer'])],
+    title: 'Edit Operation Plan'
+  },
 
   //sgrai - US3.3.2 (PORT 3D VIEW)
   {

@@ -10,10 +10,17 @@ namespace OEM.Backend.Controllers;
 public class OperationPlansController : ControllerBase
 {
     private readonly IEntityStore<OperationPlan> _store;
+    private readonly IOperationPlanValidationService _validationService;
+    private readonly ILogger<OperationPlansController> _logger;
 
-    public OperationPlansController(IEntityStore<OperationPlan> store)
+    public OperationPlansController(
+        IEntityStore<OperationPlan> store,
+        IOperationPlanValidationService validationService,
+        ILogger<OperationPlansController> logger)
     {
         _store = store;
+        _validationService = validationService;
+        _logger = logger;
     }
 
     [HttpGet]
@@ -101,16 +108,52 @@ public class OperationPlansController : ControllerBase
         var existing = _store.Get(id);
         if (existing is null) return NotFound();
 
-        existing.PlanName = request.PlanName?.Trim() ?? existing.PlanName;
-        existing.PlanningRunId = request.PlanningRunId?.Trim() ?? existing.PlanningRunId;
-        existing.GeneratedAt = request.GeneratedAt ?? existing.GeneratedAt;
-        existing.StrategyUsed = request.StrategyUsed?.Trim() ?? existing.StrategyUsed;
-        existing.TargetDate = request.TargetDate ?? existing.TargetDate;
-        existing.CreatedBy = request.CreatedBy ?? existing.CreatedBy;
-        existing.CreatedAt = request.CreatedAt ?? existing.CreatedAt;
-        existing.Notes = request.Notes ?? existing.Notes;
+        if (!ModelState.IsValid) return ValidationProblem(ModelState);
+
+        // Validate modification reason is provided (required for audit)
+        if (string.IsNullOrWhiteSpace(request.ModificationReason))
+        {
+            ModelState.AddModelError("ModificationReason", "Modification reason is required for auditing purposes");
+            return ValidationProblem(ModelState);
+        }
+
+        // Build change log before updating
+        var changedFields = new List<string>();
+        var oldValues = new List<string>();
+        var newValues = new List<string>();
+
+        // Track plan-level changes
+        if (request.PlanName != null && request.PlanName.Trim() != existing.PlanName)
+        {
+            changedFields.Add("PlanName");
+            oldValues.Add(existing.PlanName);
+            newValues.Add(request.PlanName.Trim());
+            existing.PlanName = request.PlanName.Trim();
+        }
+
+        if (request.Status != null && request.Status != existing.Status)
+        {
+            changedFields.Add("Status");
+            oldValues.Add(existing.Status);
+            newValues.Add(request.Status);
+            existing.Status = request.Status;
+        }
+
+        if (request.Notes != null && request.Notes != existing.Notes)
+        {
+            changedFields.Add("Notes");
+            oldValues.Add(existing.Notes ?? "");
+            newValues.Add(request.Notes);
+            existing.Notes = request.Notes;
+        }
+
+        // Update operations if provided
         if (request.Operations != null)
         {
+            changedFields.Add("Operations");
+            oldValues.Add($"{existing.Operations.Count} operations");
+            newValues.Add($"{request.Operations.Count} operations");
+
             existing.Operations = request.Operations.Select(op => new PlannedOperation
             {
                 Id = op.Id ?? Guid.NewGuid(),
@@ -130,8 +173,54 @@ public class OperationPlansController : ControllerBase
             }).ToList();
         }
 
+        // Validate for conflicts
+        var warnings = _validationService.ValidateUpdate(existing, _store.GetAll());
+
+        // Block update if there are errors
+        var errors = warnings.Where(w => w.Severity == "Error").ToList();
+        if (errors.Any())
+        {
+            return BadRequest(new {
+                message = "Validation failed",
+                errors = errors.Select(e => e.Message).ToList()
+            });
+        }
+
+        // Update audit fields
+        var author = request.ModifiedBy ?? User?.Identity?.Name ?? "Unknown";
+        existing.LastModifiedBy = author;
+        existing.LastModifiedAt = DateTimeOffset.UtcNow;
+        existing.LastModificationReason = request.ModificationReason;
+
+        // Add change log entry
+        var changeLog = new OperationPlanChangeLog
+        {
+            Id = Guid.NewGuid(),
+            OperationPlanId = id,
+            ChangedAt = DateTimeOffset.UtcNow,
+            ChangedBy = author,
+            ChangeReason = request.ModificationReason,
+            FieldsChanged = string.Join(", ", changedFields),
+            OldValues = string.Join(" | ", oldValues),
+            NewValues = string.Join(" | ", newValues)
+        };
+        existing.ChangeHistory.Add(changeLog);
+
+        // Log the change
+        _logger.LogInformation(
+            "Operation Plan {PlanId} '{PlanName}' updated by {Author}. Reason: {Reason}. Fields: {Fields}",
+            id, existing.PlanName, author, request.ModificationReason, string.Join(", ", changedFields));
+
+        // Persist changes
         _store.Update(id, existing);
-        return NoContent();
+
+        // Return with warnings if any
+        return Ok(new
+        {
+            message = warnings.Any() ? "Plan updated with warnings" : "Plan updated successfully",
+            warnings = warnings.Select(w => new { w.Field, w.Message, w.Severity }).ToList(),
+            plan = existing
+        });
     }
 
     [HttpDelete("{id:guid}")]
@@ -183,8 +272,13 @@ public class OperationPlanUpdateRequest
     public string? TargetDate { get; set; }
     public string? CreatedBy { get; set; }
     public DateTimeOffset? CreatedAt { get; set; }
+    public string? Status { get; set; }
     public string? Notes { get; set; }
     public List<PlannedOperationUpdateRequest>? Operations { get; set; }
+
+    // Audit fields (US 4.1.4)
+    public string? ModificationReason { get; set; }
+    public string? ModifiedBy { get; set; }
 }
 
 public class PlannedOperationRequest

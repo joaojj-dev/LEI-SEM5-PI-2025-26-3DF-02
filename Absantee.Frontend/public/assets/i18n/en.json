@@ -353,6 +353,7 @@
     "DEPARTURE_DATE": "Departure Date",
     "STATUS": "Status",
     "ACTIONS": "Actions",
+    "CONFIRM": "Confirm",
     "LOADING": "Loading notifications...",
     "NO_NOTIFICATIONS": "No notifications found.",
     "CLOSE": "Close",

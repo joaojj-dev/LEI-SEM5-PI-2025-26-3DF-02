@@ -47,6 +47,8 @@ export class VesselVisitNotificationComponent implements OnInit {
 
   actionOfficerId: number | null = null;
   actionReason = '';
+  // Pending delete state (used to show inline delete confirm instead of browser confirm())
+  pendingDeleteId: number | null = null;
   // Pending per-row action state (used to show inline confirm form)
   pendingActionId: number | null = null;
   pendingActionType: 'approve' | 'reject' | null = null;
@@ -209,19 +211,29 @@ export class VesselVisitNotificationComponent implements OnInit {
 
   deleteNotification(item: VesselVisitNotification): void {
     if (!this.canDelete) return;
-    const confirmed = confirm(`Eliminar notificacao #${item.id}?`);
-    if (!confirmed) return;
+    // show inline confirmation UI instead of native confirm
+    this.actionError = '';
+    this.pendingDeleteId = item.id;
+  }
 
+  confirmDelete(item: VesselVisitNotification): void {
+    if (!this.canDelete || this.pendingDeleteId !== item.id) return;
     this.svc.delete(item.id).subscribe({
       next: () => {
         this.feedback.showSuccess('Notificacao eliminada');
+        this.pendingDeleteId = null;
         this.loadNotifications();
       },
       error: err => {
         console.error('[VVN] delete error', err);
         this.actionError = err?.error?.error || err?.message || 'Erro ao eliminar notificacao.';
+        // keep pending state so user can retry or cancel
       }
     });
+  }
+
+  cancelDelete(): void {
+    this.pendingDeleteId = null;
   }
 
   // Start a pending approve/reject action for a specific notification. This shows inline inputs.

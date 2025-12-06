@@ -42,6 +42,7 @@
         <span>Docks</span>
         <span>Resources</span>
         <span (click)="setSort('delayMinutes')">Delay (min)</span>
+        <span>Actions</span>
       </div>
       <div class="row" *ngFor="let r of rows">
         <span class="mono">{{ r.planName }}</span>
@@ -55,6 +56,9 @@
           <strong>Staff:</strong> {{ r.staff || '—' }}
         </span>
         <span>{{ r.delayMinutes || 0 }}</span>
+        <span>
+          <a [routerLink]="['/operations/plans/edit', r.id]" class="edit-link">✏️ Edit</a>
+        </span>
       </div>
     </div>
     <div *ngIf="loading" class="hint">Loading…</div>

@@ -114,14 +114,14 @@
                   [attr.aria-label]="'VESSEL_VISIT.EDIT' | translate">
                   <img src="/edit.png" alt="" aria-hidden="true" class="icon-image" />
                 </button>
-                <button
-                  *ngIf="canDelete"
-                  type="button"
-                  class="delete-btn icon-btn"
-                  (click)="deleteNotification(n)"
-                  [attr.aria-label]="'VESSEL_VISIT.DELETE' | translate">
-                  <img src="/trash.png" alt="" aria-hidden="true" class="icon-image" />
-                </button>
+                <!-- Delete button now has inline confirm/cancel controls -->
+                <ng-container *ngIf="pendingDeleteId === n.id">
+                  <button type="button" class="danger" (click)="confirmDelete(n)">{{ 'COMMON.CONFIRM' | translate }}</button>
+                  <button type="button" class="ghost" (click)="cancelDelete()">{{ 'COMMON.CANCEL' | translate }}</button>
+                </ng-container>
+                <ng-container *ngIf="pendingDeleteId !== n.id">
+                  <button *ngIf="canDelete" type="button" class="ghost" (click)="deleteNotification(n)">{{ 'VESSEL_VISIT.DELETE' | translate }}</button>
+                </ng-container>
               </div>
               <button *ngIf="canSubmit(n)" type="button" class="ghost" (click)="doAction('submit', n)">
                 {{ 'VESSEL_VISIT.SUBMIT' | translate }}
@@ -150,6 +150,14 @@
                 <button *ngIf="canModerate(n)" type="button" class="danger" (click)="startPendingAction('reject', n)">
                   {{ 'VESSEL_VISIT.REJECT' | translate }}
                 </button>
+                <!-- delete: show inline confirm when pendingDeleteId === n.id -->
+                <ng-container *ngIf="pendingDeleteId === n.id">
+                  <button type="button" class="danger" (click)="confirmDelete(n)">{{ 'COMMON.CONFIRM' | translate }}</button>
+                  <button type="button" class="ghost" (click)="cancelDelete()">{{ 'COMMON.CANCEL' | translate }}</button>
+                </ng-container>
+                <ng-container *ngIf="pendingDeleteId !== n.id">
+                  <button *ngIf="canDelete" type="button" class="ghost" (click)="deleteNotification(n)">{{ 'VESSEL_VISIT.DELETE' | translate }}</button>
+                </ng-container>
               </div>
             </td>
           </tr>

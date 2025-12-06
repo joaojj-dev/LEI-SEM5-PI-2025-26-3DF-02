@@ -15,6 +15,31 @@ public class OperationPlan : IEntityWithId
     public string Status { get; set; } = "Draft";
     public string? Notes { get; set; }
     public List<PlannedOperation> Operations { get; set; } = [];
+
+    // Audit fields for tracking changes (US 4.1.4)
+    public string? LastModifiedBy { get; set; }
+    public DateTimeOffset? LastModifiedAt { get; set; }
+    public string? LastModificationReason { get; set; }
+    public List<OperationPlanChangeLog> ChangeHistory { get; set; } = [];
+}
+
+public class OperationPlanChangeLog : IEntityWithId
+{
+    public Guid Id { get; set; }
+    public Guid OperationPlanId { get; set; }
+    public DateTimeOffset ChangedAt { get; set; } = DateTimeOffset.UtcNow;
+    public string ChangedBy { get; set; } = string.Empty;
+    public string ChangeReason { get; set; } = string.Empty;
+    public string? FieldsChanged { get; set; }
+    public string? OldValues { get; set; }
+    public string? NewValues { get; set; }
+}
+
+public class ValidationWarning
+{
+    public string Field { get; set; } = string.Empty;
+    public string Message { get; set; } = string.Empty;
+    public string Severity { get; set; } = "Warning"; // Warning, Error
 }
 
 public class VesselVisitExecution : IEntityWithId
