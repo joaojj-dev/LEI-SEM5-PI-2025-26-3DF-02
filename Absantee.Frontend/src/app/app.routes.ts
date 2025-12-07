@@ -224,6 +224,37 @@ export const routes: Routes = [
     title: 'Edit Vessel Visit Notification'
   },
 
+  // Vessel Visit Executions - US 4.1.7
+  {
+    path: 'dashboard/vessel-visit-executions',
+    loadComponent: () => import('./admin/vessel-visit-execution/vessel-visit-execution.component').then(m => m.VesselVisitExecutionComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer', 'LogisticsOperator'])],
+    title: 'Vessel Visit Executions'
+  },
+  {
+    path: 'admin/vessel-visit-execution',
+    redirectTo: 'dashboard/vessel-visit-executions',
+    pathMatch: 'full'
+  },
+  {
+    path: 'admin/vessel-visit-execution/create',
+    loadComponent: () => import('./admin/vessel-visit-execution/vessel-visit-execution-form.component').then(m => m.VesselVisitExecutionFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
+    title: 'Create Vessel Visit Execution'
+  },
+  {
+    path: 'admin/vessel-visit-execution/edit/:id',
+    loadComponent: () => import('./admin/vessel-visit-execution/vessel-visit-execution-form.component').then(m => m.VesselVisitExecutionFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
+    title: 'Edit Vessel Visit Execution'
+  },
+  {
+    path: 'admin/vessel-visit-execution/view/:id',
+    loadComponent: () => import('./admin/vessel-visit-execution/vessel-visit-execution-form.component').then(m => m.VesselVisitExecutionFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer', 'LogisticsOperator'])],
+    title: 'View Vessel Visit Execution'
+  },
+
   // Qualifications
   {
     path: 'dashboard/qualifications',

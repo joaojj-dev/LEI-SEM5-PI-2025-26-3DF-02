@@ -1,0 +1,223 @@
+<div class="vve-container">
+  <div class="header">
+    <h1>Vessel Visit Executions</h1>
+    <button class="btn btn-primary" (click)="createNew()">
+      <i class="fas fa-plus"></i> Create New VVE
+    </button>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <div class="filter-row">
+      <div class="filter-group">
+        <label for="search">Search:</label>
+        <input
+          type="text"
+          id="search"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="onSearchChange()"
+          placeholder="Search by VVE ID, Vessel Name or ID..."
+          class="form-control"
+        />
+      </div>
+
+      <div class="filter-group">
+        <label for="statusFilter">Status:</label>
+        <select
+          id="statusFilter"
+          [(ngModel)]="statusFilter"
+          (ngModelChange)="onStatusFilterChange()"
+          class="form-control"
+        >
+          <option value="">All Statuses</option>
+          <option *ngFor="let status of getUniqueStatuses()" [value]="status">
+            {{ status }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="vesselFilter">Vessel:</label>
+        <select
+          id="vesselFilter"
+          [(ngModel)]="vesselFilter"
+          (ngModelChange)="applyFilters()"
+          class="form-control"
+        >
+          <option value="">All Vessels</option>
+          <option *ngFor="let vessel of getUniqueVessels()" [value]="vessel">
+            {{ vessel }}
+          </option>
+        </select>
+      </div>
+
+      <button class="btn btn-secondary" (click)="clearFilters()">
+        Clear Filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading vessel visit executions...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error-state">
+    <i class="fas fa-exclamation-circle"></i>
+    <p>{{ error }}</p>
+    <button class="btn btn-primary" (click)="loadVesselVisitExecutions()">Retry</button>
+  </div>
+
+  <!-- Results Info -->
+  <div *ngIf="!loading && !error" class="results-info">
+    <p>Showing {{ getPaginatedExecutions().length }} of {{ filteredExecutions.length }} executions</p>
+  </div>
+
+  <!-- VVE Table -->
+  <div *ngIf="!loading && !error" class="table-container">
+    <table class="vve-table">
+      <thead>
+        <tr>
+          <th (click)="setSortField('vveId')" class="sortable">
+            VVE ID
+            <i class="fas" [ngClass]="{
+              'fa-sort': sortField !== 'vveId',
+              'fa-sort-up': sortField === 'vveId' && sortDirection === 'asc',
+              'fa-sort-down': sortField === 'vveId' && sortDirection === 'desc'
+            }"></i>
+          </th>
+          <th (click)="setSortField('vvnId')" class="sortable">
+            VVN Ref
+            <i class="fas" [ngClass]="{
+              'fa-sort': sortField !== 'vvnId',
+              'fa-sort-up': sortField === 'vvnId' && sortDirection === 'asc',
+              'fa-sort-down': sortField === 'vvnId' && sortDirection === 'desc'
+            }"></i>
+          </th>
+          <th (click)="setSortField('vesselName')" class="sortable">
+            Vessel
+            <i class="fas" [ngClass]="{
+              'fa-sort': sortField !== 'vesselName',
+              'fa-sort-up': sortField === 'vesselName' && sortDirection === 'asc',
+              'fa-sort-down': sortField === 'vesselName' && sortDirection === 'desc'
+            }"></i>
+          </th>
+          <th (click)="setSortField('actualArrival')" class="sortable">
+            Actual Arrival
+            <i class="fas" [ngClass]="{
+              'fa-sort': sortField !== 'actualArrival',
+              'fa-sort-up': sortField === 'actualArrival' && sortDirection === 'asc',
+              'fa-sort-down': sortField === 'actualArrival' && sortDirection === 'desc'
+            }"></i>
+          </th>
+          <th>Actual Departure</th>
+          <th>Berth</th>
+          <th (click)="setSortField('status')" class="sortable">
+            Status
+            <i class="fas" [ngClass]="{
+              'fa-sort': sortField !== 'status',
+              'fa-sort-up': sortField === 'status' && sortDirection === 'asc',
+              'fa-sort-down': sortField === 'status' && sortDirection === 'desc'
+            }"></i>
+          </th>
+          <th>Created By</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let vve of getPaginatedExecutions()">
+          <td class="vve-id">{{ vve.vveId }}</td>
+          <td>{{ vve.vvnId ? 'VVN-' + vve.vvnId : '-' }}</td>
+          <td>
+            <div class="vessel-info">
+              <strong>{{ vve.vesselName }}</strong>
+              <small>{{ vve.vesselId }}</small>
+            </div>
+          </td>
+          <td>{{ formatDate(vve.actualArrival) }}</td>
+          <td>{{ vve.actualDeparture ? formatDate(vve.actualDeparture) : '-' }}</td>
+          <td>{{ vve.berth }}</td>
+          <td>
+            <span class="status-badge" [ngClass]="getStatusClass(vve.status)">
+              {{ vve.status }}
+            </span>
+          </td>
+          <td>{{ vve.createdBy }}</td>
+          <td class="actions">
+            <button
+              class="btn btn-sm btn-info"
+              (click)="viewDetails(vve)"
+              title="View Details"
+            >
+              <i class="fas fa-eye"></i>
+            </button>
+            <button
+              *ngIf="vve.status === 'In Progress'"
+              class="btn btn-sm btn-warning"
+              (click)="editExecution(vve)"
+              title="Edit"
+            >
+              <i class="fas fa-edit"></i>
+            </button>
+            <button
+              *ngIf="vve.status === 'In Progress'"
+              class="btn btn-sm btn-success"
+              (click)="completeExecution(vve)"
+              title="Mark as Completed"
+            >
+              <i class="fas fa-check"></i>
+            </button>
+            <button
+              *ngIf="vve.status === 'In Progress'"
+              class="btn btn-sm btn-danger"
+              (click)="cancelExecution(vve)"
+              title="Cancel"
+            >
+              <i class="fas fa-times"></i>
+            </button>
+            <button
+              *ngIf="vve.status !== 'In Progress'"
+              class="btn btn-sm btn-danger"
+              (click)="deleteExecution(vve)"
+              title="Delete"
+            >
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="getPaginatedExecutions().length === 0">
+          <td colspan="9" class="no-data">
+            <i class="fas fa-inbox"></i>
+            <p>No vessel visit executions found</p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div *ngIf="!loading && filteredExecutions.length > 0" class="pagination">
+    <button
+      class="btn btn-sm"
+      (click)="previousPage()"
+      [disabled]="currentPage === 1"
+    >
+      <i class="fas fa-chevron-left"></i> Previous
+    </button>
+
+    <span class="page-info">
+      Page {{ currentPage }} of {{ getTotalPages() }}
+    </span>
+
+    <button
+      class="btn btn-sm"
+      (click)="nextPage()"
+      [disabled]="currentPage === getTotalPages()"
+    >
+      Next <i class="fas fa-chevron-right"></i>
+    </button>
+  </div>
+</div>
+

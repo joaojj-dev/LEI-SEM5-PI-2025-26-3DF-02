@@ -36,14 +36,34 @@ public class VesselVisitExecutionsController : ControllerBase
     {
         if (!ModelState.IsValid) return ValidationProblem(ModelState);
 
-        if (request.OperationPlanId.HasValue && _plans.Get(request.OperationPlanId.Value) is null)
+        // Validate VvnId is provided (required field)
+        if (request.VvnId <= 0)
         {
-            ModelState.AddModelError(nameof(request.OperationPlanId), "Referenced operation plan was not found.");
+            ModelState.AddModelError(nameof(request.VvnId), "A valid Vessel Visit Notification ID is required.");
             return ValidationProblem(ModelState);
         }
 
+        // Get user ID from claims
+        var userId = User?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                     ?? User?.FindFirst("sub")?.Value
+                     ?? User?.FindFirst("preferred_username")?.Value
+                     ?? "system";
+
+        // Generate VVE-{sequence} identifier
+        var allVves = _store.GetAll();
+        var maxSequence = allVves.Any() ? allVves
+            .Select(v => v.VveId)
+            .Where(id => !string.IsNullOrEmpty(id) && id.StartsWith("VVE-"))
+            .Select(id => int.TryParse(id.Substring(4), out var num) ? num : 0)
+            .DefaultIfEmpty(0)
+            .Max() : 0;
+        var nextSequence = maxSequence + 1;
+        var vveId = $"VVE-{nextSequence}";
+
         var entity = new VesselVisitExecution
         {
+            VveId = vveId,
+            VvnId = request.VvnId,
             VesselId = request.VesselId.Trim(),
             VesselName = request.VesselName.Trim(),
             ActualArrival = request.ActualArrival,
@@ -51,7 +71,9 @@ public class VesselVisitExecutionsController : ControllerBase
             Berth = request.Berth.Trim(),
             CraneIds = request.CraneIds,
             StaffIds = request.StaffIds,
-            OperationPlanId = request.OperationPlanId,
+            CreatedBy = userId,
+            CreatedAt = DateTimeOffset.UtcNow,
+            Status = "In Progress",
             Notes = request.Notes
         };
 
@@ -66,12 +88,6 @@ public class VesselVisitExecutionsController : ControllerBase
         var existing = _store.Get(id);
         if (existing is null) return NotFound();
 
-        if (request.OperationPlanId.HasValue && _plans.Get(request.OperationPlanId.Value) is null)
-        {
-            ModelState.AddModelError(nameof(request.OperationPlanId), "Referenced operation plan was not found.");
-            return ValidationProblem(ModelState);
-        }
-
         existing.VesselId = request.VesselId?.Trim() ?? existing.VesselId;
         existing.VesselName = request.VesselName?.Trim() ?? existing.VesselName;
         existing.ActualArrival = request.ActualArrival ?? existing.ActualArrival;
@@ -79,7 +95,6 @@ public class VesselVisitExecutionsController : ControllerBase
         existing.Berth = request.Berth?.Trim() ?? existing.Berth;
         existing.CraneIds = request.CraneIds ?? existing.CraneIds;
         existing.StaffIds = request.StaffIds ?? existing.StaffIds;
-        existing.OperationPlanId = request.OperationPlanId ?? existing.OperationPlanId;
         existing.Notes = request.Notes ?? existing.Notes;
 
         _store.Update(id, existing);
@@ -97,6 +112,7 @@ public class VesselVisitExecutionsController : ControllerBase
 
 public class VesselVisitExecutionRequest
 {
+    public int VvnId { get; set; } // Reference to Vessel Visit Notification (REQUIRED)
     public string VesselId { get; set; } = string.Empty;
     public string VesselName { get; set; } = string.Empty;
     public DateTimeOffset ActualArrival { get; set; }
@@ -104,7 +120,6 @@ public class VesselVisitExecutionRequest
     public string Berth { get; set; } = string.Empty;
     public string? CraneIds { get; set; }
     public string? StaffIds { get; set; }
-    public Guid? OperationPlanId { get; set; }
     public string? Notes { get; set; }
 }
 
@@ -117,6 +132,5 @@ public class VesselVisitExecutionUpdateRequest
     public string? Berth { get; set; }
     public string? CraneIds { get; set; }
     public string? StaffIds { get; set; }
-    public Guid? OperationPlanId { get; set; }
     public string? Notes { get; set; }
 }

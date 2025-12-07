@@ -99,6 +99,15 @@ export class MenuService {
           ]
         },
         {
+          label: 'Vessel Visit Executions',
+          route: '/dashboard/vessel-visit-executions',
+          allowedPermissions: [
+            'manage_operations',
+            'view_operations',
+            'view_all'
+          ]
+        },
+        {
           label: 'Qualifications',
           route: '/dashboard/qualifications',
           allowedPermissions: [

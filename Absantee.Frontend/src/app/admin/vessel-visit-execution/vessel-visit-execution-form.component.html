@@ -1,0 +1,254 @@
+<div class="form-container">
+  <div class="form-header">
+    <h1>{{ getFormTitle() }}</h1>
+    <button class="btn btn-secondary" (click)="cancel()">
+      <i class="fas fa-arrow-left"></i> Back to List
+    </button>
+  </div>
+
+  <!-- Success Message -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    <i class="fas fa-check-circle"></i>
+    {{ successMessage }}
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="error" class="alert alert-danger">
+    <i class="fas fa-exclamation-circle"></i>
+    {{ error }}
+  </div>
+
+  <!-- VVN Selection Section -->
+  <div class="vvn-selection-section" *ngIf="!isViewMode && !isEditMode">
+    <h3>Select Vessel Visit Notification <span class="required">*</span></h3>
+    <p class="help-text">
+      Select an approved VVN to create the vessel visit execution record. Vessel information will be automatically loaded from the selected VVN.
+    </p>
+
+    <div class="form-group">
+      <label for="vvnSelect">Vessel Visit Notification: <span class="required">*</span></label>
+      <select
+        id="vvnSelect"
+        class="form-control"
+        [(ngModel)]="selectedVvnId"
+        (ngModelChange)="onVVNSelected($event)"
+        required
+      >
+        <option [ngValue]="null">-- Select a VVN --</option>
+        <option *ngFor="let vvn of availableVVNs" [ngValue]="vvn.id">
+          VVN-{{ vvn.id }} - {{ vvn.vesselName || 'Vessel ' + vvn.vesselId }}
+        </option>
+      </select>
+      <small class="help-text error-text" *ngIf="availableVVNs.length === 0">
+        <i class="fas fa-exclamation-triangle"></i> No approved vessel visit notifications available. Please create and approve a VVN first.
+      </small>
+      <small class="help-text success-text" *ngIf="availableVVNs.length > 0">
+        <i class="fas fa-check-circle"></i> {{ availableVVNs.length }} approved VVN(s) available for selection
+      </small>
+    </div>
+
+    <!-- VVN Details Card -->
+    <div *ngIf="selectedVVN" class="vvn-details-card">
+      <h4><i class="fas fa-info-circle"></i> Information from Selected VVN</h4>
+      <p class="info-note">
+        <i class="fas fa-lightbulb"></i>
+        The fields below will be automatically filled with information from VVN-{{ selectedVVN.id }}.
+        You can adjust the actual arrival time and add operational details.
+      </p>
+      <div class="vvn-info-grid">
+        <div class="info-item">
+          <label><i class="fas fa-hashtag"></i> VVN ID:</label>
+          <span class="value">VVN-{{ selectedVVN.id }}</span>
+        </div>
+        <div class="info-item">
+          <label><i class="fas fa-ship"></i> Vessel:</label>
+          <span class="value">{{ selectedVVN.vesselName || 'N/A' }}</span>
+        </div>
+        <div class="info-item">
+          <label><i class="fas fa-barcode"></i> Vessel ID:</label>
+          <span class="value">{{ selectedVVN.vesselId }}</span>
+        </div>
+        <div class="info-item">
+          <label><i class="fas fa-clock"></i> Estimated Arrival:</label>
+          <span class="value">{{ selectedVVN.estimatedArrival | date:'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+        <div class="info-item">
+          <label><i class="fas fa-clock"></i> Estimated Departure:</label>
+          <span class="value">{{ selectedVVN.estimatedDeparture | date:'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+        <div class="info-item">
+          <label><i class="fas fa-anchor"></i> Preferred Dock:</label>
+          <span class="value">Dock {{ selectedVVN.preferredDockId }}</span>
+        </div>
+        <div class="info-item">
+          <label><i class="fas fa-user-tie"></i> Representative ID:</label>
+          <span class="value">{{ selectedVVN.representativeId }}</span>
+        </div>
+        <div class="info-item">
+          <label><i class="fas fa-check-circle"></i> Status:</label>
+          <span class="value status-approved">{{ selectedVVN.status }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VVE Form -->
+  <form [formGroup]="vveForm" (ngSubmit)="onSubmit()" class="vve-form">
+    <div class="form-section">
+      <h3><i class="fas fa-ship"></i> Vessel Information</h3>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="vesselId">Vessel ID: <span class="required">*</span></label>
+          <input
+            type="text"
+            id="vesselId"
+            formControlName="vesselId"
+            class="form-control"
+            placeholder="Loaded from VVN"
+            [attr.readonly]="true"
+            [attr.disabled]="true"
+          />
+          <small class="help-text">
+            <i class="fas fa-lock"></i> This field is loaded from the selected VVN
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="vesselName">Vessel Name: <span class="required">*</span></label>
+          <input
+            type="text"
+            id="vesselName"
+            formControlName="vesselName"
+            class="form-control"
+            placeholder="Loaded from VVN"
+            [attr.readonly]="true"
+            [attr.disabled]="true"
+          />
+          <small class="help-text">
+            <i class="fas fa-lock"></i> This field is loaded from the selected VVN
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3><i class="fas fa-calendar-alt"></i> Arrival & Departure</h3>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="actualArrival">Actual Arrival Time: <span class="required">*</span></label>
+          <input
+            type="datetime-local"
+            id="actualArrival"
+            formControlName="actualArrival"
+            class="form-control"
+            [class.is-invalid]="isFieldInvalid('actualArrival')"
+          />
+          <div class="error-message" *ngIf="isFieldInvalid('actualArrival')">
+            Actual Arrival Time is required
+          </div>
+          <small class="help-text" *ngIf="selectedVVN">
+            <i class="fas fa-info-circle"></i> Pre-filled with estimated arrival from VVN-{{ selectedVVN.id }}. Adjust to the actual arrival time.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="actualDeparture">Actual Departure Time:</label>
+          <input
+            type="datetime-local"
+            id="actualDeparture"
+            formControlName="actualDeparture"
+            class="form-control"
+          />
+          <small class="help-text">Leave empty if vessel hasn't departed yet</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3><i class="fas fa-map-marker-alt"></i> Port Facilities</h3>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="berth">Berth/Dock: <span class="required">*</span></label>
+          <input
+            type="text"
+            id="berth"
+            formControlName="berth"
+            class="form-control"
+            placeholder="Loaded from VVN"
+            [attr.readonly]="true"
+            [attr.disabled]="true"
+          />
+          <small class="help-text">
+            <i class="fas fa-lock"></i> This field is loaded from the preferred dock in the selected VVN
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label for="craneIds">Crane IDs:</label>
+          <input
+            type="text"
+            id="craneIds"
+            formControlName="craneIds"
+            class="form-control"
+            placeholder="e.g., CRANE-1, CRANE-2"
+          />
+          <small class="help-text">Comma-separated list of crane identifiers</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3><i class="fas fa-users"></i> Resources & Operations</h3>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="staffIds">Staff IDs:</label>
+          <input
+            type="text"
+            id="staffIds"
+            formControlName="staffIds"
+            class="form-control"
+            placeholder="e.g., STAFF-1, STAFF-2"
+          />
+          <small class="help-text">Comma-separated list of staff identifiers assigned to this vessel visit</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3><i class="fas fa-sticky-note"></i> Additional Information</h3>
+
+      <div class="form-group full-width">
+        <label for="notes">Notes:</label>
+        <textarea
+          id="notes"
+          formControlName="notes"
+          class="form-control"
+          rows="4"
+          placeholder="Add any relevant notes about this vessel visit execution..."
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions" *ngIf="!isViewMode">
+      <button type="button" class="btn btn-secondary" (click)="cancel()" [disabled]="loading">
+        <i class="fas fa-times"></i> Cancel
+      </button>
+      <button type="submit" class="btn btn-primary" [disabled]="loading || vveForm.invalid">
+        <i class="fas fa-save"></i>
+        {{ isEditMode ? 'Update VVE' : 'Create VVE' }}
+      </button>
+    </div>
+  </form>
+
+  <!-- Loading Overlay -->
+  <div *ngIf="loading" class="loading-overlay">
+    <div class="spinner"></div>
+    <p>{{ isEditMode ? 'Updating' : 'Creating' }} VVE...</p>
+  </div>
+</div>
+

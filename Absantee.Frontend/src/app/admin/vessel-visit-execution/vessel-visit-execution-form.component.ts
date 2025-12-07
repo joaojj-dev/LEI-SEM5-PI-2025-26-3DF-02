@@ -1,0 +1,262 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
+import { VesselVisitExecutionService } from './vessel-visit-execution.service';
+import { VesselVisitNotificationService, VesselVisitNotification } from '../vessel-visit-notification/vessel-visit-notification.service';
+
+@Component({
+  selector: 'app-vessel-visit-execution-form',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  templateUrl: './vessel-visit-execution-form.component.html',
+  styleUrls: ['./vessel-visit-execution-form.component.css']
+})
+export class VesselVisitExecutionFormComponent implements OnInit {
+  vveForm: FormGroup;
+  isEditMode = false;
+  isViewMode = false;
+  vveId: string | null = null;
+  loading = false;
+  error: string | null = null;
+  successMessage: string | null = null;
+
+  // Available VVNs for selection
+  availableVVNs: VesselVisitNotification[] = [];
+  selectedVVN: VesselVisitNotification | null = null;
+  selectedVvnId: number | null = null;
+
+  constructor(
+    private fb: FormBuilder,
+    private vveService: VesselVisitExecutionService,
+    private vvnService: VesselVisitNotificationService,
+    private route: ActivatedRoute,
+    private router: Router
+  ) {
+    this.vveForm = this.fb.group({
+      vvnId: [null],
+      vesselId: ['', Validators.required],
+      vesselName: ['', Validators.required],
+      actualArrival: ['', Validators.required],
+      actualDeparture: [''],
+      berth: ['', Validators.required],
+      craneIds: [''],
+      staffIds: [''],
+      operationPlanId: [''],
+      notes: ['']
+    });
+  }
+
+  ngOnInit(): void {
+    this.route.params.subscribe(params => {
+      this.vveId = params['id'];
+      this.isEditMode = this.route.snapshot.url[1]?.path === 'edit';
+      this.isViewMode = this.route.snapshot.url[1]?.path === 'view';
+
+      if (this.isViewMode || this.isEditMode) {
+        this.loadVVE();
+      }
+
+      if (this.isViewMode) {
+        this.vveForm.disable();
+      }
+    });
+
+    // Check if VVN ID is passed as query parameter
+    this.route.queryParams.subscribe(params => {
+      if (params['vvnId']) {
+        const vvnId = parseInt(params['vvnId']);
+        this.selectedVvnId = vvnId;
+        this.vveForm.patchValue({ vvnId: vvnId });
+        this.onVVNSelected(vvnId);
+      }
+    });
+
+    this.loadAvailableVVNs();
+  }
+
+  loadAvailableVVNs(): void {
+    // Load approved VVNs that don't have a VVE yet
+    this.vvnService.getByStatus('Approved').subscribe({
+      next: (notifications) => {
+        this.availableVVNs = notifications;
+      },
+      error: (err) => {
+        console.error('Error loading VVNs:', err);
+      }
+    });
+  }
+
+  loadVVE(): void {
+    if (!this.vveId) return;
+
+    this.loading = true;
+    this.vveService.getById(this.vveId).subscribe({
+      next: (vve) => {
+        this.vveForm.patchValue({
+          vvnId: vve.vvnId,
+          vesselId: vve.vesselId,
+          vesselName: vve.vesselName,
+          actualArrival: this.formatDateTimeLocal(vve.actualArrival),
+          actualDeparture: vve.actualDeparture ? this.formatDateTimeLocal(vve.actualDeparture) : '',
+          berth: vve.berth,
+          craneIds: vve.craneIds,
+          staffIds: vve.staffIds,
+          notes: vve.notes
+        });
+
+        if (vve.vvnId) {
+          this.selectedVvnId = vve.vvnId;
+          this.loadVVNDetails(vve.vvnId);
+        }
+
+        this.loading = false;
+      },
+      error: (err) => {
+        this.error = 'Failed to load VVE details.';
+        console.error('Error loading VVE:', err);
+        this.loading = false;
+      }
+    });
+  }
+
+  loadVVNDetails(vvnId: number): void {
+    this.vvnService.getById(vvnId).subscribe({
+      next: (vvn) => {
+        this.selectedVVN = vvn;
+      },
+      error: (err) => {
+        console.error('Error loading VVN details:', err);
+      }
+    });
+  }
+
+  onVVNSelected(vvnId: number | null): void {
+    if (!vvnId) {
+      this.selectedVVN = null;
+      this.vveForm.patchValue({ vvnId: null });
+      return;
+    }
+
+    this.loading = true;
+    this.error = null;
+
+    this.vvnService.getById(vvnId).subscribe({
+      next: (vvn) => {
+        this.selectedVVN = vvn;
+
+        console.log('VVN loaded for auto-fill:', vvn);
+
+        // Pre-fill form with VVN data - use estimated arrival as base for actual arrival
+        this.vveForm.patchValue({
+          vvnId: vvnId,
+          vesselId: vvn.vesselId?.toString() || '',
+          vesselName: vvn.vesselName || `Vessel ${vvn.vesselId}`,
+          berth: vvn.preferredDockId ? `DOCK-${vvn.preferredDockId}` : '',
+          actualArrival: this.formatDateTimeLocal(vvn.estimatedArrival),
+          // Don't set actualDeparture yet - vessel just arrived
+          actualDeparture: ''
+        });
+
+        this.successMessage = `Form auto-filled with data from VVN-${vvnId}. Please verify and adjust the actual arrival time.`;
+
+        // Clear success message after 5 seconds
+        setTimeout(() => {
+          this.successMessage = null;
+        }, 5000);
+
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Error loading VVN details:', err);
+        this.error = `Failed to load VVN-${vvnId} details. Please try another VVN or create manually.`;
+        this.selectedVVN = null;
+        this.selectedVvnId = null;
+        this.loading = false;
+      }
+    });
+  }
+
+  onSubmit(): void {
+    if (this.vveForm.invalid) {
+      Object.keys(this.vveForm.controls).forEach(key => {
+        this.vveForm.get(key)?.markAsTouched();
+      });
+      return;
+    }
+
+    this.loading = true;
+    this.error = null;
+    this.successMessage = null;
+
+    const formValue = this.vveForm.value;
+    const request = {
+      vvnId: formValue.vvnId, // Required field
+      vesselId: formValue.vesselId,
+      vesselName: formValue.vesselName,
+      actualArrival: new Date(formValue.actualArrival).toISOString(),
+      actualDeparture: formValue.actualDeparture ? new Date(formValue.actualDeparture).toISOString() : undefined,
+      berth: formValue.berth,
+      craneIds: formValue.craneIds || undefined,
+      staffIds: formValue.staffIds || undefined,
+      notes: formValue.notes || undefined
+    };
+
+    if (this.isEditMode && this.vveId) {
+      this.vveService.update(this.vveId, request).subscribe({
+        next: () => {
+          this.successMessage = 'VVE updated successfully!';
+          setTimeout(() => {
+            this.router.navigate(['/admin/vessel-visit-execution']);
+          }, 1500);
+        },
+        error: (err) => {
+          this.error = 'Failed to update VVE. Please try again.';
+          console.error('Error updating VVE:', err);
+          this.loading = false;
+        }
+      });
+    } else {
+      this.vveService.create(request).subscribe({
+        next: () => {
+          this.successMessage = 'VVE created successfully!';
+          setTimeout(() => {
+            this.router.navigate(['/admin/vessel-visit-execution']);
+          }, 1500);
+        },
+        error: (err) => {
+          this.error = 'Failed to create VVE. Please try again.';
+          console.error('Error creating VVE:', err);
+          this.loading = false;
+        }
+      });
+    }
+  }
+
+  cancel(): void {
+    this.router.navigate(['/admin/vessel-visit-execution']);
+  }
+
+  formatDateTimeLocal(dateString: string): string {
+    const date = new Date(dateString);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
+  }
+
+  getFormTitle(): string {
+    if (this.isViewMode) return 'View Vessel Visit Execution';
+    if (this.isEditMode) return 'Edit Vessel Visit Execution';
+    return 'Create Vessel Visit Execution';
+  }
+
+  isFieldInvalid(fieldName: string): boolean {
+    const field = this.vveForm.get(fieldName);
+    return !!(field && field.invalid && field.touched);
+  }
+}
+

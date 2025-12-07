@@ -45,6 +45,8 @@ public class ValidationWarning
 public class VesselVisitExecution : IEntityWithId
 {
     public Guid Id { get; set; }
+    public string VveId { get; set; } = string.Empty; // VVE-{sequence} format
+    public int VvnId { get; set; } // Reference to Vessel Visit Notification (REQUIRED)
     public string VesselId { get; set; } = string.Empty;
     public string VesselName { get; set; } = string.Empty;
     public DateTimeOffset ActualArrival { get; set; }
@@ -52,7 +54,9 @@ public class VesselVisitExecution : IEntityWithId
     public string Berth { get; set; } = string.Empty;
     public string? CraneIds { get; set; }
     public string? StaffIds { get; set; }
-    public Guid? OperationPlanId { get; set; }
+    public string CreatedBy { get; set; } = string.Empty; // User ID who created the VVE
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public string Status { get; set; } = "In Progress"; // In Progress, Completed, Cancelled
     public string? Notes { get; set; }
 }
 
