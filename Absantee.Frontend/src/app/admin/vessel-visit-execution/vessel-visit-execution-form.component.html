@@ -22,22 +22,21 @@
 
   <div class="form-row">
     <label>Vessel ID</label>
-    <input formControlName="vesselId" [disabled]="true" />
+    <input formControlName="vesselId" />
   </div>
   <div class="form-row">
     <label>Vessel Name</label>
-    <input formControlName="vesselName" [disabled]="true" />
+    <input formControlName="vesselName" />
   </div>
   <div class="form-row">
     <label>Berth</label>
-    <input formControlName="berth" [disabled]="true" />
+    <input formControlName="berth" />
   </div>
   <div class="form-row">
     <label>Actual Arrival <span class="required">*</span></label>
     <input
       type="datetime-local"
       formControlName="actualArrival"
-      [disabled]="!allowArrivalOverride"
     />
   </div>
   <div class="form-row checkbox-row">
@@ -52,7 +51,7 @@
   </div>
   <div class="form-row">
     <label>Actual Departure</label>
-    <input formControlName="actualDeparture" [disabled]="true" />
+    <input type="datetime-local" formControlName="actualDeparture" />
   </div>
   <div class="form-row">
     <label>Crane IDs</label>

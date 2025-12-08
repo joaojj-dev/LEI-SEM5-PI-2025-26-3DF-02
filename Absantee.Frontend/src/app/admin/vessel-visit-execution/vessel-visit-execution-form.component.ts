@@ -43,11 +43,11 @@ export class VesselVisitExecutionFormComponent implements OnInit {
   ) {
     this.vveForm = this.fb.group({
       vvnId: [null],
-      vesselId: ['', Validators.required],
-      vesselName: ['', Validators.required],
-      actualArrival: ['', Validators.required],
-      actualDeparture: [''],
-      berth: ['', Validators.required],
+      vesselId: [{value: '', disabled: true}, Validators.required],
+      vesselName: [{value: '', disabled: true}, Validators.required],
+      actualArrival: [{value: '', disabled: true}, Validators.required],
+      actualDeparture: [{value: '', disabled: true}],
+      berth: [{value: '', disabled: true}, Validators.required],
       craneIds: [''],
       staffIds: [''],
       operationPlanId: [''],
@@ -151,6 +151,7 @@ export class VesselVisitExecutionFormComponent implements OnInit {
       this.selectedVvnId = null;
       this.allowArrivalOverride = false;
       this.arrivalDelayChecked = false;
+
       // Clear all form fields when no VVN is selected
       this.vveForm.patchValue({
         vvnId: null,
@@ -163,6 +164,10 @@ export class VesselVisitExecutionFormComponent implements OnInit {
         staffIds: '',
         notes: ''
       });
+
+      // Keep fields disabled
+      this.vveForm.get('actualArrival')?.disable();
+
       return;
     }
 
@@ -188,7 +193,8 @@ export class VesselVisitExecutionFormComponent implements OnInit {
         this.allowArrivalOverride = false;
         this.arrivalDelayChecked = false;
 
-        // removed auto-fill success banner per UX request
+        // Keep actualArrival disabled until checkbox is checked
+        this.vveForm.get('actualArrival')?.disable();
 
         this.loading = false;
       },
@@ -208,10 +214,19 @@ export class VesselVisitExecutionFormComponent implements OnInit {
     this.arrivalDelayChecked = checked;
     this.allowArrivalOverride = checked;
 
-    if (!checked && this.selectedVVN) {
-      this.vveForm.patchValue({
-        actualArrival: this.formatDateTimeLocal(this.selectedVVN.estimatedArrival)
-      });
+    const actualArrivalControl = this.vveForm.get('actualArrival');
+
+    if (checked) {
+      // Enable the field when checkbox is checked
+      actualArrivalControl?.enable();
+    } else {
+      // Disable and reset to VVN estimated arrival when unchecked
+      if (this.selectedVVN) {
+        this.vveForm.patchValue({
+          actualArrival: this.formatDateTimeLocal(this.selectedVVN.estimatedArrival)
+        });
+      }
+      actualArrivalControl?.disable();
     }
   }
 
@@ -305,10 +320,5 @@ export class VesselVisitExecutionFormComponent implements OnInit {
     if (this.isViewMode) return 'View Vessel Visit Execution';
     if (this.isEditMode) return 'Edit Vessel Visit Execution';
     return 'Create Vessel Visit Execution';
-  }
-
-  isFieldInvalid(fieldName: string): boolean {
-    const field = this.vveForm.get(fieldName);
-    return !!(field && field.invalid && field.touched);
   }
 }
