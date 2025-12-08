@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -22,10 +22,17 @@ export class VesselVisitExecutionFormComponent implements OnInit {
   error: string | null = null;
   successMessage: string | null = null;
 
+  @Input() inline = false;
+  @Output() submitted = new EventEmitter<void>();
+  @Output() cancelled = new EventEmitter<void>();
+
   // Available VVNs for selection
   availableVVNs: VesselVisitNotification[] = [];
   selectedVVN: VesselVisitNotification | null = null;
   selectedVvnId: number | null = null;
+  allowArrivalOverride = false;
+  arrivalDelayChecked = false;
+
 
   constructor(
     private fb: FormBuilder,
@@ -60,6 +67,9 @@ export class VesselVisitExecutionFormComponent implements OnInit {
 
       if (this.isViewMode) {
         this.vveForm.disable();
+      } else if (this.isEditMode) {
+        this.allowArrivalOverride = true;
+        this.arrivalDelayChecked = true;
       }
     });
 
@@ -110,6 +120,8 @@ export class VesselVisitExecutionFormComponent implements OnInit {
           this.selectedVvnId = vve.vvnId;
           this.loadVVNDetails(vve.vvnId);
         }
+        this.allowArrivalOverride = true;
+        this.arrivalDelayChecked = true;
 
         this.loading = false;
       },
@@ -132,10 +144,25 @@ export class VesselVisitExecutionFormComponent implements OnInit {
     });
   }
 
+
   onVVNSelected(vvnId: number | null): void {
     if (!vvnId) {
       this.selectedVVN = null;
-      this.vveForm.patchValue({ vvnId: null });
+      this.selectedVvnId = null;
+      this.allowArrivalOverride = false;
+      this.arrivalDelayChecked = false;
+      // Clear all form fields when no VVN is selected
+      this.vveForm.patchValue({
+        vvnId: null,
+        vesselId: '',
+        vesselName: '',
+        berth: '',
+        actualArrival: '',
+        actualDeparture: '',
+        craneIds: '',
+        staffIds: '',
+        notes: ''
+      });
       return;
     }
 
@@ -155,16 +182,13 @@ export class VesselVisitExecutionFormComponent implements OnInit {
           vesselName: vvn.vesselName || `Vessel ${vvn.vesselId}`,
           berth: vvn.preferredDockId ? `DOCK-${vvn.preferredDockId}` : '',
           actualArrival: this.formatDateTimeLocal(vvn.estimatedArrival),
-          // Don't set actualDeparture yet - vessel just arrived
-          actualDeparture: ''
+          actualDeparture: vvn.estimatedDeparture ? this.formatDateTimeLocal(vvn.estimatedDeparture) : ''
         });
 
-        this.successMessage = `Form auto-filled with data from VVN-${vvnId}. Please verify and adjust the actual arrival time.`;
+        this.allowArrivalOverride = false;
+        this.arrivalDelayChecked = false;
 
-        // Clear success message after 5 seconds
-        setTimeout(() => {
-          this.successMessage = null;
-        }, 5000);
+        // removed auto-fill success banner per UX request
 
         this.loading = false;
       },
@@ -173,9 +197,22 @@ export class VesselVisitExecutionFormComponent implements OnInit {
         this.error = `Failed to load VVN-${vvnId} details. Please try another VVN or create manually.`;
         this.selectedVVN = null;
         this.selectedVvnId = null;
+        this.allowArrivalOverride = false;
+        this.arrivalDelayChecked = false;
         this.loading = false;
       }
     });
+  }
+
+  onArrivalDelayToggle(checked: boolean): void {
+    this.arrivalDelayChecked = checked;
+    this.allowArrivalOverride = checked;
+
+    if (!checked && this.selectedVVN) {
+      this.vveForm.patchValue({
+        actualArrival: this.formatDateTimeLocal(this.selectedVVN.estimatedArrival)
+      });
+    }
   }
 
   onSubmit(): void {
@@ -190,7 +227,7 @@ export class VesselVisitExecutionFormComponent implements OnInit {
     this.error = null;
     this.successMessage = null;
 
-    const formValue = this.vveForm.value;
+    const formValue = this.vveForm.getRawValue();
     const request = {
       vvnId: formValue.vvnId, // Required field
       vesselId: formValue.vesselId,
@@ -220,10 +257,13 @@ export class VesselVisitExecutionFormComponent implements OnInit {
     } else {
       this.vveService.create(request).subscribe({
         next: () => {
-          this.successMessage = 'VVE created successfully!';
-          setTimeout(() => {
-            this.router.navigate(['/admin/vessel-visit-execution']);
-          }, 1500);
+          if (this.inline) {
+            this.submitted.emit();
+            this.resetInlineForm();
+          } else {
+            this.successMessage = 'VVE created successfully!';
+            setTimeout(() => this.router.navigate(['/admin/vessel-visit-execution']), 1500);
+          }
         },
         error: (err) => {
           this.error = 'Failed to create VVE. Please try again.';
@@ -235,7 +275,20 @@ export class VesselVisitExecutionFormComponent implements OnInit {
   }
 
   cancel(): void {
-    this.router.navigate(['/admin/vessel-visit-execution']);
+    if (this.inline) {
+      this.cancelled.emit();
+      this.resetInlineForm();
+    } else {
+      this.router.navigate(['/admin/vessel-visit-execution']);
+    }
+  }
+
+  private resetInlineForm(): void {
+    this.vveForm.reset();
+    this.selectedVVN = null;
+    this.selectedVvnId = null;
+    this.allowArrivalOverride = false;
+    this.arrivalDelayChecked = false;
   }
 
   formatDateTimeLocal(dateString: string): string {
@@ -259,4 +312,3 @@ export class VesselVisitExecutionFormComponent implements OnInit {
     return !!(field && field.invalid && field.touched);
   }
 }
-

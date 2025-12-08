@@ -224,11 +224,11 @@ export const routes: Routes = [
     title: 'Edit Vessel Visit Notification'
   },
 
-  // Vessel Visit Executions - US 4.1.7
+  // Vessel Visit Executions
   {
     path: 'dashboard/vessel-visit-executions',
     loadComponent: () => import('./admin/vessel-visit-execution/vessel-visit-execution.component').then(m => m.VesselVisitExecutionComponent),
-    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer', 'LogisticsOperator'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
     title: 'Vessel Visit Executions'
   },
   {

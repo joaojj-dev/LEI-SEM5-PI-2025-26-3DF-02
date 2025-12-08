@@ -4,11 +4,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { VesselVisitExecution } from './vessel-visit-execution.model';
 import { VesselVisitExecutionService } from './vessel-visit-execution.service';
+import { VesselVisitExecutionFormComponent } from './vessel-visit-execution-form.component';
 
 @Component({
   selector: 'app-vessel-visit-execution',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, VesselVisitExecutionFormComponent],
   templateUrl: './vessel-visit-execution.component.html',
   styleUrls: ['./vessel-visit-execution.component.css']
 })
@@ -17,15 +18,13 @@ export class VesselVisitExecutionComponent implements OnInit {
   filteredExecutions: VesselVisitExecution[] = [];
   loading = false;
   error: string | null = null;
+  showCreatePanel = false;
 
   // Filters
   searchTerm = '';
   statusFilter = '';
   vesselFilter = '';
 
-  // Pagination
-  currentPage = 1;
-  itemsPerPage = 10;
 
   // Sorting
   sortField: keyof VesselVisitExecution = 'createdAt';
@@ -68,7 +67,9 @@ export class VesselVisitExecutionComponent implements OnInit {
         vve.vesselId.toLowerCase().includes(this.searchTerm.toLowerCase());
 
       const matchesStatus = !this.statusFilter || vve.status === this.statusFilter;
-      const matchesVessel = !this.vesselFilter || vve.vesselId === this.vesselFilter;
+      const matchesVessel = !this.vesselFilter ||
+        vve.vesselName.toLowerCase().includes(this.vesselFilter.toLowerCase()) ||
+        vve.vesselId.toLowerCase().includes(this.vesselFilter.toLowerCase());
 
       return matchesSearch && matchesStatus && matchesVessel;
     });
@@ -116,41 +117,25 @@ export class VesselVisitExecutionComponent implements OnInit {
     this.applyFilters();
   }
 
-  getUniqueVessels(): string[] {
-    return [...new Set(this.vesselVisitExecutions.map(vve => vve.vesselId))].sort();
-  }
-
   getUniqueStatuses(): string[] {
     return [...new Set(this.vesselVisitExecutions.map(vve => vve.status))].sort();
   }
 
-  getPaginatedExecutions(): VesselVisitExecution[] {
-    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-    return this.filteredExecutions.slice(startIndex, startIndex + this.itemsPerPage);
-  }
-
-  getTotalPages(): number {
-    return Math.ceil(this.filteredExecutions.length / this.itemsPerPage);
-  }
-
-  goToPage(page: number): void {
-    this.currentPage = page;
-  }
-
-  nextPage(): void {
-    if (this.currentPage < this.getTotalPages()) {
-      this.currentPage++;
-    }
-  }
-
-  previousPage(): void {
-    if (this.currentPage > 1) {
-      this.currentPage--;
-    }
-  }
-
   createNew(): void {
-    this.router.navigate(['/admin/vessel-visit-execution/create']);
+    this.toggleCreatePanel(true);
+  }
+
+  toggleCreatePanel(forceOpen?: boolean): void {
+    this.showCreatePanel = forceOpen ?? !this.showCreatePanel;
+  }
+
+  handleFormSubmitted(): void {
+    this.toggleCreatePanel(false);
+    this.loadVesselVisitExecutions();
+  }
+
+  handleFormCancelled(): void {
+    this.toggleCreatePanel(false);
   }
 
   viewDetails(vve: VesselVisitExecution): void {
@@ -216,4 +201,3 @@ export class VesselVisitExecutionComponent implements OnInit {
     }
   }
 }
-
