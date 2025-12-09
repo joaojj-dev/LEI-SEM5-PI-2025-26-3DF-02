@@ -1,0 +1,8 @@
+
+> absantee.frontend@0.0.0 test
+> ng test --watch=false
+
+[33m❯[39m Building...
+[32m✔[39m Building...
+Application bundle generation failed. [25.163 seconds] - 2025-12-09T03:32:34.076Z
+
