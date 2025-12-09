@@ -43,6 +43,15 @@ public class VesselVisitExecutionsController : ControllerBase
             return ValidationProblem(ModelState);
         }
 
+        // Check if VVN is already associated with another VVE
+        var existingVve = _store.GetAll().FirstOrDefault(v => v.VvnId == request.VvnId);
+        if (existingVve != null)
+        {
+            ModelState.AddModelError(nameof(request.VvnId),
+                $"This Vessel Visit Notification is already associated with VVE {existingVve.VveId}. Each VVN can only have one VVE.");
+            return ValidationProblem(ModelState);
+        }
+
         // Get user ID from claims
         var userId = User?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
                      ?? User?.FindFirst("sub")?.Value

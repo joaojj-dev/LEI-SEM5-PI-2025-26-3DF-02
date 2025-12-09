@@ -76,7 +76,7 @@
                 >
               </th>
               <th>Actual Departure</th>
-              <th>Berth</th>
+              <th>Dock ID Assigned</th>
               <th class="sortable" (click)="setSortField('status')">
                 Status
                 <span
@@ -91,8 +91,8 @@
           </thead>
           <tbody>
             <tr *ngFor="let vve of filteredExecutions">
-              <td class="id-cell">{{ vve.vveId }}</td>
-              <td>{{ vve.vvnId ? 'VVN-' + vve.vvnId : '-' }}</td>
+              <td class="id-cell">{{ stripPrefix(vve.vveId, 'VVE-') }}</td>
+              <td>{{ vve.vvnId || '-' }}</td>
               <td>
                 <div class="vessel-info">
                   <span class="name">{{ vve.vesselName }}</span>
@@ -101,7 +101,7 @@
               </td>
               <td>{{ formatDate(vve.actualArrival) }}</td>
               <td>{{ vve.actualDeparture ? formatDate(vve.actualDeparture) : '-' }}</td>
-              <td>{{ vve.berth || '-' }}</td>
+              <td>{{ stripPrefix(vve.berth, 'DOCK-') || '-' }}</td>
               <td>
                 <span class="status-pill" [ngClass]="getStatusClass(vve.status)">
                   {{ vve.status }}

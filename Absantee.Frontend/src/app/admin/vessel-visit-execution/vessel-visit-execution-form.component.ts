@@ -87,10 +87,22 @@ export class VesselVisitExecutionFormComponent implements OnInit {
   }
 
   loadAvailableVVNs(): void {
-    // Load approved VVNs that don't have a VVE yet
+    // Load approved VVNs and filter out those that already have a VVE
     this.vvnService.getByStatus('Approved').subscribe({
       next: (notifications) => {
-        this.availableVVNs = notifications;
+        // Get all existing VVEs to check which VVNs are already used
+        this.vveService.getAll().subscribe({
+          next: (vves) => {
+            const usedVvnIds = new Set(vves.map(vve => vve.vvnId).filter(id => id !== null && id !== undefined));
+            // Filter out VVNs that already have a VVE associated
+            this.availableVVNs = notifications.filter(vvn => !usedVvnIds.has(vvn.id));
+          },
+          error: (err) => {
+            console.error('Error loading VVEs:', err);
+            // If we can't load VVEs, show all approved VVNs
+            this.availableVVNs = notifications;
+          }
+        });
       },
       error: (err) => {
         console.error('Error loading VVNs:', err);
@@ -281,8 +293,17 @@ export class VesselVisitExecutionFormComponent implements OnInit {
           }
         },
         error: (err) => {
-          this.error = 'Failed to create VVE. Please try again.';
           console.error('Error creating VVE:', err);
+
+          // Check if error is about VVN already in use
+          if (err?.error?.errors?.VvnId) {
+            this.error = err.error.errors.VvnId[0] || 'This VVN is already associated with another VVE.';
+          } else if (err?.error?.title) {
+            this.error = err.error.title;
+          } else {
+            this.error = 'Failed to create VVE. Please try again.';
+          }
+
           this.loading = false;
         }
       });

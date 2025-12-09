@@ -200,4 +200,9 @@ export class VesselVisitExecutionComponent implements OnInit {
       default: return '';
     }
   }
+
+  stripPrefix(value: string | undefined | null, prefix: string): string {
+    if (!value) return '-';
+    return value.startsWith(prefix) ? value.substring(prefix.length) : value;
+  }
 }

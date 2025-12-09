@@ -19,7 +19,6 @@
       </option>
     </select>
   </div>
-
   <div class="form-row">
     <label>Vessel ID</label>
     <input formControlName="vesselId" />
@@ -72,7 +71,7 @@
     <button
       type="submit"
       class="btn-primary"
-      [disabled]="loading || vveForm.invalid"
+      [disabled]="loading || vveForm.invalid || (!isEditMode && availableVVNs.length === 0)"
     >
       {{ isEditMode ? 'Update VVE' : 'Create VVE' }}
     </button>
