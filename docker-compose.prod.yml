@@ -68,6 +68,29 @@ services:
     ports:
       - "5005:80"
 
+  planning-api:
+    image: joaomilhomens/absantee-planning-api:${PLANNING_TAG:-latest}
+    container_name: absantee-planning-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:80
+      ExternalApis__VesselVisitService: http://backend:80/api/VesselVisitNotification
+      ExternalApis__DockService: http://backend:80/api/dock
+      ExternalApis__StorageAreaService: http://backend:80/api/StorageArea
+      ExternalApis__ResourceService: http://backend:80/api/physicalresource
+      ExternalApis__StaffService: http://backend:80/api/staff
+      PrologService__Url: http://prolog:5000/api/pp/vessel-scheduling
+    depends_on:
+      backend:
+        condition: service_started
+      prolog:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - absantee-network
+    ports:
+      - "5003:80"
+
   prolog:
     image: joaomilhomens/absantee-prolog:${PROLOG_TAG:-latest}
     container_name: absantee-prolog
