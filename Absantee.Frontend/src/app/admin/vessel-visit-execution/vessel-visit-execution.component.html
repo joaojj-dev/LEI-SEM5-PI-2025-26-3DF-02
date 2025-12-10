@@ -134,13 +134,6 @@
                   Complete
                 </button>
                 <button
-                  *ngIf="vve.status === 'In Progress'"
-                  class="deactivate-btn"
-                  (click)="cancelExecution(vve)"
-                >
-                  Cancel
-                </button>
-                <button
                   *ngIf="vve.status !== 'In Progress'"
                   class="delete-btn icon-btn"
                   (click)="deleteExecution(vve)"
