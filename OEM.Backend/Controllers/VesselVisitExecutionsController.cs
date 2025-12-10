@@ -124,6 +124,40 @@ public class VesselVisitExecutionsController : ControllerBase
 
         existing.Notes = request.Notes ?? existing.Notes;
 
+        // US 4.1.9: Update executed operations
+        if (request.ExecutedOperations != null)
+        {
+            var operatorId = User.FindFirst("sub")?.Value ?? User.Identity?.Name ?? "system";
+            var now = DateTimeOffset.UtcNow;
+
+            existing.ExecutedOperations = request.ExecutedOperations.Select(op => new ExecutedOperation
+            {
+                Id = string.IsNullOrEmpty(op.Id) ? Guid.NewGuid() : Guid.Parse(op.Id),
+                VesselVisitExecutionId = id,
+                PlannedOperationId = op.PlannedOperationId,
+                OperationType = op.OperationType,
+                ContainerId = op.ContainerId,
+                ContainerType = op.ContainerType,
+                WeightKg = op.WeightKg,
+                Bay = op.Bay,
+                Row = op.Row,
+                Tier = op.Tier,
+                PlannedStartTime = op.PlannedStartTime,
+                PlannedEndTime = op.PlannedEndTime,
+                ActualStartTime = op.ActualStartTime,
+                ActualEndTime = op.ActualEndTime,
+                Status = op.Status,
+                CraneId = op.CraneId,
+                StaffId = op.StaffId,
+                StorageAreaId = op.StorageAreaId,
+                ResourcesUsed = op.ResourcesUsed,
+                DelayMinutes = op.DelayMinutes,
+                Notes = op.Notes,
+                ModifiedBy = operatorId,
+                ModifiedAt = now
+            }).ToList();
+        }
+
         _store.Update(id, existing);
         return NoContent();
     }
@@ -151,6 +185,30 @@ public class VesselVisitExecutionRequest
     public string? Notes { get; set; }
 }
 
+public class ExecutedOperationRequest
+{
+    public string? Id { get; set; }
+    public string? PlannedOperationId { get; set; }
+    public string OperationType { get; set; } = string.Empty; // LOAD or UNLOAD
+    public string? ContainerId { get; set; }
+    public string? ContainerType { get; set; }
+    public int? WeightKg { get; set; }
+    public int? Bay { get; set; }
+    public int? Row { get; set; }
+    public int? Tier { get; set; }
+    public DateTimeOffset? PlannedStartTime { get; set; }
+    public DateTimeOffset? PlannedEndTime { get; set; }
+    public DateTimeOffset? ActualStartTime { get; set; }
+    public DateTimeOffset? ActualEndTime { get; set; }
+    public string Status { get; set; } = "planned"; // planned, started, completed, delayed
+    public string? CraneId { get; set; }
+    public string? StaffId { get; set; }
+    public string? StorageAreaId { get; set; }
+    public string? ResourcesUsed { get; set; }
+    public int? DelayMinutes { get; set; }
+    public string? Notes { get; set; }
+}
+
 public class VesselVisitExecutionUpdateRequest
 {
     public string? VesselId { get; set; }
@@ -162,4 +220,5 @@ public class VesselVisitExecutionUpdateRequest
     public string? CraneIds { get; set; }
     public string? StaffIds { get; set; }
     public string? Notes { get; set; }
+    public List<ExecutedOperationRequest>? ExecutedOperations { get; set; } // US 4.1.9
 }

@@ -1,3 +1,28 @@
+export interface ExecutedOperation {
+  id?: string;
+  plannedOperationId?: string; // Reference to the planned operation
+  operationType: string; // LOAD or UNLOAD
+  containerId?: string; // Container ID from cargo manifest
+  containerType?: string; // Container type
+  weightKg?: number; // Container weight
+  bay?: number;
+  row?: number;
+  tier?: number;
+  plannedStartTime?: string;
+  plannedEndTime?: string;
+  actualStartTime?: string;
+  actualEndTime?: string;
+  status: 'planned' | 'started' | 'completed' | 'delayed'; // US 4.1.9
+  craneId?: string;
+  staffId?: string;
+  storageAreaId?: string;
+  resourcesUsed?: string;
+  delayMinutes?: number;
+  notes?: string;
+  modifiedBy?: string; // Operator ID who modified the operation
+  modifiedAt?: string; // Timestamp of modification
+}
+
 export interface VesselVisitExecution {
   id: string;
   vveId: string; // VVE-{sequence} format
@@ -18,6 +43,7 @@ export interface VesselVisitExecution {
   lastModifiedAt?: string; // US 4.1.8: Timestamp of last modification
   status: string; // In Progress, Completed, Cancelled
   notes?: string;
+  executedOperations?: ExecutedOperation[]; // US 4.1.9: Operations execution tracking
 
   // Metrics (returned by summary endpoint)
   totalTurnaroundMinutes?: number | null;
@@ -48,3 +74,4 @@ export interface CompleteVesselVisitExecutionRequest {
   actualUnberthTime: string;
   actualPortDeparture: string;
 }
+

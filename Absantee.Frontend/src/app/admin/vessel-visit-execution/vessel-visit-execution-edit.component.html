@@ -191,15 +191,146 @@
       </div>
 
       <!-- Last Modified -->
-      <div class="form-row" *ngIf="vve.lastModifiedAt">
+      <div class="form-row" *ngIf="vve?.lastModifiedAt">
         <div class="form-group full-width">
           <label>Last Modification</label>
           <input
             type="text"
             class="form-control"
-            [value]="formatDate(vve.lastModifiedAt)"
+            [value]="vve.lastModifiedAt ? formatDate(vve.lastModifiedAt) : ''"
             disabled>
           <small class="form-text">Date and time of the last modification to this VVE</small>
+        </div>
+      </div>
+
+      <!-- US 4.1.9: Operations Execution Section -->
+      <div class="operations-section">
+        <div class="section-header" (click)="toggleOperationsSection()">
+          <h3>
+            <i class="fas" [ngClass]="showOperationsSection ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
+            Cargo Operations Execution
+            <span class="badge" [ngClass]="getStatusBadgeClass('completed')">
+              {{ getOperationsByStatus('completed').length }} / {{ executedOperations.length }} completed
+            </span>
+          </h3>
+        </div>
+
+        <div class="operations-content" *ngIf="showOperationsSection">
+          <p class="section-description">
+            Track the execution of planned cargo operations (loading/unloading containers).
+            Update status, times, and resources used for each operation.
+          </p>
+
+          <!-- Operations Table -->
+          <div class="operations-table" *ngIf="executedOperations.length > 0">
+            <table>
+              <thead>
+                <tr>
+                  <th>Container ID</th>
+                  <th>Operation</th>
+                  <th>Type</th>
+                  <th>Weight (kg)</th>
+                  <th>Position</th>
+                  <th>Status</th>
+                  <th>Start Time</th>
+                  <th>End Time</th>
+                  <th>Crane</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let operation of executedOperations; let i = index">
+                  <td>{{ operation.containerId }}</td>
+                  <td>
+                    <span class="operation-badge" [ngClass]="operation.operationType === 'LOAD' ? 'load' : 'unload'">
+                      {{ operation.operationType }}
+                    </span>
+                  </td>
+                  <td>{{ operation.containerType }}</td>
+                  <td>{{ operation.weightKg }}</td>
+                  <td>{{ operation.bay }}/{{ operation.row }}/{{ operation.tier }}</td>
+                  <td>
+                    <select
+                      class="form-control status-select"
+                      [(ngModel)]="operation.status"
+                      [name]="'status-' + i"
+                      (change)="updateOperationStatus(operation, operation.status)">
+                      <option value="planned">Planned</option>
+                      <option value="started">Started</option>
+                      <option value="completed">Completed</option>
+                      <option value="delayed">Delayed</option>
+                    </select>
+                  </td>
+                  <td>
+                    <input
+                      type="datetime-local"
+                      class="form-control time-input"
+                      [(ngModel)]="operation.actualStartTime"
+                      [name]="'startTime-' + i"
+                      [disabled]="operation.status === 'planned'">
+                  </td>
+                  <td>
+                    <input
+                      type="datetime-local"
+                      class="form-control time-input"
+                      [(ngModel)]="operation.actualEndTime"
+                      [name]="'endTime-' + i"
+                      [disabled]="operation.status === 'planned' || operation.status === 'started'">
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      class="form-control crane-input"
+                      [(ngModel)]="operation.craneId"
+                      [name]="'crane-' + i"
+                      placeholder="Crane ID">
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-success"
+                      (click)="updateOperationStatus(operation, 'started')"
+                      [disabled]="operation.status !== 'planned'"
+                      title="Start Operation">
+                      <i class="fas fa-play"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-primary"
+                      (click)="updateOperationStatus(operation, 'completed')"
+                      [disabled]="operation.status === 'completed'"
+                      title="Complete Operation">
+                      <i class="fas fa-check"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div *ngIf="executedOperations.length === 0" class="no-operations">
+            <p>No cargo operations found for this vessel visit.</p>
+          </div>
+
+          <!-- Operation Summary -->
+          <div class="operations-summary" *ngIf="executedOperations.length > 0">
+            <div class="summary-item">
+              <span class="summary-label">Planned:</span>
+              <span class="summary-value">{{ getOperationsByStatus('planned').length }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Started:</span>
+              <span class="summary-value">{{ getOperationsByStatus('started').length }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Completed:</span>
+              <span class="summary-value">{{ getOperationsByStatus('completed').length }}</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">Delayed:</span>
+              <span class="summary-value">{{ getOperationsByStatus('delayed').length }}</span>
+            </div>
+          </div>
         </div>
       </div>
 

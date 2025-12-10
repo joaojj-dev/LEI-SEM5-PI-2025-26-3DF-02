@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { VesselVisitExecutionService } from './vessel-visit-execution.service';
 import { VesselVisitNotificationService } from '../vessel-visit-notification/vessel-visit-notification.service';
+import { ExecutedOperation } from './vessel-visit-execution.model';
 
 interface VesselVisitExecution {
   id: string;
@@ -22,6 +23,7 @@ interface VesselVisitExecution {
   createdBy: string;
   createdAt: string;
   lastModifiedAt?: string | null;
+  executedOperations?: ExecutedOperation[];
 }
 
 interface VesselVisitNotification {
@@ -75,6 +77,11 @@ export class VesselVisitExecutionEditComponent implements OnInit {
   plannedDock: string = '';
   berthChanged = false;
 
+  // US 4.1.9: Operations management
+  plannedOperations: any[] = [];
+  executedOperations: any[] = [];
+  showOperationsSection = false;
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -121,11 +128,50 @@ export class VesselVisitExecutionEditComponent implements OnInit {
       next: (data: any) => {
         this.vvn = data;
         this.plannedDock = data.requestedDock || '';
+        this.loadPlannedOperations();
         this.loading = false;
       },
       error: (err) => {
         console.error('Error loading VVN:', err);
         this.loading = false;
+      }
+    });
+  }
+
+  // US 4.1.9: Load planned operations from VVN cargo manifest
+  loadPlannedOperations(): void {
+    if (!this.vve) return;
+
+    this.vveService.getPlannedOperationsFromVVN(this.vve.vvnId).subscribe({
+      next: (operations: any[]) => {
+        console.log('Planned operations loaded:', operations);
+        this.plannedOperations = operations;
+
+        // Initialize executed operations from existing data or from planned operations
+        if (this.vve?.executedOperations && this.vve.executedOperations.length > 0) {
+          // Format existing operations for datetime-local inputs
+          this.executedOperations = this.vve.executedOperations.map(op => ({
+            ...op,
+            actualStartTime: op.actualStartTime ? this.formatDateTimeLocal(op.actualStartTime) : '',
+            actualEndTime: op.actualEndTime ? this.formatDateTimeLocal(op.actualEndTime) : ''
+          }));
+        } else {
+          // Initialize with planned operations
+          this.executedOperations = operations.map(op => ({
+            ...op,
+            actualStartTime: '',
+            actualEndTime: '',
+            craneId: '',
+            staffId: '',
+            storageAreaId: '',
+            resourcesUsed: '',
+            delayMinutes: 0,
+            notes: ''
+          }));
+        }
+      },
+      error: (err) => {
+        console.error('Error loading planned operations:', err);
       }
     });
   }
@@ -199,6 +245,51 @@ export class VesselVisitExecutionEditComponent implements OnInit {
     this.berthChanged = currentBerth !== this.originalBerth;
   }
 
+  // US 4.1.9: Toggle operations section
+  toggleOperationsSection(): void {
+    this.showOperationsSection = !this.showOperationsSection;
+  }
+
+  // US 4.1.9: Update operation status
+  updateOperationStatus(operation: any, status: string): void {
+    operation.status = status;
+
+    // Auto-set timestamps based on status
+    const now = new Date().toISOString();
+    if (status === 'started' && !operation.actualStartTime) {
+      operation.actualStartTime = now;
+    } else if (status === 'completed' && !operation.actualEndTime) {
+      operation.actualEndTime = now;
+      if (!operation.actualStartTime) {
+        operation.actualStartTime = now;
+      }
+    }
+
+    // Calculate delay if completed
+    if (status === 'completed' && operation.plannedEndTime && operation.actualEndTime) {
+      const planned = new Date(operation.plannedEndTime).getTime();
+      const actual = new Date(operation.actualEndTime).getTime();
+      const delayMs = actual - planned;
+      operation.delayMinutes = Math.max(0, Math.floor(delayMs / (1000 * 60)));
+    }
+  }
+
+  // US 4.1.9: Get operations by status
+  getOperationsByStatus(status: string): any[] {
+    return this.executedOperations.filter(op => op.status === status);
+  }
+
+  // US 4.1.9: Get status badge class
+  getStatusBadgeClass(status: string): string {
+    switch (status) {
+      case 'planned': return 'badge-planned';
+      case 'started': return 'badge-started';
+      case 'completed': return 'badge-completed';
+      case 'delayed': return 'badge-delayed';
+      default: return '';
+    }
+  }
+
   onSubmit(): void {
     if (!this.vve || !this.vveId) return;
 
@@ -250,6 +341,32 @@ export class VesselVisitExecutionEditComponent implements OnInit {
     }
 
     updateData.notes = this.notes;
+
+    // US 4.1.9: Include executed operations
+    if (this.executedOperations && this.executedOperations.length > 0) {
+      updateData.executedOperations = this.executedOperations.map(op => ({
+        id: op.id,
+        plannedOperationId: op.plannedOperationId,
+        operationType: op.operationType,
+        containerId: op.containerId,
+        containerType: op.containerType,
+        weightKg: op.weightKg,
+        bay: op.bay,
+        row: op.row,
+        tier: op.tier,
+        plannedStartTime: op.plannedStartTime,
+        plannedEndTime: op.plannedEndTime,
+        actualStartTime: op.actualStartTime || null,
+        actualEndTime: op.actualEndTime || null,
+        status: op.status,
+        craneId: op.craneId,
+        staffId: op.staffId,
+        storageAreaId: op.storageAreaId,
+        resourcesUsed: op.resourcesUsed,
+        delayMinutes: op.delayMinutes,
+        notes: op.notes
+      }));
+    }
 
     this.vveService.update(this.vveId, updateData).subscribe({
       next: () => {

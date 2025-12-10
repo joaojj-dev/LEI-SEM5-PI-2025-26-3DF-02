@@ -42,6 +42,33 @@ public class ValidationWarning
     public string Severity { get; set; } = "Warning"; // Warning, Error
 }
 
+public class ExecutedOperation : IEntityWithId
+{
+    public Guid Id { get; set; }
+    public Guid VesselVisitExecutionId { get; set; }
+    public string? PlannedOperationId { get; set; } // Reference to the planned operation
+    public string OperationType { get; set; } = string.Empty; // LOAD or UNLOAD
+    public string? ContainerId { get; set; } // Container ID from cargo manifest
+    public string? ContainerType { get; set; } // Container type
+    public int? WeightKg { get; set; } // Container weight
+    public int? Bay { get; set; }
+    public int? Row { get; set; }
+    public int? Tier { get; set; }
+    public DateTimeOffset? PlannedStartTime { get; set; }
+    public DateTimeOffset? PlannedEndTime { get; set; }
+    public DateTimeOffset? ActualStartTime { get; set; }
+    public DateTimeOffset? ActualEndTime { get; set; }
+    public string Status { get; set; } = "planned"; // planned, started, completed, delayed (US 4.1.9)
+    public string? CraneId { get; set; }
+    public string? StaffId { get; set; }
+    public string? StorageAreaId { get; set; }
+    public string? ResourcesUsed { get; set; }
+    public int? DelayMinutes { get; set; }
+    public string? Notes { get; set; }
+    public string? ModifiedBy { get; set; } // Operator ID who modified the operation (US 4.1.9)
+    public DateTimeOffset? ModifiedAt { get; set; } // Timestamp of modification (US 4.1.9)
+}
+
 public class VesselVisitExecution : IEntityWithId
 {
     public Guid Id { get; set; }
@@ -63,6 +90,7 @@ public class VesselVisitExecution : IEntityWithId
     public DateTimeOffset? LastModifiedAt { get; set; } // US 4.1.8: Timestamp of last modification
     public string Status { get; set; } = "In Progress"; // In Progress, Completed, Cancelled
     public string? Notes { get; set; }
+    public List<ExecutedOperation> ExecutedOperations { get; set; } = []; // US 4.1.9: Operations execution tracking
 }
 
 public class PlannedOperation : IEntityWithId

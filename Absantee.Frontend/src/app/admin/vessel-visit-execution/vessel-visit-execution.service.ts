@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
-import { catchError, tap } from 'rxjs/operators';
+import { catchError, tap, map } from 'rxjs/operators';
 import {
   VesselVisitExecution,
   CreateVesselVisitExecutionRequest,
@@ -77,6 +77,53 @@ export class VesselVisitExecutionService {
         tap(() => console.log('Completed VVE:', id)),
         catchError(this.handleError)
       );
+  }
+
+  // US 4.1.9: Get planned operations from VVN cargo manifest
+  getPlannedOperationsFromVVN(vvnId: number): Observable<any[]> {
+    const vvnUrl = `${environment.apiUrl}/VesselVisitNotification`;
+    return this.http.get<any>(`${vvnUrl}/${vvnId}`, { headers: this.getHeaders() }).pipe(
+      map((vvn: any) => {
+        const operations: any[] = [];
+
+        // Convert containers to unload into operations
+        if (vvn.cargoManifest?.containersToUnload) {
+          vvn.cargoManifest.containersToUnload.forEach((container: any) => {
+            operations.push({
+              id: `unload-${container.containerId}`,
+              operationType: 'UNLOAD',
+              containerId: container.containerId,
+              containerType: container.type,
+              weightKg: container.weightKg,
+              bay: container.bay,
+              row: container.row,
+              tier: container.tier,
+              status: 'planned'
+            });
+          });
+        }
+
+        // Convert containers to load into operations
+        if (vvn.cargoManifest?.containersToLoad) {
+          vvn.cargoManifest.containersToLoad.forEach((container: any) => {
+            operations.push({
+              id: `load-${container.containerId}`,
+              operationType: 'LOAD',
+              containerId: container.containerId,
+              containerType: container.type,
+              weightKg: container.weightKg,
+              bay: container.bay,
+              row: container.row,
+              tier: container.tier,
+              status: 'planned'
+            });
+          });
+        }
+
+        return operations;
+      }),
+      catchError(this.handleError)
+    );
   }
 
   private handleError(error: any): Observable<never> {
