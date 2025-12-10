@@ -104,6 +104,14 @@
                 >
               </th>
               <th>Created By</th>
+              <th class="sortable" (click)="setSortField('lastModifiedAt')">
+                Last Modified
+                <span
+                  class="sort-indicator"
+                  *ngIf="sortField === 'lastModifiedAt'"
+                  >{{ sortDirection === 'asc' ? '▲' : '▼' }}</span
+                >
+              </th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -132,6 +140,7 @@
                 </span>
               </td>
               <td>{{ vve.createdBy }}</td>
+              <td>{{ vve.lastModifiedAt ? formatDate(vve.lastModifiedAt) : '-' }}</td>
               <td>
                 <div class="action-buttons">
                   <button

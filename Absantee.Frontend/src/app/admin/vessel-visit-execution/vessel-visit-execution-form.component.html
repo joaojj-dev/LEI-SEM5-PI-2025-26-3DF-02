@@ -3,14 +3,14 @@
 
   <div *ngIf="error" class="alert error">{{ error }}</div>
 
-  <div class="form-row">
+  <!-- VVN selection only in create mode -->
+  <div class="form-row" *ngIf="!isEditMode && !isViewMode">
     <label for="vvnSelect">Vessel Visit Notification *</label>
     <select
       id="vvnSelect"
       [(ngModel)]="selectedVvnId"
       [ngModelOptions]="{standalone: true}"
       (ngModelChange)="onVVNSelected($event)"
-      [disabled]="isEditMode"
       required
     >
       <option [ngValue]="null">Select VVN</option>
@@ -19,6 +19,16 @@
       </option>
     </select>
   </div>
+
+  <!-- Readonly VVN info in edit/view mode -->
+  <div class="form-row" *ngIf="isEditMode || isViewMode">
+    <label>Vessel Visit Notification</label>
+    <input
+      [value]="selectedVVN ? 'VVN-' + selectedVVN.id + ' • ' + selectedVVN.vesselName : ('VVN-' + vveForm.value.vvnId)"
+      disabled
+    />
+  </div>
+
   <div class="form-row">
     <label>Vessel ID</label>
     <input formControlName="vesselId" />

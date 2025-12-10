@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
 using OEM.Backend.Models;
 using OEM.Backend.Services;
 
@@ -21,47 +20,7 @@ public class VesselVisitExecutionsController : ControllerBase
 
     [HttpGet]
     [Authorize(Policy = "Operations.Read")]
-    public ActionResult<IEnumerable<VesselVisitExecutionSummaryDto>> GetAll(
-        [FromQuery] DateTimeOffset? from,
-        [FromQuery] DateTimeOffset? to,
-        [FromQuery] string? vessel,
-        [FromQuery] string? status)
-    {
-        var vvEs = _store.GetAll();
-
-        if (from.HasValue)
-        {
-            vvEs = vvEs.Where(v => v.ActualArrival >= from.Value);
-        }
-
-        if (to.HasValue)
-        {
-            vvEs = vvEs.Where(v => v.ActualArrival <= to.Value);
-        }
-
-        if (!string.IsNullOrWhiteSpace(vessel))
-        {
-            var term = vessel.Trim();
-            vvEs = vvEs.Where(v =>
-                (!string.IsNullOrWhiteSpace(v.VesselId) &&
-                 v.VesselId.Contains(term, StringComparison.OrdinalIgnoreCase)) ||
-                (!string.IsNullOrWhiteSpace(v.VesselName) &&
-                 v.VesselName.Contains(term, StringComparison.OrdinalIgnoreCase)));
-        }
-
-        if (!string.IsNullOrWhiteSpace(status))
-        {
-            var normalized = status.Trim();
-            vvEs = vvEs.Where(v =>
-                string.Equals(v.Status, normalized, StringComparison.OrdinalIgnoreCase));
-        }
-
-        var result = vvEs
-            .OrderByDescending(v => v.ActualArrival)
-            .Select(MapToSummary);
-
-        return Ok(result);
-    }
+    public ActionResult<IEnumerable<VesselVisitExecution>> GetAll() => Ok(_store.GetAll());
 
     [HttpGet("{id:guid}")]
     [Authorize(Policy = "Operations.Read")]
@@ -117,11 +76,9 @@ public class VesselVisitExecutionsController : ControllerBase
             VesselId = request.VesselId.Trim(),
             VesselName = request.VesselName.Trim(),
             ActualArrival = request.ActualArrival,
-            ActualBerthTime = request.ActualBerthTime,
-            ActualUnberthTime = request.ActualUnberthTime,
-            ActualPortDeparture = request.ActualPortDeparture,
-            ActualDeparture = request.ActualDeparture ?? request.ActualPortDeparture,
+            ActualDeparture = request.ActualDeparture,
             Berth = request.Berth.Trim(),
+            BerthTime = request.BerthTime,
             CraneIds = request.CraneIds,
             StaffIds = request.StaffIds,
             CreatedBy = userId,
@@ -141,129 +98,68 @@ public class VesselVisitExecutionsController : ControllerBase
         var existing = _store.Get(id);
         if (existing is null) return NotFound();
 
-        var isAdmin = User?.IsInRole("admin") ?? false;
-        if (string.Equals(existing.Status, "Completed", StringComparison.OrdinalIgnoreCase) && !isAdmin)
-        {
-            return BadRequest(new { message = "Completed VVEs can only be modified by admin users." });
-        }
+        // US 4.1.8: Track when the modification was made
+        existing.LastModifiedAt = DateTimeOffset.UtcNow;
 
         existing.VesselId = request.VesselId?.Trim() ?? existing.VesselId;
         existing.VesselName = request.VesselName?.Trim() ?? existing.VesselName;
         existing.ActualArrival = request.ActualArrival ?? existing.ActualArrival;
-        existing.ActualBerthTime = request.ActualBerthTime ?? existing.ActualBerthTime;
-        existing.ActualUnberthTime = request.ActualUnberthTime ?? existing.ActualUnberthTime;
-        existing.ActualPortDeparture = request.ActualPortDeparture ?? existing.ActualPortDeparture;
-        existing.ActualDeparture = request.ActualDeparture
-                                   ?? request.ActualPortDeparture
-                                   ?? existing.ActualDeparture;
-        existing.Berth = request.Berth?.Trim() ?? existing.Berth;
+        existing.ActualDeparture = request.ActualDeparture ?? existing.ActualDeparture;
+
+        // US 4.1.8: Track berth time updates
+        if (request.BerthTime.HasValue)
+        {
+            existing.BerthTime = request.BerthTime;
+        }
+
         existing.CraneIds = request.CraneIds ?? existing.CraneIds;
         existing.StaffIds = request.StaffIds ?? existing.StaffIds;
+
+        // US 4.1.8: Update berth and check for dock change
+        if (!string.IsNullOrEmpty(request.Berth))
+        {
+            var newBerth = request.Berth.Trim();
+            existing.Berth = newBerth;
+        }
+
         existing.Notes = request.Notes ?? existing.Notes;
 
         _store.Update(id, existing);
         return NoContent();
     }
 
-    [HttpPost("{id:guid}/complete")]
-    [Authorize(Policy = "Operations.Write")]
-    public IActionResult Complete(Guid id, [FromBody] VesselVisitExecutionCompleteRequest request,
-        [FromServices] ILogger<VesselVisitExecutionsController> logger)
-    {
-        var existing = _store.Get(id);
-        if (existing is null) return NotFound();
-
-        var isAdmin = User?.IsInRole("admin") ?? false;
-        if (string.Equals(existing.Status, "Completed", StringComparison.OrdinalIgnoreCase) && !isAdmin)
-        {
-            return BadRequest(new { message = "VVE is already completed and read-only (admin only)." });
-        }
-
-        if (request.ActualUnberthTime == default)
-        {
-            ModelState.AddModelError(nameof(request.ActualUnberthTime), "Actual unberth time is required.");
-            return ValidationProblem(ModelState);
-        }
-
-        if (request.ActualPortDeparture == default)
-        {
-            ModelState.AddModelError(nameof(request.ActualPortDeparture), "Actual port departure time is required.");
-            return ValidationProblem(ModelState);
-        }
-
-        if (request.ActualPortDeparture < request.ActualUnberthTime)
-        {
-            ModelState.AddModelError(nameof(request.ActualPortDeparture),
-                "Port departure time cannot be before unberth time.");
-            return ValidationProblem(ModelState);
-        }
-
-        // TODO: integrate with cargo operation status to enforce completion prerequisite (US 4.1.11)
-
-        existing.ActualUnberthTime = request.ActualUnberthTime;
-        existing.ActualPortDeparture = request.ActualPortDeparture;
-        existing.ActualDeparture = request.ActualPortDeparture;
-        existing.Status = "Completed";
-
-        _store.Update(id, existing);
-
-        var user = User?.Identity?.Name ?? "unknown";
-        logger.LogInformation(
-            "VVE {VveId} completed by {User} at {Time}. Unberth={Unberth}, PortDeparture={Departure}",
-            existing.VveId, user, DateTimeOffset.UtcNow, request.ActualUnberthTime, request.ActualPortDeparture);
-
-        return Ok(MapToSummary(existing));
-    }
-
-    private static VesselVisitExecutionSummaryDto MapToSummary(VesselVisitExecution entity)
-    {
-        double? DurationInMinutes(DateTimeOffset? start, DateTimeOffset? end)
-        {
-            if (!start.HasValue || !end.HasValue) return null;
-            return (end.Value - start.Value).TotalMinutes;
-        }
-
-        var summary = new VesselVisitExecutionSummaryDto
-        {
-            Id = entity.Id,
-            VveId = entity.VveId,
-            VvnId = entity.VvnId,
-            VesselId = entity.VesselId,
-            VesselName = entity.VesselName,
-            CreatedBy = entity.CreatedBy,
-            CreatedAt = entity.CreatedAt,
-            ActualArrival = entity.ActualArrival,
-            ActualBerthTime = entity.ActualBerthTime,
-            ActualUnberthTime = entity.ActualUnberthTime,
-            ActualPortDeparture = entity.ActualPortDeparture ?? entity.ActualDeparture,
-            Status = entity.Status,
-            TotalTurnaroundMinutes = DurationInMinutes(entity.ActualArrival, entity.ActualPortDeparture ?? entity.ActualDeparture),
-            BerthOccupancyMinutes = DurationInMinutes(entity.ActualBerthTime, entity.ActualUnberthTime ?? entity.ActualDeparture),
-            WaitingForBerthMinutes = DurationInMinutes(entity.ActualArrival, entity.ActualBerthTime)
-        };
-
-        // Delays vs planned can be populated once planned data is available
-        summary.ArrivalDelayMinutes = null;
-        summary.DepartureDelayMinutes = null;
-        summary.OperationsDelayMinutes = null;
-
-        return summary;
-    }
-
     [HttpDelete("{id:guid}")]
     [Authorize(Policy = "Operations.Write")]
     public IActionResult Delete(Guid id)
     {
-        var existing = _store.Get(id);
-        var isAdmin = User?.IsInRole("admin") ?? false;
-        if (existing is not null &&
-            string.Equals(existing.Status, "Completed", StringComparison.OrdinalIgnoreCase) &&
-            !isAdmin)
-        {
-            return BadRequest(new { message = "Completed VVEs can only be deleted by admin users." });
-        }
-
         var deleted = _store.Delete(id);
         return deleted ? NoContent() : NotFound();
     }
+}
+
+public class VesselVisitExecutionRequest
+{
+    public int VvnId { get; set; } // Reference to Vessel Visit Notification (REQUIRED)
+    public string VesselId { get; set; } = string.Empty;
+    public string VesselName { get; set; } = string.Empty;
+    public DateTimeOffset ActualArrival { get; set; }
+    public DateTimeOffset? ActualDeparture { get; set; }
+    public string Berth { get; set; } = string.Empty;
+    public DateTimeOffset? BerthTime { get; set; }
+    public string? CraneIds { get; set; }
+    public string? StaffIds { get; set; }
+    public string? Notes { get; set; }
+}
+
+public class VesselVisitExecutionUpdateRequest
+{
+    public string? VesselId { get; set; }
+    public string? VesselName { get; set; }
+    public DateTimeOffset? ActualArrival { get; set; }
+    public DateTimeOffset? ActualDeparture { get; set; }
+    public string? Berth { get; set; }
+    public DateTimeOffset? BerthTime { get; set; }
+    public string? CraneIds { get; set; }
+    public string? StaffIds { get; set; }
+    public string? Notes { get; set; }
 }

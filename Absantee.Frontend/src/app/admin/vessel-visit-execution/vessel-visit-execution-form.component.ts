@@ -61,8 +61,9 @@ export class VesselVisitExecutionFormComponent implements OnInit {
   ngOnInit(): void {
     this.route.params.subscribe(params => {
       this.vveId = params['id'];
-      this.isEditMode = this.route.snapshot.url[1]?.path === 'edit';
-      this.isViewMode = this.route.snapshot.url[1]?.path === 'view';
+      const secondSegment = this.route.snapshot.url[1]?.path;
+      this.isEditMode = secondSegment === 'edit';
+      this.isViewMode = secondSegment === 'view';
 
       if (this.isViewMode || this.isEditMode) {
         this.loadVVE();
@@ -71,14 +72,15 @@ export class VesselVisitExecutionFormComponent implements OnInit {
       if (this.isViewMode) {
         this.vveForm.disable();
       } else if (this.isEditMode) {
+        // In edit mode, arrival override checkbox starts enabled
         this.allowArrivalOverride = true;
         this.arrivalDelayChecked = true;
       }
     });
 
-    // Check if VVN ID is passed as query parameter
+    // Only load VVNs for create mode (no id in route)
     this.route.queryParams.subscribe(params => {
-      if (params['vvnId']) {
+      if (!this.vveId && params['vvnId']) {
         const vvnId = parseInt(params['vvnId']);
         this.selectedVvnId = vvnId;
         this.vveForm.patchValue({ vvnId: vvnId });
@@ -86,7 +88,9 @@ export class VesselVisitExecutionFormComponent implements OnInit {
       }
     });
 
-    this.loadAvailableVVNs();
+    if (!this.vveId) {
+      this.loadAvailableVVNs();
+    }
   }
 
   loadAvailableVVNs(): void {

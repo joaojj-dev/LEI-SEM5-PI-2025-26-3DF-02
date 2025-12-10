@@ -55,10 +55,12 @@ public class VesselVisitExecution : IEntityWithId
     public DateTimeOffset? ActualPortDeparture { get; set; }
     public DateTimeOffset? ActualDeparture { get; set; }
     public string Berth { get; set; } = string.Empty;
+    public DateTimeOffset? BerthTime { get; set; } // US 4.1.8: Time when vessel was berthed
     public string? CraneIds { get; set; }
     public string? StaffIds { get; set; }
     public string CreatedBy { get; set; } = string.Empty; // User ID who created the VVE
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset? LastModifiedAt { get; set; } // US 4.1.8: Timestamp of last modification
     public string Status { get; set; } = "In Progress"; // In Progress, Completed, Cancelled
     public string? Notes { get; set; }
 }

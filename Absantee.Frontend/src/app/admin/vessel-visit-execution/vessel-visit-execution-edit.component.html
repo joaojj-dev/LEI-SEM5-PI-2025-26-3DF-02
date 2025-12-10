@@ -1,0 +1,219 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>Edit Vessel Visit Execution</h1>
+  </div>
+
+  <div *ngIf="loading" class="loading-spinner">
+    <div class="spinner"></div>
+    <p>Loading...</p>
+  </div>
+
+  <div *ngIf="error" class="alert alert-error">
+    {{ error }}
+  </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="!loading && vve" class="form-card">
+    <form (ngSubmit)="onSubmit()" #editForm="ngForm">
+
+      <!-- Associated VVN (Disabled) -->
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Vessel Visit Notification<span class="required">*</span></label>
+          <input
+            type="text"
+            class="form-control"
+            [value]="vve.vvnId + ' - ' + vve.vesselName"
+            disabled>
+          <small class="form-text">The associated VVN cannot be changed</small>
+        </div>
+      </div>
+
+      <!-- Vessel Info -->
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Vessel<span class="required">*</span></label>
+          <input
+            type="text"
+            class="form-control"
+            [value]="vve.vesselName"
+            disabled>
+        </div>
+      </div>
+
+      <!-- Actual Arrival with Checkbox -->
+      <div class="form-row">
+        <div class="form-group full-width">
+          <div class="checkbox-wrapper">
+            <input
+              type="checkbox"
+              id="enableArrival"
+              [(ngModel)]="enableArrivalEdit"
+              name="enableArrival">
+            <label for="enableArrival">Enable editing of Actual Arrival</label>
+          </div>
+          <label>Actual Arrival<span class="required">*</span></label>
+          <input
+            type="datetime-local"
+            id="actualArrival"
+            name="actualArrival"
+            class="form-control"
+            [(ngModel)]="actualArrival"
+            [disabled]="!enableArrivalEdit"
+            required>
+        </div>
+      </div>
+
+      <!-- Actual Departure with Checkbox -->
+      <div class="form-row">
+        <div class="form-group full-width">
+          <div class="checkbox-wrapper">
+            <input
+              type="checkbox"
+              id="enableDeparture"
+              [(ngModel)]="enableDepartureEdit"
+              name="enableDeparture">
+            <label for="enableDeparture">Enable editing of Actual Departure</label>
+          </div>
+          <label>Actual Departure</label>
+          <input
+            type="datetime-local"
+            id="actualDeparture"
+            name="actualDeparture"
+            class="form-control"
+            [(ngModel)]="actualDeparture"
+            [disabled]="!enableDepartureEdit">
+        </div>
+      </div>
+
+      <!-- Dock ID Assigned with Checkbox -->
+      <div class="form-row">
+        <div class="form-group full-width">
+          <div class="checkbox-wrapper">
+            <input
+              type="checkbox"
+              id="enableBerth"
+              [(ngModel)]="enableBerthEdit"
+              name="enableBerth">
+            <label for="enableBerth">Enable editing of Dock ID</label>
+          </div>
+          <label>Dock ID Assigned<span class="required">*</span></label>
+          <input
+            type="text"
+            id="berth"
+            name="berth"
+            class="form-control"
+            [(ngModel)]="berth"
+            (ngModelChange)="onBerthChange()"
+            [disabled]="!enableBerthEdit"
+            placeholder="e.g., 1, 2, A1, B2"
+            required>
+          <small class="form-text warning" *ngIf="berthChanged && enableBerthEdit">
+            ⚠️ Warning: Dock ID differs from originally assigned dock ({{ originalBerth }}).
+          </small>
+        </div>
+      </div>
+
+      <!-- Berth Time -->
+      <div class="form-row">
+        <div class="form-group">
+          <label>Berth Time - Days</label>
+          <input
+            type="number"
+            id="berthTimeDays"
+            name="berthTimeDays"
+            class="form-control"
+            [(ngModel)]="berthTimeDays"
+            min="0"
+            placeholder="0">
+          <small class="form-text">Number of days berthed</small>
+        </div>
+
+        <div class="form-group">
+          <label>Berth Time - Hours & Minutes</label>
+          <input
+            type="time"
+            id="berthTimeHours"
+            name="berthTimeHours"
+            class="form-control"
+            [(ngModel)]="berthTimeHours"
+            placeholder="HH:MM">
+          <small class="form-text">Time in hours and minutes</small>
+        </div>
+      </div>
+
+      <!-- Crane IDs -->
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Crane IDs</label>
+          <input
+            type="text"
+            id="craneIds"
+            name="craneIds"
+            class="form-control"
+            [(ngModel)]="craneIds"
+            placeholder="e.g., Crane1, Crane2">
+          <small class="form-text">Comma-separated list of crane identifiers</small>
+        </div>
+      </div>
+
+      <!-- Staff IDs -->
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Staff IDs</label>
+          <input
+            type="text"
+            id="staffIds"
+            name="staffIds"
+            class="form-control"
+            [(ngModel)]="staffIds"
+            placeholder="e.g., Staff1, Staff2">
+          <small class="form-text">Comma-separated list of staff identifiers</small>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Notes</label>
+          <textarea
+            id="notes"
+            name="notes"
+            class="form-control"
+            [(ngModel)]="notes"
+            rows="5"
+            placeholder="Additional notes, observations, or warnings..."></textarea>
+          <small class="form-text">Dock change warnings will be automatically added here</small>
+        </div>
+      </div>
+
+      <!-- Last Modified -->
+      <div class="form-row" *ngIf="vve.lastModifiedAt">
+        <div class="form-group full-width">
+          <label>Last Modification</label>
+          <input
+            type="text"
+            class="form-control"
+            [value]="formatDate(vve.lastModifiedAt)"
+            disabled>
+          <small class="form-text">Date and time of the last modification to this VVE</small>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="cancel()" [disabled]="saving">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving || editForm.invalid">
+          <span *ngIf="!saving">Save Changes</span>
+          <span *ngIf="saving">Saving...</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+

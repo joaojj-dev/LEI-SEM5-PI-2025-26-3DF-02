@@ -244,7 +244,7 @@ export const routes: Routes = [
   },
   {
     path: 'admin/vessel-visit-execution/edit/:id',
-    loadComponent: () => import('./admin/vessel-visit-execution/vessel-visit-execution-form.component').then(m => m.VesselVisitExecutionFormComponent),
+    loadComponent: () => import('./admin/vessel-visit-execution/vessel-visit-execution-edit.component').then(m => m.VesselVisitExecutionEditComponent),
     canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
     title: 'Edit Vessel Visit Execution'
   },
