@@ -50,6 +50,9 @@ public class VesselVisitExecution : IEntityWithId
     public string VesselId { get; set; } = string.Empty;
     public string VesselName { get; set; } = string.Empty;
     public DateTimeOffset ActualArrival { get; set; }
+    public DateTimeOffset? ActualBerthTime { get; set; }
+    public DateTimeOffset? ActualUnberthTime { get; set; }
+    public DateTimeOffset? ActualPortDeparture { get; set; }
     public DateTimeOffset? ActualDeparture { get; set; }
     public string Berth { get; set; } = string.Empty;
     public string? CraneIds { get; set; }
@@ -85,6 +88,7 @@ public class IncidentType : IEntityWithId
     public string Name { get; set; } = string.Empty;
     public string Severity { get; set; } = "Info";
     public string? Description { get; set; }
+    public Guid? ParentIncidentTypeId { get; set; }
 }
 
 public class Incident : IEntityWithId

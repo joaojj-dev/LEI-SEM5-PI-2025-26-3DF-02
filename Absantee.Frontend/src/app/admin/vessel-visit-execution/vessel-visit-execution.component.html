@@ -14,16 +14,28 @@
             [(ngModel)]="vesselFilter"
             (ngModelChange)="applyFilters()"
           />
+          <input
+            type="datetime-local"
+            [(ngModel)]="fromDate"
+            (ngModelChange)="applyFilters()"
+            placeholder="From"
+          />
+          <input
+            type="datetime-local"
+            [(ngModel)]="toDate"
+            (ngModelChange)="applyFilters()"
+            placeholder="To"
+          />
           <select
             [(ngModel)]="statusFilter"
             (ngModelChange)="onStatusFilterChange()"
           >
-            <option value="">All Statuses</option>
+            <option value="">All Status</option>
             <option *ngFor="let status of getUniqueStatuses()" [value]="status">
               {{ status }}
             </option>
           </select>
-          <button class="search-btn" (click)="applyFilters()">Apply</button>
+          <button class="search-btn" (click)="loadVesselVisitExecutions()">Apply</button>
           <button class="create-toggle" (click)="createNew()">
             Create New VVE
           </button>
@@ -76,7 +88,13 @@
                 >
               </th>
               <th>Actual Departure</th>
+              <th>Berth Time</th>
+              <th>Unberth Time</th>
+              <th>Port Departure</th>
               <th>Dock ID Assigned</th>
+              <th>Turnaround (min)</th>
+              <th>Berth Occupancy (min)</th>
+              <th>Waiting for Berth (min)</th>
               <th class="sortable" (click)="setSortField('status')">
                 Status
                 <span
@@ -101,7 +119,13 @@
               </td>
               <td>{{ formatDate(vve.actualArrival) }}</td>
               <td>{{ vve.actualDeparture ? formatDate(vve.actualDeparture) : '-' }}</td>
+              <td>{{ vve.actualBerthTime ? formatDate(vve.actualBerthTime) : '-' }}</td>
+              <td>{{ vve.actualUnberthTime ? formatDate(vve.actualUnberthTime) : '-' }}</td>
+              <td>{{ vve.actualPortDeparture ? formatDate(vve.actualPortDeparture) : '-' }}</td>
               <td>{{ stripPrefix(vve.berth, 'DOCK-') || '-' }}</td>
+              <td>{{ vve.totalTurnaroundMinutes != null ? (vve.totalTurnaroundMinutes | number:'1.0-0') : '-' }}</td>
+              <td>{{ vve.berthOccupancyMinutes != null ? (vve.berthOccupancyMinutes | number:'1.0-0') : '-' }}</td>
+              <td>{{ vve.waitingForBerthMinutes != null ? (vve.waitingForBerthMinutes | number:'1.0-0') : '-' }}</td>
               <td>
                 <span class="status-pill" [ngClass]="getStatusClass(vve.status)">
                   {{ vve.status }}
@@ -125,13 +149,6 @@
                     Complete
                   </button>
                   <button
-                    *ngIf="vve.status === 'In Progress'"
-                    class="deactivate-btn"
-                    (click)="cancelExecution(vve)"
-                  >
-                    Cancel
-                  </button>
-                  <button
                     *ngIf="vve.status !== 'In Progress'"
                     class="delete-btn icon-btn"
                     (click)="deleteExecution(vve)"
@@ -144,6 +161,9 @@
             </tr>
           </tbody>
         </table>
+        <div class="metrics-note">
+          * Metrics: Turnaround {{'('}}arrival → port departure{{')'}}, Berth occupancy {{'('}}berth → unberth{{')'}}, Waiting for berth {{'('}}arrival → berth{{')'}}.
+        </div>
       </div>
     </div>
   </div>

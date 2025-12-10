@@ -46,6 +46,9 @@ export class VesselVisitExecutionFormComponent implements OnInit {
       vesselId: [{value: '', disabled: true}, Validators.required],
       vesselName: [{value: '', disabled: true}, Validators.required],
       actualArrival: [{value: '', disabled: true}, Validators.required],
+      actualBerthTime: [''],
+      actualUnberthTime: [''],
+      actualPortDeparture: [''],
       actualDeparture: [{value: '', disabled: true}],
       berth: [{value: '', disabled: true}, Validators.required],
       craneIds: [''],
@@ -121,6 +124,9 @@ export class VesselVisitExecutionFormComponent implements OnInit {
           vesselId: vve.vesselId,
           vesselName: vve.vesselName,
           actualArrival: this.formatDateTimeLocal(vve.actualArrival),
+          actualBerthTime: vve.actualBerthTime ? this.formatDateTimeLocal(vve.actualBerthTime) : '',
+          actualUnberthTime: vve.actualUnberthTime ? this.formatDateTimeLocal(vve.actualUnberthTime) : '',
+          actualPortDeparture: vve.actualPortDeparture ? this.formatDateTimeLocal(vve.actualPortDeparture) : '',
           actualDeparture: vve.actualDeparture ? this.formatDateTimeLocal(vve.actualDeparture) : '',
           berth: vve.berth,
           craneIds: vve.craneIds,
@@ -168,14 +174,17 @@ export class VesselVisitExecutionFormComponent implements OnInit {
       this.vveForm.patchValue({
         vvnId: null,
         vesselId: '',
-        vesselName: '',
-        berth: '',
-        actualArrival: '',
-        actualDeparture: '',
-        craneIds: '',
-        staffIds: '',
-        notes: ''
-      });
+      vesselName: '',
+      berth: '',
+      actualArrival: '',
+      actualBerthTime: '',
+      actualUnberthTime: '',
+      actualPortDeparture: '',
+      actualDeparture: '',
+      craneIds: '',
+      staffIds: '',
+      notes: ''
+    });
 
       // Keep fields disabled
       this.vveForm.get('actualArrival')?.disable();
@@ -260,6 +269,9 @@ export class VesselVisitExecutionFormComponent implements OnInit {
       vesselId: formValue.vesselId,
       vesselName: formValue.vesselName,
       actualArrival: new Date(formValue.actualArrival).toISOString(),
+      actualBerthTime: formValue.actualBerthTime ? new Date(formValue.actualBerthTime).toISOString() : undefined,
+      actualUnberthTime: formValue.actualUnberthTime ? new Date(formValue.actualUnberthTime).toISOString() : undefined,
+      actualPortDeparture: formValue.actualPortDeparture ? new Date(formValue.actualPortDeparture).toISOString() : undefined,
       actualDeparture: formValue.actualDeparture ? new Date(formValue.actualDeparture).toISOString() : undefined,
       berth: formValue.berth,
       craneIds: formValue.craneIds || undefined,

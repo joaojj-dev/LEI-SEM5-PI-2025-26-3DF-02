@@ -24,6 +24,8 @@ export class VesselVisitExecutionComponent implements OnInit {
   searchTerm = '';
   statusFilter = '';
   vesselFilter = '';
+  fromDate = '';
+  toDate = '';
 
 
   // Sorting
@@ -43,7 +45,14 @@ export class VesselVisitExecutionComponent implements OnInit {
     this.loading = true;
     this.error = null;
 
-    this.vveService.getAll().subscribe({
+    const filters = {
+      from: this.fromDate ? new Date(this.fromDate).toISOString() : undefined,
+      to: this.toDate ? new Date(this.toDate).toISOString() : undefined,
+      vessel: this.vesselFilter || undefined,
+      status: this.statusFilter || undefined
+    };
+
+    this.vveService.getAll(filters).subscribe({
       next: (data) => {
         this.vesselVisitExecutions = data;
         this.applyFilters();
@@ -61,6 +70,7 @@ export class VesselVisitExecutionComponent implements OnInit {
 
   applyFilters(): void {
     this.filteredExecutions = this.vesselVisitExecutions.filter(vve => {
+      const arrivalDate = vve.actualArrival ? new Date(vve.actualArrival).getTime() : null;
       const matchesSearch = !this.searchTerm ||
         vve.vveId.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
         vve.vesselName.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
@@ -70,8 +80,10 @@ export class VesselVisitExecutionComponent implements OnInit {
       const matchesVessel = !this.vesselFilter ||
         vve.vesselName.toLowerCase().includes(this.vesselFilter.toLowerCase()) ||
         vve.vesselId.toLowerCase().includes(this.vesselFilter.toLowerCase());
+      const matchesFrom = !this.fromDate || (arrivalDate !== null && arrivalDate >= new Date(this.fromDate).getTime());
+      const matchesTo = !this.toDate || (arrivalDate !== null && arrivalDate <= new Date(this.toDate).getTime());
 
-      return matchesSearch && matchesStatus && matchesVessel;
+      return matchesSearch && matchesStatus && matchesVessel && matchesFrom && matchesTo;
     });
 
     this.sortExecutions();
@@ -79,15 +91,24 @@ export class VesselVisitExecutionComponent implements OnInit {
 
   sortExecutions(): void {
     this.filteredExecutions.sort((a, b) => {
-      const aValue = a[this.sortField];
-      const bValue = b[this.sortField];
+      const normalize = (val: any): any => {
+        if (val === undefined || val === null) return null;
+        if (typeof val === 'number') return val;
+        const asDate = new Date(val);
+        if (!isNaN(asDate.getTime())) return asDate.getTime();
+        return val.toString().toLowerCase();
+      };
 
-      if (aValue === undefined || bValue === undefined) return 0;
+      const aValue = normalize(a[this.sortField]);
+      const bValue = normalize(b[this.sortField]);
 
-      let comparison = 0;
-      if (aValue < bValue) comparison = -1;
-      if (aValue > bValue) comparison = 1;
+      if (aValue === null || bValue === null) return 0;
 
+      if (typeof aValue === 'number' && typeof bValue === 'number') {
+        return this.sortDirection === 'asc' ? aValue - bValue : bValue - aValue;
+      }
+
+      const comparison = aValue.toString().localeCompare(bValue.toString());
       return this.sortDirection === 'asc' ? comparison : -comparison;
     });
   }
@@ -106,7 +127,10 @@ export class VesselVisitExecutionComponent implements OnInit {
     this.searchTerm = '';
     this.statusFilter = '';
     this.vesselFilter = '';
+    this.fromDate = '';
+    this.toDate = '';
     this.applyFilters();
+    this.loadVesselVisitExecutions();
   }
 
   onSearchChange(): void {
@@ -161,31 +185,26 @@ export class VesselVisitExecutionComponent implements OnInit {
   }
 
   completeExecution(vve: VesselVisitExecution): void {
-    if (confirm(`Mark VVE ${vve.vveId} as completed?`)) {
-      this.vveService.updateStatus(vve.id, 'Completed').subscribe({
-        next: () => {
-          this.loadVesselVisitExecutions();
-        },
-        error: (err) => {
-          alert('Failed to update VVE status. Please try again.');
-          console.error('Error updating VVE status:', err);
-        }
-      });
-    }
-  }
+    const unberth = prompt(`Enter actual unberth time for ${vve.vveId} (YYYY-MM-DDTHH:mm)`, this.toLocalInput(vve.actualUnberthTime || vve.actualDeparture || ''));
+    if (!unberth) return;
 
-  cancelExecution(vve: VesselVisitExecution): void {
-    if (confirm(`Cancel VVE ${vve.vveId}?`)) {
-      this.vveService.updateStatus(vve.id, 'Cancelled').subscribe({
-        next: () => {
-          this.loadVesselVisitExecutions();
-        },
-        error: (err) => {
-          alert('Failed to cancel VVE. Please try again.');
-          console.error('Error cancelling VVE:', err);
-        }
-      });
-    }
+    const departure = prompt(`Enter actual port departure for ${vve.vveId} (YYYY-MM-DDTHH:mm)`, this.toLocalInput(vve.actualPortDeparture || vve.actualDeparture || ''));
+    if (!departure) return;
+
+    const payload = {
+      actualUnberthTime: new Date(unberth).toISOString(),
+      actualPortDeparture: new Date(departure).toISOString()
+    };
+
+    this.vveService.complete(vve.id, payload).subscribe({
+      next: () => {
+        this.loadVesselVisitExecutions();
+      },
+      error: (err) => {
+        alert(err?.error?.title || err?.error?.message || 'Failed to complete VVE. Please try again.');
+        console.error('Error completing VVE:', err);
+      }
+    });
   }
 
   formatDate(dateString: string): string {
@@ -204,5 +223,17 @@ export class VesselVisitExecutionComponent implements OnInit {
   stripPrefix(value: string | undefined | null, prefix: string): string {
     if (!value) return '-';
     return value.startsWith(prefix) ? value.substring(prefix.length) : value;
+  }
+
+  toLocalInput(value: string): string {
+    if (!value) return '';
+    const date = new Date(value);
+    if (isNaN(date.getTime())) return '';
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
   }
 }

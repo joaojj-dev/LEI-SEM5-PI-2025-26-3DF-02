@@ -1,8 +1,12 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
-import { VesselVisitExecution, CreateVesselVisitExecutionRequest } from './vessel-visit-execution.model';
+import {
+  VesselVisitExecution,
+  CreateVesselVisitExecutionRequest,
+  CompleteVesselVisitExecutionRequest
+} from './vessel-visit-execution.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -21,8 +25,14 @@ export class VesselVisitExecutionService {
     });
   }
 
-  getAll(): Observable<VesselVisitExecution[]> {
-    return this.http.get<VesselVisitExecution[]>(this.apiUrl, { headers: this.getHeaders() })
+  getAll(filters?: { from?: string; to?: string; vessel?: string; status?: string }): Observable<VesselVisitExecution[]> {
+    let params = new HttpParams();
+    if (filters?.from) params = params.set('from', filters.from);
+    if (filters?.to) params = params.set('to', filters.to);
+    if (filters?.vessel) params = params.set('vessel', filters.vessel);
+    if (filters?.status) params = params.set('status', filters.status);
+
+    return this.http.get<VesselVisitExecution[]>(this.apiUrl, { headers: this.getHeaders(), params })
       .pipe(
         tap(vves => console.log('Fetched VVEs:', vves)),
         catchError(this.handleError)
@@ -61,10 +71,10 @@ export class VesselVisitExecutionService {
       );
   }
 
-  updateStatus(id: string, status: string): Observable<void> {
-    return this.http.put<void>(`${this.apiUrl}/${id}`, { status }, { headers: this.getHeaders() })
+  complete(id: string, request: CompleteVesselVisitExecutionRequest): Observable<VesselVisitExecution> {
+    return this.http.post<VesselVisitExecution>(`${this.apiUrl}/${id}/complete`, request, { headers: this.getHeaders() })
       .pipe(
-        tap(() => console.log('Updated VVE status:', id, status)),
+        tap(() => console.log('Completed VVE:', id)),
         catchError(this.handleError)
       );
   }
@@ -74,4 +84,3 @@ export class VesselVisitExecutionService {
     return throwError(() => error);
   }
 }
-
