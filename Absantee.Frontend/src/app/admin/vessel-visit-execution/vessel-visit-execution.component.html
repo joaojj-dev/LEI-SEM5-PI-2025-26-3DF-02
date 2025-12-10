@@ -14,28 +14,16 @@
             [(ngModel)]="vesselFilter"
             (ngModelChange)="applyFilters()"
           />
-          <input
-            type="datetime-local"
-            [(ngModel)]="fromDate"
-            (ngModelChange)="applyFilters()"
-            placeholder="From"
-          />
-          <input
-            type="datetime-local"
-            [(ngModel)]="toDate"
-            (ngModelChange)="applyFilters()"
-            placeholder="To"
-          />
           <select
             [(ngModel)]="statusFilter"
             (ngModelChange)="onStatusFilterChange()"
           >
-            <option value="">All Status</option>
+            <option value="">All Statuses</option>
             <option *ngFor="let status of getUniqueStatuses()" [value]="status">
               {{ status }}
             </option>
           </select>
-          <button class="search-btn" (click)="loadVesselVisitExecutions()">Apply</button>
+          <button class="search-btn" (click)="applyFilters()">Apply</button>
           <button class="create-toggle" (click)="createNew()">
             Create New VVE
           </button>
@@ -54,125 +42,117 @@
       <div class="table-wrap" *ngIf="!loading && filteredExecutions.length > 0">
         <table class="list-table">
           <thead>
-            <tr>
-              <th class="sortable" (click)="setSortField('vveId')">
-                VVE ID
-                <span
-                  class="sort-indicator"
-                  *ngIf="sortField === 'vveId'"
-                  >{{ sortDirection === 'asc' ? '▲' : '▼' }}</span
-                >
-              </th>
-              <th class="sortable" (click)="setSortField('vvnId')">
-                VVN Ref
-                <span
-                  class="sort-indicator"
-                  *ngIf="sortField === 'vvnId'"
-                  >{{ sortDirection === 'asc' ? '▲' : '▼' }}</span
-                >
-              </th>
-              <th class="sortable" (click)="setSortField('vesselName')">
-                Vessel
-                <span
-                  class="sort-indicator"
-                  *ngIf="sortField === 'vesselName'"
-                  >{{ sortDirection === 'asc' ? '▲' : '▼' }}</span
-                >
-              </th>
-              <th class="sortable" (click)="setSortField('actualArrival')">
-                Actual Arrival
-                <span
-                  class="sort-indicator"
-                  *ngIf="sortField === 'actualArrival'"
-                  >{{ sortDirection === 'asc' ? '▲' : '▼' }}</span
-                >
-              </th>
-              <th>Actual Departure</th>
-              <th>Berth Time</th>
-              <th>Unberth Time</th>
-              <th>Port Departure</th>
-              <th>Dock ID Assigned</th>
-              <th>Turnaround (min)</th>
-              <th>Berth Occupancy (min)</th>
-              <th>Waiting for Berth (min)</th>
-              <th class="sortable" (click)="setSortField('status')">
-                Status
-                <span
-                  class="sort-indicator"
-                  *ngIf="sortField === 'status'"
-                  >{{ sortDirection === 'asc' ? '▲' : '▼' }}</span
-                >
-              </th>
-              <th>Created By</th>
-              <th class="sortable" (click)="setSortField('lastModifiedAt')">
-                Last Modified
-                <span
-                  class="sort-indicator"
-                  *ngIf="sortField === 'lastModifiedAt'"
-                  >{{ sortDirection === 'asc' ? '▲' : '▼' }}</span
-                >
-              </th>
-              <th>Actions</th>
-            </tr>
+          <tr>
+            <th class="sortable" (click)="setSortField('vveId')">
+              VVE ID
+              <span
+                class="sort-indicator"
+                *ngIf="sortField === 'vveId'"
+              >{{ sortDirection === 'asc' ? '▲' : '▼' }}</span
+              >
+            </th>
+            <th class="sortable" (click)="setSortField('vvnId')">
+              VVN Ref
+              <span
+                class="sort-indicator"
+                *ngIf="sortField === 'vvnId'"
+              >{{ sortDirection === 'asc' ? '▲' : '▼' }}</span
+              >
+            </th>
+            <th class="sortable" (click)="setSortField('vesselName')">
+              Vessel
+              <span
+                class="sort-indicator"
+                *ngIf="sortField === 'vesselName'"
+              >{{ sortDirection === 'asc' ? '▲' : '▼' }}</span
+              >
+            </th>
+            <th class="sortable" (click)="setSortField('actualArrival')">
+              Actual Arrival
+              <span
+                class="sort-indicator"
+                *ngIf="sortField === 'actualArrival'"
+              >{{ sortDirection === 'asc' ? '▲' : '▼' }}</span
+              >
+            </th>
+            <th>Actual Departure</th>
+            <th>Dock ID Assigned</th>
+            <th class="sortable" (click)="setSortField('status')">
+              Status
+              <span
+                class="sort-indicator"
+                *ngIf="sortField === 'status'"
+              >{{ sortDirection === 'asc' ? '▲' : '▼' }}</span
+              >
+            </th>
+            <th>Created By</th>
+            <th class="sortable" (click)="setSortField('lastModifiedAt')">
+              Last Modified
+              <span
+                class="sort-indicator"
+                *ngIf="sortField === 'lastModifiedAt'"
+              >{{ sortDirection === 'asc' ? '▲' : '▼' }}</span
+              >
+            </th>
+            <th>Actions</th>
+          </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let vve of filteredExecutions">
-              <td class="id-cell">{{ stripPrefix(vve.vveId, 'VVE-') }}</td>
-              <td>{{ vve.vvnId || '-' }}</td>
-              <td>
-                <div class="vessel-info">
-                  <span class="name">{{ vve.vesselName }}</span>
-                  <span class="code">{{ vve.vesselId }}</span>
-                </div>
-              </td>
-              <td>{{ formatDate(vve.actualArrival) }}</td>
-              <td>{{ vve.actualDeparture ? formatDate(vve.actualDeparture) : '-' }}</td>
-              <td>{{ vve.actualBerthTime ? formatDate(vve.actualBerthTime) : '-' }}</td>
-              <td>{{ vve.actualUnberthTime ? formatDate(vve.actualUnberthTime) : '-' }}</td>
-              <td>{{ vve.actualPortDeparture ? formatDate(vve.actualPortDeparture) : '-' }}</td>
-              <td>{{ stripPrefix(vve.berth, 'DOCK-') || '-' }}</td>
-              <td>{{ vve.totalTurnaroundMinutes != null ? (vve.totalTurnaroundMinutes | number:'1.0-0') : '-' }}</td>
-              <td>{{ vve.berthOccupancyMinutes != null ? (vve.berthOccupancyMinutes | number:'1.0-0') : '-' }}</td>
-              <td>{{ vve.waitingForBerthMinutes != null ? (vve.waitingForBerthMinutes | number:'1.0-0') : '-' }}</td>
-              <td>
+          <tr *ngFor="let vve of filteredExecutions">
+            <td class="id-cell">{{ stripPrefix(vve.vveId, 'VVE-') }}</td>
+            <td>{{ vve.vvnId || '-' }}</td>
+            <td>
+              <div class="vessel-info">
+                <span class="name">{{ vve.vesselName }}</span>
+                <span class="code">{{ vve.vesselId }}</span>
+              </div>
+            </td>
+            <td>{{ formatDate(vve.actualArrival) }}</td>
+            <td>{{ vve.actualDeparture ? formatDate(vve.actualDeparture) : '-' }}</td>
+            <td>{{ stripPrefix(vve.berth, 'DOCK-') || '-' }}</td>
+            <td>
                 <span class="status-pill" [ngClass]="getStatusClass(vve.status)">
                   {{ vve.status }}
                 </span>
-              </td>
-              <td>{{ vve.createdBy }}</td>
-              <td>{{ vve.lastModifiedAt ? formatDate(vve.lastModifiedAt) : '-' }}</td>
-              <td>
-                <div class="action-buttons">
-                  <button
-                    *ngIf="vve.status === 'In Progress'"
-                    class="edit-btn"
-                    (click)="editExecution(vve)"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    *ngIf="vve.status === 'In Progress'"
-                    class="maintenance-btn"
-                    (click)="completeExecution(vve)"
-                  >
-                    Complete
-                  </button>
-                  <button
-                    *ngIf="vve.status !== 'In Progress'"
-                    class="delete-btn icon-btn"
-                    (click)="deleteExecution(vve)"
-                    aria-label="Delete"
-                  >
-                    <i class="fas fa-trash"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
+            </td>
+            <td>{{ vve.createdBy }}</td>
+            <td>{{ vve.lastModifiedAt ? formatDate(vve.lastModifiedAt) : '-' }}</td>
+            <td>
+              <div class="action-buttons">
+                <button
+                  *ngIf="vve.status === 'In Progress'"
+                  class="edit-btn"
+                  (click)="editExecution(vve)"
+                >
+                  Edit
+                </button>
+                <button
+                  *ngIf="vve.status === 'In Progress'"
+                  class="maintenance-btn"
+                  (click)="completeExecution(vve)"
+                >
+                  Complete
+                </button>
+                <button
+                  *ngIf="vve.status === 'In Progress'"
+                  class="deactivate-btn"
+                  (click)="cancelExecution(vve)"
+                >
+                  Cancel
+                </button>
+                <button
+                  *ngIf="vve.status !== 'In Progress'"
+                  class="delete-btn icon-btn"
+                  (click)="deleteExecution(vve)"
+                  aria-label="Delete"
+                >
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
           </tbody>
         </table>
-        <div class="metrics-note">
-          * Metrics: Turnaround {{'('}}arrival → port departure{{')'}}, Berth occupancy {{'('}}berth → unberth{{')'}}, Waiting for berth {{'('}}arrival → berth{{')'}}.
-        </div>
       </div>
     </div>
   </div>
