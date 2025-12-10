@@ -8,6 +8,22 @@
     </div>
   </section>
 
+  <!-- Tab Navigation -->
+  <section class="card">
+    <div class="tabs">
+      <button
+        [class.active]="activeTab === 'plans'"
+        (click)="activeTab = 'plans'; load()">
+        All Plans
+      </button>
+      <button
+        [class.active]="activeTab === 'missing'"
+        (click)="activeTab = 'missing'; loadMissingPlans()">
+        Missing Plans
+      </button>
+    </div>
+  </section>
+
   <section class="card">
     <form [formGroup]="form" (ngSubmit)="load()" class="filters">
       <label>
@@ -27,7 +43,8 @@
     <div *ngIf="error" class="error">{{ error }}</div>
   </section>
 
-  <section class="card">
+  <!-- All Plans Tab -->
+  <section class="card" *ngIf="activeTab === 'plans'">
     <div class="table-header">
       <div class="title">Plans</div>
       <div class="meta">{{ rows.length }} result(s)</div>
@@ -64,4 +81,126 @@
     <div *ngIf="loading" class="hint">Loading…</div>
     <div *ngIf="!loading && !rows.length" class="hint">No plans for the selected filters.</div>
   </section>
+
+  <!-- Missing Plans Tab -->
+  <section class="card" *ngIf="activeTab === 'missing'">
+    <div class="table-header">
+      <div class="title">Vessel Visit Notifications Without Operation Plans</div>
+      <div class="meta">{{ missingVvns.length }} VVN(s) without plans</div>
+    </div>
+
+    <div *ngIf="missingVvns.length === 0 && !loading" class="hint">
+      ✅ All approved vessel visit notifications have operation plans!
+    </div>
+
+    <div *ngFor="let group of groupedMissingVvns" class="date-group">
+      <div class="date-group-header">
+        <h3>{{ group.date | date }}</h3>
+        <button
+          class="regenerate-btn"
+          (click)="openRegenerateModal(group.date)"
+          [disabled]="regenerating">
+          🔄 Regenerate Plans for This Date
+        </button>
+      </div>
+
+      <div class="table">
+        <div class="row head">
+          <span>VVN ID</span>
+          <span>Vessel</span>
+          <span>Estimated Arrival</span>
+          <span>Estimated Departure</span>
+          <span>Status</span>
+          <span>Preferred Dock</span>
+        </div>
+        <div class="row" *ngFor="let vvn of group.vvns">
+          <span class="mono">VVN-{{ vvn.vvnId }}</span>
+          <span><strong>{{ vvn.vesselName }}</strong> (ID: {{ vvn.vesselId }})</span>
+          <span>{{ vvn.estimatedArrival | date: 'short' }}</span>
+          <span>{{ vvn.estimatedDeparture | date: 'short' }}</span>
+          <span><span class="badge">{{ vvn.status }}</span></span>
+          <span>Dock {{ vvn.preferredDockId }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="hint">Loading…</div>
+  </section>
+
+  <!-- Regenerate Modal -->
+  <div class="modal-overlay" *ngIf="showRegenerateModal" (click)="closeRegenerateModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>⚠️ Regenerate Operation Plans</h2>
+        <button class="close-btn" (click)="closeRegenerateModal()">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="warning-box">
+          <strong>Warning:</strong> Regenerating plans will <strong>overwrite all existing plans</strong>
+          for <strong>{{ selectedDateForRegeneration | date }}</strong>. This action cannot be undone.
+        </div>
+
+        <form [formGroup]="regenerateForm" *ngIf="!regenerating && !regenerateSuccess">
+          <label>
+            <span>Scheduling Algorithm</span>
+            <select formControlName="algorithm">
+              <option value="auto">Auto-Select (Recommended)</option>
+              <option value="optimal">EDD-Based Optimal</option>
+              <option value="greedy">FCFS Greedy</option>
+              <option value="multi-crane">Multi-Crane Adaptive</option>
+              <option value="genetic">Genetic Algorithm</option>
+            </select>
+          </label>
+
+          <label *ngIf="regenerateForm.value.algorithm === 'genetic'">
+            <span>Population Size</span>
+            <input type="number" formControlName="populationSize" min="1" />
+          </label>
+
+          <label *ngIf="regenerateForm.value.algorithm === 'genetic'">
+            <span>Generations</span>
+            <input type="number" formControlName="generations" min="1" />
+          </label>
+
+          <label *ngIf="regenerateForm.value.algorithm === 'genetic'">
+            <span>Mutation Rate (0-1)</span>
+            <input type="number" formControlName="mutationRate" step="0.01" min="0" max="1" />
+          </label>
+
+          <label *ngIf="regenerateForm.value.algorithm === 'genetic'">
+            <span>Crossover Rate (0-1)</span>
+            <input type="number" formControlName="crossoverRate" step="0.01" min="0" max="1" />
+          </label>
+        </form>
+
+        <div *ngIf="regenerating" class="loading-box">
+          🔄 Regenerating plans... This may take a moment.
+        </div>
+
+        <div *ngIf="regenerateSuccess" class="success-box">
+          ✅ {{ regenerateMessage }}
+        </div>
+
+        <div *ngIf="regenerateError" class="error">
+          {{ regenerateError }}
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          class="btn-secondary"
+          (click)="closeRegenerateModal()"
+          [disabled]="regenerating">
+          Cancel
+        </button>
+        <button
+          class="btn-primary"
+          (click)="confirmRegenerate()"
+          [disabled]="regenerating || regenerateSuccess || regenerateForm.invalid">
+          {{ regenerating ? 'Regenerating...' : 'Confirm & Regenerate' }}
+        </button>
+      </div>
+    </div>
+  </div>
 </div>

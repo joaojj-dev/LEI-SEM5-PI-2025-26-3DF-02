@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { OperationPlanResponse, PlannedOperation } from '../models/operation-plan';
-import { OemService } from '../services/oem.service';
+import { OemService, VvnWithoutPlan } from '../services/oem.service';
 import { RouterModule } from '@angular/router';
+import { AuthService } from '../auth/auth.service';
 
 interface PlanRow {
   id: string;
@@ -20,6 +21,11 @@ interface PlanRow {
   algorithm?: string;
 }
 
+interface MissingPlanGroup {
+  date: string;
+  vvns: VvnWithoutPlan[];
+}
+
 type SortField = 'start' | 'planName' | 'vessels' | 'delayMinutes';
 type SortDir = 'asc' | 'desc';
 
@@ -32,17 +38,62 @@ type SortDir = 'asc' | 'desc';
 })
 export class OperationPlansListComponent implements OnInit {
   form: FormGroup;
+  regenerateForm: FormGroup;
   loading = false;
   error: string | null = null;
   rows: PlanRow[] = [];
   sortField: SortField = 'start';
   sortDir: SortDir = 'asc';
 
-  constructor(private fb: FormBuilder, private oemService: OemService) {
+  // Missing Plans tab
+  activeTab: 'plans' | 'missing' = 'plans';
+  missingVvns: VvnWithoutPlan[] = [];
+  groupedMissingVvns: MissingPlanGroup[] = [];
+
+  // Regenerate modal
+  showRegenerateModal = false;
+  selectedDateForRegeneration: string | null = null;
+  regenerating = false;
+  regenerateSuccess = false;
+  regenerateError: string | null = null;
+  regenerateMessage = '';
+
+  constructor(
+    private fb: FormBuilder,
+    private oemService: OemService,
+    private authService: AuthService
+  ) {
     this.form = this.fb.group({
       from: [''],
       to: [''],
       vesselId: ['']
+    });
+
+    this.regenerateForm = this.fb.group({
+      algorithm: ['auto', Validators.required],
+      populationSize: [40],
+      generations: [80],
+      mutationRate: [0.1],
+      crossoverRate: [0.8]
+    });
+
+    // Toggle validators for genetic algorithm
+    this.regenerateForm.get('algorithm')?.valueChanges.subscribe((algo: any) => {
+      const fields = ['populationSize', 'generations', 'mutationRate', 'crossoverRate'];
+      fields.forEach(f => {
+        const control = this.regenerateForm.get(f);
+        if (!control) return;
+        if (algo === 'genetic') {
+          if (f === 'populationSize' || f === 'generations') {
+            control.setValidators([Validators.required, Validators.min(1)]);
+          } else {
+            control.setValidators([Validators.required, Validators.min(0), Validators.max(1)]);
+          }
+        } else {
+          control.clearValidators();
+        }
+        control.updateValueAndValidity({ emitEvent: false });
+      });
     });
   }
 
@@ -61,12 +112,12 @@ export class OperationPlansListComponent implements OnInit {
         vesselId: vesselId || undefined
       })
       .subscribe({
-        next: plans => {
+        next: (plans: any) => {
           this.rows = this.toRows(plans);
           this.applySort();
           this.loading = false;
         },
-        error: err => {
+        error: (err: any) => {
           this.error = err?.error?.message || err.message || 'Failed to load operation plans';
           this.loading = false;
         }
@@ -142,5 +193,101 @@ export class OperationPlansListComponent implements OnInit {
       default:
         return row.start ? row.start.getTime() : 0;
     }
+  }
+
+  loadMissingPlans(): void {
+    this.loading = true;
+    this.error = null;
+    const { from, to } = this.form.getRawValue();
+
+    this.oemService.getVvnsWithoutPlans({
+      from: from ? new Date(from).toISOString() : undefined,
+      to: to ? new Date(to).toISOString() : undefined
+    }).subscribe({
+      next: (vvns: any) => {
+        this.missingVvns = vvns;
+        this.groupByDate();
+        this.loading = false;
+      },
+      error: (err: any) => {
+        this.error = err?.error?.message || err.message || 'Failed to load VVNs without plans';
+        this.loading = false;
+      }
+    });
+  }
+
+  private groupByDate(): void {
+    const groups = new Map<string, VvnWithoutPlan[]>();
+
+    this.missingVvns.forEach(vvn => {
+      const date = vvn.targetDate;
+      if (!groups.has(date)) {
+        groups.set(date, []);
+      }
+      groups.get(date)!.push(vvn);
+    });
+
+    this.groupedMissingVvns = Array.from(groups.entries())
+      .map(([date, vvns]) => ({ date, vvns }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }
+
+  openRegenerateModal(date: string): void {
+    this.selectedDateForRegeneration = date;
+    this.showRegenerateModal = true;
+    this.regenerateSuccess = false;
+    this.regenerateError = null;
+    this.regenerateMessage = '';
+    this.regenerateForm.patchValue({ algorithm: 'auto' });
+  }
+
+  closeRegenerateModal(): void {
+    if (!this.regenerating) {
+      this.showRegenerateModal = false;
+      this.selectedDateForRegeneration = null;
+      if (this.regenerateSuccess) {
+        // Reload both tabs after successful regeneration
+        this.load();
+        this.loadMissingPlans();
+      }
+    }
+  }
+
+  confirmRegenerate(): void {
+    if (!this.selectedDateForRegeneration || this.regenerateForm.invalid) return;
+
+    this.regenerating = true;
+    this.regenerateError = null;
+
+    const formValue = this.regenerateForm.getRawValue();
+    const payload: any = {
+      targetDate: this.selectedDateForRegeneration,
+      algorithm: formValue.algorithm,
+      createdBy: this.authService.getUserName() || 'logistics-operator'
+    };
+
+    if (formValue.algorithm === 'genetic') {
+      payload.geneticParameters = {
+        populationSize: formValue.populationSize,
+        generations: formValue.generations,
+        mutationRate: formValue.mutationRate,
+        crossoverRate: formValue.crossoverRate,
+        timeBudgetSeconds: 0,
+        mode: 'single'
+      };
+    }
+
+    this.oemService.regeneratePlansForDate(payload).subscribe({
+      next: (response: any) => {
+        this.regenerating = false;
+        this.regenerateSuccess = true;
+        this.regenerateMessage = response.message ||
+          `Successfully regenerated plans for ${this.selectedDateForRegeneration}. Deleted ${response.deletedCount} old plan(s).`;
+      },
+      error: (err: any) => {
+        this.regenerating = false;
+        this.regenerateError = err?.error?.message || err.message || 'Failed to regenerate plans';
+      }
+    });
   }
 }

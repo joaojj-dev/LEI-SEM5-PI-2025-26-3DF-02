@@ -31,4 +31,47 @@ export class OemService {
   updateOperationPlan(id: string, payload: OperationPlanUpdateRequest): Observable<UpdateResponse> {
     return this.http.put<UpdateResponse>(`${this.baseUrl}/operation-plans/${id}`, payload);
   }
+
+  getVvnsWithoutPlans(filters?: { from?: string; to?: string }): Observable<VvnWithoutPlan[]> {
+    const params: any = {};
+    if (filters?.from) params.from = filters.from;
+    if (filters?.to) params.to = filters.to;
+    return this.http.get<VvnWithoutPlan[]>(`${this.baseUrl}/vessel-visit-notifications/missing-plans`, { params });
+  }
+
+  regeneratePlansForDate(payload: RegeneratePlansRequest): Observable<RegenerateResponse> {
+    return this.http.post<RegenerateResponse>(`${this.baseUrl}/operation-plans/regenerate-for-date`, payload);
+  }
+}
+
+export interface VvnWithoutPlan {
+  vvnId: number;
+  vesselId: number;
+  vesselName: string;
+  estimatedArrival: string;
+  estimatedDeparture: string;
+  targetDate: string;
+  status: string;
+  preferredDockId: number;
+}
+
+export interface RegeneratePlansRequest {
+  targetDate: string;
+  algorithm?: string;
+  timeLimitSeconds?: number;
+  createdBy?: string;
+  geneticParameters?: {
+    populationSize: number;
+    generations: number;
+    mutationRate: number;
+    crossoverRate: number;
+    timeBudgetSeconds: number;
+    mode?: string;
+  };
+}
+
+export interface RegenerateResponse {
+  message: string;
+  deletedCount: number;
+  plan: OperationPlanResponse;
 }

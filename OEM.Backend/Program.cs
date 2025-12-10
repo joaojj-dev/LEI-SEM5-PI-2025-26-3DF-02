@@ -101,6 +101,9 @@ builder.Services.AddSingleton<IEntityStore<ComplementaryTask>, InMemoryEntitySto
 // Validation service for operation plans (US 4.1.4)
 builder.Services.AddScoped<IOperationPlanValidationService, OperationPlanValidationService>();
 
+// HttpClient for external API calls (US 4.1.5)
+builder.Services.AddHttpClient();
+
 // CORS for SPA integration
 builder.Services.AddCors(options =>
 {

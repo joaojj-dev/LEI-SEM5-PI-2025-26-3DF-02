@@ -231,6 +231,137 @@ public class OperationPlansController : ControllerBase
         return deleted ? NoContent() : NotFound();
     }
 
+    [HttpDelete("by-date/{targetDate}")]
+    [Authorize(Policy = "Operations.Write")]
+    public IActionResult DeleteByDate(string targetDate)
+    {
+        var plans = _store.GetAll()
+            .Where(p => p.TargetDate == targetDate)
+            .ToList();
+
+        foreach (var plan in plans)
+        {
+            _store.Delete(plan.Id);
+        }
+
+        _logger.LogInformation("Deleted {Count} operation plans for date {Date}", plans.Count, targetDate);
+        return Ok(new { message = $"Deleted {plans.Count} plan(s) for {targetDate}", deletedCount = plans.Count });
+    }
+
+    [HttpPost("regenerate-for-date")]
+    [Authorize(Policy = "Operations.Write")]
+    public async Task<ActionResult> RegenerateForDate([FromBody] RegeneratePlansRequest request)
+    {
+        if (!ModelState.IsValid) return ValidationProblem(ModelState);
+
+        try
+        {
+            var targetDate = request.TargetDate;
+            var algorithm = request.Algorithm ?? "auto";
+            var author = request.CreatedBy ?? User?.Identity?.Name ?? "Unknown";
+
+            // Step 1: Delete existing plans for the target date
+            var existingPlans = _store.GetAll()
+                .Where(p => p.TargetDate == targetDate)
+                .ToList();
+
+            foreach (var plan in existingPlans)
+            {
+                _store.Delete(plan.Id);
+            }
+
+            _logger.LogInformation("Deleted {Count} existing operation plans for date {Date} before regeneration", existingPlans.Count, targetDate);
+
+            // Step 2: Call Planning API to generate new plans
+            var planningApiUrl = HttpContext.RequestServices.GetRequiredService<IConfiguration>()["ExternalApis:PlanningService"]
+                ?? "http://localhost:5003/api/planning/compute-schedule";
+
+            var httpClient = HttpContext.RequestServices.GetRequiredService<IHttpClientFactory>().CreateClient();
+
+            // Forward authorization token
+            var token = Request.Headers["Authorization"].FirstOrDefault()?.Replace("Bearer ", "");
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+            }
+
+            var planningRequest = new
+            {
+                targetDate = DateTime.Parse(targetDate).ToString("yyyy-MM-dd"),
+                algorithm = algorithm,
+                timeLimitSeconds = request.TimeLimitSeconds,
+                geneticParameters = request.GeneticParameters
+            };
+
+            var response = await httpClient.PostAsJsonAsync(planningApiUrl, planningRequest);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var errorContent = await response.Content.ReadAsStringAsync();
+                _logger.LogError("Planning API returned error: {Status} - {Content}", response.StatusCode, errorContent);
+                return StatusCode((int)response.StatusCode, new { message = "Planning API failed", error = errorContent });
+            }
+
+            var planningResult = await response.Content.ReadFromJsonAsync<PlanningResultDto>();
+
+            if (planningResult?.Schedule == null || !planningResult.Schedule.Any())
+            {
+                return Ok(new { message = "No operations to schedule for this date", planCount = 0 });
+            }
+
+            // Step 3: Create new operation plan with metadata
+            var operations = planningResult.Schedule.Select(t => new PlannedOperation
+            {
+                Id = Guid.NewGuid(),
+                TaskId = t.TaskId,
+                VesselId = t.VesselId,
+                VesselName = t.VesselName,
+                DockId = t.DockId,
+                CraneId = t.CraneId,
+                StaffId = t.StaffId,
+                StorageAreaId = t.StorageAreaId,
+                StartTime = t.StartTime,
+                EndTime = t.EndTime,
+                OperationType = t.OperationType,
+                DelayMinutes = t.DelayMinutes,
+                NumCranesUsed = t.NumCranesUsed,
+                IsMultiCrane = t.IsMultiCrane
+            }).ToList();
+
+            var newPlan = new OperationPlan
+            {
+                PlanName = $"Regenerated Plan - {targetDate}",
+                PlanningRunId = planningResult.PlanId ?? Guid.NewGuid().ToString(),
+                GeneratedAt = DateTimeOffset.UtcNow,
+                StrategyUsed = planningResult.Algorithm ?? algorithm,
+                TargetDate = targetDate,
+                CreatedBy = author,
+                CreatedAt = DateTimeOffset.UtcNow,
+                Status = "Draft",
+                Notes = $"Regenerated using {planningResult.Algorithm ?? algorithm}. {planningResult.Message ?? ""}",
+                Operations = operations
+            };
+
+            _store.Add(newPlan);
+
+            _logger.LogInformation(
+                "Regenerated operation plan for date {Date} with {OpCount} operations using algorithm {Algorithm} by {Author}",
+                targetDate, operations.Count, newPlan.StrategyUsed, author);
+
+            return Ok(new
+            {
+                message = $"Successfully regenerated plan for {targetDate}",
+                deletedCount = existingPlans.Count,
+                plan = newPlan
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error regenerating operation plans for date {Date}", request.TargetDate);
+            return StatusCode(500, new { message = "Failed to regenerate operation plans", error = ex.Message });
+        }
+    }
+
     private static DateTimeOffset PlanDate(OperationPlan p)
     {
         // Prefer earliest operation start, then TargetDate, then GeneratedAt.
@@ -302,3 +433,48 @@ public class PlannedOperationUpdateRequest : PlannedOperationRequest
 {
     public Guid? Id { get; set; }
 }
+
+public class RegeneratePlansRequest
+{
+    public string TargetDate { get; set; } = string.Empty;
+    public string? Algorithm { get; set; }
+    public int? TimeLimitSeconds { get; set; }
+    public string? CreatedBy { get; set; }
+    public GeneticParametersDto? GeneticParameters { get; set; }
+}
+
+public class GeneticParametersDto
+{
+    public int PopulationSize { get; set; }
+    public int Generations { get; set; }
+    public double MutationRate { get; set; }
+    public double CrossoverRate { get; set; }
+    public int TimeBudgetSeconds { get; set; }
+    public string? Mode { get; set; }
+}
+
+public class PlanningResultDto
+{
+    public string? PlanId { get; set; }
+    public string? Algorithm { get; set; }
+    public string? Message { get; set; }
+    public List<ScheduledTaskDto> Schedule { get; set; } = new();
+}
+
+public class ScheduledTaskDto
+{
+    public string? TaskId { get; set; }
+    public string? VesselId { get; set; }
+    public string? VesselName { get; set; }
+    public string? DockId { get; set; }
+    public string? CraneId { get; set; }
+    public string? StaffId { get; set; }
+    public string? StorageAreaId { get; set; }
+    public DateTimeOffset? StartTime { get; set; }
+    public DateTimeOffset? EndTime { get; set; }
+    public string? OperationType { get; set; }
+    public int? DelayMinutes { get; set; }
+    public int? NumCranesUsed { get; set; }
+    public bool? IsMultiCrane { get; set; }
+}
+
