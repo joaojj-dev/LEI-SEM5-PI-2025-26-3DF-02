@@ -17,6 +17,18 @@
   margin-bottom: 1.25rem;
 }
 
+.heading-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.heading-bar h3 {
+  margin: 0;
+}
+
 .panel-heading h3 {
   margin: 0;
   font-size: 1.85rem;
@@ -56,6 +68,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.15s, box-shadow 0.15s;
+  flex-shrink: 0;
 }
 
 .search-btn { background: #e5edff; color: #1d4ed8; }
@@ -205,6 +218,20 @@
 .maintenance-btn { background: #e0f2f1; color: #00695c; }
 .deactivate-btn { background: #fee2e2; color: #b91c1c; }
 .delete-btn { background: #f8fafc; color: #0f172a; }
+.icon-image {
+  width: 18px;
+  height: 18px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
 
 .vve-page {
   display: flex;

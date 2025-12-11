@@ -1,10 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { VesselVisitExecution } from './vessel-visit-execution.model';
 import { VesselVisitExecutionService } from './vessel-visit-execution.service';
 import { VesselVisitExecutionFormComponent } from './vessel-visit-execution-form.component';
+import { AuthorizationService } from '../../auth/authorization.service';
 
 @Component({
   selector: 'app-vessel-visit-execution',
@@ -13,7 +15,7 @@ import { VesselVisitExecutionFormComponent } from './vessel-visit-execution-form
   templateUrl: './vessel-visit-execution.component.html',
   styleUrls: ['./vessel-visit-execution.component.css']
 })
-export class VesselVisitExecutionComponent implements OnInit {
+export class VesselVisitExecutionComponent implements OnInit, OnDestroy {
   vesselVisitExecutions: VesselVisitExecution[] = [];
   filteredExecutions: VesselVisitExecution[] = [];
   loading = false;
@@ -42,14 +44,24 @@ export class VesselVisitExecutionComponent implements OnInit {
   // Sorting
   sortField: keyof VesselVisitExecution = 'createdAt';
   sortDirection: 'asc' | 'desc' = 'desc';
+  isAdmin = false;
+  private roleSub?: Subscription;
 
   constructor(
     private vveService: VesselVisitExecutionService,
-    private router: Router
+    private router: Router,
+    private authorizationService: AuthorizationService
   ) { }
 
   ngOnInit(): void {
+    this.roleSub = this.authorizationService.userRole$.subscribe(role => {
+      this.isAdmin = (role?.role?.toLowerCase() === 'admin');
+    });
     this.loadVesselVisitExecutions();
+  }
+
+  ngOnDestroy(): void {
+    this.roleSub?.unsubscribe();
   }
 
   loadVesselVisitExecutions(): void {
@@ -208,6 +220,11 @@ export class VesselVisitExecutionComponent implements OnInit {
   }
 
   deleteExecution(vve: VesselVisitExecution): void {
+    if (!this.isAdmin) {
+      alert('Only admin users can delete vessel visit executions.');
+      return;
+    }
+
     if (confirm(`Are you sure you want to delete VVE ${vve.vveId}?`)) {
       this.vveService.delete(vve.id).subscribe({
         next: () => {
@@ -228,9 +245,22 @@ export class VesselVisitExecutionComponent implements OnInit {
     const departure = prompt(`Enter actual port departure for ${vve.vveId} (YYYY-MM-DDTHH:mm)`, this.toLocalInput(vve.actualPortDeparture || vve.actualDeparture || ''));
     if (!departure) return;
 
+    const unberthDate = new Date(unberth);
+    const departureDate = new Date(departure);
+
+    if (isNaN(unberthDate.getTime()) || isNaN(departureDate.getTime())) {
+      alert('Please enter valid date/time values.');
+      return;
+    }
+
+    if (departureDate.getTime() < unberthDate.getTime()) {
+      alert('Departure cannot be earlier than unberth time.');
+      return;
+    }
+
     const payload = {
-      actualUnberthTime: new Date(unberth).toISOString(),
-      actualPortDeparture: new Date(departure).toISOString()
+      actualUnberthTime: unberthDate.toISOString(),
+      actualPortDeparture: departureDate.toISOString()
     };
 
     this.vveService.complete(vve.id, payload).subscribe({

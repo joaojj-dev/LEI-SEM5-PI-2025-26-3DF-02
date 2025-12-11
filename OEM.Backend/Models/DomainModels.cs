@@ -87,12 +87,23 @@ public class VesselVisitExecution : IEntityWithId
     public DateTimeOffset? BerthTime { get; set; } // US 4.1.8: Time when vessel was berthed
     public string? CraneIds { get; set; }
     public string? StaffIds { get; set; }
-    public string CreatedBy { get; set; } = string.Empty; // User ID who created the VVE
+    public string CreatedBy { get; set; } = string.Empty; // Display name of the creator
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset? LastModifiedAt { get; set; } // US 4.1.8: Timestamp of last modification
     public string Status { get; set; } = "In Progress"; // In Progress, Completed, Cancelled
     public string? Notes { get; set; }
     public List<ExecutedOperation> ExecutedOperations { get; set; } = []; // US 4.1.9: Operations execution tracking
+    public List<VesselVisitExecutionAuditEntry> AuditTrail { get; set; } = [];
+}
+
+public class VesselVisitExecutionAuditEntry : IEntityWithId
+{
+    public Guid Id { get; set; }
+    public Guid VesselVisitExecutionId { get; set; }
+    public string Action { get; set; } = string.Empty;
+    public string PerformedBy { get; set; } = string.Empty;
+    public DateTimeOffset PerformedAt { get; set; } = DateTimeOffset.UtcNow;
+    public string? Details { get; set; }
 }
 
 public class PlannedOperation : IEntityWithId

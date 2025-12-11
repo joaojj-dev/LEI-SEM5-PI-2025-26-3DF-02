@@ -272,6 +272,8 @@ export class VesselVisitExecutionFormComponent implements OnInit {
       vvnId: formValue.vvnId, // Required field
       vesselId: formValue.vesselId,
       vesselName: formValue.vesselName,
+      plannedArrival: this.selectedVVN ? new Date(this.selectedVVN.estimatedArrival).toISOString() : undefined,
+      plannedDeparture: this.selectedVVN?.estimatedDeparture ? new Date(this.selectedVVN.estimatedDeparture).toISOString() : undefined,
       actualArrival: new Date(formValue.actualArrival).toISOString(),
       actualBerthTime: formValue.actualBerthTime ? new Date(formValue.actualBerthTime).toISOString() : undefined,
       actualUnberthTime: formValue.actualUnberthTime ? new Date(formValue.actualUnberthTime).toISOString() : undefined,

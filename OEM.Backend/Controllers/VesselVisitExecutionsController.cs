@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OEM.Backend.Models;
 using OEM.Backend.Services;
+using System.Security.Claims;
 using System.Text.Json;
 
 namespace OEM.Backend.Controllers;
@@ -101,11 +102,8 @@ public class VesselVisitExecutionsController : ControllerBase
             return ValidationProblem(ModelState);
         }
 
-        // Get user ID from claims
-        var userId = User?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
-                     ?? User?.FindFirst("sub")?.Value
-                     ?? User?.FindFirst("preferred_username")?.Value
-                     ?? "system";
+        // Get user info
+        var userId = GetCurrentUserId();
 
         // Generate VVE-{sequence} identifier
         var allVves = _store.GetAll();
@@ -124,8 +122,8 @@ public class VesselVisitExecutionsController : ControllerBase
             VvnId = request.VvnId,
             VesselId = request.VesselId.Trim(),
             VesselName = request.VesselName.Trim(),
-            PlannedArrival = null,
-            PlannedDeparture = null,
+            PlannedArrival = request.PlannedArrival,
+            PlannedDeparture = request.PlannedDeparture,
             ActualArrival = request.ActualArrival,
             ActualBerthTime = request.ActualBerthTime,
             ActualUnberthTime = request.ActualUnberthTime,
@@ -135,13 +133,13 @@ public class VesselVisitExecutionsController : ControllerBase
             BerthTime = request.BerthTime,
             CraneIds = request.CraneIds,
             StaffIds = request.StaffIds,
-            CreatedBy = userId,
+            CreatedBy = GetCurrentUserDisplayName(),
             CreatedAt = DateTimeOffset.UtcNow,
             Status = "In Progress",
             Notes = request.Notes
         };
 
-        // Try to enrich with planned ETA/ETD from VVN for delay metrics
+        // Try to enrich with planned ETA/ETD from VVN if not provided
         PopulatePlannedTimesFromVvn(request.VvnId, entity);
 
         _store.Add(entity);
@@ -154,12 +152,18 @@ public class VesselVisitExecutionsController : ControllerBase
     {
         var existing = _store.Get(id);
         if (existing is null) return NotFound();
+        if (IsCompleted(existing) && !IsAdminUser())
+        {
+            return BadRequest(new { message = "Completed VVEs can only be modified by admin users." });
+        }
 
         // US 4.1.8: Track when the modification was made
         existing.LastModifiedAt = DateTimeOffset.UtcNow;
 
         existing.VesselId = request.VesselId?.Trim() ?? existing.VesselId;
         existing.VesselName = request.VesselName?.Trim() ?? existing.VesselName;
+        existing.PlannedArrival = request.PlannedArrival ?? existing.PlannedArrival;
+        existing.PlannedDeparture = request.PlannedDeparture ?? existing.PlannedDeparture;
         existing.ActualArrival = request.ActualArrival ?? existing.ActualArrival;
         existing.ActualBerthTime = request.ActualBerthTime ?? existing.ActualBerthTime;
         existing.ActualUnberthTime = request.ActualUnberthTime ?? existing.ActualUnberthTime;
@@ -223,8 +227,65 @@ public class VesselVisitExecutionsController : ControllerBase
     [Authorize(Policy = "Operations.Write")]
     public IActionResult Delete(Guid id)
     {
+        var existing = _store.Get(id);
+        if (existing is null) return NotFound();
+
+        if (IsCompleted(existing) && !IsAdminUser())
+        {
+            return BadRequest(new { message = "Completed VVEs can only be modified by admin users." });
+        }
+
         var deleted = _store.Delete(id);
         return deleted ? NoContent() : NotFound();
+    }
+
+    [HttpPost("{id:guid}/complete")]
+    [Authorize(Policy = "Operations.Write")]
+    public IActionResult Complete(Guid id, [FromBody] VesselVisitExecutionCompleteRequest request)
+    {
+        if (request is null) return BadRequest();
+
+        var existing = _store.Get(id);
+        if (existing is null) return NotFound();
+
+        if (IsCompleted(existing) && !IsAdminUser())
+        {
+            return BadRequest(new { message = "VVE is already completed." });
+        }
+
+        if (existing.ExecutedOperations != null && existing.ExecutedOperations.Any(op =>
+                !string.Equals(op.Status, "completed", StringComparison.OrdinalIgnoreCase)))
+        {
+            return BadRequest(new
+            {
+                message = "All cargo operations must be marked as completed before closing the VVE."
+            });
+        }
+
+        existing.ActualUnberthTime = request.ActualUnberthTime;
+        existing.ActualPortDeparture = request.ActualPortDeparture;
+        existing.ActualDeparture = request.ActualPortDeparture;
+        existing.Status = "Completed";
+        existing.LastModifiedAt = DateTimeOffset.UtcNow;
+
+        var userId = GetCurrentUserId();
+        var auditEntry = new VesselVisitExecutionAuditEntry
+        {
+            Id = Guid.NewGuid(),
+            VesselVisitExecutionId = existing.Id,
+            Action = "Completed",
+            PerformedBy = userId,
+            PerformedAt = DateTimeOffset.UtcNow,
+            Details =
+                $"ActualUnberthTime set to {request.ActualUnberthTime:u}; ActualPortDeparture set to {request.ActualPortDeparture:u}"
+        };
+        existing.AuditTrail.Add(auditEntry);
+
+        _logger.LogInformation("VVE {VveId} marked as completed by {User} at {Timestamp}. Details: {Details}",
+            existing.VveId, userId, auditEntry.PerformedAt, auditEntry.Details);
+
+        _store.Update(id, existing);
+        return Ok(existing);
     }
     
     private static VesselVisitExecutionSummaryDto MapToSummary(VesselVisitExecution vve)
@@ -257,7 +318,7 @@ public class VesselVisitExecutionsController : ControllerBase
 
     private static double? CalculateOperationsDelay(IEnumerable<ExecutedOperation>? ops)
     {
-        if (ops == null) return null;
+        if (ops == null || !ops.Any()) return 0;
 
         // Prefer explicit delay minutes; fall back to planned vs actual end differences
         var delays = new List<double>();
@@ -278,7 +339,7 @@ public class VesselVisitExecutionsController : ControllerBase
             }
         }
 
-        if (delays.Count == 0) return null;
+        if (delays.Count == 0) return 0;
         var avg = delays.Average();
         return Math.Round(avg, 1);
     }
@@ -287,11 +348,16 @@ public class VesselVisitExecutionsController : ControllerBase
     {
         try
         {
+            if (entity.PlannedArrival.HasValue && entity.PlannedDeparture.HasValue)
+            {
+                return;
+            }
+
             var vvn = FetchVvn(vvnId);
             if (vvn != null)
             {
-                entity.PlannedArrival = vvn.EstimatedArrival;
-                entity.PlannedDeparture = vvn.EstimatedDeparture;
+                entity.PlannedArrival ??= vvn.EstimatedArrival;
+                entity.PlannedDeparture ??= vvn.EstimatedDeparture;
             }
         }
         catch (Exception ex)
@@ -320,6 +386,71 @@ public class VesselVisitExecutionsController : ControllerBase
         {
             PropertyNameCaseInsensitive = true
         });
+    }
+
+    private string GetCurrentUserId()
+    {
+        return User?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+               ?? User?.FindFirst("sub")?.Value
+               ?? User?.FindFirst("preferred_username")?.Value
+               ?? User?.Identity?.Name
+               ?? "system";
+    }
+
+    private string GetCurrentUserDisplayName()
+    {
+        return User?.FindFirst("name")?.Value
+               ?? User?.FindFirst("preferred_username")?.Value
+               ?? User?.Identity?.Name
+               ?? GetCurrentUserId();
+    }
+
+    private bool IsCompleted(VesselVisitExecution vve) =>
+        string.Equals(vve.Status, "Completed", StringComparison.OrdinalIgnoreCase);
+
+    private bool IsAdminUser()
+    {
+        if (User is null) return false;
+        var roles = new List<string>();
+
+        roles.AddRange(User.FindAll(ClaimTypes.Role).Select(c => c.Value));
+        roles.AddRange(User.FindAll("roles").Select(c => c.Value));
+
+        foreach (var claim in User.FindAll("realm_access").Concat(User.FindAll("resource_access")))
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(claim.Value);
+                if (doc.RootElement.TryGetProperty("roles", out var rolesArray) &&
+                    rolesArray.ValueKind == JsonValueKind.Array)
+                {
+                    roles.AddRange(rolesArray.EnumerateArray().Select(x => x.GetString() ?? string.Empty));
+                }
+                else
+                {
+                    foreach (var prop in doc.RootElement.EnumerateObject())
+                    {
+                        if (prop.Value.ValueKind == JsonValueKind.Object &&
+                            prop.Value.TryGetProperty("roles", out var nested) &&
+                            nested.ValueKind == JsonValueKind.Array)
+                        {
+                            roles.AddRange(nested.EnumerateArray().Select(x => x.GetString() ?? string.Empty));
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // ignore parsing errors
+            }
+        }
+
+        roles = roles
+            .Select(r => r?.Replace("-", string.Empty).Replace("_", string.Empty).ToLowerInvariant())
+            .Where(r => !string.IsNullOrWhiteSpace(r))
+            .ToList();
+
+        return roles.Contains("admin");
     }
 }
 

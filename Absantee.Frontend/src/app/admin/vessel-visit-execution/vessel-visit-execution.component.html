@@ -2,7 +2,12 @@
   <div class="vve-list-panel">
     <div class="panel">
       <div class="panel-heading">
-        <h3>Vessel Visit Executions</h3>
+        <div class="heading-bar">
+          <h3>Vessel Visit Executions</h3>
+          <button class="create-toggle" (click)="createNew()">
+            Create New VVE
+          </button>
+        </div>
         <div class="actions">
           <input
             placeholder="VVE / VVN"
@@ -34,9 +39,6 @@
             </option>
           </select>
           <button class="search-btn" (click)="applyFiltersAndReload()">Apply</button>
-          <button class="create-toggle" (click)="createNew()">
-            Create New VVE
-          </button>
         </div>
       </div>
 
@@ -205,12 +207,14 @@
                   Complete
                 </button>
                 <button
-                  *ngIf="vve.status !== 'In Progress'"
+                  *ngIf="isAdmin"
                   class="delete-btn icon-btn"
                   (click)="deleteExecution(vve)"
-                  aria-label="Delete"
+                  aria-label="Delete VVE"
+                  title="Delete VVE"
                 >
-                  <i class="fas fa-trash"></i>
+                  <img src="/trash.png" alt="" aria-hidden="true" class="icon-image" />
+                  <span class="sr-only">Delete</span>
                 </button>
               </div>
             </td>
