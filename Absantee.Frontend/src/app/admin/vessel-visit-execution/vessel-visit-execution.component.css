@@ -78,6 +78,42 @@
 .error { background: #fee2e2; color: #b91c1c; }
 .empty { background: #eff6ff; color: #1d4ed8; }
 
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.metric-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  background: linear-gradient(135deg, #f8fafc, #eef2ff);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+}
+
+.metric-card .label {
+  font-size: 0.85rem;
+  color: #475569;
+  margin-bottom: 0.25rem;
+}
+
+.metric-card .value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.metric-card .hint {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.metric-card.status-card {
+  background: linear-gradient(135deg, #ecfeff, #e0f2fe);
+}
+
 .table-wrap { overflow: auto; }
 
 .list-table {
@@ -128,6 +164,22 @@
 .status-in-progress { background: #fff7d6; color: #92400e; }
 .status-completed { background: #dcfce7; color: #15803d; }
 .status-cancelled { background: #fee2e2; color: #b91c1c; }
+
+.metrics-cell {
+  min-width: 180px;
+}
+
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: #0f172a;
+}
+
+.metric-row strong {
+  color: #1d4ed8;
+  font-weight: 700;
+}
 
 .action-buttons {
   display: flex;

@@ -27,6 +27,17 @@ export class VesselVisitExecutionComponent implements OnInit {
   fromDate = '';
   toDate = '';
 
+  // Aggregated metric cards
+  metricSummary = {
+    totalTurnaround: 0,
+    berthOccupancy: 0,
+    waitingForBerth: 0,
+    arrivalDelay: 0,
+    departureDelay: 0,
+    operationsDelay: 0,
+    completed: 0,
+    inProgress: 0
+  };
 
   // Sorting
   sortField: keyof VesselVisitExecution = 'createdAt';
@@ -87,6 +98,7 @@ export class VesselVisitExecutionComponent implements OnInit {
     });
 
     this.sortExecutions();
+    this.updateMetricSummary();
   }
 
   sortExecutions(): void {
@@ -133,6 +145,11 @@ export class VesselVisitExecutionComponent implements OnInit {
     this.loadVesselVisitExecutions();
   }
 
+  applyFiltersAndReload(): void {
+    this.applyFilters();
+    this.loadVesselVisitExecutions();
+  }
+
   onSearchChange(): void {
     this.applyFilters();
   }
@@ -143,6 +160,26 @@ export class VesselVisitExecutionComponent implements OnInit {
 
   getUniqueStatuses(): string[] {
     return [...new Set(this.vesselVisitExecutions.map(vve => vve.status))].sort();
+  }
+
+  private updateMetricSummary(): void {
+    const avg = (values: Array<number | null | undefined>) => {
+      const valid = values.filter((v): v is number => typeof v === 'number');
+      if (valid.length === 0) return 0;
+      const sum = valid.reduce((acc, v) => acc + v, 0);
+      return Math.round((sum / valid.length) * 10) / 10;
+    };
+
+    this.metricSummary = {
+      totalTurnaround: avg(this.filteredExecutions.map(v => v.totalTurnaroundMinutes)),
+      berthOccupancy: avg(this.filteredExecutions.map(v => v.berthOccupancyMinutes)),
+      waitingForBerth: avg(this.filteredExecutions.map(v => v.waitingForBerthMinutes)),
+      arrivalDelay: avg(this.filteredExecutions.map(v => v.arrivalDelayMinutes)),
+      departureDelay: avg(this.filteredExecutions.map(v => v.departureDelayMinutes)),
+      operationsDelay: avg(this.filteredExecutions.map(v => v.operationsDelayMinutes)),
+      completed: this.filteredExecutions.filter(v => v.status === 'Completed').length,
+      inProgress: this.filteredExecutions.filter(v => v.status === 'In Progress').length
+    };
   }
 
   createNew(): void {
@@ -218,6 +255,20 @@ export class VesselVisitExecutionComponent implements OnInit {
       case 'Cancelled': return 'status-cancelled';
       default: return '';
     }
+  }
+
+  formatMinutes(value?: number | null): string {
+    if (value === null || value === undefined) return '-';
+    const hours = Math.floor(value / 60);
+    const minutes = Math.round(value % 60);
+    if (hours === 0) return `${minutes}m`;
+    return `${hours}h ${minutes.toString().padStart(2, '0')}m`;
+  }
+
+  formatDelay(value?: number | null): string {
+    if (value === null || value === undefined) return '-';
+    const sign = value > 0 ? '+' : '';
+    return `${sign}${Math.round(value)} min`;
   }
 
   stripPrefix(value: string | undefined | null, prefix: string): string {

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OEM.Backend.Models;
 using OEM.Backend.Services;
+using System.Text.Json;
 
 namespace OEM.Backend.Controllers;
 
@@ -11,16 +12,64 @@ public class VesselVisitExecutionsController : ControllerBase
 {
     private readonly IEntityStore<VesselVisitExecution> _store;
     private readonly IEntityStore<OperationPlan> _plans;
+    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IConfiguration _configuration;
+    private readonly ILogger<VesselVisitExecutionsController> _logger;
 
-    public VesselVisitExecutionsController(IEntityStore<VesselVisitExecution> store, IEntityStore<OperationPlan> plans)
+    public VesselVisitExecutionsController(
+        IEntityStore<VesselVisitExecution> store,
+        IEntityStore<OperationPlan> plans,
+        IHttpClientFactory httpClientFactory,
+        IConfiguration configuration,
+        ILogger<VesselVisitExecutionsController> logger)
     {
         _store = store;
         _plans = plans;
+        _httpClientFactory = httpClientFactory;
+        _configuration = configuration;
+        _logger = logger;
     }
 
     [HttpGet]
     [Authorize(Policy = "Operations.Read")]
-    public ActionResult<IEnumerable<VesselVisitExecution>> GetAll() => Ok(_store.GetAll());
+    public ActionResult<IEnumerable<VesselVisitExecutionSummaryDto>> GetAll(
+        [FromQuery] DateTimeOffset? from,
+        [FromQuery] DateTimeOffset? to,
+        [FromQuery] string? vessel,
+        [FromQuery] string? status)
+    {
+        var vvEs = _store.GetAll();
+
+        if (from.HasValue)
+        {
+            vvEs = vvEs.Where(v => v.ActualArrival >= from.Value);
+        }
+
+        if (to.HasValue)
+        {
+            vvEs = vvEs.Where(v => v.ActualArrival <= to.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(vessel))
+        {
+            var term = vessel.Trim();
+            vvEs = vvEs.Where(v =>
+                (!string.IsNullOrWhiteSpace(v.VesselId) && v.VesselId.Contains(term, StringComparison.OrdinalIgnoreCase)) ||
+                (!string.IsNullOrWhiteSpace(v.VesselName) && v.VesselName.Contains(term, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            var normalizedStatus = status.Trim();
+            vvEs = vvEs.Where(v => v.Status.Equals(normalizedStatus, StringComparison.OrdinalIgnoreCase));
+        }
+
+        var summaries = vvEs
+            .OrderByDescending(v => v.ActualArrival)
+            .Select(MapToSummary);
+
+        return Ok(summaries);
+    }
 
     [HttpGet("{id:guid}")]
     [Authorize(Policy = "Operations.Read")]
@@ -75,8 +124,13 @@ public class VesselVisitExecutionsController : ControllerBase
             VvnId = request.VvnId,
             VesselId = request.VesselId.Trim(),
             VesselName = request.VesselName.Trim(),
+            PlannedArrival = null,
+            PlannedDeparture = null,
             ActualArrival = request.ActualArrival,
-            ActualDeparture = request.ActualDeparture,
+            ActualBerthTime = request.ActualBerthTime,
+            ActualUnberthTime = request.ActualUnberthTime,
+            ActualPortDeparture = request.ActualPortDeparture,
+            ActualDeparture = request.ActualPortDeparture ?? request.ActualDeparture,
             Berth = request.Berth.Trim(),
             BerthTime = request.BerthTime,
             CraneIds = request.CraneIds,
@@ -86,6 +140,9 @@ public class VesselVisitExecutionsController : ControllerBase
             Status = "In Progress",
             Notes = request.Notes
         };
+
+        // Try to enrich with planned ETA/ETD from VVN for delay metrics
+        PopulatePlannedTimesFromVvn(request.VvnId, entity);
 
         _store.Add(entity);
         return CreatedAtAction(nameof(GetById), new { id = entity.Id }, entity);
@@ -104,13 +161,13 @@ public class VesselVisitExecutionsController : ControllerBase
         existing.VesselId = request.VesselId?.Trim() ?? existing.VesselId;
         existing.VesselName = request.VesselName?.Trim() ?? existing.VesselName;
         existing.ActualArrival = request.ActualArrival ?? existing.ActualArrival;
-        existing.ActualDeparture = request.ActualDeparture ?? existing.ActualDeparture;
+        existing.ActualBerthTime = request.ActualBerthTime ?? existing.ActualBerthTime;
+        existing.ActualUnberthTime = request.ActualUnberthTime ?? existing.ActualUnberthTime;
+        existing.ActualPortDeparture = request.ActualPortDeparture ?? existing.ActualPortDeparture;
+        existing.ActualDeparture = request.ActualDeparture ?? existing.ActualDeparture ?? existing.ActualPortDeparture;
 
         // US 4.1.8: Track berth time updates
-        if (request.BerthTime.HasValue)
-        {
-            existing.BerthTime = request.BerthTime;
-        }
+        existing.BerthTime = request.BerthTime ?? existing.BerthTime;
 
         existing.CraneIds = request.CraneIds ?? existing.CraneIds;
         existing.StaffIds = request.StaffIds ?? existing.StaffIds;
@@ -169,56 +226,109 @@ public class VesselVisitExecutionsController : ControllerBase
         var deleted = _store.Delete(id);
         return deleted ? NoContent() : NotFound();
     }
+    
+    private static VesselVisitExecutionSummaryDto MapToSummary(VesselVisitExecution vve)
+    {
+        double? MinutesBetween(DateTimeOffset? start, DateTimeOffset? end) =>
+            start.HasValue && end.HasValue ? (end.Value - start.Value).TotalMinutes : null;
+
+        return new VesselVisitExecutionSummaryDto
+        {
+            Id = vve.Id,
+            VveId = vve.VveId,
+            VvnId = vve.VvnId,
+            VesselId = vve.VesselId,
+            VesselName = vve.VesselName,
+            CreatedBy = vve.CreatedBy,
+            CreatedAt = vve.CreatedAt,
+            ActualArrival = vve.ActualArrival,
+            ActualBerthTime = vve.ActualBerthTime ?? vve.BerthTime,
+            ActualUnberthTime = vve.ActualUnberthTime,
+            ActualPortDeparture = vve.ActualPortDeparture ?? vve.ActualDeparture,
+            Status = vve.Status,
+            TotalTurnaroundMinutes = MinutesBetween(vve.ActualArrival, vve.ActualPortDeparture ?? vve.ActualDeparture),
+            BerthOccupancyMinutes = MinutesBetween(vve.ActualBerthTime ?? vve.BerthTime, vve.ActualUnberthTime),
+            WaitingForBerthMinutes = MinutesBetween(vve.ActualArrival, vve.ActualBerthTime ?? vve.BerthTime),
+            ArrivalDelayMinutes = MinutesBetween(vve.PlannedArrival, vve.ActualArrival),
+            DepartureDelayMinutes = MinutesBetween(vve.PlannedDeparture, vve.ActualPortDeparture ?? vve.ActualDeparture),
+            OperationsDelayMinutes = CalculateOperationsDelay(vve.ExecutedOperations)
+        };
+    }
+
+    private static double? CalculateOperationsDelay(IEnumerable<ExecutedOperation>? ops)
+    {
+        if (ops == null) return null;
+
+        // Prefer explicit delay minutes; fall back to planned vs actual end differences
+        var delays = new List<double>();
+
+        foreach (var op in ops)
+        {
+            if (op.DelayMinutes.HasValue)
+            {
+                delays.Add(op.DelayMinutes.Value);
+                continue;
+            }
+
+            var plannedEnd = op.PlannedEndTime;
+            var actualEnd = op.ActualEndTime;
+            if (plannedEnd.HasValue && actualEnd.HasValue)
+            {
+                delays.Add((actualEnd.Value - plannedEnd.Value).TotalMinutes);
+            }
+        }
+
+        if (delays.Count == 0) return null;
+        var avg = delays.Average();
+        return Math.Round(avg, 1);
+    }
+
+    private void PopulatePlannedTimesFromVvn(int vvnId, VesselVisitExecution entity)
+    {
+        try
+        {
+            var vvn = FetchVvn(vvnId);
+            if (vvn != null)
+            {
+                entity.PlannedArrival = vvn.EstimatedArrival;
+                entity.PlannedDeparture = vvn.EstimatedDeparture;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to enrich VVE {VveId} with planned times from VVN {VvnId}", entity.VveId, vvnId);
+        }
+    }
+
+    private VvnDetailDto? FetchVvn(int vvnId)
+    {
+        var webApiUrl = _configuration["ExternalApis:VesselVisitService"]?.TrimEnd('/')
+                         ?? "http://localhost:5005/api/VesselVisitNotification";
+        var client = _httpClientFactory.CreateClient();
+
+        var token = Request.Headers["Authorization"].FirstOrDefault()?.Replace("Bearer ", "");
+        if (!string.IsNullOrWhiteSpace(token))
+        {
+            client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+        }
+
+        var response = client.GetAsync($"{webApiUrl}/{vvnId}").GetAwaiter().GetResult();
+        if (!response.IsSuccessStatusCode) return null;
+
+        var json = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+        return JsonSerializer.Deserialize<VvnDetailDto>(json, new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true
+        });
+    }
 }
 
-public class VesselVisitExecutionRequest
+public class VvnDetailDto
 {
-    public int VvnId { get; set; } // Reference to Vessel Visit Notification (REQUIRED)
-    public string VesselId { get; set; } = string.Empty;
+    public int Id { get; set; }
+    public int VesselId { get; set; }
     public string VesselName { get; set; } = string.Empty;
-    public DateTimeOffset ActualArrival { get; set; }
-    public DateTimeOffset? ActualDeparture { get; set; }
-    public string Berth { get; set; } = string.Empty;
-    public DateTimeOffset? BerthTime { get; set; }
-    public string? CraneIds { get; set; }
-    public string? StaffIds { get; set; }
-    public string? Notes { get; set; }
-}
-
-public class ExecutedOperationRequest
-{
-    public string? Id { get; set; }
-    public string? PlannedOperationId { get; set; }
-    public string OperationType { get; set; } = string.Empty; // LOAD or UNLOAD
-    public string? ContainerId { get; set; }
-    public string? ContainerType { get; set; }
-    public int? WeightKg { get; set; }
-    public int? Bay { get; set; }
-    public int? Row { get; set; }
-    public int? Tier { get; set; }
-    public DateTimeOffset? PlannedStartTime { get; set; }
-    public DateTimeOffset? PlannedEndTime { get; set; }
-    public DateTimeOffset? ActualStartTime { get; set; }
-    public DateTimeOffset? ActualEndTime { get; set; }
-    public string Status { get; set; } = "planned"; // planned, started, completed, delayed
-    public string? CraneId { get; set; }
-    public string? StaffId { get; set; }
-    public string? StorageAreaId { get; set; }
-    public string? ResourcesUsed { get; set; }
-    public int? DelayMinutes { get; set; }
-    public string? Notes { get; set; }
-}
-
-public class VesselVisitExecutionUpdateRequest
-{
-    public string? VesselId { get; set; }
-    public string? VesselName { get; set; }
-    public DateTimeOffset? ActualArrival { get; set; }
-    public DateTimeOffset? ActualDeparture { get; set; }
-    public string? Berth { get; set; }
-    public DateTimeOffset? BerthTime { get; set; }
-    public string? CraneIds { get; set; }
-    public string? StaffIds { get; set; }
-    public string? Notes { get; set; }
-    public List<ExecutedOperationRequest>? ExecutedOperations { get; set; } // US 4.1.9
+    public DateTimeOffset EstimatedArrival { get; set; }
+    public DateTimeOffset EstimatedDeparture { get; set; }
+    public string Status { get; set; } = string.Empty;
 }

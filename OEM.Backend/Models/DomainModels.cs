@@ -76,6 +76,8 @@ public class VesselVisitExecution : IEntityWithId
     public int VvnId { get; set; } // Reference to Vessel Visit Notification (REQUIRED)
     public string VesselId { get; set; } = string.Empty;
     public string VesselName { get; set; } = string.Empty;
+    public DateTimeOffset? PlannedArrival { get; set; } // From VVN (for delay metrics)
+    public DateTimeOffset? PlannedDeparture { get; set; } // From VVN (for delay metrics)
     public DateTimeOffset ActualArrival { get; set; }
     public DateTimeOffset? ActualBerthTime { get; set; }
     public DateTimeOffset? ActualUnberthTime { get; set; }
