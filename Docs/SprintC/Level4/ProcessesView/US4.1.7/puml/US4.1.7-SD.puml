@@ -1,0 +1,110 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Creation of Vessel Visit Execution (VVE) (Level 4, detailed)
+
+autonumber
+
+actor "Logistics Operator" as LOP
+participant ":VesselVisitExecutionComponent" as VveComp
+participant "vveService:\nVesselVisitExecutionService" as VveSvc
+participant "vvnService:\nVesselVisitNotificationService" as VvnSvc
+participant "authService:\nAuthService" as AuthSvc
+participant "http:\nHttpClient" as Http
+participant "Backend API\nVesselVisitExecutionsController" as VveBackend
+participant "Backend API\nVesselVisitNotificationsController" as VvnBackend
+participant "IEntityStore<VesselVisitExecution>" as Store
+
+activate LOP
+LOP -> VveComp : asks to create a new Vessel Visit Execution (VVE)
+activate VveComp
+
+VveComp -> VvnSvc : getByStatus('Approved')
+activate VvnSvc
+VvnSvc -> AuthSvc : getAccessToken()
+activate AuthSvc
+AuthSvc --> VvnSvc : token
+deactivate AuthSvc
+
+VvnSvc -> Http : GET /api/vessel-visit-notifications?status=Approved (Authorization: Bearer ...)
+activate Http
+Http -> VvnBackend : HTTP GET /api/vessel-visit-notifications
+activate VvnBackend
+VvnBackend -> VvnBackend : VesselVisitNotificationsController.GetByStatus('Approved')
+VvnBackend --> Http : notifications[]
+deactivate VvnBackend
+Http --> VvnSvc : notifications[]
+deactivate Http
+
+VvnSvc --> VveComp : notifications[]
+deactivate VvnSvc
+VveComp --> LOP : requests VVE data
+deactivate VveComp
+
+LOP -> VveComp : provide the data (VVN selected)
+activate VveComp
+VveComp -> VvnSvc : getById(vvnId)
+activate VvnSvc
+VvnSvc -> AuthSvc : getAccessToken()
+activate AuthSvc
+AuthSvc --> VvnSvc : token
+deactivate AuthSvc
+
+VvnSvc -> Http : GET /api/vessel-visit-notifications/{vvnId} (Authorization: Bearer ...)
+activate Http
+Http -> VvnBackend : HTTP GET /api/vessel-visit-notifications/{vvnId}
+activate VvnBackend
+VvnBackend -> VvnBackend : VesselVisitNotificationsController.GetById(vvnId)
+VvnBackend --> Http : vvnDto
+deactivate VvnBackend
+Http --> VvnSvc : vvnDto
+deactivate Http
+
+VvnSvc --> VveComp : vvnDto (vesselId, vesselName, estimatedArrival, preferredDockId, ...)
+deactivate VvnSvc
+VveComp -> VveComp : pre-fill form (vesselId, vesselName, berth, actualArrival...)
+VveComp --> LOP : show pre-filled some data
+deactivate VveComp
+
+LOP -> VveComp : provide the remaining data and confirm the data entered
+activate VveComp
+VveComp -> VveSvc : create(request : CreateVesselVisitExecutionRequest)
+activate VveSvc
+VveSvc -> AuthSvc : getAccessToken() / getUserId()
+activate AuthSvc
+AuthSvc --> VveSvc : token + userId
+deactivate AuthSvc
+
+VveSvc -> Http : POST /api/vessel-visit-executions
+
+activate Http
+Http -> VveBackend : HTTP POST /api/vessel-visit-executions
+activate VveBackend
+
+VveBackend -> VveBackend : VesselVisitExecutionsController.Create(request)
+
+VveBackend -> Store : GetAll()
+activate Store
+Store --> VveBackend : existingVVEs[]
+deactivate Store
+
+    VveBackend -> VveBackend : compute next sequence, vveId = "VVE-{n}"
+    VveBackend -> VveBackend : build VesselVisitExecution entity
+    VveBackend -> Store : Add(entity)
+    activate Store
+    Store --> VveBackend : entity (persisted with Id)
+    deactivate Store
+
+    VveBackend --> Http : operation success
+    deactivate VveBackend
+    Http --> VveSvc : operation success
+    deactivate Http
+
+    VveSvc --> VveComp : operation success
+    deactivate VveSvc
+
+    VveComp -> LOP : displays operation success
+
+deactivate LOP
+@enduml

@@ -50,13 +50,13 @@ Ou seja, neste exemplo, haveria um atraso de 9 minutos na realização dessa ope
 
 ## 2.1 System Sequence Diagram (SSD)
 
-<!-- ![System Sequence Diagram](svg/US3.2.5-SSD.svg) -->
+<!-- ![System Sequence Diagram](svg/US4.1.7-SSD.svg) -->
 
 # 3. Design
 
 ## 3.1 Sequence Diagram
 
-<!-- ![Sequence Diagram](svg/US3.2.5-SD.svg)-->
+<!-- ![Sequence Diagram](svg/US4.1.7-SD.svg)-->
 
 ## 3.2 Class Diagram
 

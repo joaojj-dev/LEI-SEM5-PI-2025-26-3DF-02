@@ -4,7 +4,7 @@
 
 # 1. Requirements
 
-US 4.1.7 - As a Logistics Operator, I want to update an in progress VVE with executed
+US 4.1.9 - As a Logistics Operator, I want to update an in progress VVE with executed
 operations, so that the system reflects real execution progress and
 performance.
 
@@ -94,13 +94,13 @@ Espero com este exemplo, ter esclarecido não apenas o funcionamento da US 4.1.9
 
 ## 2.1 System Sequence Diagram (SSD)
 
-<!-- ![System Sequence Diagram](svg/US3.2.5-SSD.svg) -->
+<!-- ![System Sequence Diagram](svg/US4.1.7-SSD.svg) -->
 
 # 3. Design
 
 ## 3.1 Sequence Diagram
 
-<!-- ![Sequence Diagram](svg/US3.2.5-SD.svg)-->
+<!-- ![Sequence Diagram](svg/US4.1.7-SD.svg)-->
 
 ## 3.2 Class Diagram
 
