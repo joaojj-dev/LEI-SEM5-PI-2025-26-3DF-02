@@ -18,6 +18,8 @@ export class SelectionSpotlight implements ThreeObject {
   private hasSelection = false;
   private enabled = true;
   private baseIntensity = 2.2;
+  private animationEnabled = true;
+  private lerpFactor = 0.25;
 
   start(scene: THREE.Scene, _canvas: ElementRef<HTMLCanvasElement>): void {
     this.scene = scene;
@@ -72,12 +74,20 @@ export class SelectionSpotlight implements ThreeObject {
     this.hasSelection = true;
     this.updateTarget();
     this.updateVisibility();
+
+    if (!this.animationEnabled) {
+      this.forceTargetPosition();
+    }
   }
 
   update(_delta: number): void {
     // Smoothly move the light target toward the selected point
     if (this.spotlight && this.hasSelection) {
-      this.spotlight.target.position.lerp(this.targetPoint, 0.25);
+      if (this.animationEnabled) {
+        this.spotlight.target.position.lerp(this.targetPoint, this.lerpFactor);
+      } else {
+        this.forceTargetPosition();
+      }
       this.spotlight.target.updateMatrixWorld();
     }
   }
@@ -87,6 +97,15 @@ export class SelectionSpotlight implements ThreeObject {
   mouseUp(_event: MouseEvent): void {}
   mouseDown(_event: MouseEvent): void {}
   sizeUpdate(_newSize: { width: number; height: number }): void {}
+
+  configureAnimation(config: { enabled?: boolean; lerpFactor?: number }): void {
+    if (config.enabled !== undefined) {
+      this.animationEnabled = config.enabled;
+    }
+    if (config.lerpFactor !== undefined) {
+      this.lerpFactor = config.lerpFactor;
+    }
+  }
 
   private updateTarget(): void {
     if (!this.spotlight) return;
@@ -98,5 +117,10 @@ export class SelectionSpotlight implements ThreeObject {
     if (!this.spotlight) return;
     const active = this.enabled && this.hasSelection;
     this.spotlight.intensity = active ? this.baseIntensity : 0;
+  }
+
+  private forceTargetPosition(): void {
+    this.spotlight.target.position.copy(this.targetPoint);
+    this.spotlight.target.updateMatrixWorld();
   }
 }

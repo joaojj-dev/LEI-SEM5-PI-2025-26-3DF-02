@@ -46,6 +46,11 @@ export class Port3DViewComponent implements OnInit {
   cranes: CraneModel[] = [];
   selectedObjectInfo: ObjectUserData | null = null;
   totalElements = 0;
+  selectionAnimationConfig = {
+    durationSeconds: 1.0,
+    easing: 'easeInOutCubic' as 'easeInOutCubic' | 'linear',
+    spotlightLerp: 0.25
+  };
   useSmoothReset = false;
 
   constructor(
@@ -126,11 +131,21 @@ export class Port3DViewComponent implements OnInit {
 
       const enableSpotlight = true; // Always enable per US 4.2.5 regardless of element count
       const enableSmoothReset = this.totalElements >= 5;
+      const smoothSelectionTransitions = this.totalElements >= 5;
       this.useSmoothReset = enableSmoothReset;
 
       const camera = this.objects[0] as Camera;
       camera.setSmoothResetEnabled(enableSmoothReset);
+      camera.configureAnimation({
+        durationSeconds: this.selectionAnimationConfig.durationSeconds,
+        easing: this.selectionAnimationConfig.easing,
+        enableSelectionAnimation: smoothSelectionTransitions
+      });
       this.selectionSpotlight.setEnabled(enableSpotlight);
+      this.selectionSpotlight.configureAnimation({
+        enabled: smoothSelectionTransitions,
+        lerpFactor: this.selectionAnimationConfig.spotlightLerp
+      });
 
       if (this.vessels.length === 0) {
         console.warn('[Port3DView] No vessels found in database. Create vessels via /admin/vessels to see them in 3D view.');

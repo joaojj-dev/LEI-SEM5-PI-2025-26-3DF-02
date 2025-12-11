@@ -55,10 +55,9 @@ export class Camera implements ThreeObject {
     mouseSensitivity: 0.002
   };
 
-  variables: {size: {width: number; height: number}, cameraDistance: number, animationDuration: number} = {
+  variables: {size: {width: number; height: number}, cameraDistance: number} = {
     size: {width: 0, height: 0},
-    cameraDistance: 150.0,
-    animationDuration: 1.0 // Animation duration in seconds
+    cameraDistance: 150.0
   };
 
   defaultOverview = {
@@ -67,6 +66,11 @@ export class Camera implements ThreeObject {
   };
 
   smoothResetEnabled = true;
+  private animationConfig = {
+    durationSeconds: 1.0,
+    easing: 'easeInOutCubic' as 'easeInOutCubic' | 'linear',
+    selectionAnimationEnabled: true
+  };
 
   constructor(orbit : boolean) {
     this.controls.orbit = orbit;
@@ -111,36 +115,44 @@ export class Camera implements ThreeObject {
   }
 
   update(delta: number): void {
-    let moved = false;
+    const hasInput = this.hasActiveInput();
+
     // Handle smooth camera animation
     if (this.animationState.isAnimating) {
-      this.animationState.progress += delta / this.variables.animationDuration;
-
-      if (this.animationState.progress >= 1.0) {
-        // Animation complete
-        this.animationState.progress = 1.0;
+      if (hasInput) {
+        // Cancel animation if the user provides input
         this.animationState.isAnimating = false;
+      } else {
+        const duration = Math.max(this.animationConfig.durationSeconds, 0.0001);
+        this.animationState.progress += delta / duration;
+
+        if (this.animationState.progress >= 1.0) {
+          // Animation complete
+          this.animationState.progress = 1.0;
+          this.animationState.isAnimating = false;
+        }
+
+        // Use easing for smoother motion
+        const t = this.getEasingValue(this.animationState.progress);
+
+        // Interpolate position
+        this.camera.position.lerpVectors(
+          this.animationState.startPosition,
+          this.animationState.targetPosition,
+          t
+        );
+
+        this.center.lerpVectors(
+          this.animationState.startCenter,
+          this.animationState.targetCenter,
+          t
+        );
+
+        this.camera.lookAt(this.center);
+        this.cameraUpdater(this.camera);
+
+        return;
       }
-
-      // Use easeInOutCubic for smoother motion
-      const t = this.easeInOutCubic(this.animationState.progress);
-
-      // Interpolate position
-      this.camera.position.lerpVectors(
-        this.animationState.startPosition,
-        this.animationState.targetPosition,
-        t
-      );
-
-      this.center.lerpVectors(
-        this.animationState.startCenter,
-        this.animationState.targetCenter,
-        t
-      );
-
-      this.camera.lookAt(this.center);
-
-      return;
     }
 
     if (this.controls.forward) {
@@ -149,7 +161,6 @@ export class Camera implements ThreeObject {
       direction.normalize();
       direction.multiplyScalar(this.constants.cameraSpeed * delta);
       this.camera.position.add(direction);
-      moved = true;
     }
     if (this.controls.backward) {
       const direction = new THREE.Vector3();
@@ -157,7 +168,6 @@ export class Camera implements ThreeObject {
       direction.normalize();
       direction.multiplyScalar(-1 * this.constants.cameraSpeed * delta);
       this.camera.position.add(direction);
-      moved = true;
     }
     if (this.controls.left) {
       const direction = new THREE.Vector3();
@@ -166,7 +176,6 @@ export class Camera implements ThreeObject {
       const left = new THREE.Vector3().crossVectors(this.camera.up, direction).normalize();
       left.multiplyScalar(this.constants.cameraSpeed * delta);
       this.camera.position.add(left);
-      moved = true;
     }
     if (this.controls.right) {
       const direction = new THREE.Vector3();
@@ -175,21 +184,37 @@ export class Camera implements ThreeObject {
       const right = new THREE.Vector3().crossVectors(direction, this.camera.up).normalize();
       right.multiplyScalar(this.constants.cameraSpeed * delta);
       this.camera.position.add(right);
-      moved = true;
     }
     if (this.controls.flyUp) {
       const up = new THREE.Vector3().copy(this.camera.up).normalize();
       up.multiplyScalar(this.constants.cameraSpeed * delta);
       this.camera.position.add(up);
-      moved = true;
     }
     if (this.controls.flyDown) {
       const down = new THREE.Vector3().copy(this.camera.up).normalize();
       down.multiplyScalar(-1 * this.constants.cameraSpeed * delta);
       this.camera.position.add(down);
-      moved = true;
     }
     this.cameraUpdater(this.camera);
+  }
+
+  configureAnimation(config: { durationSeconds?: number; easing?: 'easeInOutCubic' | 'linear'; enableSelectionAnimation?: boolean }): void {
+    if (config.durationSeconds !== undefined) {
+      this.animationConfig.durationSeconds = config.durationSeconds;
+    }
+    if (config.easing) {
+      this.animationConfig.easing = config.easing;
+    }
+    if (config.enableSelectionAnimation !== undefined) {
+      this.animationConfig.selectionAnimationEnabled = config.enableSelectionAnimation;
+    }
+  }
+
+  private getEasingValue(t: number): number {
+    if (this.animationConfig.easing === 'linear') {
+      return t;
+    }
+    return this.easeInOutCubic(t);
   }
 
   private easeInOutCubic(t: number): number {
@@ -319,12 +344,7 @@ export class Camera implements ThreeObject {
     targetPos.y += this.variables.cameraDistance * -1.0 * Math.sin(this.mouseState.pitch);
     targetPos.z += this.variables.cameraDistance * Math.sin(this.mouseState.yaw) * Math.cos(this.mouseState.pitch);
 
-    this.animationState.startPosition.copy(this.camera.position);
-    this.animationState.targetPosition.copy(targetPos);
-    this.animationState.startCenter.copy(this.center);
-    this.animationState.targetCenter.copy(targetCenter);
-    this.animationState.progress = 0;
-    this.animationState.isAnimating = true;
+    this.startTransition(targetPos, targetCenter, true);
   }
 
   getNewFocus(screenSpaceCoords:THREE.Vector2): void {
@@ -369,12 +389,11 @@ export class Camera implements ThreeObject {
           targetPos.y += closeDistance * -1.0 * Math.sin(this.mouseState.pitch);
           targetPos.z += closeDistance * Math.sin(this.mouseState.yaw) * Math.cos(this.mouseState.pitch);
 
-          this.animationState.startPosition.copy(this.camera.position);
-          this.animationState.targetPosition.copy(targetPos);
-          this.animationState.startCenter.copy(this.center);
-          this.animationState.targetCenter.copy(targetCenter);
-          this.animationState.progress = 0;
-          this.animationState.isAnimating = true;
+          this.startTransition(
+            targetPos,
+            targetCenter,
+            this.animationConfig.selectionAnimationEnabled
+          );
         }
       } else {
         console.log('No clickable ancestor found for:', raw.name);
@@ -424,10 +443,25 @@ export class Camera implements ThreeObject {
     const targetCenter = this.defaultOverview.target.clone();
     const targetPos = this.defaultOverview.position.clone();
 
-    if (!animated) {
+    this.startTransition(targetPos, targetCenter, animated);
+  }
+
+  private hasActiveInput(): boolean {
+    return this.controls.forward
+      || this.controls.backward
+      || this.controls.left
+      || this.controls.right
+      || this.controls.flyUp
+      || this.controls.flyDown
+      || this.controls.mouseDown;
+  }
+
+  private startTransition(targetPos: THREE.Vector3, targetCenter: THREE.Vector3, animated: boolean): void {
+    if (!animated || this.animationConfig.durationSeconds <= 0) {
       this.center.copy(targetCenter);
       this.camera.position.copy(targetPos);
       this.camera.lookAt(targetCenter);
+      this.animationState.isAnimating = false;
       this.cameraUpdater(this.camera);
       return;
     }
