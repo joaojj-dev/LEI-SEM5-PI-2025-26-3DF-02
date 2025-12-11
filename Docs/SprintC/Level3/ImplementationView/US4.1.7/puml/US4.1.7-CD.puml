@@ -1,0 +1,91 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - Creation of a Vessel Visit Execution (VVE) Record Upon Vessel Arrival (Level 3)
+
+package "Frontend (Angular)" {
+  class VesselVisitExecutionFormComponent <<component>> {
+    -loading: boolean
+    -error: string
+    +openCreate(vvnId?: number): void
+    +submitCreate(request): void
+  }
+
+  class VesselVisitExecutionService <<service>> {
+    +getAll(): Observable
+    +getById(id): Observable
+    +create(request): Observable
+  }
+
+  class VesselVisitNotificationService <<service>> {
+    +getByStatus(status): Observable
+    +getById(id): Observable
+  }
+
+  class VVEModel <<model>> {
+    +vveId: string
+    +vvnId: int
+    +vesselId: string
+    +actualArrival: datetime
+    +status: string
+    +createdBy: string
+  }
+
+  VesselVisitExecutionFormComponent --> VesselVisitExecutionService : uses
+  VesselVisitExecutionFormComponent --> VesselVisitNotificationService : uses
+  VesselVisitExecutionFormComponent ..> VVEModel : reads/writes
+}
+
+package "Backend .NET Core" {
+  class VesselVisitExecutionsController <<controller>> {
+    +GET /api/vessel-visit-executions
+    +GET /api/vessel-visit-executions/{id}
+    +POST /api/vessel-visit-executions
+    +PUT /api/vessel-visit-executions/{id}
+  }
+
+  class VesselVisitExecutionEntity <<entity>> {
+    +Id: Guid
+    +VveId: string
+    +VvnId: int
+    +VesselId: string
+    +ActualArrival: DateTime
+    +Status: string
+    +CreatedBy: string
+  }
+
+  class VesselVisitExecutionDto <<dto>> {
+    +vveId: string
+    +vvnId: int
+    +vesselId: string
+    +actualArrival: datetime
+    +status: string
+  }
+
+  interface IEntityStore <<persistence>> {
+    +GetAll()
+    +Get(id)
+    +Add(entity)
+    +Update(id, entity)
+    +Delete(id)
+  }
+
+  VesselVisitExecutionsController --> IEntityStore : uses
+  VesselVisitExecutionsController ..> VesselVisitExecutionDto : maps
+  VesselVisitExecutionsController ..> VesselVisitExecutionEntity : persists
+}
+
+package "Persistence" {
+  class InMemoryEntityStore <<repository>> {
+    -items
+    +GetAll()
+    +Get(id)
+    +Add(entity)
+    +Update(id, entity)
+    +Delete(id)
+  }
+
+  InMemoryEntityStore ..|> IEntityStore
+}
+@enduml

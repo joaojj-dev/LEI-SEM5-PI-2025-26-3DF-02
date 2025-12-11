@@ -50,20 +50,19 @@ Ou seja, neste exemplo, haveria um atraso de 9 minutos na realização dessa ope
 
 ## 2.1 System Sequence Diagram (SSD)
 
-<!-- ![System Sequence Diagram](svg/US4.1.7-SSD.svg) -->
+![System Sequence Diagram](svg/US4.1.7-SSD.svg)
 
 # 3. Design
 
 ## 3.1 Sequence Diagram
 
-<!-- ![Sequence Diagram](svg/US4.1.7-SD.svg)-->
+![Sequence Diagram](svg/US4.1.7-SD.svg)
 
 ## 3.2 Class Diagram
 
-<!-- ![Class Diagram](svg/US3.2.5-CD.svg)-->
+![Class Diagram](svg/US4.1.7-CD.svg)
 
 # 4. Observations
 All global diagrams and related diagrams to this US were implemented using UML language, so they were properly placed in the
 correct locations, following the C4 model and the “4+1” standard. However, due to some restrictions in UML,
 it may not be possible to distinguish some packages clearly, so care was taken with the organization and placement of the diagrams.
-

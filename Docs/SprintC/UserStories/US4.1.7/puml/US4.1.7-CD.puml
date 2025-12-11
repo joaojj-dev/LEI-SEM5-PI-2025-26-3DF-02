@@ -1,0 +1,291 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - Creation of a Vessel Visit Execution (VVE) Record Upon Vessel Arrival (Level 4)
+
+package "Angular Frontend (Implementation)" {
+  class VesselVisitExecutionFormComponent <<component>> {
+    -vveForm: FormGroup
+    -isEditMode: boolean
+    -isViewMode: boolean
+    -vveId: string | null
+    -loading: boolean
+    -error: string | null
+    -successMessage: string | null
+    -availableVVNs: VesselVisitNotification[]
+    -selectedVVN: VesselVisitNotification | null
+    -selectedVvnId: number | null
+    +ngOnInit(): void
+    +loadAvailableVVNs(): void
+    +loadVVE(): void
+    +onVVNSelected(vvnId: number | null): void
+    +onSubmit(): void
+    +cancel(): void
+  }
+
+  class VesselVisitExecutionService <<service>> {
+    -apiUrl: string
+    -http: HttpClient
+    +getAll(filters?): Observable<VesselVisitExecution[]>
+    +getById(id: string): Observable<VesselVisitExecution>
+    +create(request: CreateVesselVisitExecutionRequest): Observable<VesselVisitExecution>
+    +update(id: string, request: Partial<VesselVisitExecution>): Observable<void>
+    +delete(id: string): Observable<void>
+    +complete(id: string, request: CompleteVesselVisitExecutionRequest): Observable<VesselVisitExecution>
+    +getPlannedOperationsFromVVN(vvnId: number): Observable<any[]>
+  }
+
+  class VesselVisitNotificationService <<service>> {
+    -apiUrl: string
+    -http: HttpClient
+    +getByStatus(status: string): Observable<VesselVisitNotification[]>
+    +getById(id: number): Observable<VesselVisitNotification>
+  }
+
+  class VesselVisitExecution <<model>> {
+    +id: string
+    +vveId: string
+    +vvnId: number
+    +vesselId: string
+    +vesselName: string
+    +actualArrival: string
+    +actualBerthTime?: string
+    +actualUnberthTime?: string
+    +actualPortDeparture?: string
+    +actualDeparture?: string
+    +berth: string
+    +berthTime?: string
+    +craneIds?: string
+    +staffIds?: string
+    +createdBy: string
+    +createdAt: string
+    +lastModifiedAt?: string
+    +status: string
+    +notes?: string
+    +executedOperations?: ExecutedOperation[]
+  }
+
+  class CreateVesselVisitExecutionRequest <<dto>> {
+    +vvnId: number
+    +vesselId: string
+    +vesselName: string
+    +actualArrival: string
+    +actualBerthTime?: string
+    +actualUnberthTime?: string
+    +actualPortDeparture?: string
+    +actualDeparture?: string
+    +berth: string
+    +berthTime?: string
+    +craneIds?: string
+    +staffIds?: string
+    +notes?: string
+  }
+
+  class CompleteVesselVisitExecutionRequest <<dto>> {
+    +actualUnberthTime: string
+    +actualPortDeparture: string
+  }
+
+  class VesselVisitNotification <<model>> {
+    +id: number
+    +vvnId?: string
+    +vesselId?: string
+    +vesselName?: string
+    +estimatedArrival: string
+    +estimatedDeparture?: string
+    +preferredDockId?: string
+    +status: string
+    +cargoManifest?: any
+  }
+
+  class ExecutedOperation <<model>> {
+    +id?: string
+    +plannedOperationId?: string
+    +operationType: string
+    +containerId?: string
+    +containerType?: string
+    +weightKg?: number
+    +bay?: number
+    +row?: number
+    +tier?: number
+    +plannedStartTime?: string
+    +plannedEndTime?: string
+    +actualStartTime?: string
+    +actualEndTime?: string
+    +status: string
+    +craneId?: string
+    +staffId?: string
+    +storageAreaId?: string
+    +resourcesUsed?: string
+    +delayMinutes?: number
+    +notes?: string
+    +modifiedBy?: string
+    +modifiedAt?: string
+  }
+
+  VesselVisitExecutionFormComponent --> VesselVisitExecutionService : uses
+  VesselVisitExecutionFormComponent --> VesselVisitNotificationService : uses
+  VesselVisitExecutionService --> HttpClient : uses
+  VesselVisitNotificationService --> HttpClient : uses
+  VesselVisitExecutionFormComponent ..> VesselVisitExecution : reads/writes
+}
+
+package "Backend API .NET Core" {
+  class VesselVisitExecutionsController <<controller>> {
+    +GET /api/vessel-visit-executions : ActionResult<IEnumerable<VesselVisitExecutionSummaryDto>>
+    +GET /api/vessel-visit-executions/{id:guid} : ActionResult<VesselVisitExecution>
+    +POST /api/vessel-visit-executions : ActionResult<VesselVisitExecution>
+    +PUT /api/vessel-visit-executions/{id:guid} : IActionResult
+    +DELETE /api/vessel-visit-executions/{id:guid} : IActionResult
+  }
+
+  class VesselVisitExecutionRequest <<dto>> {
+    +VvnId: int
+    +VesselId: string
+    +VesselName: string
+    +ActualArrival: DateTimeOffset
+    +ActualBerthTime?: DateTimeOffset
+    +ActualUnberthTime?: DateTimeOffset
+    +ActualPortDeparture?: DateTimeOffset
+    +ActualDeparture?: DateTimeOffset
+    +Berth: string
+    +CraneIds?: string
+    +StaffIds?: string
+    +Notes?: string
+  }
+
+  class VesselVisitExecutionUpdateRequest <<dto>> {
+    +VesselId?: string
+    +VesselName?: string
+    +ActualArrival?: DateTimeOffset
+    +ActualDeparture?: DateTimeOffset
+    +Berth?: string
+    +BerthTime?: DateTimeOffset
+    +CraneIds?: string
+    +StaffIds?: string
+    +Notes?: string
+    +ExecutedOperations?: List<ExecutedOperationRequest>
+  }
+
+  class ExecutedOperationRequest <<dto>> {
+    +Id?: string
+    +PlannedOperationId?: string
+    +OperationType: string
+    +ContainerId?: string
+    +ContainerType?: string
+    +WeightKg?: int
+    +Bay?: int
+    +Row?: int
+    +Tier?: int
+    +PlannedStartTime?: DateTimeOffset
+    +PlannedEndTime?: DateTimeOffset
+    +ActualStartTime?: DateTimeOffset
+    +ActualEndTime?: DateTimeOffset
+    +Status: string
+    +CraneId?: string
+    +StaffId?: string
+    +StorageAreaId?: string
+    +ResourcesUsed?: string
+    +DelayMinutes?: int
+    +Notes?: string
+  }
+
+  class VesselVisitExecution <<entity>> {
+    +Id: Guid
+    +VveId: string
+    +VvnId: int
+    +VesselId: string
+    +VesselName: string
+    +ActualArrival: DateTimeOffset
+    +ActualBerthTime?: DateTimeOffset
+    +ActualUnberthTime?: DateTimeOffset
+    +ActualPortDeparture?: DateTimeOffset
+    +ActualDeparture?: DateTimeOffset
+    +Berth: string
+    +BerthTime?: DateTimeOffset
+    +CraneIds?: string
+    +StaffIds?: string
+    +CreatedBy: string
+    +CreatedAt: DateTimeOffset
+    +LastModifiedAt?: DateTimeOffset
+    +Status: string
+    +Notes?: string
+    +ExecutedOperations: List<ExecutedOperation>
+  }
+
+  class ExecutedOperation <<entity>> {
+    +Id: Guid
+    +VesselVisitExecutionId: Guid
+    +PlannedOperationId?: string
+    +OperationType: string
+    +ContainerId?: string
+    +ContainerType?: string
+    +WeightKg?: int
+    +Bay?: int
+    +Row?: int
+    +Tier?: int
+    +PlannedStartTime?: DateTimeOffset
+    +PlannedEndTime?: DateTimeOffset
+    +ActualStartTime?: DateTimeOffset
+    +ActualEndTime?: DateTimeOffset
+    +Status: string
+    +CraneId?: string
+    +StaffId?: string
+    +StorageAreaId?: string
+    +ResourcesUsed?: string
+    +DelayMinutes?: int
+    +Notes?: string
+    +ModifiedBy?: string
+    +ModifiedAt?: DateTimeOffset
+  }
+
+  class VesselVisitExecutionSummaryDto <<dto>> {
+    +Id: Guid
+    +VveId: string
+    +VvnId: int
+    +VesselId: string
+    +VesselName: string
+    +CreatedBy: string
+    +CreatedAt: DateTimeOffset
+    +ActualArrival: DateTimeOffset
+    +ActualBerthTime?: DateTimeOffset
+    +ActualUnberthTime?: DateTimeOffset
+    +ActualPortDeparture?: DateTimeOffset
+    +Status: string
+    +TotalTurnaroundMinutes?: double
+    +BerthOccupancyMinutes?: double
+    +WaitingForBerthMinutes?: double
+    +ArrivalDelayMinutes?: double
+    +DepartureDelayMinutes?: double
+    +OperationsDelayMinutes?: double
+  }
+
+  interface IEntityStore<T> <<persistence>> {
+    +IEnumerable<T> GetAll()
+    +T Get(Guid id)
+    +void Add(T entity)
+    +void Update(Guid id, T entity)
+    +bool Delete(Guid id)
+  }
+
+  VesselVisitExecutionsController --> IEntityStore : uses
+  VesselVisitExecutionsController ..> VesselVisitExecutionRequest : accepts
+  VesselVisitExecutionsController ..> VesselVisitExecutionUpdateRequest : accepts
+  VesselVisitExecutionsController ..> VesselVisitExecution : returns
+  VesselVisitExecutionsController ..> VesselVisitExecutionSummaryDto : returns
+}
+
+package "Data Layer / Persistence" {
+  class InMemoryEntityStore<T> <<repository>> {
+    -items: List<T>
+    +GetAll(): IEnumerable<T>
+    +Get(id: Guid): T
+    +Add(entity: T): void
+    +Update(id: Guid, entity: T): void
+    +Delete(id: Guid): bool
+  }
+
+  InMemoryEntityStore ..|> IEntityStore
+}
+@enduml

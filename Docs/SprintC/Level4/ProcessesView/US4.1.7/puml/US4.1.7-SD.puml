@@ -2,7 +2,7 @@
 skinparam monochrome true
 skinparam packageStyle rectangle
 skinparam shadowing false
-title Sequence Diagram (SD) - Creation of Vessel Visit Execution (VVE) (Level 4, detailed)
+title Sequence Diagram (SD) - Creation of a Vessel Visit Execution (VVE) Record Upon Vessel Arrival (Level 4)
 
 autonumber
 

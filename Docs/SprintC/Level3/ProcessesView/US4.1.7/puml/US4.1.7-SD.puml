@@ -1,0 +1,56 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Creation of a Vessel Visit Execution (VVE) Record Upon Vessel Arrival (Level 3)
+
+autonumber
+
+actor "Logistics Operator" as LOP
+participant ":VesselVisitExecutionComponent" as UI
+participant "Frontend Service\n(VVE Service)" as FrontSvc
+participant "Backend API\nVessel Visit Executions" as Backend
+
+activate LOP
+LOP -> UI : asks to create a new Vessel Visit Execution (VVE)
+activate UI
+
+UI -> FrontSvc : getByStatus('Approved')
+activate FrontSvc
+FrontSvc --> UI : notifications[] (approved VVNs)
+deactivate FrontSvc
+
+UI --> LOP : requests VVE data
+deactivate UI
+
+LOP -> UI : provide the data (VVN selected)
+activate UI
+UI -> FrontSvc : getById(vvnId)
+activate FrontSvc
+FrontSvc --> UI : vvnDto (vesselId, vesselName, estimatedArrival, preferredDockId, ...)
+deactivate FrontSvc
+
+UI -> UI : pre-fill form (vesselId, vesselName, berth, actualArrival...)
+UI --> LOP : show pre-filled some data
+deactivate UI
+
+LOP -> UI : provide the remaining data and confirm the data entered
+activate UI
+UI -> FrontSvc : createVve(request)
+activate FrontSvc
+
+FrontSvc -> Backend : Create VVE (request)
+activate Backend
+Backend -> Backend : validate request and check VVN association
+Backend -> Backend : generate VVE id (VVE-{n})
+Backend -> Backend : persist VVE (Status = "In Progress")
+Backend --> FrontSvc : operation success
+Deactivate Backend
+
+FrontSvc --> UI : operation success
+Deactivate FrontSvc
+
+UI -> LOP : displays operation success
+
+deactivate LOP
+@enduml

@@ -1,0 +1,53 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Creation of a Vessel Visit Execution (VVE) Record Upon Vessel Arrival (Level 2)
+
+autonumber
+
+actor "Logistics Operator" as LOP
+participant ":VesselVisitExecutionComponent" as UI
+participant "Frontend Service" as FrontSvc
+participant "Backend API" as Backend
+
+activate LOP
+LOP -> UI : asks to create a new Vessel Visit Execution (VVE)
+activate UI
+
+UI -> FrontSvc : request available VVNs
+activate FrontSvc
+FrontSvc --> UI : provide approved VVNs (filtered)
+deactivate FrontSvc
+
+UI --> LOP : requests VVE data
+deactivate UI
+
+LOP -> UI : provide the data (VVN selected)
+activate UI
+UI -> FrontSvc : request details for selected VVN
+activate FrontSvc
+FrontSvc --> UI : provide VVN details (used to pre-fill form)
+deactivate FrontSvc
+
+UI --> LOP : show pre-filled some data
+deactivate UI
+
+LOP -> UI : provide the remaining data and confirm the data entered
+activate UI
+UI -> FrontSvc : submit create VVE (request)
+activate FrontSvc
+
+FrontSvc -> Backend : forward create VVE request
+activate Backend
+Backend -> Backend : validate and create VVE
+Backend --> FrontSvc : return operation success
+Deactivate Backend
+
+FrontSvc --> UI : operation success
+Deactivate FrontSvc
+
+UI -> LOP : displays operation success
+
+deactivate LOP
+@enduml
