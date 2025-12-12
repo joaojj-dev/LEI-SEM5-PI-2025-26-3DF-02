@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ThreeEnvironment } from '../three-environment/three-environment';
 import { Dock } from '../three-objects/dock';
@@ -20,6 +20,7 @@ import {
   Crane as CraneModel,
   ObjectUserData
 } from '../models/port-layout.models';
+import { AuthorizationService } from '../auth/authorization.service';
 
 @Component({
   selector: 'app-port-3d-view',
@@ -52,11 +53,13 @@ export class Port3DViewComponent implements OnInit {
     spotlightLerp: 0.25
   };
   useSmoothReset = false;
+  showInfoOverlay = false;
 
   constructor(
     private portLayoutService: PortLayoutService,
     private textureService: TextureConfigService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private authorizationService: AuthorizationService
   ) {}
 
   ngOnInit(): void {
@@ -73,6 +76,7 @@ export class Port3DViewComponent implements OnInit {
       console.log('Object selected in component:', userData);
       console.log('Setting selectedObjectInfo to:', userData);
       this.selectedObjectInfo = userData;
+      this.showInfoOverlay = false; // Reset overlay state when new object is selected
       console.log('selectedObjectInfo is now:', this.selectedObjectInfo);
       // Manually trigger change detection since this is called from outside Angular zone
       this.cdr.detectChanges();
@@ -277,6 +281,7 @@ export class Port3DViewComponent implements OnInit {
 
   closeObjectInfo(): void {
     this.selectedObjectInfo = null;
+    this.showInfoOverlay = false;
   }
 
   resetView(): void {
@@ -304,5 +309,59 @@ export class Port3DViewComponent implements OnInit {
   // Helper to convert distancesToDocks object to array for ngFor
   getDistancesToDocksEntries(distancesToDocks: { [dockName: string]: number }): { key: string; value: number }[] {
     return Object.entries(distancesToDocks).map(([key, value]) => ({ key, value }));
+  }
+
+  /**
+   * US 4.2.3: Toggle information overlay when "i" key is pressed
+   */
+  toggleInfoOverlay(): void {
+    if (this.selectedObjectInfo) {
+      this.showInfoOverlay = !this.showInfoOverlay;
+      console.log('Info overlay toggled:', this.showInfoOverlay);
+      this.cdr.detectChanges();
+    }
+  }
+
+  /**
+   * Handle keydown events for info overlay toggle
+   */
+  @HostListener('window:keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent): void {
+
+    // Check if 'i' key is pressed
+    if (event.key !== 'i' && event.key !== 'I') {
+      return;
+    }
+
+    // Ignore when focus is on input fields
+    const target = event.target as HTMLElement;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+      return;
+    }
+
+    // Check if the canvas is focused to avoid conflicts with other input fields
+    const activeElement = document.activeElement;
+    const isCanvasFocused = activeElement?.tagName === 'CANVAS' || activeElement?.id === 'renderCanvas';
+
+    if (isCanvasFocused && this.selectedObjectInfo) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.toggleInfoOverlay();
+    }
+  }
+
+  /**
+   * US 4.2.3: Check if current user has access to restricted information
+   * Restricted info is visible for Port Authorities or Logistic Operators
+   */
+  hasRestrictedAccess(): boolean {
+    return this.authorizationService.hasAnyRole(['PortAuthority', 'LogisticOperator', 'Admin']);
+  }
+
+  /**
+   * Close the info overlay
+   */
+  closeInfoOverlay(): void {
+    this.showInfoOverlay = false;
   }
 }
