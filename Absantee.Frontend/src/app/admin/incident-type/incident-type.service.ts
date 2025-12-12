@@ -1,0 +1,60 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { catchError, tap } from 'rxjs/operators';
+import { IncidentType, IncidentTypeRequest, IncidentTypeUpdateRequest } from './incident-type.model';
+import { environment } from '../../../environments/environment';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class IncidentTypeService {
+  private apiUrl = `${environment.oemApiBaseUrl}/api/incident-types`;
+
+  constructor(private http: HttpClient) {}
+
+  private getHeaders(): HttpHeaders {
+    const token = localStorage.getItem('token');
+    return new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    });
+  }
+
+  getAll(filters?: { parentId?: string; rootsOnly?: boolean }): Observable<IncidentType[]> {
+    let params = new HttpParams();
+    if (filters?.parentId) params = params.set('parentId', filters.parentId);
+    if (filters?.rootsOnly) params = params.set('rootsOnly', 'true');
+
+    return this.http.get<IncidentType[]>(this.apiUrl, { headers: this.getHeaders(), params })
+      .pipe(
+        tap(items => console.log('[IncidentTypeService] fetched', items.length, 'items')),
+        catchError(this.handleError)
+      );
+  }
+
+  getById(id: string): Observable<IncidentType> {
+    return this.http.get<IncidentType>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() })
+      .pipe(catchError(this.handleError));
+  }
+
+  create(request: IncidentTypeRequest): Observable<IncidentType> {
+    return this.http.post<IncidentType>(this.apiUrl, request, { headers: this.getHeaders() })
+      .pipe(catchError(this.handleError));
+  }
+
+  update(id: string, request: IncidentTypeUpdateRequest): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/${id}`, request, { headers: this.getHeaders() })
+      .pipe(catchError(this.handleError));
+  }
+
+  delete(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() })
+      .pipe(catchError(this.handleError));
+  }
+
+  private handleError(error: any): Observable<never> {
+    console.error('[IncidentTypeService] error', error);
+    return throwError(() => error);
+  }
+}

@@ -184,6 +184,14 @@ export const routes: Routes = [
     title: 'Edit Physical Resource'
   },
 
+  // Incident Types (US 4.1.12)
+  {
+    path: 'dashboard/incident-types',
+    loadComponent: () => import('./admin/incident-type/incident-type-list.component').then(m => m.IncidentTypeListComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
+    title: 'Incident Types'
+  },
+
   // Docks
   {
     path: 'dashboard/docks',

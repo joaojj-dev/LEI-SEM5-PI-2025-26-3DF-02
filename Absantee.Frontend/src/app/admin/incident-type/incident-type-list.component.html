@@ -1,0 +1,102 @@
+<div class="page">
+  <div class="header">
+    <h2>Incident Types</h2>
+    <button class="primary-btn" (click)="openCreate()">New Incident Type</button>
+  </div>
+
+  <div class="filters">
+    <input
+      type="text"
+      placeholder="Search by code, name, description"
+      [(ngModel)]="searchTerm"
+      (ngModelChange)="applyFilters()"
+    />
+    <div class="select-wrapper">
+      <select class="filter-select" [(ngModel)]="parentFilter" (ngModelChange)="applyFilters()">
+        <option value="">All Parents</option>
+        <option *ngFor="let root of roots" [value]="root.id">{{ root.name }}</option>
+      </select>
+    </div>
+    <button class="ghost-btn" (click)="parentFilter=''; searchTerm=''; applyFilters()">Clear</button>
+  </div>
+
+  <div *ngIf="error" class="alert error">{{ error }}</div>
+  <div *ngIf="successMessage" class="alert success">{{ successMessage }}</div>
+  <div *ngIf="loading" class="alert info">Loading incident types…</div>
+
+  <div class="table-wrap" *ngIf="!loading">
+    <table>
+      <thead>
+      <tr>
+        <th>Code</th>
+        <th>Name</th>
+        <th>Severity</th>
+        <th>Description</th>
+        <th>Parent</th>
+        <th>Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let item of filtered">
+        <td>{{ item.code }}</td>
+        <td>{{ item.name }}</td>
+        <td><span class="pill" [ngClass]="item.severity.toLowerCase()">{{ item.severity }}</span></td>
+        <td>{{ item.description || '-' }}</td>
+        <td>{{ getParentName(item) }}</td>
+        <td class="actions">
+          <button class="icon-btn edit" (click)="openEdit(item)">
+            <img src="/edit.png" alt="" aria-hidden="true" />
+            Edit
+          </button>
+          <button class="icon-btn delete" (click)="delete(item)">
+            <img src="/trash.png" alt="" aria-hidden="true" />
+            Delete
+          </button>
+        </td>
+      </tr>
+      <tr *ngIf="filtered.length === 0">
+        <td colspan="6" class="empty">No incident types found.</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="modal" *ngIf="showForm">
+    <div class="modal-content">
+      <h3>{{ isEditMode ? 'Edit Incident Type' : 'New Incident Type' }}</h3>
+      <div class="form-grid">
+        <label>
+          Code
+          <input [(ngModel)]="formModel.code" placeholder="T-INC001" />
+        </label>
+        <label>
+          Name
+          <input [(ngModel)]="formModel.name" placeholder="Equipment Failure" />
+        </label>
+        <label>
+          Severity
+          <select [(ngModel)]="formModel.severity">
+            <option *ngFor="let s of severityOptions" [value]="s">{{ s }}</option>
+          </select>
+        </label>
+        <label>
+          Parent Type
+          <select [(ngModel)]="formModel.parentIncidentTypeId">
+            <option [ngValue]="null">— None (root) —</option>
+            <option *ngFor="let parent of parentCandidates()" [ngValue]="parent.id">
+              {{ parent.name }}
+            </option>
+          </select>
+        </label>
+        <label class="full">
+          Description
+          <textarea [(ngModel)]="formModel.description" rows="3" placeholder="Describe this incident type..."></textarea>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="ghost-btn" (click)="cancelForm()">Cancel</button>
+        <button class="primary-btn" (click)="save()">{{ isEditMode ? 'Save Changes' : 'Create' }}</button>
+      </div>
+    </div>
+  </div>
+</div>
