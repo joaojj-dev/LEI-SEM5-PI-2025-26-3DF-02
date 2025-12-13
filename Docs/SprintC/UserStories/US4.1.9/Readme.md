@@ -104,7 +104,7 @@ Espero com este exemplo, ter esclarecido não apenas o funcionamento da US 4.1.9
 
 ## 3.2 Class Diagram
 
-<!-- ![Class Diagram](svg/US3.2.5-CD.svg)-->
+<!-- ![Class Diagram](svg/US4.1.8-CD.svg)-->
 
 # 4. Observations
 All global diagrams and related diagrams to this US were implemented using UML language, so they were properly placed in the

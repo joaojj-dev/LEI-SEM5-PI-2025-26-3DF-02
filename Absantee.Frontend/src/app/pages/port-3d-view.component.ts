@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, HostListener } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, HostListener, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ThreeEnvironment } from '../three-environment/three-environment';
 import { Dock } from '../three-objects/dock';
@@ -21,6 +21,10 @@ import {
   ObjectUserData
 } from '../models/port-layout.models';
 import { AuthorizationService } from '../auth/authorization.service';
+import { OperationalStatusService } from '../services/operational-status.service';
+import { VesselOperationalStatus, OperationalStatusLegend } from '../models/operational-status.model';
+import { interval, Subscription } from 'rxjs';
+import { switchMap, startWith } from 'rxjs/operators';
 
 @Component({
   selector: 'app-port-3d-view',
@@ -28,7 +32,7 @@ import { AuthorizationService } from '../auth/authorization.service';
   imports: [CommonModule, ThreeEnvironment],
   templateUrl: './port-3d-view.component.html'
 })
-export class Port3DViewComponent implements OnInit {
+export class Port3DViewComponent implements OnInit, OnDestroy {
   canvasSize = { width: 0, height: 0 };
   selectionSpotlight = new SelectionSpotlight();
   objects: any[] = [new Camera(true), this.selectionSpotlight, new Sky(), new Land()];
@@ -55,11 +59,20 @@ export class Port3DViewComponent implements OnInit {
   useSmoothReset = false;
   showInfoOverlay = false;
 
+  // US 4.2.4: Operational Status
+  vesselStatuses: VesselOperationalStatus[] = [];
+  statusLegend: OperationalStatusLegend[] = [];
+  lastStatusUpdate: Date | null = null;
+  private statusUpdateSubscription: Subscription | null = null;
+  private vesselObjects: Vessel[] = [];
+  showStatusLegend = true;
+
   constructor(
     private portLayoutService: PortLayoutService,
     private textureService: TextureConfigService,
     private cdr: ChangeDetectorRef,
-    private authorizationService: AuthorizationService
+    private authorizationService: AuthorizationService,
+    private operationalStatusService: OperationalStatusService
   ) {}
 
   ngOnInit(): void {
@@ -87,6 +100,9 @@ export class Port3DViewComponent implements OnInit {
     };
     // Enable spotlight by default (no element-count gate)
     this.selectionSpotlight.setEnabled(true);
+
+    // US 4.2.4: Initialize status legend
+    this.statusLegend = this.operationalStatusService.getStatusLegend();
 
     this.loadPortLayout();
   }
@@ -160,6 +176,9 @@ export class Port3DViewComponent implements OnInit {
 
         this.buildPortScene(this.docks, this.areas, this.vessels, this.cranes);
         this.loading = false;
+
+        // US 4.2.4: Start polling for operational status updates (every 30 seconds)
+        this.startOperationalStatusPolling();
       })
       .catch((err) => {
         console.error('[Port3DView] Error loading port layout:', err);
@@ -199,12 +218,14 @@ export class Port3DViewComponent implements OnInit {
     // Create vessels from database
     const vesselPositions = layout.vesselPositions;
     vesselPositions.forEach((position, index) => {
-      const vessel = new Vessel({type: 'cargo'}, index, this.textureService);
+      const vesselModel = vessels[index]; // Use actual vessel data from database
+      const vessel = new Vessel(vesselModel, index, this.textureService);
       vessel.position.x = position.x;
       vessel.position.y = position.y;
       vessel.position.z = position.z;
       vessel.rotation = position.rotation!;
       this.objects.push(vessel);
+      this.vesselObjects.push(vessel); // US 4.2.4: Store for status updates
     });
 
     // Create cranes from database
@@ -363,5 +384,73 @@ export class Port3DViewComponent implements OnInit {
    */
   closeInfoOverlay(): void {
     this.showInfoOverlay = false;
+  }
+
+  /**
+   * US 4.2.4: Start polling for operational status updates
+   */
+  private startOperationalStatusPolling(): void {
+    console.log('[Port3DView] Starting operational status polling (30s interval)');
+
+    // Poll every 30 seconds, starting immediately
+    this.statusUpdateSubscription = interval(30000).pipe(
+      startWith(0), // Start immediately
+      switchMap(() => this.operationalStatusService.getOperationalStatus())
+    ).subscribe({
+      next: (statuses) => {
+        this.vesselStatuses = statuses;
+        this.lastStatusUpdate = new Date();
+        this.updateVesselStatuses(statuses);
+        console.log('[Port3DView] Operational status updated:', statuses.length, 'vessels');
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('[Port3DView] Error fetching operational status:', err);
+      }
+    });
+  }
+
+  /**
+   * US 4.2.4: Update visual status indicators for all vessels
+   */
+  private updateVesselStatuses(statuses: VesselOperationalStatus[]): void {
+    this.vesselObjects.forEach((vesselObj, index) => {
+      if (index < this.vessels.length) {
+        const vesselModel = this.vessels[index];
+        const vesselId = typeof vesselModel.id === 'string' ? parseInt(vesselModel.id) : vesselModel.id;
+
+        const status = statuses.find(s => s.vesselId === vesselId);
+        if (status) {
+          vesselObj.updateOperationalStatus(status.status);
+        } else {
+          vesselObj.updateOperationalStatus('waiting');
+        }
+      }
+    });
+  }
+
+  /**
+   * US 4.2.4: Get operational status for a specific vessel
+   */
+  getVesselStatus(vesselData: VesselModel): VesselOperationalStatus | null {
+    const vesselId = typeof vesselData.id === 'string' ? parseInt(vesselData.id) : vesselData.id;
+    return this.vesselStatuses.find(s => s.vesselId === vesselId) || null;
+  }
+
+  /**
+   * US 4.2.4: Toggle status legend visibility
+   */
+  toggleStatusLegend(): void {
+    this.showStatusLegend = !this.showStatusLegend;
+  }
+
+  /**
+   * Cleanup on component destroy
+   */
+  ngOnDestroy(): void {
+    if (this.statusUpdateSubscription) {
+      this.statusUpdateSubscription.unsubscribe();
+    }
+    this.vesselObjects.forEach(vessel => vessel.dispose());
   }
 }

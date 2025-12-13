@@ -3,15 +3,20 @@ import { TextureConfigService } from '../services/texture-config.service';
 import {ThreeObject} from '../three-environment/threeObject';
 import {ThreeEnvironment} from '../three-environment/three-environment';
 import {enableShadows} from './shadow-helper';
+import { VesselStatusIndicator } from './vessel-status-indicator';
+import { OperationalStatus } from '../models/operational-status.model';
+import { Vessel as VesselModel } from '../models/port-layout.models';
 
 export class Vessel implements ThreeObject{
   scene: THREE.Scene;
   mesh: THREE.Object3D;
   position: {x:number, y:number, z:number} = { x: 0, y: 0, z: 0 };
   rotation: number = 0;
+  private statusIndicator: VesselStatusIndicator | null = null;
+  operationalStatus: OperationalStatus = 'waiting';
 
   constructor(
-    private vesselData: any,
+    private vesselData: VesselModel,
     private index: number,
     private textureService?: TextureConfigService
   ) {}
@@ -22,8 +27,12 @@ export class Vessel implements ThreeObject{
   start(scene: THREE.Scene): void {
     this.scene = scene;
 
-    switch (this.vesselData.type) {
+    // Use vesselType.name or type field
+    const vesselType = this.vesselData.vesselType?.name?.toLowerCase() || this.vesselData.type?.toLowerCase() || 'cargo';
+
+    switch (vesselType) {
       case 'cargo':
+      case 'container':
         ThreeEnvironment.getGLTFLoader().load('cargo_ship/scene.gltf', this.meshLoaded.bind(this));
         this.rotation += Math.PI / 2;
         this.position.y -= 6;
@@ -32,7 +41,7 @@ export class Vessel implements ThreeObject{
         ThreeEnvironment.getGLTFLoader().load('tanker_ship/scene.gltf', this.meshLoaded.bind(this));
         this.position.y -= 2;
         break;
-      case 'container':
+      default:
         ThreeEnvironment.getGLTFLoader().load('cargo_ship/scene.gltf', this.meshLoaded.bind(this));
         this.rotation += Math.PI / 2;
         this.position.y -= 6;
@@ -56,12 +65,37 @@ export class Vessel implements ThreeObject{
     enableShadows(this.mesh);
 
     this.scene.add(this.mesh);
+
+    // Create and add status indicator
+    this.statusIndicator = new VesselStatusIndicator();
+    this.statusIndicator.setPosition(this.position.x, this.position.y, this.position.z);
+    this.statusIndicator.updateStatus(this.operationalStatus);
+    this.scene.add(this.statusIndicator.getSprite());
   }
 
 
   update(deltaTime: number): void {
     if (this.mesh && !this.modelLoaded) {
       this.mesh.position.y = this.position.y + Math.sin(Date.now() * 0.001) * 0.2;
+    }
+  }
+
+  /**
+   * Update the operational status of this vessel
+   */
+  updateOperationalStatus(status: OperationalStatus): void {
+    this.operationalStatus = status;
+    if (this.statusIndicator) {
+      this.statusIndicator.updateStatus(status);
+    }
+  }
+
+  /**
+   * Cleanup resources
+   */
+  dispose(): void {
+    if (this.statusIndicator) {
+      this.statusIndicator.dispose();
     }
   }
 
