@@ -104,7 +104,7 @@ deactivate Store
     VveSvc --> VveComp : operation success
     deactivate VveSvc
 
-    VveComp -> LOP : displays operation success
+    VveComp --> LOP : displays operation success
 
 deactivate LOP
 @enduml

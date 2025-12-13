@@ -23,7 +23,7 @@ deactivate FrontSvc
 UI --> LOP : requests VVE data
 deactivate UI
 
-LOP -> UI : provide the data (VVN selected)
+LOP -> UI : provide the data (VVN)
 activate UI
 UI -> FrontSvc : request details for selected VVN
 activate FrontSvc
@@ -47,7 +47,7 @@ Deactivate Backend
 FrontSvc --> UI : operation success
 Deactivate FrontSvc
 
-UI -> LOP : displays operation success
+UI --> LOP : displays operation success
 
 deactivate LOP
 @enduml

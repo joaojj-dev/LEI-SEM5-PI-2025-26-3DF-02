@@ -11,12 +11,16 @@ participant ":System" as System
 activate LOP
     LOP -> System : asks to create a new Vessel Visit Execution (VVE)
     activate System
-    System -> LOP : requests VVE data
+    System --> LOP : requests VVE data
     deactivate System
-    LOP -> System : provide the data
+    LOP -> System : provide the data (VVN)
+    activate System
+    System --> LOP : show pre-filled some data
+    deactivate System
+    LOP -> System : provide the remaining data and confirm the data entered
     activate System
     System -> System : validate
-    System -> LOP : displays operation success
+    System --> LOP : displays operation success
     deactivate System
 deactivate LOP
 @enduml
