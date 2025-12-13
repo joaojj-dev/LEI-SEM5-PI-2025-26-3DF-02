@@ -1,0 +1,99 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - Update of an In-Progress VVE With Actual Berth Time and Dock Used (Level 4)
+
+autonumber
+
+actor "Logistics Operator" as LOP
+participant ":VesselVisitExecutionEditComponent" as VveEditComp
+participant "vveService:\nVesselVisitExecutionService" as VveSvc
+participant "authService:\nAuthService" as AuthSvc
+participant "http:\nHttpClient" as Http
+participant "Backend API\nVesselVisitExecutionsController" as VveBackend
+participant "IEntityStore<VesselVisitExecution>" as VveStore
+
+activate LOP
+LOP -> VveEditComp : asks to update an in-progress VVE
+activate VveEditComp
+VveEditComp --> LOP : requests to select one VVE
+deactivate VveEditComp
+LOP -> VveEditComp : selects one VVE
+activate VveEditComp
+VveEditComp -> VveSvc : getById(vveId)
+activate VveSvc
+VveSvc -> AuthSvc : getAccessToken()
+activate AuthSvc
+AuthSvc --> VveSvc : token
+deactivate AuthSvc
+
+VveSvc -> Http : GET /api/vessel-visit-executions/{vveId} (Authorization: Bearer ...)
+activate Http
+Http -> VveBackend : HTTP GET /api/vessel-visit-executions/{vveId}
+activate VveBackend
+VveBackend -> VveStore : Get(vveId)
+activate VveStore
+VveStore --> VveBackend : existingVve
+deactivate VveStore
+
+VveBackend --> Http : 200 OK [ VesselVisitExecution ]
+deactivate VveBackend
+Http --> VveSvc : existingVve
+deactivate Http
+
+VveSvc --> VveEditComp : existingVve
+deactivate VveSvc
+
+VveEditComp -> VveEditComp : populate form with VVE data
+VveEditComp --> LOP : requests berth time and dock id used
+deactivate VveEditComp
+
+LOP -> VveEditComp : types provide data
+activate VveEditComp
+    alt dock id differs from the planned one
+        VveEditComp --> LOP : warns the user that the dock id differs from the planned one
+    end
+VveEditComp -> VveEditComp : onBerthChange()
+
+VveEditComp -> VveEditComp : onSubmit()
+
+VveEditComp -> VveSvc : update(vveId, updateData)
+activate VveSvc
+
+VveSvc -> AuthSvc : getAccessToken()
+activate AuthSvc
+AuthSvc --> VveSvc : token
+deactivate AuthSvc
+
+VveSvc -> Http : PUT /api/vessel-visit-executions/{vveId}
+activate Http
+Http -> VveBackend : HTTP PUT /api/vessel-visit-executions/{vveId}
+activate VveBackend
+
+VveBackend -> VveStore : Get(vveId)
+activate VveStore
+VveStore --> VveBackend : existingVve
+deactivate VveStore
+
+VveBackend -> VveStore : Update(vveId, existingVve)
+activate VveStore
+VveStore --> VveBackend : updatedVve
+deactivate VveStore
+
+VveBackend --> Http : operation success
+Deactivate VveBackend
+
+Http --> VveSvc : operation success
+Deactivate Http
+
+VveSvc --> VveEditComp : operation success
+Deactivate VveSvc
+
+VveEditComp -> LOP : displays operation success
+
+Deactivate VveEditComp
+Deactivate LOP
+
+@enduml

@@ -1,0 +1,28 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - Update of an In-Progress VVE With Actual Berth Time and Dock Used (Level 1)
+
+autonumber
+
+actor "Logistics Operator" as LOP
+participant ":System" as System
+activate LOP
+    LOP -> System : asks to update a VVE
+    activate System
+    System --> LOP : requests to select one VVE
+    deactivate System
+    LOP -> System : selects one VVE
+    activate System
+    System --> LOP : requests berth time and dock id used
+    deactivate System
+    LOP -> System : types provide data
+    alt dock id differs from the planned one
+        activate System
+        System --> LOP : warns the user that the dock id differs from the planned one
+    end
+    System -> System : validate
+    System --> LOP : displays operation success
+deactivate LOP
+@enduml

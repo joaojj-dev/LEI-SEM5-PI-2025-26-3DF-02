@@ -1,0 +1,95 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - Update of an In-Progress VVE With Actual Berth Time and Dock Used (Level 3)
+
+package "Frontend (SPA)" {
+  class VveEditUI <<component>> {
+    +load(vveId)
+    +showForm()
+    +submitBerthUpdate(berthTime, dockId)
+  }
+
+  class VveClientService <<service>> {
+    +getVve(vveId)
+    +updateVve(vveId, partialVve)
+  }
+
+  class VveModel <<model>> {
+    +id
+    +vveId
+    +vvnId
+    +vesselName
+    +berthTime?
+    +berth?
+    +status
+  }
+
+  VveEditUI --> VveClientService : uses
+  VveEditUI ..> VveModel : binds
+}
+
+package "Backend API" {
+  class VesselVisitExecutionsController <<controller>> {
+    +getAll()
+    +getById(id)
+    +create(request)
+    +update(id, request)
+    +delete(id)
+  }
+
+  class VesselVisitExecutionUpdateDto <<dto>> {
+    +berth?
+    +berthTime?
+    +dockId?
+    +notes?
+  }
+
+  class VesselVisitExecutionEntity <<entity>> {
+    +Id
+    +VveId
+    +VvnId
+    +VesselName
+    +Berth?
+    +BerthTime?
+    +CreatedBy
+    +CreatedAt
+    +LastModifiedAt?
+    +Status
+    +Notes?
+  }
+
+  class OperationPlan <<entity>> {
+    +Id
+    +plannedDock?
+  }
+
+  VesselVisitExecutionsController ..> VesselVisitExecutionUpdateDto : accepts
+  VesselVisitExecutionsController ..> VesselVisitExecutionEntity : returns
+  VesselVisitExecutionsController --> IEntityStore : uses
+  VesselVisitExecutionsController --> OperationPlan : consults
+}
+
+package "Persistence" {
+  interface IEntityStore<T> <<persistence>> {
+    +GetAll()
+    +Get(id)
+    +Add(entity)
+    +Update(id, entity)
+    +Delete(id)
+  }
+
+  class GenericStore<T> <<repository>> {
+    +items
+    +GetAll()
+    +Get(id)
+    +Add(entity)
+    +Update(id, entity)
+    +Delete(id)
+  }
+
+  GenericStore ..|> IEntityStore
+}
+
+@enduml

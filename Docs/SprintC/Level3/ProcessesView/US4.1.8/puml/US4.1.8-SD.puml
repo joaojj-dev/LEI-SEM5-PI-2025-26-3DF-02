@@ -1,0 +1,57 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Update of an In-Progress Vessel Visit Execution (VVE) With Actual Berth Time and Dock Used (Level 3)
+
+autonumber
+
+actor "Logistics Operator" as LOP
+participant ":VesselVisitExecutionEditComponent" as UI
+participant "Frontend Service\n(VVE Service)" as FrontSvc
+participant "Backend API\nVessel Visit Executions" as Backend
+
+activate LOP
+LOP -> UI : asks to update an in-progress VVE
+activate UI
+
+UI --> LOP : requests to select one VVE
+deactivate UI
+
+LOP -> UI : selects one VVE
+activate UI
+UI -> FrontSvc : getVveById(vveId)
+activate FrontSvc
+FrontSvc --> UI : existingVve (current berth, status, ...)
+deactivate FrontSvc
+
+UI -> UI : populate form with existing VVE data
+UI --> LOP : requests berth time and dock id used
+
+deactivate UI
+
+LOP -> UI : types provide data
+activate UI
+    alt dock id differs from the planned one
+        UI --> LOP : warns the user that the dock id differs from the planned one
+    end
+UI -> UI : validate data and prepare update object
+
+UI -> FrontSvc : updateVve(vveId, updatedBerth, updatedBerthTime, dockId)
+activate FrontSvc
+
+FrontSvc -> Backend : Update VVE berth and dock (vveId, updated data)
+activate Backend
+Backend -> Backend : apply update business rules
+Backend --> FrontSvc : operation success
+Deactivate Backend
+
+FrontSvc --> UI : operation success
+Deactivate FrontSvc
+
+UI -> LOP : displays operation success and updated berth/dock information
+
+Deactivate UI
+Deactivate LOP
+
+@enduml
