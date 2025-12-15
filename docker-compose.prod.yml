@@ -125,6 +125,8 @@ services:
       Keycloak__Authority: ${KEYCLOAK_URL}/realms/absantee
       Keycloak__RequireHttpsMetadata: "false"
       CORS__AllowedOrigins: ${FRONTEND_URL}
+      ExternalApis__VesselVisitService: http://backend:80/api/VesselVisitNotification
+      ExternalApis__PlanningService: http://planning-api:80/api/planning/compute
     depends_on:
       oem-postgres:
         condition: service_started

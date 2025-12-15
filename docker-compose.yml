@@ -155,6 +155,8 @@ services:
       Keycloak__Authority: ${KEYCLOAK_AUTHORITY:-http://keycloak:8080/realms/absantee}
       Keycloak__RequireHttpsMetadata: "false"
       CORS__AllowedOrigins: ${FRONTEND_URL:-http://localhost:4200}
+      ExternalApis__VesselVisitService: http://backend:80/api/VesselVisitNotification
+      ExternalApis__PlanningService: http://planning-api:80/api/planning/compute
     ports:
       - "${OEM_API_PORT:-5010}:80"
     depends_on:
