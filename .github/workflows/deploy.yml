@@ -177,8 +177,8 @@ jobs:
       - name: Build & push OEM API Image
         uses: docker/build-push-action@v6
         with:
-          context: .
-          file: OEM.Backend/Dockerfile
+          context: oem-api
+          file: oem-api/Dockerfile
           push: true
           tags: |
             ${{ env.DOCKERHUB_USER }}/absantee-oem:latest
