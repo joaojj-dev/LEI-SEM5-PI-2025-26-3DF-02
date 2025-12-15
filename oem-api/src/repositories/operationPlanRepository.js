@@ -1,0 +1,22 @@
+import { OperationPlan } from '../models/operationPlan.js';
+
+export const operationPlanRepository = {
+  findAll() {
+    return OperationPlan.find();
+  },
+  findById(id) {
+    return OperationPlan.findById(id);
+  },
+  create(data) {
+    return OperationPlan.create(data);
+  },
+  save(doc) {
+    return doc.save();
+  },
+  delete(id) {
+    return OperationPlan.findByIdAndDelete(id);
+  },
+  deleteByTargetDate(targetDate) {
+    return OperationPlan.deleteMany({ targetDate });
+  }
+};
