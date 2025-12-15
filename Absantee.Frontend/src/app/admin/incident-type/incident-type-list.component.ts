@@ -22,7 +22,8 @@ export class IncidentTypeListComponent implements OnInit {
 
   // Filters
   searchTerm = '';
-  parentFilter: string | null = null;
+  parentFilter: string | null = '';
+  severityFilter: string | null = null;
 
   // Form modal flags
   showForm = false;
@@ -91,7 +92,8 @@ export class IncidentTypeListComponent implements OnInit {
         t.name.toLowerCase().includes(term) ||
         (t.description || '').toLowerCase().includes(term);
       const matchesParent = !this.parentFilter || t.parentIncidentTypeId === this.parentFilter;
-      return matchesTerm && matchesParent;
+      const matchesSeverity = !this.severityFilter || t.severity === this.severityFilter;
+      return matchesTerm && matchesParent && matchesSeverity;
     }).sort((a, b) => a.code.localeCompare(b.code));
   }
 

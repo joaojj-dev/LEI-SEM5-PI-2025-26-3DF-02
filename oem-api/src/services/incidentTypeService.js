@@ -32,7 +32,7 @@ export async function createIncidentType(payload) {
   const entity = await incidentTypeRepository.create({
     code: payload.code.trim(),
     name: payload.name.trim(),
-    severity: payload.severity?.trim() || 'Info',
+    severity: (payload.severity || 'Info').trim(),
     description: payload.description,
     parentIncidentTypeId: payload.parentIncidentTypeId || null
   });
