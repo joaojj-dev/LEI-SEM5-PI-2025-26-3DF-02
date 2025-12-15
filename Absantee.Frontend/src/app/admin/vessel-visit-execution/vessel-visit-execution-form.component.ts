@@ -94,20 +94,21 @@ export class VesselVisitExecutionFormComponent implements OnInit {
   }
 
   loadAvailableVVNs(): void {
-    // Load approved VVNs and filter out those that already have a VVE
-    this.vvnService.getByStatus('Approved').subscribe({
+    // Load VVNs and filter by allowed statuses + remove those already with a VVE
+    const allowedStatuses = new Set(['approved', 'accepted', 'inprogress', 'in progress']);
+    this.vvnService.getAll().subscribe({
       next: (notifications) => {
-        // Get all existing VVEs to check which VVNs are already used
+        const filtered = notifications.filter(vvn =>
+          allowedStatuses.has((vvn.status || '').trim().toLowerCase())
+        );
         this.vveService.getAll().subscribe({
           next: (vves) => {
             const usedVvnIds = new Set(vves.map(vve => vve.vvnId).filter(id => id !== null && id !== undefined));
-            // Filter out VVNs that already have a VVE associated
-            this.availableVVNs = notifications.filter(vvn => !usedVvnIds.has(vvn.id));
+            this.availableVVNs = filtered.filter(vvn => !usedVvnIds.has(vvn.id));
           },
           error: (err) => {
             console.error('Error loading VVEs:', err);
-            // If we can't load VVEs, show all approved VVNs
-            this.availableVVNs = notifications;
+            this.availableVVNs = filtered;
           }
         });
       },

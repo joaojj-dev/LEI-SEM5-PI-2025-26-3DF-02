@@ -145,46 +145,35 @@ services:
   # OEM Backend (Operations & Execution Management)
   oem-api:
     build:
-      context: .
-      dockerfile: OEM.Backend/Dockerfile
+      context: ./oem-api
+      dockerfile: Dockerfile
     container_name: absantee-oem-api
     environment:
-      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
-      ASPNETCORE_URLS: http://+:80
-      ConnectionStrings__DefaultConnection: "Host=oem-postgres;Port=5432;Username=${OEM_POSTGRES_USER:-oem};Password=${OEM_POSTGRES_PASSWORD:-oem};Database=${OEM_POSTGRES_DB:-absantee_oem}"
-      Keycloak__Authority: ${KEYCLOAK_AUTHORITY:-http://keycloak:8080/realms/absantee}
-      Keycloak__RequireHttpsMetadata: "false"
-      CORS__AllowedOrigins: ${FRONTEND_URL:-http://localhost:4200}
-      ExternalApis__VesselVisitService: http://backend:80/api/VesselVisitNotification
-      ExternalApis__PlanningService: http://planning-api:80/api/planning/compute
+      PORT: 80
+      MONGO_URL: mongodb://oem-mongo:27017/oem
+      VESSEL_VISIT_API_URL: http://backend:80/api/VesselVisitNotification
+      PLANNING_API_URL: http://planning-api:80/api/planning/compute
+      CORS_ALLOWED_ORIGINS: ${FRONTEND_URL:-http://localhost:4200}
     ports:
       - "${OEM_API_PORT:-5010}:80"
     depends_on:
-      - oem-postgres
-      - keycloak
+      - oem-mongo
+      - backend
+      - planning-api
     networks:
       - absantee-network
     restart: unless-stopped
 
-  # Dedicated Postgres for OEM module
-  oem-postgres:
-    image: postgres:16
-    container_name: absantee-oem-postgres
-    environment:
-      POSTGRES_USER: ${OEM_POSTGRES_USER:-oem}
-      POSTGRES_PASSWORD: ${OEM_POSTGRES_PASSWORD:-oem}
-      POSTGRES_DB: ${OEM_POSTGRES_DB:-absantee_oem}
+  # MongoDB for OEM module
+  oem-mongo:
+    image: mongo:6
+    container_name: absantee-oem-mongo
     ports:
-      - "${OEM_POSTGRES_PORT:-5442}:5432"
+      - "${OEM_MONGO_PORT:-27017}:27017"
     volumes:
-      - oem-postgres-data:/var/lib/postgresql/data
+      - oem-mongo-data:/data/db
     networks:
       - absantee-network
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${OEM_POSTGRES_USER:-oem}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
     restart: unless-stopped
 
 volumes:
@@ -192,7 +181,7 @@ volumes:
     driver: local
   keycloak-data:
     driver: local
-  oem-postgres-data:
+  oem-mongo-data:
     driver: local
 
 networks:
