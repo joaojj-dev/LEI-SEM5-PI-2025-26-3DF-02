@@ -80,3 +80,6 @@ nginx/ssl/*.crt
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+
+# Node.js dependencies
+node_modules/
