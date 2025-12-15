@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { PhysicalResourceService } from './physical-resource.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FeedbackService } from '../../services/feedback.service';
-import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-physical-resource-form',
@@ -79,11 +78,19 @@ export class PhysicalResourceFormComponent {
         }
       }, error: (err) => { console.error('[PhysicalResourceForm] Failed to load qualifications', err); } });
 
-    // load kinds (same endpoint as list)
-    fetch(`${environment.apiUrl}/physicalresource/kinds`)
-      .then(r => r.json())
-      .then((data: string[]) => { this.availableKinds = data || []; })
-      .catch(err => { console.error('[PhysicalResourceForm] Failed to load resource kinds', err); this.availableKinds = []; });
+    // load kinds from backend enum
+    this.svc.getKinds().subscribe({
+      next: (kinds) => {
+        this.availableKinds = kinds || [];
+        if (!this.model.kind && this.availableKinds.length) {
+          this.model.kind = this.availableKinds[0];
+        }
+      },
+      error: (err) => {
+        console.error('[PhysicalResourceForm] Failed to load resource kinds', err);
+        this.availableKinds = [];
+      }
+    });
   }
 
   load(id: string): void {

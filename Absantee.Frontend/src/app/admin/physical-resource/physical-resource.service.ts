@@ -67,6 +67,17 @@ export class PhysicalResourceService {
     return this.http.patch(`${this.base}/${encodeURIComponent(code)}/maintenance`, {});
   }
 
+  getKinds(): Observable<string[]> {
+    const url = `${this.base}/kinds`;
+    return this.http.get<any[]>(url).pipe(
+      map((data: any[]) => (data || []).map((k) => String(k))),
+      catchError((err) => {
+        console.error('[PhysicalResourceService] failed to load kinds', err);
+        return of([]);
+      })
+    );
+  }
+
   getQualifications() {
     const qualBase = `${environment.apiUrl}/qualifications`;
     return this.http.get<any[]>(qualBase).pipe(map((data: any[]) => (data || []).map(d => ({ id: Number(d.id ?? d.Id), code: ((d.code ?? d.Code) || '').toString(), name: ((d.name ?? d.Name) || '').toString() }))));
