@@ -31,6 +31,7 @@ export interface OperationPlanResponse extends OperationPlanPayload {
   id: string;
   generatedAt?: string;
   status?: string;
+  strategyUsed?: string;
   lastModifiedBy?: string;
   lastModifiedAt?: string;
   lastModificationReason?: string;

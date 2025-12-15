@@ -77,22 +77,25 @@ public class PlanningResultDto
     public string? PlanId { get; set; }
     public string? Algorithm { get; set; }
     public string? Message { get; set; }
+    public string? Status { get; set; }
+    public bool? IsFeasible { get; set; }
     public List<ScheduledTaskDto> Schedule { get; set; } = new();
 }
 
 public class ScheduledTaskDto
 {
-    public string? TaskId { get; set; }
-    public string? VesselId { get; set; }
-    public string? VesselName { get; set; }
-    public string? DockId { get; set; }
-    public string? CraneId { get; set; }
-    public string? StaffId { get; set; }
-    public string? StorageAreaId { get; set; }
-    public DateTimeOffset? StartTime { get; set; }
-    public DateTimeOffset? EndTime { get; set; }
-    public string? OperationType { get; set; }
-    public int? DelayMinutes { get; set; }
+    public int TaskId { get; set; }
+    public int NotificationId { get; set; }
+    public int VesselId { get; set; }
+    public string VesselName { get; set; } = string.Empty;
+    public int DockId { get; set; }
+    public string CraneId { get; set; } = string.Empty;
+    public string StaffId { get; set; } = string.Empty;
+    public int StorageAreaId { get; set; }
+    public string StartTime { get; set; } = string.Empty;
+    public string EndTime { get; set; } = string.Empty;
+    public string OperationType { get; set; } = string.Empty;
+    public double DelayMinutes { get; set; }
     public int? NumCranesUsed { get; set; }
     public bool? IsMultiCrane { get; set; }
 }

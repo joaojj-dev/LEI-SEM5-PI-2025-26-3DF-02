@@ -274,7 +274,7 @@ public class OperationPlansController : ControllerBase
 
             // Step 2: Call Planning API to generate new plans
             var planningApiUrl = HttpContext.RequestServices.GetRequiredService<IConfiguration>()["ExternalApis:PlanningService"]
-                ?? "http://localhost:5003/api/planning/compute-schedule";
+                ?? "http://localhost:5003/api/planning/compute";
 
             var httpClient = HttpContext.RequestServices.GetRequiredService<IHttpClientFactory>().CreateClient();
 
@@ -287,10 +287,10 @@ public class OperationPlansController : ControllerBase
 
             var planningRequest = new
             {
-                targetDate = DateTime.Parse(targetDate).ToString("yyyy-MM-dd"),
-                algorithm = algorithm,
-                timeLimitSeconds = request.TimeLimitSeconds,
-                geneticParameters = request.GeneticParameters
+                TargetDate = DateTime.Parse(targetDate),
+                Algorithm = algorithm,
+                TimeLimitSeconds = request.TimeLimitSeconds,
+                GeneticParameters = request.GeneticParameters
             };
 
             var response = await httpClient.PostAsJsonAsync(planningApiUrl, planningRequest);
@@ -304,26 +304,41 @@ public class OperationPlansController : ControllerBase
 
             var planningResult = await response.Content.ReadFromJsonAsync<PlanningResultDto>();
 
-            if (planningResult?.Schedule == null || !planningResult.Schedule.Any())
+            if (planningResult == null)
             {
-                return Ok(new { message = "No operations to schedule for this date", planCount = 0 });
+                _logger.LogError("Failed to deserialize Planning API response");
+                return StatusCode(500, new { message = "Failed to parse Planning API response" });
+            }
+
+            // Check if Planning API returned an error status
+            if (!string.IsNullOrWhiteSpace(planningResult.Status) &&
+                planningResult.Status.Equals("Error", StringComparison.OrdinalIgnoreCase))
+            {
+                _logger.LogError("Planning API returned error status: {Message}", planningResult.Message);
+                return BadRequest(new { message = "Planning computation failed", error = planningResult.Message });
+            }
+
+            if (planningResult.Schedule == null || !planningResult.Schedule.Any())
+            {
+                _logger.LogWarning("Planning API returned no operations for date {Date}", targetDate);
+                return Ok(new { message = "No operations to schedule for this date", planCount = 0, deletedCount = existingPlans.Count });
             }
 
             // Step 3: Create new operation plan with metadata
             var operations = planningResult.Schedule.Select(t => new PlannedOperation
             {
                 Id = Guid.NewGuid(),
-                TaskId = t.TaskId,
-                VesselId = t.VesselId,
+                TaskId = t.TaskId.ToString(),
+                VesselId = t.VesselId.ToString(),
                 VesselName = t.VesselName,
-                DockId = t.DockId,
+                DockId = t.DockId.ToString(),
                 CraneId = t.CraneId,
                 StaffId = t.StaffId,
-                StorageAreaId = t.StorageAreaId,
-                StartTime = t.StartTime,
-                EndTime = t.EndTime,
+                StorageAreaId = t.StorageAreaId.ToString(),
+                StartTime = DateTimeOffset.TryParse(t.StartTime, out var st) ? st : null,
+                EndTime = DateTimeOffset.TryParse(t.EndTime, out var et) ? et : null,
                 OperationType = t.OperationType,
-                DelayMinutes = t.DelayMinutes,
+                DelayMinutes = (int?)t.DelayMinutes,
                 NumCranesUsed = t.NumCranesUsed,
                 IsMultiCrane = t.IsMultiCrane
             }).ToList();
