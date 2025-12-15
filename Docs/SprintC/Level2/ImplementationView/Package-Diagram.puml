@@ -29,15 +29,15 @@ package "Infrastructure" as Infra {
 
 package "Planning.WebApi" as PlanningApi
 
-package "OEM Backend" as OEM {
-  package "Controllers"
+package "OEM API (Node.js/Express)" as OEM {
+  package "Routes / Controllers"
   package "Services"
-  package "Models"
-  package "Entity Store / Repository"
+  package "Repositories (Mongo)"
+  package "Models (Mongoose Schemas)"
 }
 
 database "Core DB" as DB
-database "OEM DB" as OEMDB
+database "OEM MongoDB (persistent volume)" as OEMDB
 
 Frontend --> WebApi : HTTP/JSON (browser -> API)
 Frontend --> PlanningApi : HTTP/JSON
@@ -51,7 +51,7 @@ Infra --> DB : persistency of data
 
 WebApi ..> App
 PlanningApi ..> WebApi : reuse core staff/resources
-OEM --> OEMDB : persistency of execution data
+OEM --> OEMDB : persistency of execution data (MongoDB)
 OEM ..> WebApi : reuse identities + optional resource lookups
 
 @enduml

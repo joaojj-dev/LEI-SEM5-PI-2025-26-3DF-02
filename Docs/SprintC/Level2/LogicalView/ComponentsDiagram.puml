@@ -27,8 +27,8 @@ rectangle "Shipping Management System" as SMS {
   }
 
   package "OEM (Operations Execution Management)" as OEM {
-    component "OEM API\n(Controllers + Services)\n(`OEM.Backend`)" as OemApi
-    database "OEM Database\n(dedicated)" as OemDb
+    component "OEM API\n(Node.js + Express)\n(`oem-api`)" as OemApi
+    database "OEM Database\n(MongoDB + volume)" as OemDb
   }
 
   component "Prolog Scheduler\n(`prolog` service)" as Prolog

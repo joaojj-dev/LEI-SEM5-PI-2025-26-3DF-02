@@ -3,9 +3,9 @@ component "<<component>>\n<<C4 System>>\Port Management System" as Absantee {
 component "<<component>>\n<<C4 Container>>\nFrontend" as Frontend
 component "<<component>>\n<<C4 Container>>\nWebApi" as WebApi
 component "<<component>>\n<<C4 Container>>\nPlanning.WebApi" as Planning
-component "<<component>>\n<<C4 Container>>\nOEM Backend" as OEM
+component "<<component>>\n<<C4 Container>>\noem-api (Node.js/Express)" as OEM
 component "<<component>>\n<<C4 Container>>\nCore Database" as Database
-component "<<component>>\n<<C4 Container>>\nOEM Database" as OemDatabase
+component "<<component>>\n<<C4 Container>>\nOEM MongoDB" as OemDatabase
 }
 
 () "UI User" as UIUser
@@ -20,7 +20,7 @@ Planning -(0- WebApi : REST API internal
 Frontend -(0- OEM : REST API
 OEM -(0- WebApi : REST API (shared identity/resources)
 WebApi -(0- Database : EF Core/PostgreSQL
-OEM -(0- OemDatabase : Repository/PostgreSQL
+OEM -(0- OemDatabase : Mongo driver/Mongoose
 Frontend -(0- IAM : authentication
 WebApi -(0- IAM : tokens validation
 OEM -(0- IAM : tokens validation
@@ -31,9 +31,9 @@ folder "Absantee" {
   folder "Planning.WebApi" as Planning1
   folder "Application" as Application1
   folder "DataModel" as DataModel1
-  folder "OEM.Backend" as OEM1
+  folder "oem-api" as OEM1
   folder "Database" as Database1
-  folder "OEM.Database" as Database2
+  folder "OEM.MongoDB" as Database2
 }
 
 Frontend1 .> WebApi1

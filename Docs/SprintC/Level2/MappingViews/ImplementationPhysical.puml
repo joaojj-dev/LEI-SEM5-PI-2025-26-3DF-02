@@ -17,8 +17,8 @@ node "Backend" as BackendServer {
   component "<<component>>\nPlanning.WebApi" as PlanningComponent
   artifact "<<artifact>>\nPlanning.WebApi" as PlanningArtifact
 
-  component "<<component>>\nOEM.Backend" as OemComponent
-  artifact "<<artifact>>\nOEM.Backend" as OemArtifact
+  component "<<component>>\noem-api (Node.js + Express)" as OemComponent
+  artifact "<<artifact>>\noem-api" as OemArtifact
 
   component "<<component>>\nApplication" as ApplicationComponent
   component "<<component>>\nDataModel" as DataModelComponent
@@ -28,8 +28,9 @@ node "Database host" as DatabaseHost {
   component "<<component>>\nCore PostgreSQL" as CoreDbComponent
   artifact "<<artifact>>\nCore PostgreSQL" as CoreDbArtifact
 
-  component "<<component>>\nOEM PostgreSQL" as OemDbComponent
-  artifact "<<artifact>>\nOEM PostgreSQL" as OemDbArtifact
+  component "<<component>>\nOEM MongoDB" as OemDbComponent
+  artifact "<<artifact>>\noem-mongo" as OemDbArtifact
+  artifact "<<artifact>>\noem-mongo-data\n(Docker volume)" as OemDbVolume
 }
 
 node "IAM Provider" as IAMNode {
@@ -39,7 +40,7 @@ node "IAM Provider" as IAMNode {
 ' Ligações físicas
 localhost -- FrontendServer : http/s
 FrontendServer -- BackendServer : http/s
-BackendServer -- DatabaseHost : EF Core/PostgreSQL
+BackendServer -- DatabaseHost : DB connections (PostgreSQL + Mongo)
 FrontendServer -- IAMNode : https (OIDC OpenID Connect)
 BackendServer -- IAMNode : https (OIDC OpenID Connect)
 
@@ -57,4 +58,5 @@ PlanningArtifact ..> PlanningComponent : <<manifests>>
 OemArtifact ..> OemComponent : <<manifests>>
 CoreDbArtifact ..> CoreDbComponent : <<manifests>>
 OemDbArtifact ..> OemDbComponent : <<manifests>>
+OemDbVolume ..> OemDbComponent : <<persistent data>>
 @enduml

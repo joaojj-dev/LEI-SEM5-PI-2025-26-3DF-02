@@ -20,9 +20,9 @@ node "Docker Host" {
     component "Planning Services" as PlanningServices <<.NET>>
   }
 
-  node "absantee-oem-backend\n(.NET WebApi)" as OEM {
-    component "OEM Controllers" as OemControllers <<ASP.NET Web API>>
-    component "OEM Services + Stores" as OemServices <<.NET>>
+  node "absantee-oem-api\n(Node.js + Express)" as OEM {
+    component "Express Routes/Controllers" as OemControllers <<Node.js>>
+    component "Services + Repositories (Mongo)" as OemServices <<Node.js>>
   }
 
   node "absantee-prolog\n(Prolog server)" as Prolog {
@@ -33,8 +33,9 @@ node "Docker Host" {
     database "absantee DB" as PostgresDb
   }
 
-  node "absantee-oem-postgres\n(PostgreSQL)" as OemPostgres {
-    database "oem DB" as OemDb
+  node "absantee-oem-mongo\n(MongoDB + volume)" as OemPostgres {
+    database "oem MongoDB\n(persistent)" as OemDb
+    artifact "oem-mongo-data\n(Docker volume)" as OemVolume
   }
 
   node "absantee-keycloak\n(Keycloak)" as Keycloak {
@@ -55,8 +56,9 @@ PlanningServices --> BackendControllers : HTTP (Staff/Resource APIs)
 PlanningServices --> PrologApi : HTTP (scheduling)
 
 OemControllers --> OemServices
-OemServices --> OemDb : Repository
+OemServices --> OemDb : Mongo driver
 OemControllers --> KeycloakRealm : OIDC / JWT validate
 OemServices --> BackendControllers : HTTP (resources lookup)
+OemVolume ..> OemDb : persisted data
 
 @enduml

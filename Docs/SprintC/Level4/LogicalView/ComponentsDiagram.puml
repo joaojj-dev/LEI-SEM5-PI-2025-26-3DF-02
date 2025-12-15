@@ -87,19 +87,16 @@ package "Shipping Management System" as SMS {
     component "VesselVisitNotificationDataModel" as VisitDM
   }
 
-  package "OEM Backend" as OEM {
-    component "OperationPlansController" as OpsPlanCtrl
-    component "VesselVisitExecutionsController" as VveCtrl
-    component "IncidentTypesController" as IncidentTypeCtrl
-    component "IncidentsController" as IncidentCtrl
-    component "ComplementaryTasksController" as CompTaskCtrl
-
-    component "OEM Services & EntityStore" as OemSvc
-    component "OEM Models / DTOs" as OemModels
+  package "OEM API (Node.js + Express)" as OEM {
+    component "Express Routes\n(operationPlans, VVE,\nincidentTypes, VVN)" as OemRoutes
+    component "Controllers\n(operationPlanController,\nvesselVisitExecutionController,\nincidentTypeController,\nvesselVisitNotificationController)" as OemCtrl
+    component "Services\n(planningService,\noperationPlanService,\nvesselVisitExecutionService,\nincidentTypeService,\nvvnService)" as OemSvc
+    component "Repositories (Mongo)\n(operationPlanRepository,\nvesselVisitExecutionRepository,\nincidentTypeRepository)" as OemRepos
+    component "Models (Mongoose schemas)" as OemModels
   }
 
   database "Core PostgreSQL DB" as DB
-  database "OEM PostgreSQL DB" as OemDB
+  database "OEM MongoDB (persistent)" as OemDB
 }
 
 Browser --> AdminComp : user actions
@@ -123,11 +120,7 @@ Entry --> StorCtrl
 Entry --> VesselCtrl
 Entry --> VesselTypeCtrl
 
-OemEntry --> OpsPlanCtrl
-OemEntry --> VveCtrl
-OemEntry --> IncidentTypeCtrl
-OemEntry --> IncidentCtrl
-OemEntry --> CompTaskCtrl
+OemEntry --> OemRoutes
 
 DockCtrl --> DockSvc
 OrgCtrl --> OrgSvc
@@ -188,18 +181,11 @@ VesselDM --> DB
 VesselTypeDM --> DB
 VisitDM --> DB
 
-OpsPlanCtrl --> OemSvc
-VveCtrl --> OemSvc
-IncidentTypeCtrl --> OemSvc
-IncidentCtrl --> OemSvc
-CompTaskCtrl --> OemSvc
-
-OpsPlanCtrl ..> OemModels
-VveCtrl ..> OemModels
-IncidentTypeCtrl ..> OemModels
-IncidentCtrl ..> OemModels
-CompTaskCtrl ..> OemModels
+OemRoutes --> OemCtrl
+OemCtrl --> OemSvc
+OemSvc --> OemRepos
+OemRepos --> OemModels
+OemRepos --> OemDB
 OemSvc ..> OemModels
-OemSvc --> OemDB
 
 @enduml

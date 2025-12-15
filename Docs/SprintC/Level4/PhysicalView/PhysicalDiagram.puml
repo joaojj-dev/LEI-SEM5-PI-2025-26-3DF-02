@@ -46,12 +46,12 @@ node "Docker Host" {
     }
   }
 
-  node "absantee-oem-backend\n(.NET WebApi - OEM)" {
-    frame "OEM.Backend" as OEMAsm {
-      component "Controllers\n(OperationPlans, VVE,\nIncidentTypes, Incidents,\nComplementaryTasks)" as OemControllers <<ASP.NET Web API>>
-      component "Services & InMemory/EntityStore" as OemServices
-      component "Models / DTOs" as OemModels
-      component "Program/Configuration\n(Keycloak, Swagger, CORS)" as OemProgram
+  node "absantee-oem-api\n(Node.js + Express - OEM)" {
+    frame "oem-api" as OEMAsm {
+      component "Express Routes/Controllers\n(operation plans, VVE,\nincident types, VVN)" as OemControllers <<Node.js>>
+      component "Services & Repositories (Mongo)" as OemServices <<Node.js>>
+      component "Models (Mongoose)" as OemModels <<Node.js>>
+      component "Config / Middleware\n(db.js, env, metrics,\nJWT validation)" as OemProgram <<Node.js>>
     }
   }
 
@@ -67,8 +67,9 @@ node "Docker Host" {
     database "`absantee` database" as PostgresDb
   }
 
-  node "absantee-oem-postgres\n(PostgreSQL)" {
-    database "`oem` database" as OemDb
+  node "absantee-oem-mongo\n(MongoDB + volume)" {
+    database "`oem` MongoDB" as OemDb
+    artifact "`oem-mongo-data`\nDocker volume" as OemVolume
   }
 }
 
@@ -101,10 +102,11 @@ PlanningServices --> Controllers : HTTP (Staff/Resource)
 
 OemControllers --> OemServices
 OemServices --> OemModels
-OemServices --> OemDb : Repository
+OemServices --> OemDb : Mongo driver
 OemControllers --> Controllers : HTTP (resource lookups)
 
 ProgramConfig --> KeycloakRealm : JWT validation / discovery
 OemProgram --> KeycloakRealm : JWT validation / discovery
+OemVolume ..> OemDb : persisted data
 
 @enduml

@@ -45,14 +45,16 @@ rectangle "Shipping Management System" as SMS {
   }
 
   package "OEM Backend" as OEM {
-    component "OEM Controllers\n(`OEM.Backend/Controllers/`)" as OemControllers
-    component "OEM Services & Stores\n(`OEM.Backend/Services/`)" as OemServices
-    component "OEM Models\n(`OEM.Backend/Models/`)" as OemModels
+    component "Express Routes\n(`oem-api/src/routes/`)" as OemRoutes
+    component "Controllers\n(`oem-api/src/controllers/`)" as OemControllers
+    component "Services\n(`oem-api/src/services/`)" as OemServices
+    component "Repositories (Mongo)\n(`oem-api/src/repositories/`)" as OemRepositories
+    component "Models (Mongoose)\n(`oem-api/src/models/`)" as OemModels
   }
 
   component "Prolog Scheduler\n(`prolog` service)" as Prolog
   database "PostgreSQL DB" as Postgres
-    database "OEM DB\n(dedicated)" as OemDb
+  database "OEM MongoDB\n(persistent)" as OemDb
   component "Keycloak IdP" as Keycloak
 }
 
@@ -66,7 +68,7 @@ Viewer --> Browser
 Browser --> FE : user actions
 FE --> Controllers : HTTP/JSON
 FE --> PlanningControllers : HTTP/JSON
-FE --> OemControllers : HTTP/JSON
+FE --> OemRoutes : HTTP/JSON
 FE --> Keycloak : OIDC login
 
 Controllers --> Services
@@ -82,9 +84,11 @@ PlanningControllers --> PlanningServices
 PlanningServices --> Prolog : HTTP
 PlanningServices --> Controllers : HTTP (Staff/Resource APIs)
 
+OemRoutes --> OemControllers
 OemControllers --> OemServices
-OemServices --> OemModels
-OemServices --> OemDb
+OemServices --> OemRepositories
+OemRepositories --> OemModels
+OemRepositories --> OemDb
 OemControllers --> Keycloak : JWT/OIDC
 OemServices --> Controllers : HTTP (staff/resource lookups)
 

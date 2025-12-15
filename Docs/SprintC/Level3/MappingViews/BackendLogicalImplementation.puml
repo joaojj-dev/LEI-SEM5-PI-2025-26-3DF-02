@@ -3,21 +3,21 @@
 folder "Absantee" {
     folder "Infrastructure" {
         folder "EF Core + PostgreSQL (DataModel)" as EFCoreSQLite
-        folder "OEM Persistence (EntityStore + OEM DB)" as OemInfra
+        folder "OEM Persistence (MongoDB + Mongoose)" as OemInfra
     }
     folder "Interface adapters" {
         folder "Controllers (WebApi)" as Controllers
         folder "Repositories (DataModel)" as Repositories
-        folder "OEM Controllers (OEM.Backend)" as OemControllers
-        folder "OEM Stores (OEM.Backend)" as OemStores
+        folder "OEM Express Routes/Controllers (oem-api)" as OemControllers
+        folder "OEM Repositories (Mongo)" as OemStores
     }
     folder "Application services/Use case services" {
         folder "Application.Services" as AppServices
-        folder "OEM Services" as OemServices
+        folder "OEM Services (Node)" as OemServices
     }
     folder "Entities/Core/Domain" {
         folder "Domain" as Domain
-        folder "OEM Models" as OemModels
+        folder "OEM Models (Mongoose)" as OemModels
     }
 }
 
@@ -31,7 +31,7 @@ OemStores .|> OemServices
 OemServices ..> OemModels
 
 () "WebApi Backend API" as BackendAPI
-() "OEM Backend API" as OemAPI
+() "OEM API (Node/Express)" as OemAPI
 
 component "<<component>>\n<<C4 Container>>\nWebApi" as WebApi {
     folder "Frameworks and Drivers Layer" {
@@ -64,20 +64,20 @@ Controllers .> Controller : <<manifest>>
 AppServices .> ApplicationService : <<manifest>>
 Domain .> DomainModel : <<manifest>>
 
-component "<<component>>\n<<C4 Container>>\nOEM.Backend" as OEM {
+component "<<component>>\n<<C4 Container>>\noem-api (Node.js/Express)" as OEM {
     folder "Frameworks and Drivers Layer" {
-        component "<<component>>\nOEM DB" as OEMDb
+        component "<<component>>\nMongoDB (Mongoose driver)" as OEMDb
     }
     folder "Interface Adapters Layer" {
-        component "<<component>>\nOEM Controller" as OEMController
-        component "<<component>>\nOEM Entity Store" as OEMStore
+        component "<<component>>\nExpress Routes/Controllers" as OEMController
+        component "<<component>>\nRepository (Mongo)" as OEMStore
     }
-    component "<<component>>\nDTO / Models" as OEMDto
+    component "<<component>>\nModels" as OEMDto
     folder "Application Business Rules" {
-        component "<<component>>\nOEM Service" as OEMService
+        component "<<component>>\nService" as OEMService
     }
     folder "Enterprise Business Rules" {
-        component "<<component>>\nOEM Domain Model" as OEMDomainModel
+        component "<<component>>\nDomain Model (Schema)" as OEMDomainModel
     }
 }
 
