@@ -268,7 +268,16 @@ export class VesselVisitExecutionComponent implements OnInit, OnDestroy {
         this.loadVesselVisitExecutions();
       },
       error: (err) => {
-        alert(err?.error?.title || err?.error?.message || 'Failed to complete VVE. Please try again.');
+        const apiMsg = err?.error?.message || err?.error?.title || '';
+        let friendly = apiMsg || 'Failed to complete VVE. Please try again.';
+        if (apiMsg.toLowerCase().includes('cargo operations must be marked')) {
+          friendly = 'All cargo operations must be marked as completed before closing the VVE.';
+        } else if (apiMsg.toLowerCase().includes('logistics operator') || apiMsg.toLowerCase().includes('admin')) {
+          friendly = 'Only Logistics Operators or Admins can complete a VVE. Please sign in with the appropriate role.';
+        } else if (!apiMsg) {
+          friendly = 'Failed to complete VVE. Please try again.';
+        }
+        alert(friendly);
         console.error('Error completing VVE:', err);
       }
     });
