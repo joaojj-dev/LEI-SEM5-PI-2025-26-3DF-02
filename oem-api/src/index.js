@@ -7,6 +7,7 @@ import operationPlansRouter from './routes/operationPlans.js';
 import vesselVisitRouter from './routes/vesselVisitNotifications.js';
 import vesselVisitExecutionsRouter from './routes/vesselVisitExecutions.js';
 import incidentTypesRouter from './routes/incidentTypes.js';
+import { extractUserFromToken } from './middleware/auth.js';
 
 async function bootstrap() {
   await connectDb();
@@ -15,6 +16,7 @@ async function bootstrap() {
   app.use(express.json({ limit: '2mb' }));
   app.use(morgan('dev'));
   app.use(cors({ origin: parseAllowedOrigins(config.allowedOrigins) }));
+  app.use(extractUserFromToken);
 
   app.get('/health', (_req, res) => {
     res.json({ status: 'healthy', service: 'OEM API (Node)', timestamp: new Date().toISOString() });

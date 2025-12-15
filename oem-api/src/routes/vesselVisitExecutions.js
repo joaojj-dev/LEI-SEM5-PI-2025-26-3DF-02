@@ -24,6 +24,11 @@ router.post(
 );
 router.put('/:id', update);
 router.delete('/:id', remove);
-router.post('/:id/complete', complete);
+router.post(
+  '/:id/complete',
+  body('actualUnberthTime').isISO8601(),
+  body('actualPortDeparture').isISO8601(),
+  complete
+);
 
 export default router;

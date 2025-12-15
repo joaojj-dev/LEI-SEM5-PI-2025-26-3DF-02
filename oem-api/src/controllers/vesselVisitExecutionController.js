@@ -39,18 +39,31 @@ export async function create(req, res) {
 }
 
 export async function update(req, res) {
-  const vve = await updateVve(req.params.id, req.body, req.user);
-  if (!vve) return res.status(404).json({ message: 'Vessel visit execution not found' });
-  res.status(204).send();
+  try {
+    const vve = await updateVve(req.params.id, req.body, req.user);
+    if (!vve) return res.status(404).json({ message: 'Vessel visit execution not found' });
+    res.status(204).send();
+  } catch (err) {
+    res.status(400).json({ message: err.message || 'Failed to update VVE' });
+  }
 }
 
 export async function remove(req, res) {
-  const deleted = await deleteVve(req.params.id);
-  if (!deleted) return res.status(404).json({ message: 'Vessel visit execution not found' });
-  res.status(204).send();
+  try {
+    const deleted = await deleteVve(req.params.id, req.user);
+    if (!deleted) return res.status(404).json({ message: 'Vessel visit execution not found' });
+    res.status(204).send();
+  } catch (err) {
+    res.status(400).json({ message: err.message || 'Failed to delete VVE' });
+  }
 }
 
 export async function complete(req, res) {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ message: 'Validation failed', errors: errors.array() });
+  }
+
   try {
     const vve = await completeVve(req.params.id, req.body, req.user);
     if (!vve) return res.status(404).json({ message: 'Vessel visit execution not found' });

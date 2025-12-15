@@ -3,6 +3,20 @@ import { vesselVisitExecutionRepository } from '../repositories/vesselVisitExecu
 import { fetchVvnById } from './vvnService.js';
 import { computeSummary } from '../utils/metrics.js';
 
+function isAdmin(user) {
+  const roles = user?.roles || user?.realm_access?.roles || user?.resource_access?.account?.roles;
+  if (!roles) return false;
+  return Array.isArray(roles) && roles.map(r => r.toLowerCase()).includes('admin');
+}
+
+function isLogisticsOperator(user) {
+  const roles = user?.roles || user?.realm_access?.roles || user?.resource_access?.account?.roles;
+  if (!roles) return false;
+  if (!Array.isArray(roles)) return false;
+  const normalized = roles.map(r => r.toLowerCase().replace(/[_-]/g, ' '));
+  return normalized.includes('logistics operator');
+}
+
 function parseDate(value) {
   if (!value) return null;
   const d = new Date(value);
@@ -58,6 +72,7 @@ export async function createVve(req, payload) {
   }
 
   const planned = await fetchVvnById(req, payload.vvnId);
+  const createdBy = req?.user?.name || req?.user?.preferred_username || req?.user?.email || payload.createdBy || 'system';
   const vve = await vesselVisitExecutionRepository.create({
     vveId: await nextVveId(),
     vvnId: payload.vvnId,
@@ -74,7 +89,7 @@ export async function createVve(req, payload) {
     berthTime: payload.berthTime,
     craneIds: payload.craneIds,
     staffIds: payload.staffIds,
-    createdBy: payload.createdBy || 'system',
+    createdBy,
     createdAt: new Date(),
     status: 'In Progress',
     notes: payload.notes,
@@ -88,6 +103,10 @@ export async function createVve(req, payload) {
 export async function updateVve(id, payload, user) {
   const vve = await vesselVisitExecutionRepository.findById(id);
   if (!vve) return null;
+
+  if (vve.status === 'Completed' && !isAdmin(user)) {
+    throw new Error('Completed VVEs are read-only. Admin privileges are required for corrections.');
+  }
 
   vve.vesselId = payload.vesselId?.trim() || vve.vesselId;
   vve.vesselName = payload.vesselName?.trim() || vve.vesselName;
@@ -140,7 +159,11 @@ export async function updateVve(id, payload, user) {
   return vve.toJSON();
 }
 
-export async function deleteVve(id) {
+export async function deleteVve(id, user) {
+  const vve = await vesselVisitExecutionRepository.findById(id);
+  if (vve?.status === 'Completed' && !isAdmin(user)) {
+    throw new Error('Completed VVEs are read-only. Admin privileges are required to delete.');
+  }
   return vesselVisitExecutionRepository.delete(id);
 }
 
@@ -148,12 +171,25 @@ export async function completeVve(id, payload, user) {
   const vve = await vesselVisitExecutionRepository.findById(id);
   if (!vve) return null;
 
+  if (!isAdmin(user) && !isLogisticsOperator(user)) {
+    throw new Error('Only Logistics Operators or Admins can complete a VVE.');
+  }
+
   if (vve.executedOperations && vve.executedOperations.some(op => (op.status || '').toLowerCase() !== 'completed')) {
     throw new Error('All cargo operations must be marked as completed before closing the VVE.');
   }
 
-  vve.actualUnberthTime = payload.actualUnberthTime;
-  vve.actualPortDeparture = payload.actualPortDeparture;
+  const unberthDate = parseDate(payload.actualUnberthTime);
+  const departureDate = parseDate(payload.actualPortDeparture);
+  if (!unberthDate || !departureDate) {
+    throw new Error('Actual unberth time and port departure time are required to complete the VVE.');
+  }
+  if (departureDate.getTime() < unberthDate.getTime()) {
+    throw new Error('Port departure cannot be earlier than unberth time.');
+  }
+
+  vve.actualUnberthTime = unberthDate;
+  vve.actualPortDeparture = departureDate;
   vve.actualDeparture = payload.actualPortDeparture || vve.actualDeparture;
   vve.status = 'Completed';
   vve.lastModifiedAt = new Date();

@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
 import { VesselVisitExecutionService } from './vessel-visit-execution.service';
+import { VesselVisitExecution, CreateVesselVisitExecutionRequest } from './vessel-visit-execution.model';
 import { VesselVisitNotificationService, VesselVisitNotification } from '../vessel-visit-notification/vessel-visit-notification.service';
 
 @Component({
@@ -32,6 +33,8 @@ export class VesselVisitExecutionFormComponent implements OnInit {
   selectedVvnId: number | null = null;
   allowArrivalOverride = false;
   arrivalDelayChecked = false;
+  executedOperations: any[] = [];
+  showOperationsSection = true;
 
 
   constructor(
@@ -160,6 +163,7 @@ export class VesselVisitExecutionFormComponent implements OnInit {
     this.vvnService.getById(vvnId).subscribe({
       next: (vvn) => {
         this.selectedVVN = vvn;
+        this.loadPlannedOperations(vvn.id);
       },
       error: (err) => {
         console.error('Error loading VVN details:', err);
@@ -204,7 +208,7 @@ export class VesselVisitExecutionFormComponent implements OnInit {
       next: (vvn) => {
         this.selectedVVN = vvn;
 
-        console.log('VVN loaded for auto-fill:', vvn);
+      console.log('VVN loaded for auto-fill:', vvn);
 
         // Pre-fill form with VVN data - use estimated arrival as base for actual arrival
         this.vveForm.patchValue({
@@ -231,8 +235,29 @@ export class VesselVisitExecutionFormComponent implements OnInit {
         this.selectedVvnId = null;
         this.allowArrivalOverride = false;
         this.arrivalDelayChecked = false;
+        this.executedOperations = [];
         this.loading = false;
       }
+    });
+  }
+
+  private loadPlannedOperations(vvnId: number): void {
+    this.vveService.getPlannedOperationsFromVVN(vvnId).subscribe({
+      next: (operations) => {
+        this.executedOperations = operations.map(op => ({
+          ...op,
+          status: op.status || 'planned',
+          actualStartTime: '',
+          actualEndTime: '',
+          craneId: '',
+          staffId: '',
+          storageAreaId: '',
+          resourcesUsed: '',
+          delayMinutes: 0,
+          notes: ''
+        }));
+      },
+      error: (err) => console.error('Error loading planned operations:', err)
     });
   }
 
@@ -269,8 +294,9 @@ export class VesselVisitExecutionFormComponent implements OnInit {
     this.successMessage = null;
 
     const formValue = this.vveForm.getRawValue();
-    const request = {
-      vvnId: formValue.vvnId, // Required field
+    const vvnIdValue = formValue.vvnId ?? this.selectedVvnId ?? undefined;
+    const baseRequest = {
+      vvnId: vvnIdValue,
       vesselId: formValue.vesselId,
       vesselName: formValue.vesselName,
       plannedArrival: this.selectedVVN ? new Date(this.selectedVVN.estimatedArrival).toISOString() : undefined,
@@ -286,8 +312,37 @@ export class VesselVisitExecutionFormComponent implements OnInit {
       notes: formValue.notes || undefined
     };
 
+    const requestExecutedOps = this.isEditMode && this.executedOperations && this.executedOperations.length > 0
+      ? this.executedOperations.map(op => ({
+          id: op.id,
+          plannedOperationId: op.plannedOperationId,
+          operationType: op.operationType,
+          containerId: op.containerId,
+          containerType: op.containerType,
+          weightKg: op.weightKg,
+          bay: op.bay,
+          row: op.row,
+          tier: op.tier,
+          plannedStartTime: op.plannedStartTime,
+          plannedEndTime: op.plannedEndTime,
+          actualStartTime: op.actualStartTime || null,
+          actualEndTime: op.actualEndTime || null,
+          status: op.status,
+          craneId: op.craneId,
+          staffId: op.staffId,
+          storageAreaId: op.storageAreaId,
+          resourcesUsed: op.resourcesUsed,
+          delayMinutes: op.delayMinutes,
+          notes: op.notes
+        }))
+      : undefined;
+
     if (this.isEditMode && this.vveId) {
-      this.vveService.update(this.vveId, request).subscribe({
+      const updateRequest: Partial<VesselVisitExecution> = {
+        ...baseRequest,
+        executedOperations: requestExecutedOps
+      };
+      this.vveService.update(this.vveId, updateRequest).subscribe({
         next: () => {
           this.successMessage = 'VVE updated successfully!';
           setTimeout(() => {
@@ -301,7 +356,15 @@ export class VesselVisitExecutionFormComponent implements OnInit {
         }
       });
     } else {
-      this.vveService.create(request).subscribe({
+      if (vvnIdValue === undefined) {
+        this.error = 'VVN is required to create a VVE.';
+        this.loading = false;
+        return;
+      }
+      const createRequest: CreateVesselVisitExecutionRequest = {
+        ...(baseRequest as CreateVesselVisitExecutionRequest)
+      };
+      this.vveService.create(createRequest).subscribe({
         next: () => {
           if (this.inline) {
             this.submitted.emit();
@@ -344,6 +407,24 @@ export class VesselVisitExecutionFormComponent implements OnInit {
     this.selectedVvnId = null;
     this.allowArrivalOverride = false;
     this.arrivalDelayChecked = false;
+    this.executedOperations = [];
+  }
+
+  toggleOperationsSection(): void {
+    this.showOperationsSection = !this.showOperationsSection;
+  }
+
+  getOperationsByStatus(status: string): any[] {
+    return this.executedOperations.filter(op => (op.status || '').toLowerCase() === status);
+  }
+
+  updateOperationStatus(operation: any, status: string): void {
+    operation.status = status;
+    if (status === 'started' && !operation.actualStartTime) {
+      operation.actualStartTime = this.formatDateTimeLocal(new Date().toISOString());
+    } else if (status === 'completed' && !operation.actualEndTime) {
+      operation.actualEndTime = this.formatDateTimeLocal(new Date().toISOString());
+    }
   }
 
   formatDateTimeLocal(dateString: string): string {
