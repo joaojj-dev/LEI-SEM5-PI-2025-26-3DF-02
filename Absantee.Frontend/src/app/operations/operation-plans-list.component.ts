@@ -19,6 +19,8 @@ interface PlanRow {
   delayMinutes: number;
   status?: string;
   algorithm?: string;
+  createdBy?: string;
+  createdAt?: Date;
 }
 
 interface MissingPlanGroup {
@@ -26,7 +28,7 @@ interface MissingPlanGroup {
   vvns: VvnWithoutPlan[];
 }
 
-type SortField = 'start' | 'planName' | 'vessels' | 'delayMinutes';
+type SortField = 'start' | 'planName' | 'vessels' | 'delayMinutes' | 'createdBy' | 'algorithm' | 'createdAt';
 type SortDir = 'asc' | 'desc';
 
 @Component({
@@ -141,7 +143,9 @@ export class OperationPlansListComponent implements OnInit {
         staff: this.joinDistinct(ops.map(o => o.staffId).filter(Boolean)),
         delayMinutes: ops.reduce((acc, o) => acc + (o.delayMinutes || 0), 0),
         status: p.status,
-        algorithm: p.algorithmUsed
+        algorithm: p.algorithmUsed || p.strategyUsed,
+        createdBy: p.createdBy,
+        createdAt: p.createdAt ? new Date(p.createdAt) : undefined
       };
     });
   }
@@ -189,6 +193,12 @@ export class OperationPlansListComponent implements OnInit {
         return row.vessels.toLowerCase();
       case 'delayMinutes':
         return row.delayMinutes;
+      case 'createdBy':
+        return (row.createdBy || '').toLowerCase();
+      case 'algorithm':
+        return (row.algorithm || '').toLowerCase();
+      case 'createdAt':
+        return row.createdAt ? row.createdAt.getTime() : 0;
       case 'start':
       default:
         return row.start ? row.start.getTime() : 0;

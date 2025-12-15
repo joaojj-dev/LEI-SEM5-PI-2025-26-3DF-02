@@ -1,6 +1,11 @@
 <div class="container">
   <div class="header">
-    <h2>Edit Operation Plan</h2>
+    <div>
+      <h2>Edit Operation Plan</h2>
+      <div *ngIf="form.dirty && !saving" class="unsaved-changes-indicator">
+        ⚠️ You have unsaved changes
+      </div>
+    </div>
     <div class="actions">
       <button type="button" class="btn-secondary" (click)="cancel()" [disabled]="saving">Cancel</button>
       <button type="button" class="btn-primary" (click)="onSubmit()" [disabled]="saving || loading || form.invalid">
@@ -20,9 +25,17 @@
   </div>
 
   <div *ngIf="warnings.length > 0" class="warnings-section">
-    <h3>⚠️ Validation Warnings</h3>
+    <h3>⚠️ Validation Warnings ({{ warnings.length }})</h3>
+    <p class="warnings-intro">
+      The following issues were detected. <strong>Error</strong>-level issues must be resolved before the plan can be activated.
+      <strong>Warning</strong>-level issues are informational but should be reviewed.
+    </p>
     <div *ngFor="let warning of warnings" [ngClass]="['alert', getWarningClass(warning.severity)]">
-      <strong>{{ warning.field }}:</strong> {{ warning.message }}
+      <div class="warning-header">
+        <span class="warning-severity">{{ warning.severity }}</span>
+        <strong>{{ warning.field }}</strong>
+      </div>
+      <div class="warning-message">{{ warning.message }}</div>
     </div>
   </div>
 
@@ -59,12 +72,18 @@
         <label for="notes">Notes</label>
         <textarea id="notes" formControlName="notes" class="form-control" rows="3"></textarea>
       </div>
-      <div class="form-group">
-        <label for="modificationReason">Reason for Changes *</label>
-        <textarea id="modificationReason" formControlName="modificationReason" class="form-control" rows="2"
-                  placeholder="Explain why these changes are being made (required for audit)"></textarea>
+      <div class="form-group modification-reason-group">
+        <label for="modificationReason">
+          Reason for Changes *
+          <span class="help-text">(Required for audit trail)</span>
+        </label>
+        <textarea id="modificationReason" formControlName="modificationReason" class="form-control" rows="3"
+                  placeholder="Explain why these changes are being made (e.g., 'Resource unavailable', 'Client request', 'Weather delay')"></textarea>
         <div *ngIf="form.get('modificationReason')?.invalid && form.get('modificationReason')?.touched" class="field-error">
-          Modification reason is required for auditing purposes
+          ⚠️ Modification reason is required for auditing purposes
+        </div>
+        <div *ngIf="!form.get('modificationReason')?.touched" class="field-hint">
+          💡 All changes must include a reason for compliance and audit purposes
         </div>
       </div>
     </section>
