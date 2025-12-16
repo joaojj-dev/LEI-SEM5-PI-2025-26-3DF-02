@@ -15,11 +15,12 @@ router.get('/', getAll);
 router.get('/:id', getById);
 router.post(
   '/',
-  body('vvnId').isInt({ gt: 0 }),
-  body('vesselId').notEmpty(),
-  body('vesselName').notEmpty(),
-  body('actualArrival').notEmpty(),
-  body('berth').notEmpty(),
+  body('vvnId').isInt({ gt: 0 }).withMessage('VVN ID must be a positive integer'),
+  body('vesselId').notEmpty().withMessage('Vessel ID is required'),
+  body('vesselName').notEmpty().withMessage('Vessel Name is required'),
+  body('actualArrival').notEmpty().withMessage('Actual Arrival is required'),
+  body('actualDeparture').notEmpty().withMessage('Actual Departure is required'),
+  body('berth').notEmpty().withMessage('Berth is required'),
   create
 );
 router.put('/:id', update);

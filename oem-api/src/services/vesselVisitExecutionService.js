@@ -81,14 +81,8 @@ export async function createVve(req, payload) {
     plannedArrival: payload.plannedArrival || planned?.estimatedArrival || planned?.EstimatedArrival,
     plannedDeparture: payload.plannedDeparture || planned?.estimatedDeparture || planned?.EstimatedDeparture,
     actualArrival: payload.actualArrival,
-    actualBerthTime: payload.actualBerthTime,
-    actualUnberthTime: payload.actualUnberthTime,
-    actualPortDeparture: payload.actualPortDeparture,
-    actualDeparture: payload.actualDeparture || payload.actualPortDeparture,
+    actualDeparture: payload.actualDeparture,
     berth: payload.berth.trim(),
-    berthTime: payload.berthTime,
-    craneIds: payload.craneIds,
-    staffIds: payload.staffIds,
     createdBy,
     createdAt: new Date(),
     status: 'In Progress',
@@ -113,14 +107,8 @@ export async function updateVve(id, payload, user) {
   vve.plannedArrival = payload.plannedArrival ?? vve.plannedArrival;
   vve.plannedDeparture = payload.plannedDeparture ?? vve.plannedDeparture;
   vve.actualArrival = payload.actualArrival ?? vve.actualArrival;
-  vve.actualBerthTime = payload.actualBerthTime ?? vve.actualBerthTime;
-  vve.actualUnberthTime = payload.actualUnberthTime ?? vve.actualUnberthTime;
-  vve.actualPortDeparture = payload.actualPortDeparture ?? vve.actualPortDeparture;
-  vve.actualDeparture = payload.actualDeparture ?? vve.actualDeparture ?? vve.actualPortDeparture;
-  vve.berthTime = payload.berthTime ?? vve.berthTime;
+  vve.actualDeparture = payload.actualDeparture ?? vve.actualDeparture;
   vve.berth = payload.berth?.trim() || vve.berth;
-  vve.craneIds = payload.craneIds ?? vve.craneIds;
-  vve.staffIds = payload.staffIds ?? vve.staffIds;
   vve.notes = payload.notes ?? vve.notes;
   if (payload.status) vve.status = payload.status;
 

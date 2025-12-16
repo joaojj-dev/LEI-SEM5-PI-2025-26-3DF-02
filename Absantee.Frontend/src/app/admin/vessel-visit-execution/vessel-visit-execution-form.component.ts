@@ -45,18 +45,12 @@ export class VesselVisitExecutionFormComponent implements OnInit {
     private router: Router
   ) {
     this.vveForm = this.fb.group({
-      vvnId: [null],
+      vvnId: [null, Validators.required],
       vesselId: [{value: '', disabled: true}, Validators.required],
       vesselName: [{value: '', disabled: true}, Validators.required],
       actualArrival: [{value: '', disabled: true}, Validators.required],
-      actualBerthTime: [''],
-      actualUnberthTime: [''],
-      actualPortDeparture: [''],
-      actualDeparture: [{value: '', disabled: true}],
+      actualDeparture: [{value: '', disabled: true}, Validators.required],
       berth: [{value: '', disabled: true}, Validators.required],
-      craneIds: [''],
-      staffIds: [''],
-      operationPlanId: [''],
       notes: ['']
     });
   }
@@ -132,13 +126,8 @@ export class VesselVisitExecutionFormComponent implements OnInit {
           vesselId: vve.vesselId,
           vesselName: vve.vesselName,
           actualArrival: this.formatDateTimeLocal(vve.actualArrival),
-          actualBerthTime: vve.actualBerthTime ? this.formatDateTimeLocal(vve.actualBerthTime) : '',
-          actualUnberthTime: vve.actualUnberthTime ? this.formatDateTimeLocal(vve.actualUnberthTime) : '',
-          actualPortDeparture: vve.actualPortDeparture ? this.formatDateTimeLocal(vve.actualPortDeparture) : '',
           actualDeparture: vve.actualDeparture ? this.formatDateTimeLocal(vve.actualDeparture) : '',
           berth: vve.berth,
-          craneIds: vve.craneIds,
-          staffIds: vve.staffIds,
           notes: vve.notes
         });
 
@@ -183,17 +172,12 @@ export class VesselVisitExecutionFormComponent implements OnInit {
       this.vveForm.patchValue({
         vvnId: null,
         vesselId: '',
-      vesselName: '',
-      berth: '',
-      actualArrival: '',
-      actualBerthTime: '',
-      actualUnberthTime: '',
-      actualPortDeparture: '',
-      actualDeparture: '',
-      craneIds: '',
-      staffIds: '',
-      notes: ''
-    });
+        vesselName: '',
+        berth: '',
+        actualArrival: '',
+        actualDeparture: '',
+        notes: ''
+      });
 
       // Keep fields disabled
       this.vveForm.get('actualArrival')?.disable();
@@ -302,13 +286,8 @@ export class VesselVisitExecutionFormComponent implements OnInit {
       plannedArrival: this.selectedVVN ? new Date(this.selectedVVN.estimatedArrival).toISOString() : undefined,
       plannedDeparture: this.selectedVVN?.estimatedDeparture ? new Date(this.selectedVVN.estimatedDeparture).toISOString() : undefined,
       actualArrival: new Date(formValue.actualArrival).toISOString(),
-      actualBerthTime: formValue.actualBerthTime ? new Date(formValue.actualBerthTime).toISOString() : undefined,
-      actualUnberthTime: formValue.actualUnberthTime ? new Date(formValue.actualUnberthTime).toISOString() : undefined,
-      actualPortDeparture: formValue.actualPortDeparture ? new Date(formValue.actualPortDeparture).toISOString() : undefined,
       actualDeparture: formValue.actualDeparture ? new Date(formValue.actualDeparture).toISOString() : undefined,
       berth: formValue.berth,
-      craneIds: formValue.craneIds || undefined,
-      staffIds: formValue.staffIds || undefined,
       notes: formValue.notes || undefined
     };
 

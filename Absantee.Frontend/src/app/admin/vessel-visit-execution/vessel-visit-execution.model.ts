@@ -41,14 +41,8 @@ export interface VesselVisitExecution {
   plannedArrival?: string;
   plannedDeparture?: string;
   actualArrival: string;
-  actualBerthTime?: string;
-  actualUnberthTime?: string;
-  actualPortDeparture?: string;
-  actualDeparture?: string;
+  actualDeparture: string;
   berth: string;
-  berthTime?: string; // US 4.1.8: Time when vessel was berthed
-  craneIds?: string;
-  staffIds?: string;
   createdBy: string; // User ID who created the VVE
   createdAt: string;
   lastModifiedAt?: string; // US 4.1.8: Timestamp of last modification
@@ -73,14 +67,8 @@ export interface CreateVesselVisitExecutionRequest {
   plannedArrival?: string;
   plannedDeparture?: string;
   actualArrival: string;
-  actualBerthTime?: string;
-  actualUnberthTime?: string;
-  actualPortDeparture?: string;
-  actualDeparture?: string;
+  actualDeparture: string;
   berth: string;
-  berthTime?: string; // US 4.1.8: Time when vessel was berthed
-  craneIds?: string;
-  staffIds?: string;
   notes?: string;
 }
 

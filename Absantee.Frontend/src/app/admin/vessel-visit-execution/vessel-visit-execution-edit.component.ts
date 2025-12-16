@@ -15,9 +15,6 @@ interface VesselVisitExecution {
   actualArrival: string;
   actualDeparture: string | null;
   berth: string;
-  berthTime?: string | null;
-  craneIds: string | null;
-  staffIds: string | null;
   status: string;
   notes: string | null;
   createdBy: string;
@@ -61,10 +58,6 @@ export class VesselVisitExecutionEditComponent implements OnInit {
   actualArrival: string = '';
   actualDeparture: string = '';
   berth: string = '';
-  berthTimeDays: number = 0;
-  berthTimeHours: string = '';
-  craneIds: string = '';
-  staffIds: string = '';
   notes: string = '';
 
   // Checkboxes for enabling edit
@@ -196,22 +189,7 @@ export class VesselVisitExecutionEditComponent implements OnInit {
     this.berth = this.stripDockPrefix(this.vve.berth || '');
     console.log('Berth:', this.berth);
 
-    // Parse berth time if exists (calculate days and time separately)
-    if (this.vve.berthTime) {
-      const berthDate = new Date(this.vve.berthTime);
-      const arrivalDate = new Date(this.vve.actualArrival);
-      const diffMs = berthDate.getTime() - arrivalDate.getTime();
-      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-      this.berthTimeDays = Math.max(0, diffDays);
-      this.berthTimeHours = this.formatTimeOnly(this.vve.berthTime);
-      console.log('Berth Time - Days:', this.berthTimeDays, 'Hours:', this.berthTimeHours);
-    } else {
-      this.berthTimeDays = 0;
-      this.berthTimeHours = '';
-    }
 
-    this.craneIds = this.vve.craneIds || '';
-    this.staffIds = this.vve.staffIds || '';
     this.notes = this.vve.notes || '';
 
     this.originalBerth = this.berth;
@@ -323,22 +301,6 @@ export class VesselVisitExecutionEditComponent implements OnInit {
       updateData.berth = berthValue.toUpperCase().startsWith('DOCK-') ? berthValue : `DOCK-${berthValue}`;
     }
 
-    // Calculate berth time from days + hours
-    if (this.berthTimeDays >= 0 && this.berthTimeHours) {
-      const arrivalDate = new Date(this.actualArrival);
-      const [hours, minutes] = this.berthTimeHours.split(':').map(Number);
-      arrivalDate.setDate(arrivalDate.getDate() + this.berthTimeDays);
-      arrivalDate.setHours(hours, minutes, 0, 0);
-      updateData.berthTime = arrivalDate.toISOString();
-    }
-
-    if (this.craneIds) {
-      updateData.craneIds = this.craneIds.trim();
-    }
-
-    if (this.staffIds) {
-      updateData.staffIds = this.staffIds.trim();
-    }
 
     updateData.notes = this.notes;
 

@@ -155,7 +155,7 @@
               </div>
             </td>
             <td>{{ formatDate(vve.actualArrival) }}</td>
-            <td>{{ (vve.actualPortDeparture || vve.actualDeparture) ? formatDate(vve.actualPortDeparture || vve.actualDeparture!) : '-' }}</td>
+            <td>{{ vve.actualDeparture ? formatDate(vve.actualDeparture) : '-' }}</td>
             <td>{{ stripPrefix(vve.berth, 'DOCK-') || '-' }}</td>
             <td>
                 <span class="status-pill" [ngClass]="getStatusClass(vve.status)">

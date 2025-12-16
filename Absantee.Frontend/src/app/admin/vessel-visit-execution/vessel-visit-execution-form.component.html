@@ -29,15 +29,15 @@
   </div>
 
   <div class="form-row">
-    <label>Vessel ID</label>
+    <label>Vessel ID <span class="required">*</span></label>
     <input formControlName="vesselId" />
   </div>
   <div class="form-row">
-    <label>Vessel Name</label>
+    <label>Vessel Name <span class="required">*</span></label>
     <input formControlName="vesselName" />
   </div>
   <div class="form-row">
-    <label>Berth</label>
+    <label>Berth <span class="required">*</span></label>
     <input formControlName="berth" />
   </div>
   <div class="form-row">
@@ -58,32 +58,12 @@
     <label for="arrivalDelay">Arrival time different from VVN</label>
   </div>
   <div class="form-row">
-    <label>Actual Departure</label>
+    <label>Actual Departure <span class="required">*</span></label>
     <input type="datetime-local" formControlName="actualDeparture" />
   </div>
   <div class="form-row">
-    <label>Actual Berth Time</label>
-    <input type="datetime-local" formControlName="actualBerthTime" />
-  </div>
-  <div class="form-row">
-    <label>Actual Unberth Time</label>
-    <input type="datetime-local" formControlName="actualUnberthTime" />
-  </div>
-  <div class="form-row">
-    <label>Port Departure Time</label>
-    <input type="datetime-local" formControlName="actualPortDeparture" />
-  </div>
-  <div class="form-row">
-    <label>Crane IDs</label>
-    <input formControlName="craneIds" placeholder="CRANE-1, CRANE-2" />
-  </div>
-  <div class="form-row">
-    <label>Staff IDs</label>
-    <input formControlName="staffIds" placeholder="STAFF-1, STAFF-2" />
-  </div>
-  <div class="form-row">
     <label>Notes</label>
-    <textarea formControlName="notes" rows="4"></textarea>
+    <textarea formControlName="notes" rows="4" placeholder="Optional notes..."></textarea>
   </div>
 
   <!-- Operations execution only in edit mode (US 4.1.9) -->
