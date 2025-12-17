@@ -14,7 +14,7 @@ participant "authService:\nAuthService" as AuthSvc
 participant "http:\nHttpClient" as Http
 participant "Backend API\nVesselVisitExecutionsController" as VveBackend
 participant "Backend API\nVesselVisitNotificationsController" as VvnBackend
-participant "IEntityStore<VesselVisitExecution>" as Store
+participant "VesselVisitExecutionRepository" as Store
 
 activate LOP
 LOP -> VveComp : asks to create a new Vessel Visit Execution (VVE)

@@ -13,7 +13,7 @@ participant "vveService:\nVesselVisitExecutionService" as VveSvc
 participant "authService:\nAuthService" as AuthSvc
 participant "http:\nHttpClient" as Http
 participant "Backend API\nVesselVisitExecutionsController" as VveBackend
-participant "IEntityStore<VesselVisitExecution>" as VveStore
+participant "VesselVisitExecutionRepository" as VveStore
 
 activate LOP
 LOP -> VveEditComp : asks to update an in-progress VVE

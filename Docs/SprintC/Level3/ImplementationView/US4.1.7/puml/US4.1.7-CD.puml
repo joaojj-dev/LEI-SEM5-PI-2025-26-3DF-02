@@ -7,85 +7,94 @@ title Class Diagram (CD) - Creation of a Vessel Visit Execution (VVE) Record Upo
 package "Frontend (Angular)" {
   class VesselVisitExecutionFormComponent <<component>> {
     -loading: boolean
-    -error: string
+    -error: string | null
     +openCreate(vvnId?: number): void
-    +submitCreate(request): void
+    +submitCreate(request: VVECreateRequest): void
   }
 
   class VesselVisitExecutionService <<service>> {
-    +getAll(): Observable
-    +getById(id): Observable
-    +create(request): Observable
+    +getAll(filters?): Observable<VVEViewModel[]>
+    +getById(id: string): Observable<VVEViewModel>
+    +create(request: VVECreateRequest): Observable<VVEViewModel>
   }
 
   class VesselVisitNotificationService <<service>> {
-    +getByStatus(status): Observable
-    +getById(id): Observable
+    +getByStatus(status: string): Observable<VesselVisitNotification[]>
+    +getById(id: number): Observable<VesselVisitNotification>
   }
 
-  class VVEModel <<model>> {
+  class VVEViewModel <<viewModel>> {
     +vveId: string
-    +vvnId: int
+    +vvnId: number
     +vesselId: string
-    +actualArrival: datetime
+    +vesselName: string
+    +actualArrival: Date
     +status: string
     +createdBy: string
   }
 
-  VesselVisitExecutionFormComponent --> VesselVisitExecutionService : uses
-  VesselVisitExecutionFormComponent --> VesselVisitNotificationService : uses
-  VesselVisitExecutionFormComponent ..> VVEModel : reads/writes
-}
-
-package "Backend .NET Core" {
-  class VesselVisitExecutionsController <<controller>> {
-    +GET /api/vessel-visit-executions
-    +GET /api/vessel-visit-executions/{id}
-    +POST /api/vessel-visit-executions
-    +PUT /api/vessel-visit-executions/{id}
-  }
-
-  class VesselVisitExecutionEntity <<entity>> {
-    +Id: Guid
-    +VveId: string
-    +VvnId: int
-    +VesselId: string
-    +ActualArrival: DateTime
-    +Status: string
-    +CreatedBy: string
-  }
-
-  class VesselVisitExecutionDto <<dto>> {
-    +vveId: string
-    +vvnId: int
+  class VVECreateRequest <<dto>> {
+    +vvnId: number
     +vesselId: string
-    +actualArrival: datetime
+    +vesselName: string
+    +actualArrival: Date
+    +berth: string
+    +notes?: string
+  }
+
+  class VesselVisitNotification <<dto>> {
+    +id: number
+    +estimatedArrival: Date
     +status: string
   }
 
-  interface IEntityStore <<persistence>> {
-    +GetAll()
-    +Get(id)
-    +Add(entity)
-    +Update(id, entity)
-    +Delete(id)
-  }
-
-  VesselVisitExecutionsController --> IEntityStore : uses
-  VesselVisitExecutionsController ..> VesselVisitExecutionDto : maps
-  VesselVisitExecutionsController ..> VesselVisitExecutionEntity : persists
+  VesselVisitExecutionFormComponent --> VesselVisitExecutionService : uses
+  VesselVisitExecutionFormComponent --> VesselVisitNotificationService : uses
+  VesselVisitExecutionFormComponent ..> VVEViewModel : reads/writes
 }
 
-package "Persistence" {
-  class InMemoryEntityStore <<repository>> {
-    -items
-    +GetAll()
-    +Get(id)
-    +Add(entity)
-    +Update(id, entity)
-    +Delete(id)
+package "Backend API (oem-api NodeJS)" {
+  class VesselVisitExecutionController <<controller>> {
+    +getAll(req, res)
+    +getById(req, res)
+    +create(req, res)
   }
 
-  InMemoryEntityStore ..|> IEntityStore
+  class VesselVisitExecutionService <<service>> {
+    +listVves(filters): Promise<VVEDomainModel[]>
+    +getVve(id: string): Promise<VVEDomainModel | null>
+    +createVve(req, payload: VVECreatePayload): Promise<VVEDomainModel>
+  }
+
+  class VesselVisitExecutionRepository <<repository>> {
+    +findAll(): Promise<VVEDomainModel[]>
+    +findById(id: string): Promise<VVEDomainModel | null>
+    +findByVvnId(vvnId: number): Promise<VVEDomainModel | null>
+    +create(data: any): Promise<VVEDomainModel>
+  }
+
+  class VVEDomainModel <<entity>> {
+    +id: string
+    +vveId: string
+    +vvnId: number
+    +vesselId: string
+    +vesselName: string
+    +actualArrival: Date
+    +status: string
+    +createdBy: string
+  }
+
+  class VVECreatePayload <<dto>> {
+    +vvnId: number
+    +vesselId: string
+    +vesselName: string
+    +actualArrival: Date
+    +berth: string
+    +notes?: string
+  }
+
+  VesselVisitExecutionController --> VesselVisitExecutionService : uses
+  VesselVisitExecutionService --> VesselVisitExecutionRepository : uses
+  VesselVisitExecutionService ..> VVEDomainModel : returns
 }
 @enduml
