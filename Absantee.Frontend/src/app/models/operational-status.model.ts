@@ -1,4 +1,9 @@
-export type OperationalStatus = 'waiting' | 'loading' | 'unloading' | 'loading-unloading' | 'idle';
+export type OperationalStatus = 'waiting' | 'loading' | 'unloading' | 'loading-unloading';
+
+export interface ContainerSummary {
+  containerId: string;
+  type: string;
+}
 
 export interface VesselOperationalStatus {
   vesselId: number;
@@ -6,6 +11,8 @@ export interface VesselOperationalStatus {
   status: OperationalStatus;
   containersToLoad: number;
   containersToUnload: number;
+  containersToLoadDetails?: ContainerSummary[];
+  containersToUnloadDetails?: ContainerSummary[];
   visitNotificationId?: number;
   estimatedArrival?: string;
   estimatedDeparture?: string;
@@ -20,4 +27,3 @@ export interface OperationalStatusLegend {
   description: string;
   color: string;
 }
-

@@ -123,12 +123,6 @@ export class VesselStatusIndicator {
           backgroundColor: 'rgba(239, 68, 68, 0.9)', // Red
           borderColor: '#B91C1C'
         };
-      case 'idle':
-        return {
-          icon: '⚓',
-          backgroundColor: 'rgba(107, 114, 128, 0.9)', // Gray
-          borderColor: '#374151'
-        };
       default:
         return {
           icon: '❓',
@@ -149,4 +143,3 @@ export class VesselStatusIndicator {
     material.dispose();
   }
 }
-

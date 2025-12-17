@@ -37,6 +37,7 @@ export class OperationalStatusService {
           // Find active notification for this vessel
           const notification = activeNotifications.find(n => n.vesselId === vesselId);
 
+          // Default state: vessel is waiting if there is no active operation
           let status: OperationalStatus = 'waiting';
           let containersToLoad = 0;
           let containersToUnload = 0;
@@ -59,8 +60,21 @@ export class OperationalStatusService {
 
             // Determine operation type from cargo manifest
             if (notification.cargoManifest) {
-              containersToLoad = notification.cargoManifest.containersToLoad?.length || 0;
-              containersToUnload = notification.cargoManifest.containersToUnload?.length || 0;
+              const loadContainers = notification.cargoManifest.containersToLoad || [];
+              const unloadContainers = notification.cargoManifest.containersToUnload || [];
+
+              containersToLoad = loadContainers.length;
+              containersToUnload = unloadContainers.length;
+
+              // Build container details for tooltip
+              const containersToLoadDetails = loadContainers.map(c => ({
+                containerId: c.containerId,
+                type: c.type
+              }));
+              const containersToUnloadDetails = unloadContainers.map(c => ({
+                containerId: c.containerId,
+                type: c.type
+              }));
 
               if (containersToLoad > 0 && containersToUnload > 0) {
                 status = 'loading-unloading';
@@ -69,25 +83,50 @@ export class OperationalStatusService {
               } else if (containersToUnload > 0) {
                 status = 'unloading';
               } else {
-                status = 'idle';
+                // No containers to load/unload -> keep default 'waiting'
+                status = 'waiting';
               }
-            } else {
-              status = 'idle';
-            }
-          }
 
-          statusMap.set(vesselId, {
-            vesselId,
-            vesselName: vessel.name,
-            status,
-            containersToLoad,
-            containersToUnload,
-            visitNotificationId,
-            estimatedArrival,
-            estimatedDeparture,
-            dockName,
-            lastUpdated: new Date()
-          });
+              statusMap.set(vesselId, {
+                vesselId,
+                vesselName: vessel.name,
+                status,
+                containersToLoad,
+                containersToUnload,
+                containersToLoadDetails,
+                containersToUnloadDetails,
+                visitNotificationId,
+                estimatedArrival,
+                estimatedDeparture,
+                dockName,
+                lastUpdated: new Date()
+              });
+            } else {
+              // No cargo manifest -> keep default 'waiting'
+              statusMap.set(vesselId, {
+                vesselId,
+                vesselName: vessel.name,
+                status: 'waiting',
+                containersToLoad: 0,
+                containersToUnload: 0,
+                visitNotificationId,
+                estimatedArrival,
+                estimatedDeparture,
+                dockName,
+                lastUpdated: new Date()
+              });
+            }
+          } else {
+            // No notification -> vessel is waiting
+            statusMap.set(vesselId, {
+              vesselId,
+              vesselName: vessel.name,
+              status: 'waiting',
+              containersToLoad: 0,
+              containersToUnload: 0,
+              lastUpdated: new Date()
+            });
+          }
         });
 
         return Array.from(statusMap.values());
@@ -104,7 +143,7 @@ export class OperationalStatusService {
         status: 'waiting' as OperationalStatus,
         label: 'Waiting',
         icon: '⏳',
-        description: 'Vessel awaiting docking approval',
+        description: 'Vessel without vessel visit notifications assigned',
         color: '#3B82F6'
       },
       {
@@ -127,15 +166,7 @@ export class OperationalStatusService {
         icon: '🔄',
         description: 'Both loading and unloading operations',
         color: '#EF4444'
-      },
-      {
-        status: 'idle' as OperationalStatus,
-        label: 'Idle',
-        icon: '⚓',
-        description: 'Docked but no active operations',
-        color: '#6B7280'
       }
     ];
   }
 }
-
