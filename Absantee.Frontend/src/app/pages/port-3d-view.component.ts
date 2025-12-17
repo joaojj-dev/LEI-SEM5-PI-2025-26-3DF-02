@@ -98,6 +98,12 @@ export class Port3DViewComponent implements OnInit, OnDestroy {
     camera.onObjectSelected = (object) => {
       this.selectionSpotlight.setSelectedObject(object);
     };
+
+    // Clear spotlight when camera moves
+    camera.onCameraMove = () => {
+      this.selectionSpotlight.clearSelection();
+    };
+
     // Enable spotlight by default (no element-count gate)
     this.selectionSpotlight.setEnabled(true);
 

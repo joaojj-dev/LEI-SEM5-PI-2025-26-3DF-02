@@ -134,9 +134,9 @@
       <div><strong>Selected:</strong> {{ result.algorithm || 'auto' }}</div>
       <div class="selection-reason">{{ result.selectionReason }}</div>
       <div *ngIf="result.selectionMetrics" class="selection-metrics">
-        Scale: {{ result.selectionMetrics?.scale || 'n/a' }} |
-        Score: {{ result.selectionMetrics?.score | number:'1.0-0' }} |
-        Time limit: {{ result.selectionMetrics?.timeLimitSeconds || 0 }}s
+        Scale: {{ result.selectionMetrics.scale || 'n/a' }} |
+        Score: {{ result.selectionMetrics.score | number:'1.0-0' }} |
+        Time limit: {{ result.selectionMetrics.timeLimitSeconds || 0 }}s
       </div>
     </div>
 
@@ -178,7 +178,7 @@
         </div>
         <div class="summary-item">
           <span class="summary-label">Tasks Scheduled:</span>
-          <span class="summary-value">{{ result.schedule?.length ?? 0 }}</span>
+          <span class="summary-value">{{ result.schedule.length }}</span>
         </div>
         <div *ngIf="result.algorithm === 'genetic' && result.metrics?.singleCrane" class="summary-item">
           <span class="summary-label">Crane Time:</span>

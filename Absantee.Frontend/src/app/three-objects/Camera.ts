@@ -9,6 +9,7 @@ export class Camera implements ThreeObject {
   cameraUpdater : ((camera: THREE.Camera) => void);
   onObjectClicked?: (userData: ObjectUserData) => void;
   onObjectSelected?: (selected: THREE.Object3D, hitPoint: THREE.Vector3) => void;
+  onCameraMove?: () => void; // Callback when camera moves via keyboard or mouse
 
   canvas: HTMLCanvasElement;
   pointer: PointerLockControls;
@@ -235,21 +236,27 @@ export class Camera implements ThreeObject {
       switch (event.key) {
         case 'w':
           this.controls.forward = true;
+          if (this.onCameraMove) this.onCameraMove();
           break;
         case 's':
           this.controls.backward = true;
+          if (this.onCameraMove) this.onCameraMove();
           break;
         case 'a':
           this.controls.left = true;
+          if (this.onCameraMove) this.onCameraMove();
           break;
         case 'd':
           this.controls.right = true;
+          if (this.onCameraMove) this.onCameraMove();
           break;
         case ' ':
           this.controls.flyUp = true;
+          if (this.onCameraMove) this.onCameraMove();
           break;
         case 'Shift':
           this.controls.flyDown = true;
+          if (this.onCameraMove) this.onCameraMove();
           break;
         case 'Escape':
           this.resetCameraFocus();
@@ -287,6 +294,11 @@ export class Camera implements ThreeObject {
   mouseEvent(event: MouseEvent): void {
     this.mouseState.yaw += event.movementX * 0.005;
     this.mouseState.pitch += event.movementY * 0.005;
+
+    // Clear spotlight when camera moves
+    if (this.controls.mouseDown && this.onCameraMove) {
+      this.onCameraMove();
+    }
 
     this.mouseState.pitch %= Math.PI * 2;
 
