@@ -147,7 +147,7 @@ export async function updateVve(id, payload, user) {
   }
 
   vve.lastModifiedAt = new Date();
-  vve.lastModifiedBy = user?.sub || user?.preferred_username || user?.name || 'system'; // US 4.1.9
+  vve.lastModifiedBy = user?.name || user?.preferred_username || user?.email || 'system'; // US 4.1.9
   await vesselVisitExecutionRepository.save(vve);
   return vve.toJSON();
 }

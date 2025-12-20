@@ -163,7 +163,15 @@
                 </span>
             </td>
             <td>{{ vve.createdBy }}</td>
-            <td>{{ vve.lastModifiedAt ? formatDate(vve.lastModifiedAt) : '-' }}</td>
+            <td>
+              <div *ngIf="vve.lastModifiedAt">
+                {{ formatDate(vve.lastModifiedAt) }}
+                <div *ngIf="vve.lastModifiedBy" style="font-size: 0.85em; color: #666;">
+                  by {{ vve.lastModifiedBy }}
+                </div>
+              </div>
+              <span *ngIf="!vve.lastModifiedAt">-</span>
+            </td>
             <td class="metrics-cell">
               <div class="metric-row">
                 <span>Turnaround</span>
