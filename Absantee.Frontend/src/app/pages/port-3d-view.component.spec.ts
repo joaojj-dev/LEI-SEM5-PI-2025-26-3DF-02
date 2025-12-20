@@ -4,6 +4,8 @@ import { of, throwError } from 'rxjs';
 import { Port3DViewComponent } from './port-3d-view.component';
 import { PortLayoutService } from '../services/port-layout.service';
 import { TextureConfigService } from '../services/texture-config.service';
+import { AuthorizationService } from '../auth/authorization.service';
+import { OperationalStatusService } from '../services/operational-status.service';
 import { AmbientLight } from '../three-objects/ambientLight';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 
@@ -20,11 +22,13 @@ describe('Port3DViewComponent (US 3.3.1 / 3.3.2)', () => {
   let fixture: ComponentFixture<Port3DViewComponent>;
   let component: Port3DViewComponent;
   let layoutService: jasmine.SpyObj<PortLayoutService>;
+  let authService: jasmine.SpyObj<AuthorizationService>;
+  let operationalStatusService: jasmine.SpyObj<OperationalStatusService>;
 
-  const docksMock = [{ id: 1 }, { id: 2 }];
-  const areasMock = [{ id: 1 }];
-  const vesselsMock = [{ id: 'v1' }];
-  const cranesMock = [{ id: 'c1' }];
+  const docksMock: any[] = [{ id: 1, name: 'Dock 1' }, { id: 2, name: 'Dock 2' }];
+  const areasMock: any[] = [{ id: 1, name: 'Area 1' }];
+  const vesselsMock: any[] = [{ id: 'v1', name: 'Vessel 1', type: 'Cargo' }];
+  const cranesMock: any[] = [{ id: 'c1', name: 'Crane 1', kind: 'FixedCrane' }];
 
   beforeEach(async () => {
     layoutService = jasmine.createSpyObj('PortLayoutService', [
@@ -34,12 +38,21 @@ describe('Port3DViewComponent (US 3.3.1 / 3.3.2)', () => {
       'getCranes',
     ]);
 
+    authService = jasmine.createSpyObj('AuthorizationService', ['hasAnyRole']);
+    authService.hasAnyRole.and.returnValue(true);
+
+    operationalStatusService = jasmine.createSpyObj('OperationalStatusService', ['getStatusLegend', 'getOperationalStatus']);
+    operationalStatusService.getStatusLegend.and.returnValue([]);
+    operationalStatusService.getOperationalStatus.and.returnValue(of([]));
+
     await TestBed.configureTestingModule({
       imports: [Port3DViewComponent],
       schemas: [NO_ERRORS_SCHEMA],
       providers: [
         { provide: PortLayoutService, useValue: layoutService },
-        { provide: TextureConfigService, useValue: {} }
+        { provide: TextureConfigService, useValue: {} },
+        { provide: AuthorizationService, useValue: authService },
+        { provide: OperationalStatusService, useValue: operationalStatusService }
       ]
     }).compileComponents();
 
@@ -68,8 +81,8 @@ describe('Port3DViewComponent (US 3.3.1 / 3.3.2)', () => {
     expect(component.vessels.length).toBe(1);
     expect(component.cranes.length).toBe(1);
 
-    // Initial objects (Camera, Sky, Land) + ambient light + floor + docks + areas + vessels + cranes
-    expect(component.objects.length).toBe(10);
+    // Initial objects (Camera, Spotlight, Sky, Land) + ambient light + floor + docks + areas + vessels + cranes
+    expect(component.objects.length).toBe(11);
     expect(component.objects.some(o => o instanceof AmbientLight)).toBeTrue();
   }));
 

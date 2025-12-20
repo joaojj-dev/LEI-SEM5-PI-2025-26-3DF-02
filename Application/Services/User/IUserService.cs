@@ -12,7 +12,7 @@
         /// US 3.2.2: Load internal role after IAM login.
         /// If user does not exist, it will be created with a default Viewer role.
         /// </summary>
-        Task<UserRoleDTO?> GetUserRoleByExternalIdAsync(string externalId, string? email = null, string? name = null);
+        Task<UserRoleDTO?> GetUserRoleByExternalIdAsync(string externalId, string? email = null, string? name = null, IEnumerable<string>? externalRoles = null);
 
         /// <summary>
         /// Retrieve user role by email.

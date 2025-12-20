@@ -46,8 +46,34 @@ public class ClaimsTransformation : IClaimsTransformation
 
         try
         {
+            // Extract external roles from token to pass to UserService for initial role assignment
+            var externalRoles = new List<string>();
+            
+            // 1. Check for standard Role claims
+            externalRoles.AddRange(principal.FindAll(ClaimTypes.Role).Select(c => c.Value));
+            externalRoles.AddRange(principal.FindAll("roles").Select(c => c.Value));
+
+            // 2. Check for realm_access (Keycloak specific)
+            var realmAccess = principal.FindFirst("realm_access")?.Value;
+            if (!string.IsNullOrEmpty(realmAccess))
+            {
+                try
+                {
+                    using var doc = System.Text.Json.JsonDocument.Parse(realmAccess);
+                    if (doc.RootElement.TryGetProperty("roles", out var rolesElement) && rolesElement.ValueKind == System.Text.Json.JsonValueKind.Array)
+                    {
+                        foreach (var role in rolesElement.EnumerateArray())
+                        {
+                            var r = role.GetString();
+                            if (!string.IsNullOrEmpty(r)) externalRoles.Add(r);
+                        }
+                    }
+                }
+                catch { /* ignore parsing errors */ }
+            }
+
             // Load user role from database
-            var userRole = await _userService.GetUserRoleByExternalIdAsync(externalId, emailFromToken, nameFromToken);
+            var userRole = await _userService.GetUserRoleByExternalIdAsync(externalId, emailFromToken, nameFromToken, externalRoles);
 
             if (userRole != null && userRole.IsActive)
             {

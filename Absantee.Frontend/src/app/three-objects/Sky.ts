@@ -1,8 +1,6 @@
 import {ThreeObject} from '../three-environment/threeObject';
 import * as THREE from 'three';
 import {ElementRef} from '@angular/core';
-import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
-import {ThreeEnvironment} from '../three-environment/three-environment';
 
 export class Sky implements ThreeObject {
   cameraUpdater(camera: THREE.Camera): void {

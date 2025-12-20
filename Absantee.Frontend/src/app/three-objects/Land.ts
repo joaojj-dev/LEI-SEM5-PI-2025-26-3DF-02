@@ -2,8 +2,7 @@ import {ThreeObject} from '../three-environment/threeObject';
 import {Scene} from 'three';
 import {ElementRef} from '@angular/core';
 import * as THREE from 'three';
-import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
-import {ThreeEnvironment} from '../three-environment/three-environment';
+import { ModelLoader } from '../three-environment/model-loader';
 import {enableShadows} from './shadow-helper';
 
 export class Land implements ThreeObject{
@@ -41,7 +40,7 @@ export class Land implements ThreeObject{
 
   start(scene: Scene, canvas: ElementRef<HTMLCanvasElement>): void {
     this.scene = scene;
-    ThreeEnvironment.getGLTFLoader().load('mountain/Mountain.glb', this.loadLand.bind(this));
+    ModelLoader.getGLTFLoader().load('mountain/Mountain.glb', this.loadLand.bind(this));
   }
 
   loadLand(gltf: any) {

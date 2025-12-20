@@ -75,7 +75,29 @@ public class UserController : ControllerBase
                 return StatusCode(403, new { message = "Email not verified. Please verify your email before accessing the application." });
             }
 
-            var userRole = await _userService.GetUserRoleByExternalIdAsync(externalId, email, name);
+            // Extract external roles from token to pass to UserService for initial role assignment
+            var externalRoles = new List<string>();
+            externalRoles.AddRange(User.FindAll(ClaimTypes.Role).Select(c => c.Value));
+            externalRoles.AddRange(User.FindAll("roles").Select(c => c.Value));
+            var realmAccess = User.FindFirst("realm_access")?.Value;
+            if (!string.IsNullOrEmpty(realmAccess))
+            {
+                try
+                {
+                    using var doc = System.Text.Json.JsonDocument.Parse(realmAccess);
+                    if (doc.RootElement.TryGetProperty("roles", out var rolesElement) && rolesElement.ValueKind == System.Text.Json.JsonValueKind.Array)
+                    {
+                        foreach (var role in rolesElement.EnumerateArray())
+                        {
+                            var r = role.GetString();
+                            if (!string.IsNullOrEmpty(r)) externalRoles.Add(r);
+                        }
+                    }
+                }
+                catch { /* ignore */ }
+            }
+
+            var userRole = await _userService.GetUserRoleByExternalIdAsync(externalId, email, name, externalRoles);
 
             if (userRole == null || !userRole.IsActive)
             {

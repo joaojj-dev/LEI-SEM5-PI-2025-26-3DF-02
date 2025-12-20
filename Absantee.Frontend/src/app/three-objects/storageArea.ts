@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {ThreeObject} from '../three-environment/threeObject';
+import { ModelLoader } from '../three-environment/model-loader';
 import {enableShadows} from './shadow-helper';
 
 export class storageArea implements ThreeObject {
@@ -8,13 +8,12 @@ export class storageArea implements ThreeObject {
   position: { x: number; y: number; z: number } = { x: 0, y: 0, z: 0 };
   rotation: number = 0;
   mesh: THREE.Object3D;
-  static loader : GLTFLoader = new GLTFLoader();
 
   constructor(private areaData: any, private index: number) {}
 
   start(scene: THREE.Scene): void {
     this.scene = scene;
-    storageArea.loader.load( '/warehouse/scene.gltf', this.loadStorageArea.bind(this));
+    ModelLoader.getGLTFLoader().load( '/warehouse/scene.gltf', this.loadStorageArea.bind(this));
   }
 
   loadStorageArea(gltf: any): void {

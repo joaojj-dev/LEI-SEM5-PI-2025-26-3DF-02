@@ -21,6 +21,7 @@ using System.Security.Claims;
 using System.Text.Json;
 using System.Linq;
 using WebApi.Authorization;
+using WebApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -299,6 +300,13 @@ builder.Services.AddScoped<Domain.IRepository.IActivationTokenRepository, DataMo
 builder.Services.AddScoped<Application.Services.EmailService.IEmailService, Application.Services.EmailService.EmailService>();
 
 // ===============================
+// 🔹 Incident Services
+// ===============================
+builder.Services.AddScoped<Domain.IRepository.IIncidentRepository, DataModel.Repository.IncidentRepository>();
+builder.Services.AddScoped<Domain.IRepository.IIncidentTypeRepository, DataModel.Repository.IncidentTypeRepository>();
+builder.Services.AddScoped<Application.Services.Incident.IIncidentService, Application.Services.Incident.IncidentService>();
+
+// ===============================
 // 🔹 HttpClient for OAuth token exchange
 // ===============================
 builder.Services.AddHttpClient();
@@ -314,6 +322,7 @@ if (!builder.Environment.IsEnvironment("Testing"))
     {
         var db = scope.ServiceProvider.GetRequiredService<AbsanteeContext>();
         db.Database.Migrate();
+        DbInitializer.Initialize(db);
     }
 }
 else

@@ -1,6 +1,6 @@
-﻿import { Injectable } from '@angular/core';
+﻿import { Injectable, OnDestroy } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, BehaviorSubject, of, from } from 'rxjs';
+import { Observable, BehaviorSubject, of, from, Subscription } from 'rxjs';
 import { tap, catchError, switchMap } from 'rxjs/operators';
 import { AuthService } from './auth.service';
 import { environment } from '../../environments/environment';
@@ -26,16 +26,34 @@ export interface UserRole {
 @Injectable({
   providedIn: 'root'
 })
-export class AuthorizationService {
+export class AuthorizationService implements OnDestroy {
   private apiUrl = `${environment.apiUrl}/user`;
 
   private userRoleSubject = new BehaviorSubject<UserRole | null>(null);
   public userRole$: Observable<UserRole | null> = this.userRoleSubject.asObservable();
+  private authSubscription: Subscription;
 
   constructor(
     private http: HttpClient,
     private authService: AuthService
-  ) {}
+  ) {
+    // Automatically load role when user becomes authenticated
+    this.authSubscription = this.authService.isAuthenticated$.subscribe(isAuthenticated => {
+      if (isAuthenticated) {
+        console.log('[Authorization] User authenticated, loading role...');
+        this.loadUserRole().subscribe();
+      } else {
+        // Clear role on logout
+        this.userRoleSubject.next(null);
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.authSubscription) {
+      this.authSubscription.unsubscribe();
+    }
+  }
 
   /**
    * US 3.2.2: Load user's internal role from backend
@@ -52,6 +70,13 @@ export class AuthorizationService {
     const token = this.authService.getAccessToken();
     if (!token) {
       console.warn('No access token found');
+      // Try fallback to token claims (maybe only id token available)
+      const fallback = this.extractRoleFromToken();
+      if (fallback) {
+        console.log('Using role from token claims as fallback:', fallback);
+        this.userRoleSubject.next(fallback);
+        return of(fallback);
+      }
       return of(null);
     }
 
@@ -84,6 +109,13 @@ export class AuthorizationService {
                     }),
                     catchError(innerErr => {
                       console.error('Error loading user role after refresh:', innerErr);
+                      // Fallback to token claims if backend continues to fail
+                      const fallbackRole = this.extractRoleFromToken();
+                      if (fallbackRole) {
+                        console.warn('Using fallback role from token after refresh failure:', fallbackRole);
+                        this.userRoleSubject.next(fallbackRole);
+                        return of(fallbackRole);
+                      }
                       this.userRoleSubject.next(null);
                       return of(null);
                     })
@@ -92,11 +124,24 @@ export class AuthorizationService {
               }
 
               // refresh failed or no new token
+              const fallbackRole = this.extractRoleFromToken();
+              if (fallbackRole) {
+                console.warn('Using fallback role from token after refresh failure:', fallbackRole);
+                this.userRoleSubject.next(fallbackRole);
+                return of(fallbackRole);
+              }
+
               this.userRoleSubject.next(null);
               return of(null);
             }),
             catchError(err => {
               console.warn('Token refresh observable failed:', err);
+              const fallbackRole = this.extractRoleFromToken();
+              if (fallbackRole) {
+                console.warn('Using fallback role from token after refresh observable error:', fallbackRole);
+                this.userRoleSubject.next(fallbackRole);
+                return of(fallbackRole);
+              }
               this.userRoleSubject.next(null);
               return of(null);
             })
@@ -106,11 +151,26 @@ export class AuthorizationService {
         // US 3.2.2 Acceptance Criteria: Handle no role or inactive role (403)
         if (error && error.status === 403) {
           console.warn('Access denied: User has no role or inactive role');
+          // Attempt to use token claims as a best-effort fallback for UI
+          const fallbackRole = this.extractRoleFromToken();
+          if (fallbackRole) {
+            console.warn('Using fallback role from token for UI when backend returned 403:', fallbackRole);
+            this.userRoleSubject.next(fallbackRole);
+            return of(fallbackRole);
+          }
+
           this.userRoleSubject.next(null);
           return of(null);
         }
 
-        // Other errors -> set null and return observable of null
+        // Other errors -> try token claims fallback before giving up
+        const fallback = this.extractRoleFromToken();
+        if (fallback) {
+          console.warn('Backend error retrieving role; using token-claim fallback for UI:', fallback);
+          this.userRoleSubject.next(fallback);
+          return of(fallback);
+        }
+
         this.userRoleSubject.next(null);
         return of(null);
       })
@@ -162,5 +222,61 @@ export class AuthorizationService {
   /** Clear user role (on logout) */
   public clearUserRole(): void {
     this.userRoleSubject.next(null);
+  }
+
+  /**
+   * Attempt to parse a role from the OIDC identity claims as a best-effort fallback.
+   * Looks for common Keycloak claim shapes: realm_access.roles or resource_access.{client}.roles
+   */
+  private extractRoleFromToken(): UserRole | null {
+    try {
+      const claims = this.authService.getUserClaims();
+      if (!claims) return null;
+
+      // Prefer realm_access.roles (array)
+      const realmRoles: string[] | undefined = claims['realm_access']?.['roles'];
+      let roles: string[] = [];
+
+      if (Array.isArray(realmRoles) && realmRoles.length) {
+        roles = realmRoles;
+      }
+
+      // Fallback: resource_access.<client>.roles
+      if (!roles.length && claims['resource_access']) {
+        for (const clientKey of Object.keys(claims['resource_access'])) {
+          const clientRoles = claims['resource_access'][clientKey]?.['roles'];
+          if (Array.isArray(clientRoles) && clientRoles.length) {
+            roles = clientRoles;
+            break;
+          }
+        }
+      }
+
+      // Also accept non-standard 'roles' claim
+      if (!roles.length && Array.isArray(claims['roles'])) {
+        roles = claims['roles'];
+      }
+
+      if (!roles.length) return null;
+
+      // Take the first role and transform to PascalCase (best-effort)
+      const raw = roles[0] as string;
+      const transformed = raw.split(/[_\-\s]+/).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join('');
+
+      const fallback: UserRole = {
+        userId: 0,
+        externalId: this.authService.getUserExternalId() || '',
+        email: this.authService.getUserEmail() || '',
+        name: this.authService.getUserName() || undefined,
+        role: transformed,
+        isActive: true,
+        permissions: []
+      };
+
+      return fallback;
+    } catch (e) {
+      console.warn('Failed to extract role from token claims:', e);
+      return null;
+    }
   }
 }

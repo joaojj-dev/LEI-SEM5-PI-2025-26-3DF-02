@@ -1,0 +1,81 @@
+<div class="container">
+  <h2>{{ isEditMode ? 'Edit' : 'Create' }} Incident</h2>
+
+  <form (ngSubmit)="onSubmit()">
+    <div class="form-group" *ngIf="!isEditMode">
+      <label>Incident Type</label>
+      <select [(ngModel)]="incidentTypeId" name="incidentTypeId" required class="form-control">
+        <option *ngFor="let type of incidentTypes" [value]="type.id">{{ type.name }}</option>
+      </select>
+    </div>
+
+    <div class="form-group" *ngIf="!isEditMode">
+      <label>Start Time</label>
+      <input type="datetime-local" [(ngModel)]="startTime" name="startTime" required class="form-control">
+    </div>
+
+    <div class="form-group">
+      <label>Severity</label>
+      <select [(ngModel)]="severity" name="severity" required class="form-control">
+        <option value="Minor">Minor</option>
+        <option value="Major">Major</option>
+        <option value="Critical">Critical</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Description</label>
+      <textarea [(ngModel)]="description" name="description" required class="form-control"></textarea>
+    </div>
+
+    <div class="form-group" *ngIf="isEditMode">
+      <label>End Time (Resolution)</label>
+      <input type="datetime-local" [(ngModel)]="endTime" name="endTime" class="form-control">
+    </div>
+
+    <div class="form-group">
+      <label>Affected VVEs</label>
+      <div class="vve-list">
+
+        <div *ngIf="ongoingVves.length > 0">
+          <h4>Ongoing VVEs</h4>
+          <button type="button" (click)="selectAll(ongoingVves)" class="btn btn-sm btn-secondary">Select All</button>
+          <button type="button" (click)="deselectAll(ongoingVves)" class="btn btn-sm btn-secondary">Deselect All</button>
+          <div *ngFor="let vve of ongoingVves" class="vve-item">
+            <label>
+              <input type="checkbox" [checked]="isVveSelected(vve.id)" (change)="toggleVveSelection(vve.id)">
+              {{ vve.vesselName }} (Arr: {{ vve.estimatedArrival | date:'short' }} - Dep: {{ vve.estimatedDeparture | date:'short' }})
+            </label>
+          </div>
+        </div>
+
+        <div *ngIf="upcomingVves.length > 0">
+          <h4>Upcoming VVEs</h4>
+          <button type="button" (click)="selectAll(upcomingVves)" class="btn btn-sm btn-secondary">Select All</button>
+          <button type="button" (click)="deselectAll(upcomingVves)" class="btn btn-sm btn-secondary">Deselect All</button>
+          <div *ngFor="let vve of upcomingVves" class="vve-item">
+            <label>
+              <input type="checkbox" [checked]="isVveSelected(vve.id)" (change)="toggleVveSelection(vve.id)">
+              {{ vve.vesselName }} (Arr: {{ vve.estimatedArrival | date:'short' }})
+            </label>
+          </div>
+        </div>
+
+        <div *ngIf="otherVves.length > 0">
+          <h4>Other VVEs</h4>
+          <div *ngFor="let vve of otherVves" class="vve-item">
+            <label>
+              <input type="checkbox" [checked]="isVveSelected(vve.id)" (change)="toggleVveSelection(vve.id)">
+              {{ vve.vesselName }} (Arr: {{ vve.estimatedArrival | date:'short' }})
+            </label>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a routerLink="/incidents" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+

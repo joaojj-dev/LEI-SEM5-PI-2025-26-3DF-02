@@ -110,8 +110,7 @@ export class MenuService {
         {
           label: 'Incident Types',
           route: '/dashboard/incident-types',
-          allowedPermissions: ['manage_operations', 'view_operations', 'view_all'],
-          requiredRole: 'PortAuthorityOfficer'
+          allowedPermissions: ['manage_incident_types', 'view_all', 'edit_all']
         },
         {
           label: 'Qualifications',
@@ -147,6 +146,15 @@ export class MenuService {
           allowedPermissions: [
             'manage_operations',
             'view_operations',
+            'view_all'
+          ]
+        },
+        {
+          label: 'Incidents',
+          route: '/incidents',
+          allowedPermissions: [
+            'manage_incidents',
+            'view_incidents',
             'view_all'
           ]
         },

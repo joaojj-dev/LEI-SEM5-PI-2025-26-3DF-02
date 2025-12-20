@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {ThreeEnvironment} from '../three-environment/three-environment';
+import { ModelLoader } from '../three-environment/model-loader';
 import {enableShadows} from './shadow-helper';
 
 export class Dock {
@@ -13,7 +13,7 @@ export class Dock {
   start(scene: THREE.Scene): void {
     this.scene = scene;
 
-    ThreeEnvironment.getGLTFLoader().load( '/dock/scene.gltf', this.dock.bind(this));
+    ModelLoader.getGLTFLoader().load( '/dock/scene.gltf', this.dock.bind(this));
   }
 
   dock(gltf: any): void {

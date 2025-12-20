@@ -22,7 +22,7 @@ describe('PortLayoutService (US 3.3.2)', () => {
   });
 
   it('should GET docks from backend', () => {
-    const mockDocks = [{ id: 1 }];
+    const mockDocks: any[] = [{ id: 1, name: 'Dock 1' }];
     service.getDocks().subscribe(data => {
       expect(data).toEqual(mockDocks);
     });
@@ -33,7 +33,7 @@ describe('PortLayoutService (US 3.3.2)', () => {
   });
 
   it('should GET storage areas from backend', () => {
-    const mockAreas = [{ id: 1 }];
+    const mockAreas: any[] = [{ id: 1, name: 'Area 1' }];
     service.getStorageAreas().subscribe(data => {
       expect(data).toEqual(mockAreas);
     });

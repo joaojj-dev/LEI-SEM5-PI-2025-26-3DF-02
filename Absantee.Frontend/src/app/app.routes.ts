@@ -51,7 +51,7 @@ export const routes: Routes = [
     path: 'operations-execution',
     component: OperationsExecutionComponent,
     canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator', 'PortAuthorityOfficer'])],
-    title: 'Operations & Execution Management'
+    title: 'Operations Execution'
   },
   {
     path: 'operation-plans',
@@ -191,6 +191,18 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
     title: 'Incident Types'
   },
+  {
+    path: 'dashboard/incident-types/new',
+    loadComponent: () => import('./admin/incident-type/incident-type-form.component').then(m => m.IncidentTypeFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
+    title: 'New Incident Type'
+  },
+  {
+    path: 'dashboard/incident-types/:id/edit',
+    loadComponent: () => import('./admin/incident-type/incident-type-form.component').then(m => m.IncidentTypeFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
+    title: 'Edit Incident Type'
+  },
 
   // Docks
   {
@@ -315,6 +327,26 @@ export const routes: Routes = [
     loadComponent: () => import('./admin/organization').then(m => m.OrganizationFormComponent),
     canActivate: [authGuard, roleGuard(['Admin'])],
     title: 'Edit Organization'
+  },
+
+  // Incident Management
+  {
+    path: 'incidents',
+    loadComponent: () => import('./incidents/incident-list/incident-list.component').then(m => m.IncidentListComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
+    title: 'Incidents'
+  },
+  {
+    path: 'incidents/create',
+    loadComponent: () => import('./incidents/incident-form/incident-form.component').then(m => m.IncidentFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
+    title: 'Create Incident'
+  },
+  {
+    path: 'incidents/edit/:id',
+    loadComponent: () => import('./incidents/incident-form/incident-form.component').then(m => m.IncidentFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
+    title: 'Edit Incident'
   },
 
   // Fallback route

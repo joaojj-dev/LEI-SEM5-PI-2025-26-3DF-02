@@ -1,0 +1,49 @@
+<div class="container">
+  <h2>Incidents</h2>
+
+  <div class="filters">
+    <input type="text" placeholder="Vessel ID/IMO" [(ngModel)]="vesselId" (change)="onFilterChange()">
+    <input type="date" [(ngModel)]="startDate" (change)="onFilterChange()">
+    <input type="date" [(ngModel)]="endDate" (change)="onFilterChange()">
+    <select [(ngModel)]="severity" (change)="onFilterChange()">
+      <option value="">All Severities</option>
+      <option value="Minor">Minor</option>
+      <option value="Major">Major</option>
+      <option value="Critical">Critical</option>
+    </select>
+    <select [(ngModel)]="status" (change)="onFilterChange()">
+      <option value="">All Statuses</option>
+      <option value="active">Active</option>
+      <option value="resolved">Resolved</option>
+    </select>
+    <button (click)="loadIncidents()">Refresh</button>
+    <a routerLink="/incidents/create" class="btn btn-primary">Create Incident</a>
+  </div>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Start Time</th>
+        <th>Severity</th>
+        <th>Status</th>
+        <th>Description</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let incident of incidents" [class.active-incident]="!incident.endTime">
+        <td>{{ incident.incidentType.name }}</td>
+        <td>{{ incident.startTime | date:'short' }}</td>
+        <td>{{ incident.severity }}</td>
+        <td>{{ incident.endTime ? 'Resolved' : 'Active' }}</td>
+        <td>{{ incident.description }}</td>
+        <td>
+          <a [routerLink]="['/incidents/edit', incident.id]" class="btn btn-secondary">Edit</a>
+          <button (click)="deleteIncident(incident.id)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+

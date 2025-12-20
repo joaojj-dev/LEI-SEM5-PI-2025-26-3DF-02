@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { ThreeObject } from '../three-environment/threeObject';
 import {ElementRef} from '@angular/core';
-import {ThreeEnvironment} from '../three-environment/three-environment';
+import { ModelLoader } from '../three-environment/model-loader';
 import {enableShadows} from './shadow-helper';
 
 export class AmbientLight implements ThreeObject {
@@ -78,7 +78,7 @@ export class AmbientLight implements ThreeObject {
       (this.directionalLight.shadow as THREE.LightShadow).needsUpdate = true;
     };
 
-    ThreeEnvironment.getGLTFLoader().load('/sun/scene.gltf', this.onLoad.bind(this));
+    ModelLoader.getGLTFLoader().load('/sun/scene.gltf', this.onLoad.bind(this));
 
   }
 

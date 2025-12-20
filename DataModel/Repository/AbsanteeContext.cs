@@ -34,6 +34,9 @@ public class AbsanteeContext : DbContext
 	public virtual DbSet<PhysicalResourceDataModel> PhysicalResources { get; set; } = null!;
 	public virtual DbSet<UserDataModel> Users { get; set; } = null!;
 	public virtual DbSet<ActivationTokenDataModel> ActivationTokens { get; set; } = null!;
+	public virtual DbSet<IncidentTypeDataModel> IncidentTypes { get; set; } = null!;
+	public virtual DbSet<IncidentDataModel> Incidents { get; set; } = null!;
+	public virtual DbSet<IncidentAffectedVveDataModel> IncidentAffectedVves { get; set; } = null!;
 
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -256,6 +259,41 @@ public class AbsanteeContext : DbContext
 
 	        // aqui pode mapear outras propriedades da entidade se necessário
         });
+
+		// Configuração para IncidentTypeDataModel
+		modelBuilder.Entity<IncidentTypeDataModel>(entity =>
+		{
+			entity.HasKey(e => e.Id);
+			entity.Property(e => e.Name).HasMaxLength(100).IsRequired();
+			entity.Property(e => e.Description).HasMaxLength(500);
+		});
+
+		// Configuração para IncidentDataModel
+		modelBuilder.Entity<IncidentDataModel>(entity =>
+		{
+			entity.HasKey(e => e.Id);
+			entity.Property(e => e.Severity).HasMaxLength(20).IsRequired();
+			entity.Property(e => e.Description).HasMaxLength(1000);
+			entity.Property(e => e.ResponsibleUserId).HasMaxLength(255).IsRequired();
+			
+			entity.HasOne(i => i.IncidentType)
+				.WithMany()
+				.HasForeignKey(i => i.IncidentTypeId)
+				.OnDelete(DeleteBehavior.Restrict);
+			
+			entity.HasMany(i => i.AffectedVves)
+				.WithOne(v => v.Incident)
+				.HasForeignKey(v => v.IncidentId)
+				.OnDelete(DeleteBehavior.Cascade);
+		});
+
+		// Configuração para IncidentAffectedVveDataModel
+		modelBuilder.Entity<IncidentAffectedVveDataModel>(entity =>
+		{
+			entity.HasKey(e => e.Id);
+			entity.Property(e => e.VveId).IsRequired();
+		});
 	}
 	
 }
+

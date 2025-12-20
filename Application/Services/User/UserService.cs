@@ -28,10 +28,12 @@
         /// US 3.2.2: Get user role and permissions after IAM authentication.
         /// If user does not exist, create a new record with default "Viewer" role.
         /// </summary>
-        public async Task<UserRoleDTO?> GetUserRoleByExternalIdAsync(string externalId, string? emailFromToken = null, string? nameFromToken = null)
+        public async Task<UserRoleDTO?> GetUserRoleByExternalIdAsync(string externalId, string? emailFromToken = null, string? nameFromToken = null, IEnumerable<string>? externalRoles = null)
         {
             if (string.IsNullOrWhiteSpace(externalId))
                 throw new ArgumentException("External ID cannot be empty", nameof(externalId));
+
+            var rolesList = externalRoles?.ToList();
 
             _logger.LogInformation("Fetching user by ExternalId: {ExternalId}", externalId);
 
@@ -52,17 +54,39 @@
                         ? emailFromToken.Split('@')[0]
                         : "New User");
 
+                // Determine initial role from external roles (if provided)
+                var initialRole = UserRole.Viewer;
+                if (rolesList != null)
+                {
+                    if (rolesList.Contains("admin", StringComparer.OrdinalIgnoreCase))
+                    {
+                        initialRole = UserRole.Admin;
+                    }
+                    else if (rolesList.Contains("logistics_operator", StringComparer.OrdinalIgnoreCase))
+                    {
+                        initialRole = UserRole.LogisticsOperator;
+                    }
+                    else if (rolesList.Contains("port_authority", StringComparer.OrdinalIgnoreCase))
+                    {
+                        initialRole = UserRole.PortAuthorityOfficer;
+                    }
+                    else if (rolesList.Contains("shipping_agent", StringComparer.OrdinalIgnoreCase))
+                    {
+                        initialRole = UserRole.ShippingAgentRepresentative;
+                    }
+                }
+
                 // Automatically create user with default Viewer role (on first login)
                 var newUser = new User(
                     externalId,
                     email: resolvedEmail,
                     name: resolvedName,
-                    role: UserRole.Viewer,
+                    role: initialRole,
                     isActive: true
                 );
 
                 user = await _userRepository.AddAsync(newUser);
-                _logger.LogInformation("Created new user record for {ExternalId} ({Email})", externalId, resolvedEmail);
+                _logger.LogInformation("Created new user record for {ExternalId} ({Email}) with role {Role}", externalId, resolvedEmail, initialRole);
             }
             else
             {
@@ -82,6 +106,14 @@
                         user = await _userRepository.UpdateAsync(user);
                         _logger.LogInformation("Updated IAM profile info for {ExternalId}. EmailChanged={EmailChanged}, NameChanged={NameChanged}", externalId, shouldUpdateEmail, shouldUpdateName);
                     }
+                }
+
+                // Auto-promote Viewer to Admin if external role says so (fixes existing users created as Viewer)
+                if (user.Role == UserRole.Viewer && rolesList != null && rolesList.Contains("admin", StringComparer.OrdinalIgnoreCase))
+                {
+                    _logger.LogInformation("Auto-promoting user {ExternalId} from Viewer to Admin based on external role", externalId);
+                    user.UpdateRole(UserRole.Admin);
+                    await _userRepository.UpdateAsync(user);
                 }
             }
 

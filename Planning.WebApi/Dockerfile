@@ -1,5 +1,5 @@
 ﻿# Usa a imagem oficial do .NET 8 SDK para build
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 # Copia os ficheiros dos projetos necessários para o restore
@@ -20,7 +20,7 @@ FROM build AS publish
 RUN dotnet publish "Planning.WebApi/Planning.WebApi.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 # Usa a imagem oficial do .NET 8 runtime
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 
 EXPOSE 80

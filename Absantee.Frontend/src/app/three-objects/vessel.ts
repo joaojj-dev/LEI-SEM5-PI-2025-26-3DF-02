@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { TextureConfigService } from '../services/texture-config.service';
 import {ThreeObject} from '../three-environment/threeObject';
-import {ThreeEnvironment} from '../three-environment/three-environment';
+import { ModelLoader } from '../three-environment/model-loader';
 import {enableShadows} from './shadow-helper';
 import { VesselStatusIndicator } from './vessel-status-indicator';
 import { OperationalStatus } from '../models/operational-status.model';
@@ -33,16 +33,16 @@ export class Vessel implements ThreeObject{
     switch (vesselType) {
       case 'cargo':
       case 'container':
-        ThreeEnvironment.getGLTFLoader().load('cargo_ship/scene.gltf', this.meshLoaded.bind(this));
+        ModelLoader.getGLTFLoader().load('cargo_ship/scene.gltf', this.meshLoaded.bind(this));
         this.rotation += Math.PI / 2;
         this.position.y -= 6;
         break;
       case 'tanker':
-        ThreeEnvironment.getGLTFLoader().load('tanker_ship/scene.gltf', this.meshLoaded.bind(this));
+        ModelLoader.getGLTFLoader().load('tanker_ship/scene.gltf', this.meshLoaded.bind(this));
         this.position.y -= 2;
         break;
       default:
-        ThreeEnvironment.getGLTFLoader().load('cargo_ship/scene.gltf', this.meshLoaded.bind(this));
+        ModelLoader.getGLTFLoader().load('cargo_ship/scene.gltf', this.meshLoaded.bind(this));
         this.rotation += Math.PI / 2;
         this.position.y -= 6;
         break;
@@ -108,4 +108,3 @@ export class Vessel implements ThreeObject{
   onBlur(): void {}
   sizeUpdate(): void {}
 }
-
