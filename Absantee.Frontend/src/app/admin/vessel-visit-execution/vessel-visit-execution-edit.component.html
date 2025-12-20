@@ -89,6 +89,34 @@
         </div>
       </div>
 
+      <!-- Actual Berth Time (US 4.1.8) -->
+      <div class="form-row">
+        <div class="form-group half-width">
+          <label>Actual Berth Time<span class="required">*</span></label>
+          <input
+            type="datetime-local"
+            id="actualBerthTime"
+            name="actualBerthTime"
+            class="form-control"
+            [(ngModel)]="actualBerthTime"
+            required>
+          <small class="form-text">Time when vessel actually berthed at the dock (must be between arrival and departure)</small>
+        </div>
+
+        <!-- Actual Unberth Time (US 4.1.8) -->
+        <div class="form-group half-width">
+          <label>Actual Unberth Time<span class="required">*</span></label>
+          <input
+            type="datetime-local"
+            id="actualUnberthTime"
+            name="actualUnberthTime"
+            class="form-control"
+            [(ngModel)]="actualUnberthTime"
+            required>
+          <small class="form-text">Time when vessel actually unberthed from the dock (must be between arrival and departure)</small>
+        </div>
+      </div>
+
       <!-- Dock ID Assigned with Checkbox -->
       <div class="form-row">
         <div class="form-group full-width">

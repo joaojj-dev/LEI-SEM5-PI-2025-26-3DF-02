@@ -53,6 +53,8 @@ const vesselVisitExecutionSchema = new mongoose.Schema(
     plannedDeparture: Date,
     actualArrival: { type: Date, required: true },
     actualDeparture: { type: Date, required: true },
+    actualBerthTime: Date, // US 4.1.8: Actual time vessel berthed at dock
+    actualUnberthTime: Date, // US 4.1.8: Actual time vessel unberthed from dock
     berth: { type: String, required: true },
     createdBy: { type: String, default: 'system' },
     createdAt: { type: Date, default: Date.now },

@@ -42,6 +42,8 @@ export interface VesselVisitExecution {
   plannedDeparture?: string;
   actualArrival: string;
   actualDeparture: string;
+  actualBerthTime?: string; // US 4.1.8: Actual time vessel berthed at dock
+  actualUnberthTime?: string; // US 4.1.8: Actual time vessel unberthed from dock
   berth: string;
   createdBy: string; // User ID who created the VVE
   createdAt: string;

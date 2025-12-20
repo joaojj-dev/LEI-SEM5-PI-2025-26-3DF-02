@@ -82,6 +82,8 @@ export async function createVve(req, payload) {
     plannedDeparture: payload.plannedDeparture || planned?.estimatedDeparture || planned?.EstimatedDeparture,
     actualArrival: payload.actualArrival,
     actualDeparture: payload.actualDeparture,
+    actualBerthTime: payload.actualBerthTime, // US 4.1.8
+    actualUnberthTime: payload.actualUnberthTime, // US 4.1.8
     berth: payload.berth.trim(),
     createdBy,
     createdAt: new Date(),
@@ -108,6 +110,8 @@ export async function updateVve(id, payload, user) {
   vve.plannedDeparture = payload.plannedDeparture ?? vve.plannedDeparture;
   vve.actualArrival = payload.actualArrival ?? vve.actualArrival;
   vve.actualDeparture = payload.actualDeparture ?? vve.actualDeparture;
+  vve.actualBerthTime = payload.actualBerthTime ?? vve.actualBerthTime; // US 4.1.8
+  vve.actualUnberthTime = payload.actualUnberthTime ?? vve.actualUnberthTime; // US 4.1.8
   vve.berth = payload.berth?.trim() || vve.berth;
   vve.notes = payload.notes ?? vve.notes;
   if (payload.status) vve.status = payload.status;

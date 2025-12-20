@@ -14,6 +14,8 @@ interface VesselVisitExecution {
   vesselName: string;
   actualArrival: string;
   actualDeparture: string | null;
+  actualBerthTime?: string | null; // US 4.1.8
+  actualUnberthTime?: string | null; // US 4.1.8
   berth: string;
   status: string;
   notes: string | null;
@@ -55,10 +57,12 @@ export class VesselVisitExecutionEditComponent implements OnInit {
   vvn: VesselVisitNotification | null = null;
 
   // Form fields
-  actualArrival: string = '';
-  actualDeparture: string = '';
-  berth: string = '';
-  notes: string = '';
+  public actualArrival: string = '';
+  public actualDeparture: string = '';
+  public actualBerthTime: string = ''; // US 4.1.8 - Actual time vessel berthed at dock
+  public actualUnberthTime: string = ''; // US 4.1.8 - Actual time vessel unberthed from dock
+  public berth: string = '';
+  public notes: string = '';
 
   // Checkboxes for enabling edit
   enableArrivalEdit = false;
@@ -185,6 +189,12 @@ export class VesselVisitExecutionEditComponent implements OnInit {
     this.actualDeparture = this.vve.actualDeparture ? this.formatDateTimeLocal(this.vve.actualDeparture) : '';
     console.log('Actual Departure formatted:', this.actualDeparture);
 
+    // Populate berth times (US 4.1.8)
+    this.actualBerthTime = this.vve.actualBerthTime ? this.formatDateTimeLocal(this.vve.actualBerthTime) : '';
+    this.actualUnberthTime = this.vve.actualUnberthTime ? this.formatDateTimeLocal(this.vve.actualUnberthTime) : '';
+    console.log('Actual Berth Time formatted:', this.actualBerthTime);
+    console.log('Actual Unberth Time formatted:', this.actualUnberthTime);
+
     // Populate berth (remove DOCK- prefix if present)
     this.berth = this.stripDockPrefix(this.vve.berth || '');
     console.log('Berth:', this.berth);
@@ -282,6 +292,48 @@ export class VesselVisitExecutionEditComponent implements OnInit {
       return;
     }
 
+    // US 4.1.8: Validate berth times
+    if (!this.actualBerthTime) {
+      this.error = 'Actual Berth Time is required.';
+      return;
+    }
+
+    if (!this.actualUnberthTime) {
+      this.error = 'Actual Unberth Time is required.';
+      return;
+    }
+
+    // Validate that berth time is after arrival and before departure
+    const arrival = new Date(this.actualArrival);
+    const departure = this.actualDeparture ? new Date(this.actualDeparture) : null;
+    const berthTime = new Date(this.actualBerthTime);
+    const unberthTime = new Date(this.actualUnberthTime);
+
+    if (berthTime < arrival) {
+      this.error = 'Actual Berth Time must be after or equal to Actual Arrival.';
+      return;
+    }
+
+    if (departure && berthTime > departure) {
+      this.error = 'Actual Berth Time must be before or equal to Actual Departure.';
+      return;
+    }
+
+    if (unberthTime < arrival) {
+      this.error = 'Actual Unberth Time must be after or equal to Actual Arrival.';
+      return;
+    }
+
+    if (departure && unberthTime > departure) {
+      this.error = 'Actual Unberth Time must be before or equal to Actual Departure.';
+      return;
+    }
+
+    if (unberthTime < berthTime) {
+      this.error = 'Actual Unberth Time must be after or equal to Actual Berth Time.';
+      return;
+    }
+
     this.saving = true;
     this.error = null;
 
@@ -294,6 +346,10 @@ export class VesselVisitExecutionEditComponent implements OnInit {
     if (this.enableDepartureEdit && this.actualDeparture) {
       updateData.actualDeparture = new Date(this.actualDeparture).toISOString();
     }
+
+    // US 4.1.8: Include berth times
+    updateData.actualBerthTime = new Date(this.actualBerthTime).toISOString();
+    updateData.actualUnberthTime = new Date(this.actualUnberthTime).toISOString();
 
     if (this.enableBerthEdit) {
       // Add DOCK- prefix back if not present
