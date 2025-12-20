@@ -126,6 +126,40 @@ export class VesselVisitExecutionService {
     );
   }
 
+  // US 4.1.9: Get operations from Operation Plan by vesselId
+  getOperationsFromOperationPlan(vesselId: string): Observable<any[]> {
+    const oemApiUrl = `${environment.oemApiBaseUrl}/api`;
+    return this.http.get<any[]>(`${oemApiUrl}/operation-plans`).pipe(
+      map(plans => {
+        const allOperations: any[] = [];
+
+        plans.forEach(plan => {
+          if (plan.operations && Array.isArray(plan.operations)) {
+            const vesselOps = plan.operations.filter((op: any) => op.vesselId === vesselId);
+            vesselOps.forEach((op: any) => {
+              allOperations.push({
+                id: op.id || op._id,
+                taskId: op.taskId,
+                vesselId: op.vesselId,
+                vesselName: op.vesselName,
+                craneId: op.craneId,
+                staffId: op.staffId,
+                startTime: op.startTime,
+                endTime: op.endTime,
+                operationType: op.operationType,
+                delayMinutes: op.delayMinutes || 0,
+                status: 'planned' // Initial status
+              });
+            });
+          }
+        });
+
+        return allOperations;
+      }),
+      catchError(this.handleError)
+    );
+  }
+
   private handleError(error: any): Observable<never> {
     console.error('An error occurred:', error);
     return throwError(() => error);

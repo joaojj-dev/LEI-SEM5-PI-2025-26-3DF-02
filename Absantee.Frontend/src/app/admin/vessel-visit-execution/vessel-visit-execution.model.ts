@@ -48,6 +48,7 @@ export interface VesselVisitExecution {
   createdBy: string; // User ID who created the VVE
   createdAt: string;
   lastModifiedAt?: string; // US 4.1.8: Timestamp of last modification
+  lastModifiedBy?: string; // US 4.1.9: User who last modified the VVE
   status: string; // In Progress, Completed, Cancelled
   notes?: string;
   executedOperations?: ExecutedOperation[]; // US 4.1.9: Operations execution tracking

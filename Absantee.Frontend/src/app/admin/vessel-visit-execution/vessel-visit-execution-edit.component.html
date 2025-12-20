@@ -161,16 +161,16 @@
         </div>
       </div>
 
-      <!-- Last Modified -->
+      <!-- Last Modified (US 4.1.8 & 4.1.9) -->
       <div class="form-row" *ngIf="vve?.lastModifiedAt">
         <div class="form-group full-width">
           <label>Last Modification</label>
           <input
             type="text"
             class="form-control"
-            [value]="vve.lastModifiedAt ? formatDate(vve.lastModifiedAt) : ''"
+            [value]="getLastModificationInfo()"
             disabled>
-          <small class="form-text">Date and time of the last modification to this VVE</small>
+          <small class="form-text">Date, time and user of the last modification to this VVE</small>
         </div>
       </div>
 
@@ -179,7 +179,7 @@
         <div class="section-header" (click)="toggleOperationsSection()">
           <h3>
             <i class="fas" [ngClass]="showOperationsSection ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
-            Cargo Operations Execution
+            Operations Execution (from Operation Plan)
             <span class="badge" [ngClass]="getStatusBadgeClass('completed')">
               {{ getOperationsByStatus('completed').length }} / {{ executedOperations.length }} completed
             </span>
@@ -188,8 +188,8 @@
 
         <div class="operations-content" *ngIf="showOperationsSection">
           <p class="section-description">
-            Track the execution of planned cargo operations (loading/unloading containers).
-            Update status, times, and resources used for each operation.
+            Track the execution of planned operations derived from the Operation Plan.
+            Update status, confirm or modify start/end times and resource usage.
           </p>
 
           <!-- Operations Table -->
@@ -197,40 +197,37 @@
             <table>
               <thead>
                 <tr>
-                  <th>Container ID</th>
-                  <th>Operation</th>
-                  <th>Type</th>
-                  <th>Weight (kg)</th>
-                  <th>Position</th>
-                  <th>Status</th>
+                  <th>Operation Type</th>
+                  <th>Crane ID</th>
+                  <th>Staff ID</th>
                   <th>Start Time</th>
                   <th>End Time</th>
-                  <th>Crane</th>
-                  <th>Actions</th>
+                  <th>Delay (min)</th>
+                  <th>Status</th>
                 </tr>
               </thead>
               <tbody>
                 <tr *ngFor="let operation of executedOperations; let i = index">
-                  <td>{{ operation.containerId }}</td>
                   <td>
-                    <span class="operation-badge" [ngClass]="operation.operationType === 'LOAD' ? 'load' : 'unload'">
-                      {{ operation.operationType }}
-                    </span>
+                    <span class="operation-badge">{{ operation.operationType || 'N/A' }}</span>
                   </td>
-                  <td>{{ operation.containerType }}</td>
-                  <td>{{ operation.weightKg }}</td>
-                  <td>{{ operation.bay }}/{{ operation.row }}/{{ operation.tier }}</td>
                   <td>
-                    <select
-                      class="form-control status-select"
-                      [(ngModel)]="operation.status"
-                      [name]="'status-' + i"
-                      (change)="updateOperationStatus(operation, operation.status)">
-                      <option value="planned">Planned</option>
-                      <option value="started">Started</option>
-                      <option value="completed">Completed</option>
-                      <option value="delayed">Delayed</option>
-                    </select>
+                    <input
+                      type="text"
+                      class="form-control crane-id-input"
+                      [(ngModel)]="operation.craneId"
+                      [name]="'craneId-' + i"
+                      placeholder="e.g., CRANE-123"
+                      [disabled]="operation.status === 'planned'">
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      class="form-control staff-id-input"
+                      [(ngModel)]="operation.staffId"
+                      [name]="'staffId-' + i"
+                      placeholder="e.g., A-413121"
+                      [disabled]="operation.status === 'planned'">
                   </td>
                   <td>
                     <input
@@ -250,29 +247,25 @@
                   </td>
                   <td>
                     <input
-                      type="text"
-                      class="form-control crane-input"
-                      [(ngModel)]="operation.craneId"
-                      [name]="'crane-' + i"
-                      placeholder="Crane ID">
+                      type="number"
+                      class="form-control delay-input"
+                      [(ngModel)]="operation.delayMinutes"
+                      [name]="'delayMinutes-' + i"
+                      placeholder="0"
+                      min="0"
+                      [disabled]="operation.status !== 'delayed' && operation.status !== 'completed'">
                   </td>
                   <td>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-success"
-                      (click)="updateOperationStatus(operation, 'started')"
-                      [disabled]="operation.status !== 'planned'"
-                      title="Start Operation">
-                      <i class="fas fa-play"></i>
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-primary"
-                      (click)="updateOperationStatus(operation, 'completed')"
-                      [disabled]="operation.status === 'completed'"
-                      title="Complete Operation">
-                      <i class="fas fa-check"></i>
-                    </button>
+                    <select
+                      class="form-control status-select"
+                      [(ngModel)]="operation.status"
+                      [name]="'status-' + i"
+                      (change)="updateOperationStatus(operation, operation.status)">
+                      <option value="planned">Planned</option>
+                      <option value="started">Started</option>
+                      <option value="completed">Completed</option>
+                      <option value="delayed">Delayed</option>
+                    </select>
                   </td>
                 </tr>
               </tbody>
@@ -280,7 +273,7 @@
           </div>
 
           <div *ngIf="executedOperations.length === 0" class="no-operations">
-            <p>No cargo operations found for this vessel visit.</p>
+            <p>No operations found in Operation Plan for this vessel.</p>
           </div>
 
           <!-- Operation Summary -->

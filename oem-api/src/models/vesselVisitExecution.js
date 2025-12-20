@@ -59,6 +59,7 @@ const vesselVisitExecutionSchema = new mongoose.Schema(
     createdBy: { type: String, default: 'system' },
     createdAt: { type: Date, default: Date.now },
     lastModifiedAt: Date,
+    lastModifiedBy: String, // US 4.1.9: User who last modified the VVE
     status: { type: String, default: 'In Progress' },
     notes: String,
     executedOperations: [executedOperationSchema],

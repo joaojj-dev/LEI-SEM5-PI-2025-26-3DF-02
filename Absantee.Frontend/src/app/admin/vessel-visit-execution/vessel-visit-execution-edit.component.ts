@@ -22,6 +22,7 @@ interface VesselVisitExecution {
   createdBy: string;
   createdAt: string;
   lastModifiedAt?: string | null;
+  lastModifiedBy?: string | null; // US 4.1.9
   executedOperations?: ExecutedOperation[];
 }
 
@@ -135,13 +136,13 @@ export class VesselVisitExecutionEditComponent implements OnInit {
     });
   }
 
-  // US 4.1.9: Load planned operations from VVN cargo manifest
+  // US 4.1.9: Load planned operations from Operation Plan
   loadPlannedOperations(): void {
     if (!this.vve) return;
 
-    this.vveService.getPlannedOperationsFromVVN(this.vve.vvnId).subscribe({
+    this.vveService.getOperationsFromOperationPlan(this.vve.vesselId).subscribe({
       next: (operations: any[]) => {
-        console.log('Planned operations loaded:', operations);
+        console.log('Planned operations loaded from Operation Plan:', operations);
         this.plannedOperations = operations;
 
         // Initialize executed operations from existing data or from planned operations
@@ -153,22 +154,20 @@ export class VesselVisitExecutionEditComponent implements OnInit {
             actualEndTime: op.actualEndTime ? this.formatDateTimeLocal(op.actualEndTime) : ''
           }));
         } else {
-          // Initialize with planned operations
+          // Initialize with planned operations from Operation Plan
+          // Use startTime and endTime as initial values for actualStartTime and actualEndTime
           this.executedOperations = operations.map(op => ({
             ...op,
-            actualStartTime: '',
-            actualEndTime: '',
-            craneId: '',
-            staffId: '',
-            storageAreaId: '',
-            resourcesUsed: '',
-            delayMinutes: 0,
+            plannedOperationId: op.id,
+            actualStartTime: op.startTime ? this.formatDateTimeLocal(op.startTime) : '',
+            actualEndTime: op.endTime ? this.formatDateTimeLocal(op.endTime) : '',
+            status: op.status || 'planned',
             notes: ''
           }));
         }
       },
       error: (err) => {
-        console.error('Error loading planned operations:', err);
+        console.error('Error loading planned operations from Operation Plan:', err);
       }
     });
   }
@@ -218,12 +217,25 @@ export class VesselVisitExecutionEditComponent implements OnInit {
     return `${year}-${month}-${day}T${hours}:${minutes}`;
   }
 
-  formatTimeOnly(date: string): string {
+
+  formatDate(date: string): string {
     if (!date) return '';
     const d = new Date(date);
-    const hours = String(d.getHours()).padStart(2, '0');
-    const minutes = String(d.getMinutes()).padStart(2, '0');
-    return `${hours}:${minutes}`;
+    return d.toLocaleString();
+  }
+
+  // US 4.1.9: Get last modification info with user
+  getLastModificationInfo(): string {
+    if (!this.vve?.lastModifiedAt) return 'Never modified';
+
+    const dateStr = this.formatDate(this.vve.lastModifiedAt);
+    const userStr = this.vve.lastModifiedBy || 'Unknown user';
+
+    return `${dateStr} by ${userStr}`;
+  }
+
+  stripDockPrefix(berth: string): string {
+    return berth.replace(/^DOCK-/i, '');
   }
 
   onBerthChange(): void {
@@ -403,23 +415,6 @@ export class VesselVisitExecutionEditComponent implements OnInit {
 
   cancel(): void {
     this.router.navigate(['/dashboard/vessel-visit-executions']);
-  }
-
-  formatDate(dateString: string): string {
-    if (!dateString) return '-';
-    return new Date(dateString).toLocaleString();
-  }
-
-  stripDockPrefix(value: string): string {
-    if (!value) return '';
-    // Remove "DOCK-" or "Dock " prefix
-    if (value.toUpperCase().startsWith('DOCK-')) {
-      return value.substring(5);
-    }
-    if (value.startsWith('Dock ')) {
-      return value.substring(5);
-    }
-    return value;
   }
 }
 
