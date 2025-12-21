@@ -1,0 +1,61 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Update of an In-Progress VVE With Executed Operations (Level 3)
+
+autonumber
+
+actor "Logistics Operator" as LOP
+participant ":VesselVisitExecutionEditComponent" as UI
+participant "Frontend Service\n(VVE Service)" as FrontSvc
+participant "Backend API\nVessel Visit Executions" as Backend
+
+activate LOP
+LOP -> UI : asks to update a VVE with executed operations
+activate UI
+
+UI --> LOP : requests to select one VVE
+deactivate UI
+
+LOP -> UI : selects one VVE
+activate UI
+UI -> FrontSvc : getVveById(vveId)
+activate FrontSvc
+FrontSvc --> UI : existingVve (with executed operations, status, ...)
+deactivate FrontSvc
+
+UI -> UI : populate form with VVE and executed operations data
+UI --> LOP : displays operations derived from operational plan
+
+deactivate UI
+
+alt user modifies operations data
+  LOP -> UI : changes operation data (start/end times, resources used, status)
+  activate UI
+  UI -> UI : mark operations as edited\nand validate status/times
+  UI --> LOP : shows updated operation data
+  deactivate UI
+end
+
+LOP -> UI : confirms operation data and the update of the VVE
+activate UI
+UI -> UI : prepare execution update payload
+
+UI -> FrontSvc : updateVveExecutedOperations(vveId, updatedExecutionData)
+activate FrontSvc
+
+FrontSvc -> Backend : update VVE executed operations\n(vveId, updatedExecutionData)
+activate Backend
+Backend -> Backend : apply business rules to\nexecuted operations and update audit log
+Backend --> FrontSvc : operation success
+deactivate Backend
+
+FrontSvc --> UI : operation success
+deactivate FrontSvc
+
+UI --> LOP : displays operation success
+deactivate UI
+deactivate LOP
+
+@enduml

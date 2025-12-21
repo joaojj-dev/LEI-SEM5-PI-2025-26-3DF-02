@@ -1,0 +1,33 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - Update of an In-Progress VVE With Executed Operations (Level 1)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":System" as System
+activate LOG
+    LOG -> System : asks to update a VVE with executed operations
+    activate System
+    System --> LOG : requests to select one VVE
+    deactivate System
+    LOG -> System : selects one VVE
+    activate System
+    System --> LOG : displays operations derived from operational plan
+    alt user modifies operations data
+    deactivate System
+    LOG -> System : changes operation data (start/end times, resources used, status)
+    activate System
+    System -> System : validate
+    System --> LOG : displays updated operation data
+    end
+    deactivate System
+    LOG -> System : cofirms operation data and the update of the VVE
+    activate System
+    System --> LOG : displays operation success
+    deactivate System
+
+deactivate LOG
+@enduml

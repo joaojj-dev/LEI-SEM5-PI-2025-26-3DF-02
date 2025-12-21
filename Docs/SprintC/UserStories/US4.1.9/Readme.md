@@ -82,6 +82,17 @@ Por exemplo, é possível concluir que: - A Operação 90 iniciou-se 1 minuto an
 Operação 91 iniciou-se 1 minuto depois do previsto mas, por exemplo, terminou dentro do tempo previsto às 15h25 (esta info não consta no exemplo acima). Para tal, o sistema precisa de "sincronizar" a informação entre operações planeadas e operações executadas.
 Espero com este exemplo, ter esclarecido não apenas o funcionamento da US 4.1.9 mas também outros aspetos relevantes de negócio.<br>
 
+> **Question:** Boa tarde,"Execution updates must be stored with timestamps and operator ID." Os timestamps devem ser guardados 
+> para cada atualização das operações dos vessel visit executions ou a data da última atualização é suficiente?
+> Além disso, o ID do logistics operator que é guardado pode ser o email do mesmo?<br>
+> (https://moodle.isep.ipp.pt/mod/forum/discuss.php?d=2542)<br>  
+> **Answer:** It is enough to record the timestamp and the ID of (i) who created/started the execution of the operation and (ii) who marked the execution of the operation as completed/finished.
+The "ID" must, in fact, be the ID of the logistics operator... If the "ID" is the email, ok! If not, then it shouldn't be the email...
+Moreover, in light of conformity with legal issues (e.g., GDPR), you should consider to what extent it makes sense for the "IDs" to be email addresses... What are the advantages/disadvantages of such a decision?
+É suficiente registar o timestamp e o ID de (i) quem criou/iniciou a execução da operação e (ii) de quem deu a execução da operação como concluída/completa.
+O "ID" deve ser, de facto, o id do operador logistico... Se o "id" é o email, ok! Se não é, então não deveria ser o email...
+Já agora, à luz de conformidade com questões legais (e.g., RGPD) deveriam pensar até que ponto faz sentido os "ids" serem endereços de email... Quais as vantagens/desvantagens de tal decisão?<br>
+
 ### 1.2 Acceptance Criteria:
 
 * **AC1:** Executed operations (mainly) derive from planned operations, which may be used to easy recording execution of operations.
@@ -94,17 +105,17 @@ Espero com este exemplo, ter esclarecido não apenas o funcionamento da US 4.1.9
 
 ## 2.1 System Sequence Diagram (SSD)
 
-<!-- ![System Sequence Diagram](svg/US4.1.7-SSD.svg) -->
+![System Sequence Diagram](svg/US4.1.9-SSD.svg)
 
 # 3. Design
 
 ## 3.1 Sequence Diagram
 
-<!-- ![Sequence Diagram](svg/US4.1.7-SD.svg)-->
+![Sequence Diagram](svg/US4.1.9-SD.svg)
 
 ## 3.2 Class Diagram
 
-<!-- ![Class Diagram](svg/US4.1.8-CD.svg)-->
+![Class Diagram](svg/US4.1.9-CD.svg)
 
 # 4. Observations
 All global diagrams and related diagrams to this US were implemented using UML language, so they were properly placed in the

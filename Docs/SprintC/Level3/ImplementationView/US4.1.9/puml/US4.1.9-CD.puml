@@ -1,0 +1,196 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - Update of an In-Progress VVE With Executed Operations (Level 3)
+
+package "Angular Frontend (Implementation)" {
+
+  class VesselVisitExecutionEditComponent <<component>> {
+    .. state ..
+    -vve: VesselVisitExecution
+    -executedOperations: ExecutedOperation[]
+    -plannedOperations: PlannedOperationView[]
+    .. behaviour ..
+    +loadVesselVisitExecution(id)
+    +loadPlannedOperations(vvnId or vesselId)
+    +updateOperationStatus(op, status)
+    +saveExecution()
+  }
+
+  class VesselVisitExecutionService <<service>> {
+    +getById(id)
+    +update(id, executionData)
+    +getPlannedOperations(contextId)
+  }
+
+  class VesselVisitNotificationService <<service>> {
+    +getById(id)
+  }
+
+  class VesselVisitExecution <<model>> {
+    +id
+    +vveId
+    +vvnId
+    +vesselId
+    +status
+    +executedOperations: ExecutedOperation[]
+    +auditTrail: AuditEntry[]
+  }
+
+  class ExecutedOperation <<model>> {
+    +id
+    +plannedOperationId
+    +status
+    +plannedTimeWindow
+    +actualTimeWindow
+    +resources
+  }
+
+  class AuditEntry <<model>> {
+    +id
+    +action
+    +performedBy
+    +performedAt
+  }
+
+  class VesselVisitNotification <<model>> {
+    +id
+    +vesselId
+  }
+
+  class PlannedOperationView <<viewModel>> {
+    +id
+    +taskId
+    +operationType
+    +timeWindow
+    +resources
+  }
+
+  enum OperationStatus {
+    planned
+    started
+    completed
+    delayed
+  }
+
+  VesselVisitExecutionEditComponent --> VesselVisitExecutionService : uses
+  VesselVisitExecutionEditComponent --> VesselVisitNotificationService : uses
+  VesselVisitExecutionEditComponent --> VesselVisitExecution : edits
+  VesselVisitExecutionEditComponent --> ExecutedOperation : manages
+  VesselVisitExecutionEditComponent ..> PlannedOperationView : derives from
+  VesselVisitExecutionService ..> VesselVisitExecution
+  VesselVisitExecutionService ..> PlannedOperationView
+  VesselVisitNotificationService ..> VesselVisitNotification
+  VesselVisitExecution "1" *-- "*" ExecutedOperation
+  VesselVisitExecution "1" *-- "*" AuditEntry
+  ExecutedOperation --> OperationStatus
+}
+
+package "OEM Backend (Node/Mongo)" {
+
+  class VesselVisitExecutionController <<controller>> {
+    +getVesselVisitExecution(...)
+    +updateVesselVisitExecution(...)
+  }
+
+  class VesselVisitExecutionServiceNode <<service>> {
+    +getById(id)
+    +updateExecution(id, dto, operatorId)
+  }
+
+  class VesselVisitExecutionRepository <<repository>> {
+    +findById(id)
+    +save(vve)
+  }
+
+  class VesselVisitExecutionDocument <<entity>> {
+    +id
+    +vveId
+    +vvnId
+    +vesselId
+    +status
+    +executedOperations: ExecutedOperationDocument[]
+    +auditTrail: AuditEntryDocument[]
+  }
+
+  class ExecutedOperationDocument <<valueObject>> {
+    +id
+    +plannedOperationId
+    +status
+    +plannedTimeWindow
+    +actualTimeWindow
+    +resources
+  }
+
+  class AuditEntryDocument <<valueObject>> {
+    +id
+    +action
+    +performedBy
+    +performedAt
+  }
+
+  class OperationPlanController <<controller>> {
+    +getOperationPlans(...)
+  }
+
+  class OperationPlanRepository <<repository>> {
+    +findAll()
+  }
+
+  class OperationPlanDocument <<entity>> {
+    +id
+    +operations: PlannedOperationDocument[]
+  }
+
+  class PlannedOperationDocument <<valueObject>> {
+    +id
+    +taskId
+    +operationType
+    +timeWindow
+    +resources
+  }
+
+  VesselVisitExecutionController --> VesselVisitExecutionServiceNode : delegates
+  VesselVisitExecutionServiceNode --> VesselVisitExecutionRepository : uses
+  VesselVisitExecutionRepository ..> VesselVisitExecutionDocument : persists
+  VesselVisitExecutionDocument "1" *-- "*" ExecutedOperationDocument
+  VesselVisitExecutionDocument "1" *-- "*" AuditEntryDocument
+  OperationPlanController --> OperationPlanRepository : uses
+  OperationPlanRepository ..> OperationPlanDocument
+  OperationPlanDocument "1" *-- "*" PlannedOperationDocument
+}
+
+package "Domain Relationships" {
+  class OperationPlan <<domain>> {
+    +id
+  }
+
+  class PlannedOperation <<domain>> {
+    +id
+    +taskId
+    +operationType
+  }
+
+  class ExecutedOperationDomain <<domain>> {
+    +id
+    +plannedOperationId
+    +status
+  }
+
+  class VesselVisitExecutionDomain <<domain>> {
+    +id
+    +vvnId
+  }
+
+  class VesselVisitNotificationDomain <<domain>> {
+    +id
+  }
+
+  OperationPlan "1" *-- "*" PlannedOperation
+  VesselVisitExecutionDomain "1" *-- "*" ExecutedOperationDomain
+  ExecutedOperationDomain --> PlannedOperation : derives from
+  VesselVisitExecutionDomain --> VesselVisitNotificationDomain : based on VVN
+}
+
+@enduml
