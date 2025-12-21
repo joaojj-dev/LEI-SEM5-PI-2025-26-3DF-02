@@ -1,0 +1,37 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Search and Listing of Vessel Visit Executions (Level 3)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":VesselVisitExecutionComponent" as UI
+participant "Frontend Service\n(VVE Service)" as FrontSvc
+participant "Backend API\nVessel Visit Executions" as Backend
+
+activate LOG
+
+LOG -> UI : submits filters (date range, vessel, status)\nand triggers search
+activate UI
+
+UI -> FrontSvc : request VVEs filtered by\n vessel/date range/status
+activate FrontSvc
+
+FrontSvc -> Backend : search for filtered VVEs\nand computed metrics
+activate Backend
+Backend -> Backend : listVves(filters)\n filter by date/vessel/status
+Backend -> Backend : compute metrics (turnaround,\n berth occupancy, waiting, delays)
+Backend --> FrontSvc : filtered VVEs and metrics
+deactivate Backend
+
+FrontSvc --> UI : filtered VVEs and metrics
+deactivate FrontSvc
+
+UI -> UI : refine results locally and refresh metrics
+UI --> LOG : displays VVEs in table/timeline\n with key metrics
+deactivate UI
+deactivate LOG
+
+@enduml

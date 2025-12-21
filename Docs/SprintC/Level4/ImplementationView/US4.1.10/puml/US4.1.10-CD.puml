@@ -1,0 +1,162 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - Search and Listing of Vessel Visit Executions (Level 4)
+
+package "Angular Frontend (Implementation)" {
+
+  class VesselVisitExecutionComponent <<component>> {
+    .. state ..
+    -vesselVisitExecutions: VesselVisitExecution[]
+    -filteredExecutions: VesselVisitExecution[]
+    -searchTerm: string
+    -statusFilter: string
+    -vesselFilter: string
+    -fromDate: string
+    -toDate: string
+    -metricSummary: MetricSnapshot
+    .. behaviour ..
+    +loadVesselVisitExecutions(): void
+    +applyFilters(): void
+    +updateMetricSummary(): void
+    +setSortField(field): void
+    +completeExecution(vve): void
+  }
+
+  class VesselVisitExecutionService <<service>> {
+    -apiUrl: string
+    +getAll(filters): Observable<VesselVisitExecution[]>
+    +getById(id: string): Observable<VesselVisitExecution>
+    +complete(id: string, payload): Observable<VesselVisitExecution>
+  }
+
+  class VesselVisitExecution <<model>> {
+    +id: string
+    +vveId: string
+    +vvnId: string
+    +vesselId: string
+    +vesselName: string
+    +plannedArrival: Date
+    +actualArrival: Date
+    +plannedDeparture: Date
+    +actualDeparture: Date
+    +actualBerthTime: Date
+    +actualUnberthTime: Date
+    +berth: string
+    +status: string
+    +executedOperations: ExecutedOperation[]
+    +totalTurnaroundMinutes: number
+    +berthOccupancyMinutes: number
+    +waitingForBerthMinutes: number
+    +arrivalDelayMinutes: number
+    +departureDelayMinutes: number
+    +operationsDelayMinutes: number
+  }
+
+  class ExecutedOperation <<model>> {
+    +id: string
+    +plannedOperationId: string
+    +operationType: string
+    +actualStartTime: Date
+    +actualEndTime: Date
+    +delayMinutes: number
+    +status: string
+  }
+
+  class MetricSnapshot <<valueObject>> {
+    +totalTurnaround: number
+    +berthOccupancy: number
+    +waitingForBerth: number
+    +arrivalDelay: number
+    +departureDelay: number
+    +operationsDelay: number
+    +completed: number
+    +inProgress: number
+  }
+
+  VesselVisitExecutionComponent --> VesselVisitExecutionService : uses
+  VesselVisitExecutionComponent --> VesselVisitExecution : renders
+  VesselVisitExecutionService ..> VesselVisitExecution : returns
+  VesselVisitExecutionComponent ..> MetricSnapshot : aggregates
+}
+
+package "OEM Backend (Node/Mongo)" {
+
+  class VesselVisitExecutionController <<controller>> {
+    +getAll(req, res): Promise<void>
+    +getById(req, res): Promise<void>
+  }
+
+  class VesselVisitExecutionServiceNode <<service>> {
+    -repository: VesselVisitExecutionRepository
+    +listVves(filters): Promise<VesselVisitExecutionDocument[]>
+    +getVve(id): Promise<VesselVisitExecutionDocument>
+  }
+
+  class VesselVisitExecutionRepository <<repository>> {
+    +findAll(): Promise<VesselVisitExecutionDocument[]>
+    +findById(id: string): Promise<VesselVisitExecutionDocument>
+  }
+
+  class VesselVisitExecutionDocument <<entity>> {
+    +id: string
+    +vveId: string
+    +vvnId: string
+    +vesselId: string
+    +vesselName: string
+    +plannedArrival: Date
+    +plannedDeparture: Date
+    +actualArrival: Date
+    +actualDeparture: Date
+    +actualBerthTime: Date
+    +actualUnberthTime: Date
+    +status: string
+    +executedOperations: ExecutedOperationDocument[]
+  }
+
+  class ExecutedOperationDocument <<valueObject>> {
+    +id: string
+    +plannedOperationId: string
+    +operationType: string
+    +actualStartTime: Date
+    +actualEndTime: Date
+    +status: string
+    +delayMinutes: number
+  }
+
+  class MetricsHelper <<utility>> {
+    +computeSummary(vve): MetricSnapshot
+  }
+
+  VesselVisitExecutionService --> VesselVisitExecutionController : calls REST API
+
+  VesselVisitExecutionController --> VesselVisitExecutionServiceNode : delegates
+  VesselVisitExecutionServiceNode --> VesselVisitExecutionRepository : uses
+  VesselVisitExecutionRepository ..> VesselVisitExecutionDocument : returns
+  VesselVisitExecutionServiceNode ..> MetricsHelper : applies
+  VesselVisitExecutionDocument "1" *-- "*" ExecutedOperationDocument
+}
+
+package "Domain Relationships" {
+  class VesselVisitExecutionDomain <<domain>> {
+    +id: string
+    +vesselId: string
+    +vesselName: string
+    +actualArrival: Date
+    +actualDeparture: Date
+    +status: string
+  }
+
+  class ExecutedOperationDomain <<domain>> {
+    +id: string
+    +plannedOperationId: string
+    +actualStartTime: Date
+    +actualEndTime: Date
+    +delayMinutes: number
+  }
+
+  VesselVisitExecutionDomain "1" *-- "*" ExecutedOperationDomain
+}
+
+@enduml

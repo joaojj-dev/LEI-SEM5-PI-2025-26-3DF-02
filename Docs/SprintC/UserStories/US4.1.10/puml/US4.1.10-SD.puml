@@ -1,0 +1,57 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - Search and Listing of Vessel Visit Executions (Level 4)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":VesselVisitExecutionComponent" as VveListComp
+participant "vveService:\nVesselVisitExecutionService" as VveSvc
+participant "http:\nHttpClient" as Http
+participant "Backend API\nVesselVisitExecutionsController" as VveBackend
+participant "VesselVisitExecutionService" as VveDomainSvc
+participant "VesselVisitExecutionRepository" as VveStore
+
+activate LOG
+
+LOG -> VveListComp : submits filters (date range, vessel, status)\nand triggers search
+activate VveListComp
+
+VveListComp -> VveSvc : request VVEs filtered by\nvessel/date range/status
+activate VveSvc
+
+VveSvc -> Http : send filtered VVE query
+activate Http
+
+Http -> VveBackend : forward filtered VVE query
+activate VveBackend
+
+VveBackend -> VveDomainSvc : listVves(filters)
+activate VveDomainSvc
+
+VveDomainSvc -> VveStore : fetch all VVEs
+activate VveStore
+
+VveStore --> VveDomainSvc : all VVEs
+deactivate VveStore
+VveDomainSvc -> VveDomainSvc : filter by date/vessel/status
+VveDomainSvc -> VveDomainSvc : compute metrics (turnaround,\nberth occupancy, waiting, delays)
+VveDomainSvc --> VveBackend : filtered VVEs and metrics
+deactivate VveDomainSvc
+
+VveBackend --> Http : filtered VVEs and metrics
+deactivate VveBackend
+Http --> VveSvc : filtered VVEs and metrics
+deactivate Http
+VveSvc --> VveListComp : filtered VVEs and metrics
+deactivate VveSvc
+
+VveListComp -> VveListComp : refine results locally and refresh metrics
+VveListComp --> LOG : displays VVEs with metrics\nin tabular or timeline view
+deactivate VveListComp
+Deactivate LOG
+
+@enduml

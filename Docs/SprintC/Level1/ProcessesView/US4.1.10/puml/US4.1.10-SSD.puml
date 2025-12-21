@@ -1,0 +1,22 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - Search and Listing of Vessel Visit Executions (Level 1)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":System" as System
+activate LOG
+
+    LOG -> System : submits filters (date range, vessel, status)\nand requests VVE history
+    activate System
+
+    System -> System : validate filters
+    System -> System : retrieve VVEs matching filters\nand compute key metrics
+    System --> LOG : shows filtered VVEs with\n turnaround/berth/waiting/delay metrics\n in tabular or timeline view
+    deactivate System
+
+deactivate LOG
+@enduml
