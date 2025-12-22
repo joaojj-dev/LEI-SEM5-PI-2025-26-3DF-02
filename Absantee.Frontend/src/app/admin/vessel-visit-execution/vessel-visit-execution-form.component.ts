@@ -135,6 +135,7 @@ export class VesselVisitExecutionFormComponent implements OnInit {
           this.selectedVvnId = vve.vvnId;
           this.loadVVNDetails(vve.vvnId);
         }
+        this.executedOperations = this.normalizeOperations(vve.executedOperations || []);
         this.allowArrivalOverride = true;
         this.arrivalDelayChecked = true;
 
@@ -152,7 +153,9 @@ export class VesselVisitExecutionFormComponent implements OnInit {
     this.vvnService.getById(vvnId).subscribe({
       next: (vvn) => {
         this.selectedVVN = vvn;
-        this.loadPlannedOperations(vvn.id);
+        if (!this.executedOperations.length) {
+          this.loadPlannedOperations(vvn.id, vvn.vesselId?.toString());
+        }
       },
       error: (err) => {
         console.error('Error loading VVN details:', err);
@@ -225,24 +228,41 @@ export class VesselVisitExecutionFormComponent implements OnInit {
     });
   }
 
-  private loadPlannedOperations(vvnId: number): void {
+  private loadPlannedOperations(vvnId: number, vesselId?: string): void {
     this.vveService.getPlannedOperationsFromVVN(vvnId).subscribe({
       next: (operations) => {
-        this.executedOperations = operations.map(op => ({
-          ...op,
-          status: op.status || 'planned',
-          actualStartTime: '',
-          actualEndTime: '',
-          craneId: '',
-          staffId: '',
-          storageAreaId: '',
-          resourcesUsed: '',
-          delayMinutes: 0,
-          notes: ''
-        }));
+        if ((!operations || operations.length === 0) && vesselId) {
+          // Fallback: pull from operation plan by vessel
+          this.vveService.getOperationsFromOperationPlan(vesselId).subscribe({
+            next: (opsFromPlan) => {
+              this.executedOperations = this.normalizeOperations(opsFromPlan || []);
+            },
+            error: (err) => {
+              console.error('Error loading operations from plan:', err);
+              this.executedOperations = [];
+            }
+          });
+          return;
+        }
+        this.executedOperations = this.normalizeOperations(operations || []);
       },
       error: (err) => console.error('Error loading planned operations:', err)
     });
+  }
+
+  private normalizeOperations(operations: any[]): any[] {
+    return (operations || []).map(op => ({
+      ...op,
+      status: op.status || 'planned',
+      actualStartTime: op.actualStartTime ? this.formatDateTimeLocal(op.actualStartTime) : '',
+      actualEndTime: op.actualEndTime ? this.formatDateTimeLocal(op.actualEndTime) : '',
+      craneId: op.craneId || '',
+      staffId: op.staffId || '',
+      storageAreaId: op.storageAreaId || '',
+      resourcesUsed: op.resourcesUsed || '',
+      delayMinutes: op.delayMinutes || 0,
+      notes: op.notes || ''
+    }));
   }
 
   onArrivalDelayToggle(checked: boolean): void {

@@ -140,34 +140,60 @@ export class VesselVisitExecutionEditComponent implements OnInit {
   loadPlannedOperations(): void {
     if (!this.vve) return;
 
+    const initializeFromOps = (operations: any[]) => {
+      if (this.vve?.executedOperations && this.vve.executedOperations.length > 0) {
+        this.executedOperations = this.vve.executedOperations.map(op => ({
+          ...op,
+          actualStartTime: op.actualStartTime ? this.formatDateTimeLocal(op.actualStartTime) : '',
+          actualEndTime: op.actualEndTime ? this.formatDateTimeLocal(op.actualEndTime) : '',
+          status: op.status || 'planned',
+          notes: op.notes || ''
+        }));
+      } else {
+        this.executedOperations = operations.map(op => ({
+          ...op,
+          plannedOperationId: op.plannedOperationId || op.id,
+          actualStartTime: op.actualStartTime
+            ? this.formatDateTimeLocal(op.actualStartTime)
+            : op.startTime
+              ? this.formatDateTimeLocal(op.startTime)
+              : '',
+          actualEndTime: op.actualEndTime
+            ? this.formatDateTimeLocal(op.actualEndTime)
+            : op.endTime
+              ? this.formatDateTimeLocal(op.endTime)
+              : '',
+          plannedStartTime: op.plannedStartTime || op.startTime,
+          plannedEndTime: op.plannedEndTime || op.endTime,
+          status: op.status || 'planned',
+          notes: op.notes || ''
+        }));
+      }
+    };
+
+    const fallbackToManifest = () => {
+      this.vveService.getPlannedOperationsFromVVN(this.vve!.vvnId).subscribe({
+        next: (opsFromManifest: any[]) => {
+          console.log('Operations loaded from VVN manifest:', opsFromManifest);
+          initializeFromOps(opsFromManifest || []);
+        },
+        error: (err) => console.error('Error loading operations from VVN manifest:', err)
+      });
+    };
+
     this.vveService.getOperationsFromOperationPlan(this.vve.vesselId).subscribe({
       next: (operations: any[]) => {
         console.log('Planned operations loaded from Operation Plan:', operations);
         this.plannedOperations = operations;
-
-        // Initialize executed operations from existing data or from planned operations
-        if (this.vve?.executedOperations && this.vve.executedOperations.length > 0) {
-          // Format existing operations for datetime-local inputs
-          this.executedOperations = this.vve.executedOperations.map(op => ({
-            ...op,
-            actualStartTime: op.actualStartTime ? this.formatDateTimeLocal(op.actualStartTime) : '',
-            actualEndTime: op.actualEndTime ? this.formatDateTimeLocal(op.actualEndTime) : ''
-          }));
+        if (operations && operations.length > 0) {
+          initializeFromOps(operations);
         } else {
-          // Initialize with planned operations from Operation Plan
-          // Use startTime and endTime as initial values for actualStartTime and actualEndTime
-          this.executedOperations = operations.map(op => ({
-            ...op,
-            plannedOperationId: op.id,
-            actualStartTime: op.startTime ? this.formatDateTimeLocal(op.startTime) : '',
-            actualEndTime: op.endTime ? this.formatDateTimeLocal(op.endTime) : '',
-            status: op.status || 'planned',
-            notes: ''
-          }));
+          fallbackToManifest();
         }
       },
       error: (err) => {
         console.error('Error loading planned operations from Operation Plan:', err);
+        fallbackToManifest();
       }
     });
   }
@@ -417,4 +443,3 @@ export class VesselVisitExecutionEditComponent implements OnInit {
     this.router.navigate(['/dashboard/vessel-visit-executions']);
   }
 }
-

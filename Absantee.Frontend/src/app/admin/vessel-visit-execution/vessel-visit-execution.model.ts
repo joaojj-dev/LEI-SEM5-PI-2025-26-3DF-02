@@ -42,6 +42,7 @@ export interface VesselVisitExecution {
   plannedDeparture?: string;
   actualArrival: string;
   actualDeparture: string;
+  actualPortDeparture?: string; // US4.1.11: Actual time vessel exited port limits
   actualBerthTime?: string; // US 4.1.8: Actual time vessel berthed at dock
   actualUnberthTime?: string; // US 4.1.8: Actual time vessel unberthed from dock
   berth: string;

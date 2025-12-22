@@ -1,0 +1,68 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - Complete a Vessel Visit Execution (Level 4)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":VesselVisitExecutionComponent" as VveListComp
+participant "vveService:\nVesselVisitExecutionService" as VveSvc
+participant "http:\nHttpClient" as Http
+participant "Backend API\nVesselVisitExecutionsController" as VveBackend
+participant "VesselVisitExecutionService" as VveDomainSvc
+participant "VesselVisitExecutionRepository" as VveStore
+
+activate LOG
+
+LOG -> VveListComp : select "Complete VVE"
+activate VveListComp
+
+VveListComp --> LOG : asks for unberth time and port departure time
+deactivate VveListComp
+
+LOG -> VveListComp : introduces unberth and departure times
+activate VveListComp
+
+VveListComp -> VveSvc : request completion with unberth and departure times
+activate VveSvc
+
+VveSvc -> Http : send completion payload
+activate Http
+
+Http -> VveBackend : forward completion request
+activate VveBackend
+
+VveBackend -> VveDomainSvc : completeVve(id, payload, user)
+activate VveDomainSvc
+
+VveDomainSvc -> VveStore : findById(id)
+activate VveStore
+
+VveStore --> VveDomainSvc : existing VVE with executed operations
+deactivate VveStore
+VveDomainSvc -> VveDomainSvc : ensure all operations completed
+VveDomainSvc -> VveDomainSvc : reject if times invalid or operations pending
+VveDomainSvc -> VveDomainSvc : set status Completed;\nset actualUnberthTime, actualPortDeparture;\nappend audit entry (timestamp, user, details)
+VveDomainSvc -> VveStore : save(updated VVE)
+activate VveStore
+VveStore --> VveDomainSvc : persisted VVE
+deactivate VveStore
+VveDomainSvc --> VveBackend : completion success
+deactivate VveDomainSvc
+
+VveBackend --> Http : completion success
+deactivate VveBackend
+Http --> VveSvc : completion success
+deactivate Http
+VveSvc --> VveListComp : completion success
+deactivate VveSvc
+
+VveListComp -> VveListComp : refresh list/metrics and lock VVE
+VveListComp --> LOG : shows VVE Completed and read-only
+deactivate VveListComp
+Deactivate LOG
+
+@enduml

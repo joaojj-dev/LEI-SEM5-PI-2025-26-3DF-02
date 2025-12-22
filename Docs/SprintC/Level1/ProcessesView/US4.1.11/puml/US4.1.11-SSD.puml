@@ -1,0 +1,28 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - Complete a Vessel Visit Execution (Level 1)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":System" as System
+activate LOG
+
+    LOG -> System : select "Complete VVE"
+    activate System
+
+    System --> LOG : requests for unberth time and port departure time
+    deactivate System
+
+    LOG -> System: submits unberth time and port departure time
+    activate System
+    System -> System : validate required times
+    System -> System : check all cargo operations are finished
+    System -> System : mark VVE as Completed
+    System --> LOG : confirms completion (VVE now read-only)
+    deactivate System
+
+deactivate LOG
+@enduml

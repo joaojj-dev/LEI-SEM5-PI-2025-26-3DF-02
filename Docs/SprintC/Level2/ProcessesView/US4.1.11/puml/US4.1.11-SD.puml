@@ -1,0 +1,45 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - Complete a Vessel Visit Execution (Level 2)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":VesselVisitExecutionComponent" as UI
+participant "VVE Service\n(Frontend)" as FrontSvc
+participant "Backend API\nVessel Visit Executions" as Backend
+
+activate LOG
+
+LOG -> UI : select "Complete VVE"
+activate UI
+
+UI --> LOG : requests for unberth time and port departure time
+deactivate UI
+
+LOG -> UI : introduces unberth and departure times
+activate UI
+
+UI -> FrontSvc : request completion with unberth and departure times
+activate FrontSvc
+
+FrontSvc -> Backend : complete VVE with provided times
+activate Backend
+Backend -> Backend : verify all cargo operations finished
+Backend -> Backend : reject if times invalid or operations pending
+Backend -> Backend : mark VVE status as Completed
+Backend --> FrontSvc : completion success
+deactivate Backend
+
+FrontSvc --> UI : completion success
+deactivate FrontSvc
+
+UI --> LOG : shows VVE as Completed
+
+deactivate UI
+deactivate LOG
+
+@enduml

@@ -103,7 +103,7 @@
 }
 
 .filter-actions .primary {
-  background: #2b6cb0;
+  background: #2563eb;
   color: #fff;
   border: none;
 }
@@ -190,7 +190,7 @@ tbody tr:hover { background: #f8fafc; }
   padding: 0.4rem 0.6rem;
   border-radius: 6px;
   border: none;
-  background: #2b6cb0;
+  background: #2563eb;
   color: #fff;
   cursor: pointer;
   font-weight: 600;

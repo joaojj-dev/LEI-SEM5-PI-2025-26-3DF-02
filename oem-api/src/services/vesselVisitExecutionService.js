@@ -82,6 +82,7 @@ export async function createVve(req, payload) {
     plannedDeparture: payload.plannedDeparture || planned?.estimatedDeparture || planned?.EstimatedDeparture,
     actualArrival: payload.actualArrival,
     actualDeparture: payload.actualDeparture,
+    actualPortDeparture: payload.actualPortDeparture,
     actualBerthTime: payload.actualBerthTime, // US 4.1.8
     actualUnberthTime: payload.actualUnberthTime, // US 4.1.8
     berth: payload.berth.trim(),
@@ -110,6 +111,7 @@ export async function updateVve(id, payload, user) {
   vve.plannedDeparture = payload.plannedDeparture ?? vve.plannedDeparture;
   vve.actualArrival = payload.actualArrival ?? vve.actualArrival;
   vve.actualDeparture = payload.actualDeparture ?? vve.actualDeparture;
+  vve.actualPortDeparture = payload.actualPortDeparture ?? vve.actualPortDeparture;
   vve.actualBerthTime = payload.actualBerthTime ?? vve.actualBerthTime; // US 4.1.8
   vve.actualUnberthTime = payload.actualUnberthTime ?? vve.actualUnberthTime; // US 4.1.8
   vve.berth = payload.berth?.trim() || vve.berth;
@@ -168,7 +170,12 @@ export async function completeVve(id, payload, user) {
     throw new Error('Only Logistics Operators or Admins can complete a VVE.');
   }
 
-  if (vve.executedOperations && vve.executedOperations.some(op => (op.status || '').toLowerCase() !== 'completed')) {
+  const isOperationFinished = status => {
+    const normalized = (status || '').toLowerCase();
+    return normalized === 'completed' || normalized === 'complete';
+  };
+
+  if (vve.executedOperations && vve.executedOperations.some(op => !isOperationFinished(op.status))) {
     throw new Error('All cargo operations must be marked as completed before closing the VVE.');
   }
 

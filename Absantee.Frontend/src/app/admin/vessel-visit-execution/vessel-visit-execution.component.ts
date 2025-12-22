@@ -239,10 +239,16 @@ export class VesselVisitExecutionComponent implements OnInit, OnDestroy {
   }
 
   completeExecution(vve: VesselVisitExecution): void {
-    const unberth = prompt(`Enter actual unberth time for ${vve.vveId} (YYYY-MM-DDTHH:mm)`, this.toLocalInput(vve.actualDeparture || ''));
+    const unberth = prompt(
+      `Enter actual unberth time for ${vve.vveId} (YYYY-MM-DDTHH:mm)`,
+      this.toLocalInput(vve.actualUnberthTime || vve.actualDeparture || '')
+    );
     if (!unberth) return;
 
-    const departure = prompt(`Enter actual port departure for ${vve.vveId} (YYYY-MM-DDTHH:mm)`, this.toLocalInput(vve.actualDeparture || ''));
+    const departure = prompt(
+      `Enter actual port departure for ${vve.vveId} (YYYY-MM-DDTHH:mm)`,
+      this.toLocalInput(vve.actualPortDeparture || vve.actualDeparture || '')
+    );
     if (!departure) return;
 
     const unberthDate = new Date(unberth);

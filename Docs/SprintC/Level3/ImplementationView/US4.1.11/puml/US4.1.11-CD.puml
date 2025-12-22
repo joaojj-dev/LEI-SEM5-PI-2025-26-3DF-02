@@ -1,0 +1,143 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - Complete a Vessel Visit Execution (Level 3)
+
+package "Angular Frontend (Implementation)" {
+
+  class VesselVisitExecutionComponent <<component>> {
+    +renders VVE list and exposes "Complete" action\n(locks completed VVEs for non-admins)
+  }
+
+  class VesselVisitExecutionService <<service>> {
+    +fetch filtered VVEs
+    +fetch VVE by id
+    +complete VVE with unberth/port departure
+  }
+
+  class SearchFilters <<valueObject>> {
+    +from
+    +to
+    +vessel
+    +status
+  }
+
+  class VesselVisitExecution <<model>> {
+    +ids and vessel metadata
+    +arrival/departure/unberth/port departure
+    +status (Completed/In Progress)
+    +executedOperations: ExecutedOperation[]
+    +auditTrail: AuditEntry[]
+  }
+
+  class ExecutedOperation <<model>> {
+    +plannedOperationId
+    +operationType
+    +actual times
+    +status
+  }
+
+  class AuditEntry <<model>> {
+    +action
+    +performedBy
+    +performedAt
+    +details
+  }
+
+  class MetricSnapshot <<valueObject>> {
+    +turnaround/berth/waiting delays
+    +arrival/departure/ops delays
+    +status counts
+  }
+
+  VesselVisitExecutionComponent --> VesselVisitExecutionService : uses
+  VesselVisitExecutionComponent ..> SearchFilters : builds
+  VesselVisitExecutionComponent --> VesselVisitExecution : renders
+  VesselVisitExecutionService ..> VesselVisitExecution : returns
+  VesselVisitExecutionComponent ..> MetricSnapshot : aggregates
+  VesselVisitExecution "1" *-- "*" ExecutedOperation : aggregates
+  VesselVisitExecution "1" *-- "*" AuditEntry : audit log
+}
+
+package "OEM Backend (Node/Mongo)" {
+
+  class VesselVisitExecutionController <<controller>> {
+    +getAll
+    +getById
+    +complete
+  }
+
+  class VesselVisitExecutionServiceNode <<service>> {
+    +listVves(filters)
+    +getVve(id)
+    +completeVve(id, payload, user)
+  }
+
+  class VesselVisitExecutionRepository <<repository>> {
+    +findAll()
+    +findById(id)
+    +save(vve)
+  }
+
+  class VesselVisitExecutionDocument <<entity>> {
+    +ids and vessel metadata
+    +arrival/departure/berthing/unberth/port departure
+    +status
+    +executedOperations
+    +auditTrail
+  }
+
+  class ExecutedOperationDocument <<valueObject>> {
+    +plannedOperationId
+    +operationType
+    +actual times
+    +status
+  }
+
+  class AuditEntryDocument <<valueObject>> {
+    +action
+    +performedBy
+    +performedAt
+    +details
+  }
+
+  class MetricsHelper <<utility>> {
+    +compute summary metrics
+  }
+
+  VesselVisitExecutionService --> VesselVisitExecutionController : calls REST API
+
+  VesselVisitExecutionController --> VesselVisitExecutionServiceNode : delegates
+  VesselVisitExecutionServiceNode --> VesselVisitExecutionRepository : uses
+  VesselVisitExecutionServiceNode ..> MetricsHelper : applies
+  VesselVisitExecutionRepository ..> VesselVisitExecutionDocument : returns
+  VesselVisitExecutionDocument "1" *-- "*" ExecutedOperationDocument
+  VesselVisitExecutionDocument "1" *-- "*" AuditEntryDocument
+}
+
+package "Domain Relationships" {
+  class VesselVisitExecutionDomain <<domain>> {
+    +ids and vessel metadata
+    +arrival/departure/unberth/port departure
+    +status
+    +auditTrail
+  }
+
+  class ExecutedOperationDomain <<domain>> {
+    +plannedOperationId
+    +actual times
+    +status
+  }
+
+  class AuditEntryDomain <<domain>> {
+    +action
+    +performedBy
+    +performedAt
+  }
+
+  VesselVisitExecutionDomain "1" *-- "*" ExecutedOperationDomain
+  VesselVisitExecutionDomain "1" *-- "*" AuditEntryDomain
+}
+
+@enduml

@@ -84,41 +84,46 @@ export class VesselVisitExecutionService {
     const vvnUrl = `${environment.apiUrl}/VesselVisitNotification`;
     return this.http.get<any>(`${vvnUrl}/${vvnId}`, { headers: this.getHeaders() }).pipe(
       map((vvn: any) => {
+        const manifest = vvn.cargoManifest || vvn.CargoManifest || {};
+        const containersToUnload = manifest.containersToUnload || manifest.ContainersToUnload || [];
+        const containersToLoad = manifest.containersToLoad || manifest.ContainersToLoad || [];
         const operations: any[] = [];
 
         // Convert containers to unload into operations
-        if (vvn.cargoManifest?.containersToUnload) {
-          vvn.cargoManifest.containersToUnload.forEach((container: any) => {
-            operations.push({
-              id: `unload-${container.containerId}`,
-              operationType: 'UNLOAD',
-              containerId: container.containerId,
-              containerType: container.type,
-              weightKg: container.weightKg,
-              bay: container.bay,
-              row: container.row,
-              tier: container.tier,
-              status: 'planned'
-            });
+        containersToUnload.forEach((container: any) => {
+          operations.push({
+            id: `unload-${container.containerId}`,
+            plannedOperationId: container.plannedOperationId,
+            operationType: 'UNLOAD',
+            containerId: container.containerId,
+            containerType: container.type,
+            weightKg: container.weightKg,
+            bay: container.bay,
+            row: container.row,
+            tier: container.tier,
+            status: container.status || 'planned',
+            plannedStartTime: container.plannedStartTime,
+            plannedEndTime: container.plannedEndTime
           });
-        }
+        });
 
         // Convert containers to load into operations
-        if (vvn.cargoManifest?.containersToLoad) {
-          vvn.cargoManifest.containersToLoad.forEach((container: any) => {
-            operations.push({
-              id: `load-${container.containerId}`,
-              operationType: 'LOAD',
-              containerId: container.containerId,
-              containerType: container.type,
-              weightKg: container.weightKg,
-              bay: container.bay,
-              row: container.row,
-              tier: container.tier,
-              status: 'planned'
-            });
+        containersToLoad.forEach((container: any) => {
+          operations.push({
+            id: `load-${container.containerId}`,
+            plannedOperationId: container.plannedOperationId,
+            operationType: 'LOAD',
+            containerId: container.containerId,
+            containerType: container.type,
+            weightKg: container.weightKg,
+            bay: container.bay,
+            row: container.row,
+            tier: container.tier,
+            status: container.status || 'planned',
+            plannedStartTime: container.plannedStartTime,
+            plannedEndTime: container.plannedEndTime
           });
-        }
+        });
 
         return operations;
       }),
@@ -135,7 +140,9 @@ export class VesselVisitExecutionService {
 
         plans.forEach(plan => {
           if (plan.operations && Array.isArray(plan.operations)) {
-            const vesselOps = plan.operations.filter((op: any) => op.vesselId === vesselId);
+            const vesselOps = plan.operations.filter(
+              (op: any) => (op.vesselId || '').toString() === (vesselId || '').toString()
+            );
             vesselOps.forEach((op: any) => {
               allOperations.push({
                 id: op.id || op._id,

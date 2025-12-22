@@ -150,14 +150,6 @@
                 <button *ngIf="canModerate(n)" type="button" class="danger" (click)="startPendingAction('reject', n)">
                   {{ 'VESSEL_VISIT.REJECT' | translate }}
                 </button>
-                <!-- delete: show inline confirm when pendingDeleteId === n.id -->
-                <ng-container *ngIf="pendingDeleteId === n.id">
-                  <button type="button" class="danger" (click)="confirmDelete(n)">{{ 'COMMON.CONFIRM' | translate }}</button>
-                  <button type="button" class="ghost" (click)="cancelDelete()">{{ 'COMMON.CANCEL' | translate }}</button>
-                </ng-container>
-                <ng-container *ngIf="pendingDeleteId !== n.id">
-                  <button *ngIf="canDelete" type="button" class="ghost" (click)="deleteNotification(n)">{{ 'VESSEL_VISIT.DELETE' | translate }}</button>
-                </ng-container>
               </div>
             </td>
           </tr>
