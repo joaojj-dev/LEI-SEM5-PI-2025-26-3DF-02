@@ -1,27 +1,55 @@
 <div class="container">
   <h2>Incident Types</h2>
 
-  <div class="actions">
-    <a routerLink="/dashboard/incident-types/new" class="btn btn-primary">Create Incident Type</a>
+  <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+    {{ errorMessage }}
   </div>
 
-  <table class="table">
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Description</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let type of incidentTypes">
-        <td>{{ type.name }}</td>
-        <td>{{ type.description }}</td>
-        <td>
-          <a [routerLink]="['/dashboard/incident-types', type.id, 'edit']" class="btn btn-secondary">Edit</a>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+  <div class="actions">
+    <div class="filter">
+      <label>Filter by parent</label>
+      <select [(ngModel)]="selectedParentId" class="form-select">
+        <option value="all">All roots</option>
+        <option *ngFor="let type of incidentTypes" [ngValue]="type.id">{{ type.code }} — {{ type.name }}</option>
+      </select>
+    </div>
+    <div class="actions-right">
+      <a routerLink="/dashboard/incident-types/new" class="btn btn-primary">Create Incident Type</a>
+    </div>
+  </div>
 
+  <ng-container *ngIf="filteredNodes().length; else empty">
+    <ul class="tree">
+      <ng-template #nodeTpl let-nodes="nodes">
+        <li *ngFor="let node of nodes">
+          <div class="node-row">
+            <div class="main">
+              <strong>{{ node.code }}</strong> — {{ node.name }}
+              <span class="badge">{{ node.severity }}</span>
+              <small class="parent-label" *ngIf="parentLabel(node)">Parent: {{ parentLabel(node) }}</small>
+              <div class="desc">{{ node.description }}</div>
+            </div>
+            <div class="actions-inline">
+              <a [routerLink]="['/dashboard/incident-types', node.id, 'edit']" class="btn btn-secondary btn-sm icon-btn">
+                <img src="/edit.png" alt="Edit" />
+                <span>Edit</span>
+              </a>
+              <button class="btn btn-danger btn-sm icon-btn" (click)="onDelete(node.id)">
+                <img src="/trash.png" alt="Delete" />
+                <span>Delete</span>
+              </button>
+            </div>
+          </div>
+          <ul *ngIf="node.children.length">
+            <ng-container *ngTemplateOutlet="nodeTpl; context: { nodes: node.children }"></ng-container>
+          </ul>
+        </li>
+      </ng-template>
+      <ng-container *ngTemplateOutlet="nodeTpl; context: { nodes: filteredNodes() }"></ng-container>
+    </ul>
+  </ng-container>
+
+  <ng-template #empty>
+    <p>No incident types found.</p>
+  </ng-template>
+</div>

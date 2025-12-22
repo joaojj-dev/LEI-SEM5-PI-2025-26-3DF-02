@@ -1,0 +1,59 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Manage Incident Types (Level 3)
+
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant ":IncidentTypeList/Form" as UI
+participant "Frontend Service\n(IncidentTypeService)" as FrontSvc
+participant "Backend API\nIncident Types" as Backend
+
+activate PAO
+
+PAO -> UI : selects create/edit/delete incident type
+activate UI
+alt Create or Update
+  UI --> PAO : prompts for incident type details
+  deactivate UI
+  PAO -> UI : provides incident type data
+  activate UI
+
+  UI -> FrontSvc : submit incident type change
+  activate FrontSvc
+
+  FrontSvc -> Backend : apply incident type change
+  activate Backend
+  Backend -> Backend : load existing types\n  validate unique code and parent (no cycles)
+  Backend -> Backend : persist change
+  Backend --> FrontSvc : change saved
+  deactivate Backend
+  FrontSvc --> UI : refreshed incident types
+  deactivate FrontSvc
+
+else Delete
+  UI --> PAO : asks confirmation to delete
+  deactivate UI
+  PAO -> UI : confirms delete
+  activate UI
+
+  UI -> FrontSvc : request delete incident type
+  activate FrontSvc
+
+  FrontSvc -> Backend : delete incident type\n(validate children; remove)
+  activate Backend
+
+  Backend --> FrontSvc : delete result
+  deactivate Backend
+  FrontSvc --> UI : refreshed incident types
+  deactivate FrontSvc
+end
+
+UI -> UI : rebuild tree and filters
+UI --> PAO : shows updated incident type list/tree
+deactivate UI
+deactivate PAO
+
+@enduml

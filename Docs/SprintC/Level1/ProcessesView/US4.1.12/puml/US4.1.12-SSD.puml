@@ -1,0 +1,29 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - Manage Incident Types (Level 1)
+
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant ":System" as System
+activate PAO
+
+    PAO -> System : chooses to create/update/delete\n an Incident Type
+    activate System
+
+    alt Create or Update(edit)
+      System -> System : validate required fields\n ensure unique code and valid hierarchy
+      System -> System : persist change and refresh hierarchy
+      System --> PAO : shows updated incident type tree\n with parent grouping and filters
+
+    else Delete
+      System -> System : validate no child types remain
+      System -> System : remove incident type and refresh hierarchy
+      System --> PAO : shows updated incident type tree\n with parent grouping and filters
+    end
+    deactivate System
+
+deactivate PAO
+@enduml

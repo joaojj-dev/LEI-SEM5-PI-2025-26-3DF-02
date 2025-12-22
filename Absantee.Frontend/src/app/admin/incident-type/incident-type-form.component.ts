@@ -2,8 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { IncidentService } from '../../services/incident.service';
-import { CreateIncidentTypeDto } from '../../models/incident.model';
+import { IncidentTypeService } from './incident-type.service';
+import { IncidentType, IncidentTypeRequest, IncidentTypeUpdateRequest } from './incident-type.model';
 
 @Component({
   selector: 'app-incident-type-form',
@@ -15,42 +15,67 @@ import { CreateIncidentTypeDto } from '../../models/incident.model';
 export class IncidentTypeFormComponent implements OnInit {
   id: string | null = null;
   isEditMode = false;
+  code = '';
   name: string = '';
   description: string = '';
+  severity: string = 'Minor';
+  parentIncidentTypeId: string | null = null;
+  availableParents: IncidentType[] = [];
 
   constructor(
-    private incidentService: IncidentService,
+    private incidentTypeService: IncidentTypeService,
     private router: Router,
     private route: ActivatedRoute
   ) { }
 
   ngOnInit(): void {
     this.id = this.route.snapshot.paramMap.get('id');
+    this.loadParents();
     if (this.id) {
       this.isEditMode = true;
       this.loadIncidentType(this.id);
     }
   }
 
+  loadParents(): void {
+    this.incidentTypeService.getAll().subscribe(types => {
+      this.availableParents = this.id ? types.filter(p => p.id !== this.id) : types;
+    });
+  }
+
   loadIncidentType(id: string): void {
-    this.incidentService.getIncidentType(id).subscribe(type => {
+    this.incidentTypeService.getById(id).subscribe(type => {
+      this.code = type.code;
       this.name = type.name;
-      this.description = type.description;
+      this.description = type.description ?? '';
+      this.severity = type.severity ?? 'Minor';
+      this.parentIncidentTypeId = type.parentIncidentTypeId ?? null;
+      this.availableParents = this.availableParents.filter(p => p.id !== id);
     });
   }
 
   onSubmit(): void {
-    const dto: CreateIncidentTypeDto = {
-      name: this.name,
-      description: this.description
-    };
+    if (!this.name || !this.code || !this.severity) return;
 
     if (this.isEditMode && this.id) {
-      this.incidentService.updateIncidentType(this.id, dto).subscribe(() => {
+      const updateReq: IncidentTypeUpdateRequest = {
+        name: this.name,
+        severity: this.severity,
+        description: this.description,
+        parentIncidentTypeId: this.parentIncidentTypeId || null
+      };
+      this.incidentTypeService.update(this.id, updateReq).subscribe(() => {
         this.router.navigate(['/dashboard/incident-types']);
       });
     } else {
-      this.incidentService.createIncidentType(dto).subscribe(() => {
+      const createReq: IncidentTypeRequest = {
+        code: this.code,
+        name: this.name,
+        severity: this.severity,
+        description: this.description,
+        parentIncidentTypeId: this.parentIncidentTypeId || null
+      };
+      this.incidentTypeService.create(createReq).subscribe(() => {
         this.router.navigate(['/dashboard/incident-types']);
       });
     }

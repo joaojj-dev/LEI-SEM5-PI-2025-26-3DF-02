@@ -32,7 +32,7 @@ export async function createIncidentType(payload) {
   const entity = await incidentTypeRepository.create({
     code: payload.code.trim(),
     name: payload.name.trim(),
-    severity: (payload.severity || 'Info').trim(),
+    severity: payload.severity.trim(),
     description: payload.description,
     parentIncidentTypeId: payload.parentIncidentTypeId || null
   });
@@ -43,6 +43,10 @@ export async function updateIncidentType(id, payload) {
   const entity = await incidentTypeRepository.findById(id);
   if (!entity) return null;
 
+  if (payload.code && payload.code.trim() !== entity.code) {
+    throw new Error('Code cannot be changed once created.');
+  }
+
   if (payload.parentIncidentTypeId === id) {
     throw new Error('Incident type cannot be its own parent.');
   }
@@ -52,6 +56,7 @@ export async function updateIncidentType(id, payload) {
     if (!parent) {
       throw new Error('Parent incident type not found.');
     }
+    await ensureNoCycle(id, payload.parentIncidentTypeId);
   }
 
   if (payload.code) {
@@ -72,5 +77,22 @@ export async function updateIncidentType(id, payload) {
 }
 
 export async function deleteIncidentType(id) {
+  const all = (await incidentTypeRepository.findAll()).map(i => i.toJSON());
+  const hasChildren = all.some(t => t.parentIncidentTypeId === id);
+  if (hasChildren) {
+    throw new Error('Cannot delete an incident type that has child types. Reassign or delete children first.');
+  }
   return incidentTypeRepository.delete(id);
+}
+
+async function ensureNoCycle(id, newParentId) {
+  // walk up the ancestors from newParentId to ensure we never reach the current id
+  let cursor = newParentId;
+  while (cursor) {
+    if (cursor === id) {
+      throw new Error('Invalid hierarchy: selected parent would create a cycle.');
+    }
+    const parent = await incidentTypeRepository.findById(cursor);
+    cursor = parent?.parentIncidentTypeId || null;
+  }
 }

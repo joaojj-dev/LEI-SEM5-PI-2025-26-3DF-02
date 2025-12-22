@@ -12,7 +12,7 @@ export const routes: Routes = [
   {
     path: '',
     component: HomeComponent,
-    title: 'Absantee System'
+    title: 'Port Management'
   },
   {
     path: 'access-denied',

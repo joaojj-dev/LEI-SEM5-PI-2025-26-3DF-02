@@ -1,0 +1,141 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - Manage Incident Types (Level 4)
+
+package "Angular Frontend (Implementation)" {
+
+  class IncidentTypeListComponent <<component>> {
+    .. state ..
+    -incidentTypes: IncidentType[]
+    -tree: IncidentTypeNode[]
+    -selectedParentId: string | 'all'
+    .. behaviour ..
+    +loadIncidentTypes(): void
+    +filteredNodes(): IncidentTypeNode[]
+    +onDelete(id: string): void
+  }
+
+  class IncidentTypeFormComponent <<component>> {
+    .. state ..
+    -id: string
+    -code: string
+    -name: string
+    -description: string
+    -severity: string
+    -parentIncidentTypeId: string
+    .. behaviour ..
+    +loadIncidentType(id): void
+    +onSubmit(): void
+  }
+
+  class IncidentTypeService <<service>> {
+    -apiUrl: string
+    +getAll(filters): Observable<IncidentType[]>
+    +getById(id: string): Observable<IncidentType>
+    +create(request: IncidentTypeRequest): Observable<IncidentType>
+    +update(id: string, request: IncidentTypeUpdateRequest): Observable<void>
+    +delete(id: string): Observable<void>
+  }
+
+  class IncidentType <<model>> {
+    +id: string
+    +code: string
+    +name: string
+    +severity: string "Minor|Major|Critical"
+    +description: string
+    +parentIncidentTypeId: string
+  }
+
+  class IncidentTypeNode <<viewModel>> {
+    +id: string
+    +code: string
+    +name: string
+    +severity: string
+    +description: string
+    +parentIncidentTypeId: string
+    +children: IncidentTypeNode[]
+  }
+
+  class IncidentTypeRequest <<dto>> {
+    +code: string
+    +name: string
+    +severity: string
+    +description: string
+    +parentIncidentTypeId: string
+  }
+
+  class IncidentTypeUpdateRequest <<dto>> {
+    +name: string
+    +severity: string
+    +description: string
+    +parentIncidentTypeId: string
+  }
+
+  IncidentTypeListComponent --> IncidentTypeService : uses
+  IncidentTypeFormComponent --> IncidentTypeService : uses
+  IncidentTypeListComponent ..> IncidentTypeNode : renders
+  IncidentTypeListComponent ..> IncidentType : renders
+  IncidentTypeFormComponent ..> IncidentType : edits
+  IncidentTypeService ..> IncidentType : returns
+}
+
+package "OEM Backend (Node/Mongo)" {
+
+  class IncidentTypeController <<controller>> {
+    +getAll(req, res): Promise<void>
+    +getById(req, res): Promise<void>
+    +create(req, res): Promise<void>
+    +update(req, res): Promise<void>
+    +remove(req, res): Promise<void>
+  }
+
+  class IncidentTypeServiceNode <<service>> {
+    -repository: IncidentTypeRepository
+    +listIncidentTypes(filters): Promise<IncidentTypeDocument[]>
+    +getIncidentType(id: string): Promise<IncidentTypeDocument>
+    +createIncidentType(payload): Promise<IncidentTypeDocument>
+    +updateIncidentType(id: string, payload): Promise<IncidentTypeDocument>
+    +deleteIncidentType(id: string): Promise<boolean>
+  }
+
+  class IncidentTypeRepository <<repository>> {
+    +findAll(): Promise<IncidentTypeDocument[]>
+    +findById(id: string): Promise<IncidentTypeDocument>
+    +findByCode(code: string): Promise<IncidentTypeDocument>
+    +create(data): Promise<IncidentTypeDocument>
+    +save(doc): Promise<IncidentTypeDocument>
+    +delete(id: string): Promise<boolean>
+  }
+
+  class IncidentTypeDocument <<entity>> {
+    +id: string
+    +code: string
+    +name: string
+    +severity: string
+    +description: string
+    +parentIncidentTypeId: string
+  }
+
+  IncidentTypeService --> IncidentTypeController : calls REST API
+  IncidentTypeController --> IncidentTypeServiceNode : delegates
+  IncidentTypeServiceNode --> IncidentTypeRepository : uses
+  IncidentTypeRepository ..> IncidentTypeDocument : persists
+  IncidentTypeDocument --> IncidentTypeDocument : parent (self-reference)
+}
+
+package "Domain Relationships" {
+  class IncidentTypeDomain <<domain>> {
+    +id: string
+    +code: string
+    +name: string
+    +severity: string
+    +description: string
+    +parentIncidentTypeId: string
+  }
+
+  IncidentTypeDomain --> IncidentTypeDomain : parent
+}
+
+@enduml

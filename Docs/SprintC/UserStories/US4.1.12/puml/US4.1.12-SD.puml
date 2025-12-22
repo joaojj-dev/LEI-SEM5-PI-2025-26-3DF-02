@@ -1,0 +1,99 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - Manage Incident Types (Level 4)
+
+autonumber
+
+actor "Port Authority Officer" as PAO
+participant ":IncidentTypeList/Form" as UI
+participant "incidentTypeService:\nIncidentTypeService" as FrontSvc
+participant "http:\nHttpClient" as Http
+participant "Backend API\nIncidentTypeController" as Api
+participant "IncidentTypeServiceNode" as DomainSvc
+participant "IncidentTypeRepository" as Repo
+
+activate PAO
+
+PAO -> UI : selects create/edit/delete incident type
+activate UI
+alt Create or Update
+  UI --> PAO : asks for incident type details
+  deactivate UI
+  PAO -> UI : provides incident type data
+  activate UI
+
+  UI -> FrontSvc : submit incident type change
+  activate FrontSvc
+
+  FrontSvc -> Http : send incident type payload (with auth)
+  activate Http
+
+  Http -> Api : forward incident type request
+  activate Api
+
+  Api -> DomainSvc : create/update type
+  activate DomainSvc
+
+  DomainSvc -> Repo : find existing types (for unique code/hierarchy)
+  activate Repo
+
+  Repo --> DomainSvc : existing types
+  deactivate Repo
+  DomainSvc -> DomainSvc : validate required fields\n unique code and no hierarchy cycles
+  DomainSvc -> Repo : persist changes
+  activate Repo
+
+  Repo --> DomainSvc : saved/updated entity
+  deactivate Repo
+  DomainSvc --> Api : success
+  deactivate DomainSvc
+
+  Api --> Http : success
+  deactivate Api
+  Http --> FrontSvc : success
+  deactivate Http
+  FrontSvc --> UI : success and refreshed incident types
+  deactivate FrontSvc
+
+else Delete
+  UI --> PAO : asks confirmation to delete
+  deactivate UI
+  PAO -> UI : confirms delete
+  activate UI
+
+  UI -> FrontSvc : request delete incident type
+  activate FrontSvc
+
+  FrontSvc -> Http : send delete request (with auth)
+  activate Http
+
+  Http -> Api : forward delete request
+  activate Api
+
+  Api -> DomainSvc : deleteIncidentType(id)
+  activate DomainSvc
+
+  DomainSvc -> Repo : check children / delete
+  activate Repo
+
+  Repo --> DomainSvc : delete result
+  deactivate Repo
+  DomainSvc --> Api : delete success
+  deactivate DomainSvc
+  Api --> Http : result
+  deactivate Api
+  Http --> FrontSvc : result
+  deactivate Http
+  FrontSvc --> UI : refreshed incident types
+  deactivate FrontSvc
+end
+
+UI -> UI : rebuild hierarchy tree and filters
+UI --> PAO : shows updated incident type list/tree
+deactivate UI
+deactivate PAO
+
+@enduml

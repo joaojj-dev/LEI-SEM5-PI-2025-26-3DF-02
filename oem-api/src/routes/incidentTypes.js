@@ -14,14 +14,20 @@ router.get('/', getAll);
 router.get('/:id', getById);
 router.post(
   '/',
-  body('code').notEmpty(),
+  body('code').notEmpty().isLength({ max: 10 }).matches(/^[A-Za-z0-9-]+$/),
   body('name').notEmpty(),
-  body('severity').optional().isIn(['Minor', 'Major', 'Critical', 'Info']),
+  body('description').notEmpty(),
+  body('severity').isIn(['Minor', 'Major', 'Critical']),
   create
 );
 router.put(
   '/:id',
-  body('severity').optional().isIn(['Minor', 'Major', 'Critical', 'Info']),
+  body('code').optional().custom(() => {
+    // Code is immutable after creation.
+    throw new Error('Code cannot be changed once created.');
+  }),
+  body('description').optional().isString(),
+  body('severity').optional().isIn(['Minor', 'Major', 'Critical']),
   update
 );
 router.delete('/:id', remove);

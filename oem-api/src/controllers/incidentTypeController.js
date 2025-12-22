@@ -43,7 +43,11 @@ export async function update(req, res) {
 }
 
 export async function remove(req, res) {
-  const deleted = await deleteIncidentType(req.params.id);
-  if (!deleted) return res.status(404).json({ message: 'Incident type not found' });
-  res.status(204).send();
+  try {
+    const deleted = await deleteIncidentType(req.params.id);
+    if (!deleted) return res.status(404).json({ message: 'Incident type not found' });
+    res.status(204).send();
+  } catch (err) {
+    res.status(400).json({ message: err.message || 'Failed to delete incident type' });
+  }
 }

@@ -1,0 +1,95 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - Manage Incident Types (Level 3)
+
+package "Angular Frontend (Implementation)" {
+
+  class IncidentTypeListComponent <<component>> {
+    +render tree/list of incident types
+    +filter by parent
+  }
+
+  class IncidentTypeFormComponent <<component>> {
+    +edit/create incident type fields
+  }
+
+  class IncidentTypeService <<service>> {
+    +fetch types (optional parent/root filters)
+    +create/update/delete incident type
+  }
+
+  class IncidentType <<model>> {
+    +id
+    +code
+    +name
+    +severity
+    +description
+    +parentIncidentTypeId
+  }
+
+  IncidentTypeListComponent --> IncidentTypeService : uses
+  IncidentTypeFormComponent --> IncidentTypeService : uses
+  IncidentTypeListComponent ..> IncidentType : renders
+  IncidentTypeFormComponent ..> IncidentType : edits
+  IncidentTypeService ..> IncidentType : returns
+}
+
+package "OEM Backend (Node/Mongo)" {
+
+  class IncidentTypeController <<controller>> {
+    +getAll
+    +getById
+    +create
+    +update
+    +remove
+  }
+
+  class IncidentTypeServiceNode <<service>> {
+    +listIncidentTypes(filters)
+    +getIncidentType(id)
+    +createIncidentType(payload)
+    +updateIncidentType(id, payload)
+    +deleteIncidentType(id)
+  }
+
+  class IncidentTypeRepository <<repository>> {
+    +findAll()
+    +findById(id)
+    +findByCode(code)
+    +create(data)
+    +save(doc)
+    +delete(id)
+  }
+
+  class IncidentTypeDocument <<entity>> {
+    +id
+    +code
+    +name
+    +severity
+    +description
+    +parentIncidentTypeId
+  }
+
+  IncidentTypeService --> IncidentTypeController : calls REST API
+  IncidentTypeController --> IncidentTypeServiceNode : delegates
+  IncidentTypeServiceNode --> IncidentTypeRepository : uses
+  IncidentTypeRepository ..> IncidentTypeDocument : persists
+  IncidentTypeDocument --> IncidentTypeDocument : parent (self-reference)
+}
+
+package "Domain Relationships" {
+  class IncidentTypeDomain <<domain>> {
+    +id
+    +code
+    +name
+    +severity
+    +description
+    +parentIncidentTypeId
+  }
+
+  IncidentTypeDomain --> IncidentTypeDomain : parent
+}
+
+@enduml
