@@ -135,7 +135,6 @@ export class VesselVisitExecutionFormComponent implements OnInit {
           this.selectedVvnId = vve.vvnId;
           this.loadVVNDetails(vve.vvnId);
         }
-        this.executedOperations = this.normalizeOperations(vve.executedOperations || []);
         this.allowArrivalOverride = true;
         this.arrivalDelayChecked = true;
 
@@ -153,9 +152,7 @@ export class VesselVisitExecutionFormComponent implements OnInit {
     this.vvnService.getById(vvnId).subscribe({
       next: (vvn) => {
         this.selectedVVN = vvn;
-        if (!this.executedOperations.length) {
-          this.loadPlannedOperations(vvn.id, vvn.vesselId?.toString());
-        }
+        this.loadPlannedOperations(vvn.id);
       },
       error: (err) => {
         console.error('Error loading VVN details:', err);
@@ -195,7 +192,7 @@ export class VesselVisitExecutionFormComponent implements OnInit {
       next: (vvn) => {
         this.selectedVVN = vvn;
 
-      console.log('VVN loaded for auto-fill:', vvn);
+        console.log('VVN loaded for auto-fill:', vvn);
 
         // Pre-fill form with VVN data - use estimated arrival as base for actual arrival
         this.vveForm.patchValue({
@@ -228,41 +225,24 @@ export class VesselVisitExecutionFormComponent implements OnInit {
     });
   }
 
-  private loadPlannedOperations(vvnId: number, vesselId?: string): void {
+  private loadPlannedOperations(vvnId: number): void {
     this.vveService.getPlannedOperationsFromVVN(vvnId).subscribe({
       next: (operations) => {
-        if ((!operations || operations.length === 0) && vesselId) {
-          // Fallback: pull from operation plan by vessel
-          this.vveService.getOperationsFromOperationPlan(vesselId).subscribe({
-            next: (opsFromPlan) => {
-              this.executedOperations = this.normalizeOperations(opsFromPlan || []);
-            },
-            error: (err) => {
-              console.error('Error loading operations from plan:', err);
-              this.executedOperations = [];
-            }
-          });
-          return;
-        }
-        this.executedOperations = this.normalizeOperations(operations || []);
+        this.executedOperations = operations.map(op => ({
+          ...op,
+          status: op.status || 'planned',
+          actualStartTime: '',
+          actualEndTime: '',
+          craneId: '',
+          staffId: '',
+          storageAreaId: '',
+          resourcesUsed: '',
+          delayMinutes: 0,
+          notes: ''
+        }));
       },
       error: (err) => console.error('Error loading planned operations:', err)
     });
-  }
-
-  private normalizeOperations(operations: any[]): any[] {
-    return (operations || []).map(op => ({
-      ...op,
-      status: op.status || 'planned',
-      actualStartTime: op.actualStartTime ? this.formatDateTimeLocal(op.actualStartTime) : '',
-      actualEndTime: op.actualEndTime ? this.formatDateTimeLocal(op.actualEndTime) : '',
-      craneId: op.craneId || '',
-      staffId: op.staffId || '',
-      storageAreaId: op.storageAreaId || '',
-      resourcesUsed: op.resourcesUsed || '',
-      delayMinutes: op.delayMinutes || 0,
-      notes: op.notes || ''
-    }));
   }
 
   onArrivalDelayToggle(checked: boolean): void {
@@ -313,27 +293,27 @@ export class VesselVisitExecutionFormComponent implements OnInit {
 
     const requestExecutedOps = this.isEditMode && this.executedOperations && this.executedOperations.length > 0
       ? this.executedOperations.map(op => ({
-          id: op.id,
-          plannedOperationId: op.plannedOperationId,
-          operationType: op.operationType,
-          containerId: op.containerId,
-          containerType: op.containerType,
-          weightKg: op.weightKg,
-          bay: op.bay,
-          row: op.row,
-          tier: op.tier,
-          plannedStartTime: op.plannedStartTime,
-          plannedEndTime: op.plannedEndTime,
-          actualStartTime: op.actualStartTime || null,
-          actualEndTime: op.actualEndTime || null,
-          status: op.status,
-          craneId: op.craneId,
-          staffId: op.staffId,
-          storageAreaId: op.storageAreaId,
-          resourcesUsed: op.resourcesUsed,
-          delayMinutes: op.delayMinutes,
-          notes: op.notes
-        }))
+        id: op.id,
+        plannedOperationId: op.plannedOperationId,
+        operationType: op.operationType,
+        containerId: op.containerId,
+        containerType: op.containerType,
+        weightKg: op.weightKg,
+        bay: op.bay,
+        row: op.row,
+        tier: op.tier,
+        plannedStartTime: op.plannedStartTime,
+        plannedEndTime: op.plannedEndTime,
+        actualStartTime: op.actualStartTime || null,
+        actualEndTime: op.actualEndTime || null,
+        status: op.status,
+        craneId: op.craneId,
+        staffId: op.staffId,
+        storageAreaId: op.storageAreaId,
+        resourcesUsed: op.resourcesUsed,
+        delayMinutes: op.delayMinutes,
+        notes: op.notes
+      }))
       : undefined;
 
     if (this.isEditMode && this.vveId) {
