@@ -1,0 +1,46 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Establish OEM as Independent Back-end Service (Level 2)
+
+autonumber
+
+actor "Project Manager" as PM
+participant "Service Setup Tool" as Setup
+participant "Service Template\nGenerator" as TemplateSvc
+participant "Source Repo\n(OEM Service)" as Repo
+participant "CI/CD Pipeline" as Pipeline
+participant "API Gateway" as Gateway
+participant "IAM (RBAC/ABAC)" as IAM
+participant "Swagger/OpenAPI Publisher" as Docs
+participant "OEM Backend Service" as OEM
+
+activate PM
+PM -> Setup : request new OEM service (modular, REST-only)
+activate Setup
+Setup -> TemplateSvc : clone microservice template (DDD layers, REST CRUD, swagger)
+activate TemplateSvc
+TemplateSvc --> Setup : service skeleton (repo URL, pipeline config)
+deactivate TemplateSvc
+
+Setup -> Repo : push initial OEM codebase (independent DB, no shared tables)
+activate Repo
+Repo --> Setup : repository ready
+deactivate Repo
+
+Setup -> Pipeline : trigger build & deploy
+activate Pipeline
+Pipeline -> OEM : build container image & deploy to namespace
+Pipeline -> IAM : register client/roles & ABAC policies (service account, scopes)
+Pipeline -> Gateway : publish OEM routes (/api/operation-plans, /api/resources, ...)
+Pipeline -> Docs : publish Swagger/OpenAPI definition
+Pipeline --> Setup : deployment status (pass/fail)
+deactivate Pipeline
+
+Gateway -> OEM : health check / readiness
+Docs --> PM : share API documentation URL
+Setup --> PM : report OEM service live with secured REST endpoints
+deactivate Setup
+deactivate PM
+@enduml

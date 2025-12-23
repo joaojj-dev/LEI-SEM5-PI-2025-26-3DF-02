@@ -1,0 +1,108 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - Auto-generate and Store Operation Plans (Level 3)
+
+package "SPA (OEM UI)" {
+  class OperationsExecutionComponent <<component>> {
+    +generatePlans(day, algorithm)
+    +previewPlans(plans)
+    +saveToOem(plans)
+  }
+
+  class PlanningClient <<rest-client>> {
+    +generatePlans(day, algorithm): Observable<PlanPreview[]>
+  }
+
+  class OemClient <<rest-client>> {
+    +savePlans(plans): Observable<any>
+  }
+
+  class PlanPreview <<viewModel>> {
+    +planName: string
+    +targetDate: string
+    +operations: PlannedOperationVM[]
+    +algorithmUsed: string
+    +createdBy: string
+    +createdAt: string
+  }
+
+  class PlannedOperationVM <<viewModel>> {
+    +vesselId: string
+    +vesselName: string
+    +dockId: string
+    +craneId: string
+    +staffId: string
+    +startTime: string
+    +endTime: string
+    +operationType: string
+  }
+
+  OperationsExecutionComponent --> PlanningClient : uses
+  OperationsExecutionComponent --> OemClient : uses
+  OperationsExecutionComponent ..> PlanPreview : displays
+}
+
+package "Planning & Scheduling Service" {
+  class PlanningController <<controller>> {
+    +generatePlans(req, res)
+  }
+
+  class PlanningService <<service>> {
+    +generateForDay(day, algorithm): Promise<PlanDto[]>
+  }
+
+  class PlanDto <<dto>> {
+    +id: string
+    +planName: string
+    +targetDate: string
+    +operations: OperationDto[]
+    +algorithm: string
+    +createdBy: string
+    +createdAt: string
+  }
+
+  class OperationDto <<dto>> {
+    +vesselId: string
+    +dockId: string
+    +craneId: string
+    +staffId: string
+    +startTime: string
+    +endTime: string
+    +operationType: string
+  }
+
+  PlanningController --> PlanningService : uses
+  PlanningService ..> PlanDto : returns
+}
+
+package "OEM Service" {
+  class OperationPlanController <<controller>> {
+    +bulkCreate(req, res)
+    +getAll()
+  }
+
+  class OperationPlanService <<service>> {
+    +saveBulk(plans: PlanDto[]): Promise<OperationPlan[]>
+  }
+
+  class OperationPlan <<entity>> {
+    +id: string
+    +planName: string
+    +targetDate: string
+    +operations: OperationDto[]
+    +algorithmUsed: string
+    +createdBy: string
+    +createdAt: string
+  }
+
+  OperationPlanController --> OperationPlanService : uses
+  OperationPlanService ..> OperationPlan : returns
+}
+
+note "Metadata captured: createdAt, createdBy, algorithmUsed." as N1
+note "SPA previews before saving to OEM." as N2
+N1 .. OperationPlan
+N2 .. OperationsExecutionComponent
+@enduml

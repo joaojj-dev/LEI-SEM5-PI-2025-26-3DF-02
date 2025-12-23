@@ -1,0 +1,64 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Generate & Preview Operation Plans for a Day (Level 3, Detailed)
+
+autonumber
+
+actor "Logistics Operator" as LOP
+participant ":OperationsExecutionComponent" as UI
+participant "IAM / Token Service" as IAM
+participant "PlanningClient\n(REST)" as PlanClient
+participant "Planning API\n(PlanController)" as PlanningAPI
+participant "PlanGenerator\n(PlanningService)" as PlanGen
+participant "OEMClient\n(REST)" as OemClient
+participant "API Gateway" as Gateway
+participant "OEM API\n(OperationPlanController)" as OEM
+participant "OperationPlanService" as PlanService
+
+activate LOP
+LOP -> UI : select day & algorithm
+activate UI
+
+UI -> IAM : request JWT (scope=plan:generate)
+IAM --> UI : JWT
+
+UI -> PlanClient : generatePlans(day, algorithm)
+activate PlanClient
+PlanClient -> PlanningAPI : POST /plans/generate {day, algorithm}\nAuthorization: Bearer
+activate PlanningAPI
+PlanningAPI -> PlanGen : generateForDay(day, algorithm)
+activate PlanGen
+PlanGen -> PlanGen : fetch VVNs for day\nrun scheduling algorithm\nassign docks/cranes/staff\nderive time windows\nset metadata (createdBy, createdAt, algorithmUsed)
+PlanGen --> PlanningAPI : plans[]
+deactivate PlanGen
+PlanningAPI --> PlanClient : plans[]
+deactivate PlanningAPI
+PlanClient --> UI : plans[]
+deactivate PlanClient
+
+UI --> LOP : preview plans
+
+LOP -> UI : confirm save
+UI -> OemClient : savePlans(plans, metadata)\nAuthorization: Bearer
+activate OemClient
+OemClient -> Gateway : POST /oem/operation-plans/bulk
+Gateway -> OEM : forward (token validated)
+activate OEM
+OEM -> PlanService : saveBulk(plans, createdBy, createdAt, algorithmUsed)
+activate PlanService
+PlanService -> PlanService : validate payload & metadata
+PlanService -> PlanService : persist plans (aggregate per VVN)
+PlanService --> OEM : success (ids, location)
+deactivate PlanService
+OEM --> Gateway : 201 Created
+deactivate OEM
+Gateway --> OemClient : 201 Created
+OemClient --> UI : success
+deactivate OemClient
+
+UI --> LOP : success message
+deactivate UI
+deactivate LOP
+@enduml

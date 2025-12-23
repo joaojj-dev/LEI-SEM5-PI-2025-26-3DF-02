@@ -1,0 +1,35 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - OEM Service Consumption via REST (Level 3)
+
+autonumber
+
+participant "Planning Module" as Planning
+participant "IAM (RBAC/ABAC)" as IAM
+participant "API Gateway" as Gateway
+participant "OEM API\nAuthGuard" as Auth
+participant "OperationPlanController" as Controller
+participant "OperationPlanService" as Service
+participant "OperationPlanRepository" as Repo
+participant "Swagger/OpenAPI" as Docs
+
+Planning -> IAM : request access token (scope: operation-plans)
+IAM --> Planning : JWT access token
+
+Planning -> Gateway : POST /api/operation-plans {planDto}, Authorization: Bearer
+Gateway -> IAM : introspect token / evaluate policies
+Gateway -> Controller : forward request (REST-only)
+
+Controller -> Auth : validate JWT + roles + ABAC
+Auth --> Controller : authorized
+Controller -> Service : createPlan(planDto)
+Service -> Repo : insert(plan)
+Repo --> Service : persisted plan
+Service --> Controller : plan created
+Controller --> Gateway : 201 Created + Location
+Gateway --> Planning : response
+
+Gateway -> Docs : expose updated OpenAPI (for discoverability)
+@enduml

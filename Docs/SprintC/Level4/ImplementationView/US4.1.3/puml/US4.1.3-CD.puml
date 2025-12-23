@@ -1,0 +1,133 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - Search/List Operation Plans (Level 4)
+
+package "SPA (Angular)" {
+  class OperationPlansListComponent <<component>> {
+    -form: FormGroup
+    -rows: PlanRow[]
+    -allRows: PlanRow[]
+    -sortField: string
+    -sortDir: string
+    -vesselFilter: string
+    -dockFilter: string
+    -resourceFilter: string
+    -createdByFilter: string
+    -algorithmFilter: string
+    +load()
+    +setSort(field)
+    +applyFiltersAndSort()
+  }
+
+  class PlanRow <<viewModel>> {
+    +planName: string
+    +targetDate: string
+    +start: Date
+    +end: Date
+    +vessels: string
+    +docks: string
+    +cranes: string
+    +staff: string
+    +resourcesCount: number
+    +delayMinutes: number
+    +createdBy: string
+    +algorithm: string
+    +createdAt: Date
+  }
+
+  class OemClient <<service>> {
+    -http: HttpClient
+    +getOperationPlans(filters): Observable<OperationPlanDto[]>
+  }
+
+  class OperationPlanDto <<dto>> {
+    +id: string
+    +planName: string
+    +targetDate: string
+    +operations: PlannedOperationDto[]
+    +algorithmUsed: string
+    +createdBy: string
+    +createdAt: string
+  }
+
+  class PlannedOperationDto <<dto>> {
+    +vesselId: string
+    +vesselName: string
+    +dockId: string
+    +craneId: string
+    +staffId: string
+    +startTime: string
+    +endTime: string
+    +delayMinutes: number
+  }
+
+  OperationPlansListComponent --> OemClient : uses
+  OperationPlansListComponent ..> PlanRow
+  OemClient ..> OperationPlanDto
+}
+
+package "OEM API" {
+  class OperationPlanController <<controller>> {
+    +getAll(req, res)
+  }
+
+  class OperationPlanQueryValidator <<validator>> {
+    +validate(filters): void
+  }
+
+  class OperationPlanService <<service>> {
+    +list(filters): Promise<OperationPlan[]>
+    -projectSummary(plan: OperationPlan): OperationPlanSummary
+  }
+
+  class OperationPlanRepository <<repository>> {
+    +findByDateRangeAndVessel(from, to, vesselId): Promise<OperationPlan[]>
+  }
+
+  class OperationPlan <<entity>> {
+    +id: string
+    +planName: string
+    +targetDate: string
+    +operations: Operation[]
+    +algorithmUsed: string
+    +createdBy: string
+    +createdAt: Date
+  }
+
+  class Operation <<entity>> {
+    +vesselId: string
+    +vesselName: string
+    +dockId: string
+    +craneId: string
+    +staffId: string
+    +startTime: Date
+    +endTime: Date
+    +delayMinutes: number
+  }
+
+  class OperationPlanSummary <<dto>> {
+    +planName: string
+    +targetDate: string
+    +start: Date
+    +end: Date
+    +vessels: string
+    +docks: string
+    +resources: string
+    +delayMinutes: number
+    +createdBy: string
+    +algorithm: string
+    +createdAt: Date
+  }
+
+  OperationPlanController --> OperationPlanQueryValidator
+  OperationPlanController --> OperationPlanService
+  OperationPlanService --> OperationPlanRepository
+  OperationPlanService ..> OperationPlan
+  OperationPlanService ..> OperationPlanSummary
+}
+
+note "REST filters: from, to, vesselId. UI filters: vessels, docks, resources, createdBy, algorithm. Sorting: start, vessel, delay, createdAt, etc." as N1
+N1 .. OperationPlansListComponent
+@enduml

@@ -1,0 +1,26 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - Establish OEM as Independent Back-end Service (Level 1)
+
+autonumber
+
+actor "Project Manager" as PM
+participant ":Service Setup Tool" as Setup
+
+activate PM
+  PM -> Setup : request OEM module as independent back-end service
+  activate Setup
+  Setup --> PM : present modular architecture, REST+Swagger contract, IAM guardrails
+  deactivate Setup
+
+  PM -> Setup : approve scope (CRUD coverage, REST-only integration)
+  activate Setup
+  Setup -> Setup : scaffold OEM service (DDD layers, REST controllers, swagger stub)
+  Setup -> Setup : provision IAM/RBAC-ABAC policies and API gateway routes
+  Setup -> Setup : enforce inter-module access via REST (no DB sharing)
+  Setup --> PM : confirm OEM service deployed and documented
+  deactivate Setup
+deactivate PM
+@enduml

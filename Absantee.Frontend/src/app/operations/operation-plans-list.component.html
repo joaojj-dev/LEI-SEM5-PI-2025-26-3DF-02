@@ -34,10 +34,6 @@
         <span>To</span>
         <input type="date" formControlName="to" />
       </label>
-      <label>
-        <span>Vessel ID/Name</span>
-        <input type="text" formControlName="vesselId" placeholder="e.g., IMO1234567" />
-      </label>
       <button type="submit" [disabled]="loading">Search</button>
     </form>
     <div *ngIf="error" class="error">{{ error }}</div>
@@ -51,27 +47,80 @@
     </div>
     <div class="table">
       <div class="row head">
-        <span (click)="setSort('planName')">Plan</span>
-        <span>Target date</span>
-        <span (click)="setSort('start')">Start</span>
-        <span>End</span>
-        <span (click)="setSort('vessels')">Vessels</span>
-        <span>Docks</span>
-        <span>Resources</span>
-        <span (click)="setSort('delayMinutes')">Delay (min)</span>
-        <span (click)="setSort('createdBy')">Created By</span>
-        <span (click)="setSort('algorithm')">Algorithm</span>
-        <span (click)="setSort('createdAt')">Created At</span>
+        <span class="sortable" (click)="setSort('planDate')">Plan {{ getSortIcon('planDate') }}</span>
+        <span class="sortable" (click)="setSort('targetDate')">Target date {{ getSortIcon('targetDate') }}</span>
+        <span class="sortable" (click)="setSort('start')">Start {{ getSortIcon('start') }}</span>
+        <span class="sortable" (click)="setSort('end')">End {{ getSortIcon('end') }}</span>
+        <span class="sortable" (click)="setSort('vessels')">Vessels {{ getSortIcon('vessels') }}</span>
+        <span class="sortable" (click)="setSort('docks')">Docks {{ getSortIcon('docks') }}</span>
+        <span class="sortable" (click)="setSort('resourcesCount')">Resources {{ getSortIcon('resourcesCount') }}</span>
+        <span class="sortable" (click)="setSort('delayMinutes')">Delay (min) {{ getSortIcon('delayMinutes') }}</span>
+        <span class="sortable" (click)="setSort('createdBy')">Created By {{ getSortIcon('createdBy') }}</span>
+        <span class="sortable" (click)="setSort('algorithm')">Algorithm {{ getSortIcon('algorithm') }}</span>
+        <span class="sortable" (click)="setSort('createdAt')">Created At {{ getSortIcon('createdAt') }}</span>
         <span>Actions</span>
       </div>
+      <div class="row filters-row">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span>
+          <input
+            class="filter-input"
+            type="search"
+            placeholder="Procurar vessel"
+            [value]="vesselFilter"
+            (input)="vesselFilter = ($any($event.target).value || ''); onFiltersChanged();" />
+        </span>
+        <span>
+          <input
+            class="filter-input"
+            type="search"
+            placeholder="Procurar doca"
+            [value]="dockFilter"
+            (input)="dockFilter = ($any($event.target).value || ''); onFiltersChanged();" />
+        </span>
+        <span>
+          <input
+            class="filter-input"
+            type="search"
+            placeholder="Procurar Staff/Crane"
+            [value]="resourceFilter"
+            (input)="resourceFilter = ($any($event.target).value || ''); onFiltersChanged();" />
+        </span>
+        <span></span>
+        <span>
+          <input
+            class="filter-input"
+            type="search"
+            placeholder="Criado por"
+            [value]="createdByFilter"
+            (input)="createdByFilter = ($any($event.target).value || ''); onFiltersChanged();" />
+        </span>
+        <span>
+          <input
+            class="filter-input"
+            type="search"
+            placeholder="Algoritmo"
+            [value]="algorithmFilter"
+            (input)="algorithmFilter = ($any($event.target).value || ''); onFiltersChanged();" />
+        </span>
+        <span></span>
+        <span></span>
+      </div>
       <div class="row" *ngFor="let r of rows">
-        <span class="mono">{{ r.planName }}</span>
+        <span class="mono">
+          {{ r.planName }}
+          <div class="meta-sub">{{ r.planDate ? (r.planDate | date: 'short') : '—' }}</div>
+        </span>
         <span>{{ r.targetDate | date }}</span>
         <span>{{ r.start ? (r.start | date: 'short') : '—' }}</span>
         <span>{{ r.end ? (r.end | date: 'short') : '—' }}</span>
         <span>{{ r.vessels || '—' }}</span>
         <span>{{ r.docks || '—' }}</span>
         <span>
+          <div class="resource-count">Total: {{ r.resourcesCount }}</div>
           <strong>Cranes:</strong> {{ r.cranes || '—' }}<br />
           <strong>Staff:</strong> {{ r.staff || '—' }}
         </span>

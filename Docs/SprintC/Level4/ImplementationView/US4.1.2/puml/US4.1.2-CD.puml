@@ -1,0 +1,162 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - Generate & Store Operation Plans for a Day (Level 4)
+
+package "SPA (Angular)" {
+  class OperationsExecutionComponent <<component>> {
+    -form: FormGroup
+    -previewPlans: PlanPreview[]
+    -loading: boolean
+    -error: string | null
+    -selectedAlgorithm: string
+    +generatePlans()
+    +savePlans()
+  }
+
+  class PlanningClient <<service>> {
+    -http: HttpClient
+    +generatePlans(request: GeneratePlansRequest): Observable<PlanPreview[]>
+  }
+
+  class OemClient <<service>> {
+    -http: HttpClient
+    +savePlans(plans: PlanPreview[]): Observable<any>
+  }
+
+  class GeneratePlansRequest <<dto>> {
+    +targetDate: string
+    +algorithm: string
+  }
+
+  class PlanPreview <<dto>> {
+    +planName: string
+    +targetDate: string
+    +operations: PlannedOperationDto[]
+    +algorithmUsed: string
+    +createdBy: string
+    +createdAt: string
+  }
+
+  class PlannedOperationDto <<dto>> {
+    +vesselId: string
+    +vesselName: string
+    +dockId: string
+    +craneId: string
+    +staffId: string
+    +startTime: string
+    +endTime: string
+    +operationType: string
+  }
+
+  OperationsExecutionComponent --> PlanningClient : calls
+  OperationsExecutionComponent --> OemClient : calls
+  OperationsExecutionComponent ..> PlanPreview : shows
+  OperationsExecutionComponent ..> GeneratePlansRequest : builds
+}
+
+package "Planning & Scheduling API" {
+  class PlanningController <<controller>> {
+    +generate(req, res)
+  }
+
+  class PlanningService <<service>> {
+    +generateForDay(targetDate: string, algorithm: string): Promise<PlanDto[]>
+    -validator: GenerateRequestValidator
+    -algorithmSelector: AlgorithmSelector
+    -planAssembler: PlanAssembler
+  }
+
+  class PlanDto <<dto>> {
+    +planName: string
+    +targetDate: string
+    +operations: OperationDto[]
+    +algorithm: string
+    +createdBy: string
+    +createdAt: string
+  }
+
+  class OperationDto <<dto>> {
+    +vesselId: string
+    +dockId: string
+    +craneId: string
+    +staffId: string
+    +startTime: string
+    +endTime: string
+    +operationType: string
+  }
+
+  class AlgorithmSelector <<component>> {
+    +chooseAlgorithm(algorithm: string, metrics): string
+  }
+
+  class PlanAssembler <<component>> {
+    +buildPlans(vvns, algorithm): PlanDto[]
+  }
+
+  class GenerateRequestValidator <<validator>> {
+    +validate(request): void
+  }
+
+  PlanningController --> PlanningService
+  PlanningService --> GenerateRequestValidator
+  PlanningService --> AlgorithmSelector
+  PlanningService --> PlanAssembler
+  PlanningService ..> PlanDto
+}
+
+package "OEM API" {
+  class AuthMiddleware <<middleware>> {
+    +handle(req, res, next)
+  }
+
+  class DtoValidator <<validator>> {
+    +validateBulk(plansDto): void
+  }
+
+  class UnitOfWork <<infrastructure>> {
+    +begin()
+    +commit()
+    +rollback()
+  }
+
+  class AuditLogger <<cross-cutting>> {
+    +audit(actor, action, resource)
+  }
+
+  class OperationPlanController <<controller>> {
+    +bulkCreate(req, res)
+  }
+
+  class OperationPlanService <<service>> {
+    +saveBulk(plans: PlanDto[]): Promise<OperationPlan[]>
+  }
+
+  class OperationPlan <<entity>> {
+    +id: string
+    +planName: string
+    +targetDate: string
+    +operations: OperationDto[]
+    +algorithmUsed: string
+    +createdBy: string
+    +createdAt: string
+  }
+
+  class OperationPlanRepository <<repository>> {
+    +insertMany(plans: OperationPlan[]): Promise<OperationPlan[]>
+    +findByDay(targetDate: string): Promise<OperationPlan[]>
+  }
+
+  OperationPlanController --> OperationPlanService
+  OperationPlanController --> AuthMiddleware : guards
+  OperationPlanController --> DtoValidator : validates
+  OperationPlanService --> UnitOfWork
+  OperationPlanService ..> OperationPlan
+  OperationPlanService --> OperationPlanRepository
+  OperationPlanService --> AuditLogger
+}
+
+note "Audit fields: createdAt, createdBy, algorithmUsed captured when saving to OEM." as N1
+N1 .. OperationPlan
+@enduml

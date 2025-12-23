@@ -1,0 +1,80 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - Search/List Operation Plans (Level 3)
+
+package "SPA (OEM UI)" {
+  class OperationPlansListComponent <<component>> {
+    -form: FormGroup
+    -rows: PlanRow[]
+    -sortField: string
+    -sortDir: string
+    +load()
+    +setSort(field)
+    +applyFiltersAndSort()
+  }
+
+  class PlanRow <<viewModel>> {
+    +planName: string
+    +targetDate: string
+    +start: Date
+    +end: Date
+    +vessels: string
+    +docks: string
+    +resources: string
+    +delayMinutes: number
+    +createdBy: string
+    +algorithm: string
+    +createdAt: Date
+  }
+
+  class OemClient <<service>> {
+    +getOperationPlans(filters): Observable<PlanDto[]>
+  }
+
+  OperationPlansListComponent --> OemClient : uses
+  OperationPlansListComponent ..> PlanRow
+}
+
+package "OEM API" {
+  class OperationPlanController <<controller>> {
+    +getAll(req, res)
+  }
+
+  class OperationPlanService <<service>> {
+    +list(filters): Promise<OperationPlan[]>
+  }
+
+  class OperationPlanRepository <<repository>> {
+    +findByDateRangeAndVessel(from, to, vesselId): Promise<OperationPlan[]>
+  }
+
+  class OperationPlan <<entity>> {
+    +id: string
+    +planName: string
+    +targetDate: string
+    +operations: Operation[]
+    +algorithmUsed: string
+    +createdBy: string
+    +createdAt: string
+  }
+
+  class Operation <<entity>> {
+    +vesselId: string
+    +dockId: string
+    +craneId: string
+    +staffId: string
+    +startTime: string
+    +endTime: string
+    +delayMinutes: number
+  }
+
+  OperationPlanController --> OperationPlanService
+  OperationPlanService --> OperationPlanRepository
+  OperationPlanService ..> OperationPlan
+}
+
+note "Filters: date range, vesselId. Sort on start, vessel, delay, createdAt, etc." as N1
+N1 .. OperationPlansListComponent
+@enduml

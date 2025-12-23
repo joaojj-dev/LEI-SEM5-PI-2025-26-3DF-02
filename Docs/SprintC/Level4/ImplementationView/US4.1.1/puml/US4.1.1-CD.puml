@@ -1,0 +1,154 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - OEM as Independent Back-end Service (Level 4)
+
+package "API Layer (REST + Swagger)" {
+  class OperationPlanController <<controller>> {
+    +getAll(req, res)
+    +getById(req, res)
+    +post(req, res)
+    +put(req, res)
+    +delete(req, res)
+  }
+
+  class ResourceController <<controller>> {
+    +listCranes(req, res)
+    +listStaff(req, res)
+    +listDocks(req, res)
+  }
+
+  class ApiDocController <<controller>> {
+    +getSwaggerJson(req, res)
+    +getSwaggerUI(req, res)
+  }
+
+  class HealthController <<controller>> {
+    +getLiveness(req, res)
+    +getReadiness(req, res)
+  }
+}
+
+package "Security (IAM/RBAC/ABAC)" {
+  class JwtValidator <<middleware>> {
+    +validate(token): Claims
+  }
+
+  class RbacPolicy <<policy>> {
+    +isAllowed(claims, action, resource): boolean
+  }
+
+  class AbacPolicy <<policy>> {
+    +evaluate(claims, attributes): boolean
+  }
+
+  class AuthMiddleware <<middleware>> {
+    +handle(req, res, next)
+  }
+
+  AuthMiddleware --> JwtValidator
+  AuthMiddleware --> RbacPolicy
+  AuthMiddleware --> AbacPolicy
+}
+
+package "Application Layer" {
+  class OperationPlanService <<service>> {
+    +list(filters): Promise<OperationPlanDto[]>
+    +get(id): Promise<OperationPlanDto | null>
+    +create(dto): Promise<OperationPlanDto>
+    +update(id, dto): Promise<OperationPlanDto>
+    +remove(id): Promise<boolean>
+  }
+
+  class ResourceService <<service>> {
+    +getCranes(): Promise<ResourceDto[]>
+    +getStaff(): Promise<ResourceDto[]>
+    +getDocks(): Promise<ResourceDto[]>
+  }
+
+  class ApiLogger <<cross-cutting>> {
+    +audit(actor, action, resource, outcome)
+  }
+}
+
+package "Domain & DTOs" {
+  class OperationPlanDto <<dto>> {
+    +id: string
+    +planName: string
+    +targetDate: string
+    +operations: PlannedOperationDto[]
+    +algorithmUsed: string
+    +createdBy: string
+    +createdAt: string
+  }
+
+  class PlannedOperationDto <<dto>> {
+    +taskId: string
+    +vesselId: string
+    +dockId: string
+    +craneId: string
+    +staffId: string
+    +startTime: string
+    +endTime: string
+    +operationType: string
+  }
+
+  class ResourceDto <<dto>> {
+    +id: string
+    +type: string
+    +name: string
+    +status: string
+  }
+}
+
+package "Infrastructure" {
+  class OperationPlanRepository <<repository>> {
+    +findAll(filters)
+    +findById(id)
+    +save(entity)
+    +update(id, entity)
+    +delete(id)
+  }
+
+  class ResourceRepository <<repository>> {
+    +findCranes()
+    +findStaff()
+    +findDocks()
+  }
+
+  class UnitOfWork <<infrastructure>> {
+    +begin()
+    +commit()
+    +rollback()
+  }
+}
+
+package "Documentation & Observability" {
+  class OpenApiFactory <<config>> {
+    +buildSpec()
+    +serveUI()
+  }
+
+  class MetricsCollector <<monitoring>> {
+    +recordLatency(route, ms)
+    +recordStatus(code)
+  }
+}
+
+OperationPlanController --> AuthMiddleware : guards
+ResourceController --> AuthMiddleware : guards
+ApiDocController --> OpenApiFactory
+OperationPlanController --> OperationPlanService
+ResourceController --> ResourceService
+OperationPlanService --> OperationPlanRepository
+OperationPlanService --> UnitOfWork
+ResourceService --> ResourceRepository
+AuthMiddleware --> ApiLogger : audit decisions
+OperationPlanService --> ApiLogger : audit CRUD
+MetricsCollector <- OperationPlanController
+MetricsCollector <- ResourceController
+
+note "REST-only consumption by other modules via API Gateway; no shared DB access." as N1
+N1 .. OperationPlanController
+@enduml

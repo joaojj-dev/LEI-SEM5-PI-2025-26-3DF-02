@@ -1,0 +1,29 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Search and List Operation Plans (Level 2)
+
+autonumber
+
+actor "Logistics Operator" as LOP
+participant "OEM SPA\n(Operation Plans List)" as SPA
+participant "OEM API" as OEM
+participant "IAM" as IAM
+
+activate LOP
+LOP -> SPA : open plans list\n(set date range / vessel filter)
+activate SPA
+SPA -> IAM : get token (scope=plan:read)
+IAM --> SPA : JWT
+
+SPA -> OEM : GET /operation-plans?from=&to=&vesselId=\nAuthorization: Bearer
+activate OEM
+OEM -> OEM : query plans by range/vessel\ncalculate aggregates (start/end, resources, delay)
+OEM --> SPA : plans[] (summaries)
+deactivate OEM
+
+SPA --> LOP : show table (sortable/filterable)
+deactivate SPA
+deactivate LOP
+@enduml

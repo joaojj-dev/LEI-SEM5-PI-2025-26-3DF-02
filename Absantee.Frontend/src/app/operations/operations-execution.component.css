@@ -90,6 +90,16 @@
   font-size: 0.85rem;
 }
 
+.policy-note {
+  margin-top: 0.35rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px dashed rgba(72, 255, 210, 0.35);
+  border-radius: 10px;
+  color: #b9c7ff;
+  font-size: 0.9rem;
+  background: rgba(72, 255, 210, 0.05);
+}
+
 .actions {
   display: flex;
   gap: 0.75rem;
@@ -177,6 +187,19 @@ button:disabled {
 
 .op:nth-child(odd):not(.header) {
   background: rgba(255, 255, 255, 0.02);
+}
+
+.selection-reason {
+  margin-top: 0.35rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 10px;
+  background: rgba(72, 255, 210, 0.08);
+  border: 1px solid rgba(72, 255, 210, 0.25);
+  color: #d7fff1;
+}
+
+.selection-metrics {
+  color: #c0cdfa;
 }
 
 @media (max-width: 720px) {

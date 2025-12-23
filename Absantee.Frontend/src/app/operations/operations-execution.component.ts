@@ -14,6 +14,12 @@ interface AlgorithmOption {
   description: string;
 }
 
+interface AutoPolicy {
+  smallVesselThreshold: number;
+  largeVesselThreshold: number;
+  tightTimeSeconds: number;
+}
+
 @Component({
   selector: 'app-operations-execution',
   standalone: true,
@@ -38,8 +44,20 @@ export class OperationsExecutionComponent {
     return this.algorithms.find(a => a.value === value)?.label ?? value;
   }
 
+  autoPolicy: AutoPolicy = {
+    smallVesselThreshold: 10,
+    largeVesselThreshold: 20,
+    tightTimeSeconds: 5
+  };
+  resolvedAlgorithmLabel = '';
+  selectionReason: string | undefined = '';
+
   algorithms: AlgorithmOption[] = [
-    { value: 'auto', label: 'Auto-Select', description: 'Backend picks optimal/heuristic/genetic based on scale/time limit' },
+    {
+      value: 'auto',
+      label: 'Auto-Select',
+      description: 'Escolhe automaticamente: <=10 navios → Ótimo; time-limit curto → Heurística (FCFS); >=20 navios → Genético.'
+    },
     { value: 'optimal', label: 'EDD-Based Optimal', description: 'Highest quality (single crane)' },
     { value: 'greedy', label: 'FCFS Greedy', description: 'Fast response for agile planning' },
     { value: 'multi-crane', label: 'Multi-Crane Adaptive', description: 'Uses multiple cranes only when it reduces delays' },
@@ -94,6 +112,8 @@ export class OperationsExecutionComponent {
     this.saveSuccess = false;
     this.previewPlan = null;
     this.planResult = null;
+    this.selectionReason = '';
+    this.resolvedAlgorithmLabel = '';
 
     const targetDate = new Date(this.form.value.targetDate);
     const algorithm = this.form.value.algorithm;
@@ -123,7 +143,9 @@ export class OperationsExecutionComponent {
     this.planningService.computeSchedule(req).subscribe({
       next: (res) => {
         this.planResult = res;
-        this.previewPlan = this.buildPlanPayload(targetDate, algorithm, res);
+        this.resolvedAlgorithmLabel = this.resolveSelectedAlgorithm(algorithm, res);
+        this.selectionReason = this.computeSelectionReason(algorithm, res, this.resolvedAlgorithmLabel);
+        this.previewPlan = this.buildPlanPayload(targetDate, algorithm, res, this.resolvedAlgorithmLabel, this.selectionReason);
         this.loading = false;
       },
       error: (err) => {
@@ -151,7 +173,7 @@ export class OperationsExecutionComponent {
     });
   }
 
-  private buildPlanPayload(targetDate: Date, algorithm: string, res: PlanningResponse): OperationPlanPayload {
+  private buildPlanPayload(targetDate: Date, algorithm: string, res: PlanningResponse, resolvedAlgo: string, selectionReason: string | undefined): OperationPlanPayload {
     const operations: PlannedOperation[] =
       (res as any).schedule?.map((t: any) => ({
         taskId: this.toStringId(t.taskId ?? t.TaskId ?? t.task_id),
@@ -171,10 +193,10 @@ export class OperationsExecutionComponent {
       })) || [];
 
     const author = this.authService.getUserName() || 'logistics-operator';
-    const selectedAlgo = res.algorithm || this.getAlgorithmLabel(algorithm);
-    const selectionNote = res.selectionReason
-      ? `Auto selection: ${res.selectionReason}`
-      : res.message;
+    const selectedAlgo = resolvedAlgo || res.algorithm || this.getAlgorithmLabel(algorithm);
+    const selectionNote = selectionReason
+      ? selectionReason
+      : (res.message || '');
 
     return {
       planName: `Operation Plan - ${targetDate.toISOString().slice(0, 10)}`,
@@ -191,5 +213,62 @@ export class OperationsExecutionComponent {
   private toStringId(value: any): string | undefined {
     if (value === null || value === undefined) return undefined;
     return String(value);
+  }
+
+  private resolveSelectedAlgorithm(requestedAlgorithm: string, res: PlanningResponse): string {
+    if (requestedAlgorithm !== 'auto') {
+      return this.getAlgorithmLabel(requestedAlgorithm);
+    }
+
+    const backendChoice = res.algorithm || (res as any).algorithmUsed;
+    if (backendChoice) {
+      return this.getAlgorithmLabel(backendChoice);
+    }
+
+    const metrics = res.selectionMetrics;
+    const vessels = metrics?.vessels ?? 0;
+    const operations = metrics?.operations ?? 0;
+    const timeLimit = metrics?.timeLimitSeconds ?? this.form.value.timeLimitSeconds ?? undefined;
+
+    if (timeLimit && timeLimit <= this.autoPolicy.tightTimeSeconds) {
+      return this.getAlgorithmLabel('greedy');
+    }
+
+    if (vessels && vessels <= this.autoPolicy.smallVesselThreshold) {
+      return this.getAlgorithmLabel('optimal');
+    }
+
+    if (vessels && vessels >= this.autoPolicy.largeVesselThreshold) {
+      return this.getAlgorithmLabel('genetic');
+    }
+
+    if (operations && operations <= this.autoPolicy.smallVesselThreshold * 2) {
+      return this.getAlgorithmLabel('optimal');
+    }
+
+    return this.getAlgorithmLabel('greedy');
+  }
+
+  private computeSelectionReason(requestedAlgorithm: string, res: PlanningResponse, resolvedLabel: string): string | undefined {
+    if (requestedAlgorithm !== 'auto') return res.selectionReason || undefined;
+
+    const metrics = res.selectionMetrics;
+    if (res.selectionReason) return `Auto: ${res.selectionReason}`;
+
+    const parts: string[] = [];
+    if (metrics) {
+      parts.push(`vessels=${metrics.vessels || 0}`);
+      parts.push(`operations=${metrics.operations || 0}`);
+      parts.push(`cranes=${metrics.cranes || 0}`);
+      if (metrics.timeLimitSeconds !== undefined) parts.push(`timeLimit=${metrics.timeLimitSeconds}s`);
+      if (metrics.scale) parts.push(`scale=${metrics.scale}`);
+      if (metrics.timeClass) parts.push(`timeClass=${metrics.timeClass}`);
+    } else if (this.form.value.timeLimitSeconds) {
+      parts.push(`timeLimit=${this.form.value.timeLimitSeconds}s`);
+    }
+
+    return parts.length
+      ? `Auto escolheu ${resolvedLabel} (motivo: ${parts.join(', ')})`
+      : `Auto escolheu ${resolvedLabel}`;
   }
 }

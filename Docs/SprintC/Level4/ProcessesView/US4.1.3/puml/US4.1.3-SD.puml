@@ -1,0 +1,45 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Filter & Sort Operation Plans (Level 4)
+
+autonumber
+
+participant "OperationPlansListComponent\n(SPA)" as UI
+participant "IAM / Token Service" as IAM
+participant "OemClient" as Client
+participant "API Gateway" as Gateway
+participant "OEM API\n(OperationPlanController)" as OEM
+participant "AuthMiddleware" as Auth
+participant "OperationPlanQueryValidator" as Validator
+participant "OperationPlanService" as Service
+participant "OperationPlanRepository" as Repo
+participant "Database" as DB
+
+UI -> IAM : get token (scope=plan:read)
+IAM --> UI : JWT
+
+UI -> Client : getOperationPlans(from,to,vesselId, Authorization: Bearer)
+Client -> Gateway : GET /operation-plans?from=&to=&vesselId=
+Gateway -> Auth : validate JWT/RBAC/ABAC
+Auth --> Gateway : authorized
+Gateway -> OEM : forward request
+
+OEM -> Validator : validate filters (date range, vesselId)
+Validator --> OEM : ok
+OEM -> Service : list(filters)
+Service -> Repo : findByDateRangeAndVessel(filters)
+Repo -> DB : query plans
+DB --> Repo : plans[]
+Repo --> Service : plans[]
+Service --> OEM : plans[]
+OEM --> Gateway : plans[]
+Gateway --> Client : plans[]
+Client --> UI : plans[]
+
+UI -> UI : map to PlanRow (start/end, resources, delay)
+UI -> UI : apply client-side filters (vessel/dock/resources/author/algo)
+UI -> UI : sort (start, vessel, delay, createdAt, etc.)
+UI -> : render table
+@enduml

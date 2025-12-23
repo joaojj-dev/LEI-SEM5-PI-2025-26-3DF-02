@@ -34,6 +34,11 @@
           <small class="hint">
             {{ selectedAlgorithmDescription }}
           </small>
+          <div class="policy-note">
+            Auto policy: ≤ {{ autoPolicy.smallVesselThreshold }} vessels → Optimal (Generate All & pick best);
+            time limit ≤ {{ autoPolicy.tightTimeSeconds }}s → Heuristic (FCFS);
+            ≥ {{ autoPolicy.largeVesselThreshold }} vessels → Genetic Algorithm.
+          </div>
         </label>
       </div>
 
@@ -91,13 +96,18 @@
     <div class="meta">
       <div><strong>Plan:</strong> {{ previewPlan.planName }}</div>
       <div><strong>Target date:</strong> {{ previewPlan.targetDate | date }}</div>
-      <div><strong>Algorithm:</strong> {{ previewPlan.algorithmUsed }}</div>
+      <div><strong>Algorithm:</strong> {{ resolvedAlgorithmLabel || previewPlan.algorithmUsed }}</div>
       <div *ngIf="planResult?.selectionReason" class="selection-reason">
         <strong>Reason:</strong> {{ planResult?.selectionReason }}
       </div>
+      <div *ngIf="selectionReason && !planResult?.selectionReason" class="selection-reason">
+        <strong>Reason:</strong> {{ selectionReason }}
+      </div>
       <div *ngIf="planResult?.selectionMetrics" class="selection-metrics">
         <strong>Scale:</strong> {{ planResult?.selectionMetrics?.scale || 'n/a' }} •
-        <strong>Score:</strong> {{ planResult?.selectionMetrics?.score || 0 }} •
+        <strong>Vessels:</strong> {{ planResult?.selectionMetrics?.vessels || 0 }} •
+        <strong>Ops:</strong> {{ planResult?.selectionMetrics?.operations || 0 }} •
+        <strong>Cranes:</strong> {{ planResult?.selectionMetrics?.cranes || 0 }} •
         <strong>Time limit:</strong> {{ planResult?.selectionMetrics?.timeLimitSeconds || 0 }}s
       </div>
       <div><strong>Author:</strong> {{ previewPlan.createdBy }}</div>

@@ -1,0 +1,99 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - OEM as Independent Back-end Service (Level 3)
+
+package "OEM Backend Service (oem-api)" {
+  class OperationPlanController <<controller>> {
+    +getAll()
+    +getById(id)
+    +create(request)
+    +update(id, request)
+    +delete(id)
+  }
+
+  class ResourceController <<controller>> {
+    +listCranes()
+    +listStaff()
+    +listDocks()
+  }
+
+  class AuthGuard <<middleware>> {
+    +validateJwt(token)
+    +enforceRbac(role, action)
+    +enforceAbac(context)
+  }
+
+  class SwaggerProvider <<config>> {
+    +buildOpenApiSpec()
+    +serveDocs()
+  }
+
+  class OperationPlanService <<service>> {
+    +listPlans(filters)
+    +getPlan(id)
+    +createPlan(dto)
+    +updatePlan(id, dto)
+    +deletePlan(id)
+  }
+
+  class OperationPlanRepository <<repository>> {
+    +findAll()
+    +findById(id)
+    +insert(plan)
+    +update(id, plan)
+    +remove(id)
+  }
+
+  class OperationPlan <<entity>> {
+    +id
+    +planName
+    +targetDate
+    +operations[]
+    +createdBy
+    +algorithmUsed
+    +createdAt
+  }
+
+  OperationPlanController --> AuthGuard : guards
+  ResourceController --> AuthGuard : guards
+  OperationPlanController --> OperationPlanService : uses
+  OperationPlanService --> OperationPlanRepository : uses
+  OperationPlanService ..> OperationPlan : returns
+  SwaggerProvider ..> OperationPlanController
+}
+
+package "API Gateway & IAM" {
+  class ApiGatewayRoute <<gateway>> {
+    +/oem/**
+    +forwardTo(serviceUrl)
+  }
+
+  class IamPolicyEnforcer <<authz>> {
+    +issueToken(user, roles, attributes)
+    +introspect(token)
+  }
+}
+
+package "Client Modules (REST-only)" {
+  class PlanningModuleClient <<rest-client>> {
+    +savePlan(planDto)
+    +getPlan(id)
+  }
+
+  class ExecutionModuleClient <<rest-client>> {
+    +readPlan(planId)
+    +reportExecution(vveDto)
+  }
+}
+
+PlanningModuleClient --> ApiGatewayRoute : calls REST
+ExecutionModuleClient --> ApiGatewayRoute : calls REST
+ApiGatewayRoute --> OperationPlanController
+ApiGatewayRoute --> ResourceController
+ApiGatewayRoute --> IamPolicyEnforcer : token validation
+
+note "Inter-module access is REST-only (no shared DB)." as N1
+N1 .. ApiGatewayRoute
+@enduml

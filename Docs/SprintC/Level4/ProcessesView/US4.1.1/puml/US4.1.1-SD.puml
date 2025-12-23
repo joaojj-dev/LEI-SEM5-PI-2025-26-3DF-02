@@ -1,0 +1,43 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Secured CRUD Call to OEM Service (Level 4)
+
+autonumber
+
+participant "Planning Module\n(REST Client)" as Planning
+participant "API Gateway" as Gateway
+participant "IAM / Token Service\n(RBAC+ABAC)" as IAM
+participant "OEM API\nAuthMiddleware" as Auth
+participant "OperationPlanController" as Controller
+participant "OperationPlanService" as Service
+participant "UnitOfWork" as UoW
+participant "OperationPlanRepository" as Repo
+participant "ApiLogger/Metrics" as Audit
+
+Planning -> IAM : get access token (scope=plan:write, tenant, role)
+IAM --> Planning : JWT
+
+Planning -> Gateway : POST /oem/operation-plans {planDto}, Authorization: Bearer
+Gateway -> IAM : introspect token + evaluate ABAC (tenant/context)
+Gateway -> Auth : forward request
+
+Auth -> IAM : validate signature/claims
+Auth -> IAM : check role plan:write and ABAC (tenant=payload.tenantId)
+Auth --> Controller : authorized
+
+Controller -> Service : createPlan(dto)
+Service -> UoW : begin()
+Service -> Repo : save(plan)
+Repo --> Service : persisted plan
+Service -> UoW : commit()
+Service -> Audit : audit("plan:create", actor, resource)
+Service --> Controller : plan created (id, links)
+Controller -> Audit : metrics(status=201, latency)
+
+Controller --> Gateway : 201 Created + Location + plan summary
+Gateway --> Planning : response
+
+Gateway -> IAM : refresh cache of OpenAPI (for API catalogue) # optional
+@enduml

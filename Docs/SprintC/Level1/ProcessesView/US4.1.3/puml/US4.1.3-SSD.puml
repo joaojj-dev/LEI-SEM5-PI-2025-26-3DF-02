@@ -1,0 +1,19 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - Search and List Operation Plans (Level 1)
+
+autonumber
+
+actor "Logistics Operator" as LOP
+participant ":OEM Service" as OEM
+
+activate LOP
+  LOP -> OEM : search plans (date range and/or vessel)
+  activate OEM
+  OEM -> OEM : fetch plans matching filters
+  OEM --> LOP : list of plan summaries (vessel, dock, times, resources, delay)
+  deactivate OEM
+deactivate LOP
+@enduml

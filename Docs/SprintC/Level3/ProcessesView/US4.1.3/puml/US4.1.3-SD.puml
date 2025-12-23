@@ -1,0 +1,38 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Search & Sort Operation Plans (Level 3)
+
+autonumber
+
+actor "Logistics Operator" as LOP
+participant ":OperationPlansListComponent" as UI
+participant "IAM / Token Service" as IAM
+participant "OEM API\n(OperationPlanController)" as OEM
+participant "OperationPlanService" as Service
+participant "OperationPlanRepository" as Repo
+
+activate LOP
+LOP -> UI : set filters (from, to, vesselId)\nclick Search
+activate UI
+UI -> IAM : request token (plan:read)
+IAM --> UI : JWT
+
+UI -> OEM : GET /operation-plans?from=&to=&vesselId=\nAuthorization: Bearer
+activate OEM
+OEM -> Service : list(filters)
+activate Service
+Service -> Repo : findByDateRangeAndVessel(filters)
+Repo --> Service : plans[]
+Service --> OEM : plans[]
+deactivate Service
+OEM --> UI : plans[]
+deactivate OEM
+
+UI -> UI : map to rows, compute start/end, resources, delay
+UI -> UI : apply client-side sort (start, vessel, delay, createdAt...)
+UI --> LOP : show sortable/filterable table
+deactivate UI
+deactivate LOP
+@enduml

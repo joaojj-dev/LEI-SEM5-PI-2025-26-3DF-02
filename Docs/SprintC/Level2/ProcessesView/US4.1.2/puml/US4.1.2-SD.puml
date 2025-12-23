@@ -1,0 +1,41 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Auto-generate Operation Plans for a Target Day (Level 2)
+
+autonumber
+
+actor "Logistics Operator" as LOP
+participant "OEM SPA\n(Operations Execution UI)" as SPA
+participant "IAM (RBAC/ABAC)" as IAM
+participant "Planning & Scheduling API" as Planning
+participant "OEM API" as OEM
+participant "OpenAPI/Docs" as Docs
+
+activate LOP
+LOP -> SPA : open Generate Plans screen\n(select day + algorithm)
+activate SPA
+SPA -> IAM : get token (plan:generate)
+IAM --> SPA : JWT
+
+SPA -> Planning : POST /plans/generate {day, algorithm}\nAuthorization: Bearer
+activate Planning
+Planning -> Planning : fetch VVNs for day, build plans
+Planning --> SPA : generated plans[] (per VVN, resources, time windows)
+deactivate Planning
+
+SPA --> LOP : preview plans (before saving)
+
+LOP -> SPA : confirm save to OEM
+SPA -> OEM : POST /operation-plans/bulk {plans, metadata}\nAuthorization: Bearer
+activate OEM
+OEM -> OEM : persist plans + metadata (author, algorithm, createdAt)
+OEM --> SPA : 201 Created
+deactivate OEM
+
+SPA -> Docs : link to Swagger/OpenAPI for audit/log
+SPA --> LOP : show success
+deactivate SPA
+deactivate LOP
+@enduml

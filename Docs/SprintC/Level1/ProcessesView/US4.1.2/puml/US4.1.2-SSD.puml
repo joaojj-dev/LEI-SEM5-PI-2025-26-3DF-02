@@ -1,0 +1,32 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - Auto-generate Operation Plans for a Target Day (Level 1)
+
+autonumber
+
+actor "Logistics Operator" as LOP
+participant ":Service Setup Tool" as Setup
+participant ":Planning & Scheduling Service" as Planning
+participant ":OEM Service" as OEM
+
+activate LOP
+  LOP -> Setup : select target day and scheduling algorithm
+  activate Setup
+  Setup --> LOP : confirm day & algorithm selection
+  deactivate Setup
+
+  LOP -> Planning : request generation for all VVNs on day D
+  activate Planning
+  Planning -> Planning : compute plans (per VVN) with chosen algorithm
+  Planning --> LOP : return generated plans (with resources, time windows)
+  deactivate Planning
+
+  LOP -> OEM : save approved plans for day D
+  activate OEM
+  OEM -> OEM : store plans + metadata (date, author, algorithm)
+  OEM --> LOP : confirmation (plans stored)
+  deactivate OEM
+deactivate LOP
+@enduml

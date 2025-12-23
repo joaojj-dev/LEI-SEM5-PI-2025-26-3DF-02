@@ -1,0 +1,57 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Persist Generated Operation Plans (Level 4, Detailed)
+
+autonumber
+
+participant "OperationsExecutionComponent\n(SPA)" as UI
+participant "PlanningClient" as PlanClient
+participant "Planning API" as Planning
+participant "OEMClient" as OemClient
+participant "IAM / Token Service" as IAM
+participant "API Gateway" as Gateway
+participant "OEM API\n(OperationPlanController)" as OEM
+participant "AuthMiddleware" as Auth
+participant "DTO Validator" as Validator
+participant "OperationPlanService" as Service
+participant "UnitOfWork" as UoW
+participant "OperationPlanRepository" as Repo
+participant "Database" as DB
+participant "AuditLogger / Metrics" as Audit
+
+UI -> PlanClient : generatePlans(targetDate, algorithm)
+PlanClient -> Planning : POST /plans/generate
+Planning --> PlanClient : plans[]
+PlanClient --> UI : plans[]
+
+UI -> IAM : request token (scope=plan:write)
+IAM --> UI : JWT
+
+UI -> OemClient : savePlans(plans, metadata, Authorization: Bearer)
+OemClient -> Gateway : POST /oem/operation-plans/bulk
+Gateway -> IAM : introspect JWT + RBAC/ABAC
+Gateway -> OEM : forward request
+
+OEM -> Auth : validate JWT/claims
+Auth --> OEM : authorized
+OEM -> Validator : validate payload (plans, metadata)
+Validator --> OEM : valid
+
+OEM -> Service : saveBulk(plans, actor)
+Service -> UoW : begin()
+Service -> Repo : insertMany(plans + metadata\n(createdBy, createdAt, algorithmUsed))
+Repo -> DB : persist
+DB --> Repo : persisted ids
+Repo --> Service : plans with ids
+Service -> Audit : audit("plan:create", actor, plans)
+Service -> UoW : commit()
+Service --> OEM : success (plan ids, location)
+
+OEM -> Audit : metrics(status=201, latency)
+OEM --> Gateway : 201 Created + locations
+Gateway --> OemClient : 201 Created
+OemClient --> UI : success (ids/links)
+UI --> : show confirmation
+@enduml

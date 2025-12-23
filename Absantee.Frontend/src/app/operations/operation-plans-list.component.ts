@@ -5,11 +5,14 @@ import { OperationPlanResponse, PlannedOperation } from '../models/operation-pla
 import { OemService, VvnWithoutPlan } from '../services/oem.service';
 import { RouterModule } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
+import { DockDto, DockService } from '../admin/dock/dock.service';
+import { catchError, forkJoin, of } from 'rxjs';
 
 interface PlanRow {
   id: string;
   planName: string;
   targetDate: string;
+  targetDateValue?: Date;
   start?: Date;
   end?: Date;
   vessels: string;
@@ -21,6 +24,8 @@ interface PlanRow {
   algorithm?: string;
   createdBy?: string;
   createdAt?: Date;
+  planDate?: Date;
+  resourcesCount: number;
 }
 
 interface MissingPlanGroup {
@@ -28,7 +33,18 @@ interface MissingPlanGroup {
   vvns: VvnWithoutPlan[];
 }
 
-type SortField = 'start' | 'planName' | 'vessels' | 'delayMinutes' | 'createdBy' | 'algorithm' | 'createdAt';
+type SortField =
+  | 'planDate'
+  | 'targetDate'
+  | 'start'
+  | 'end'
+  | 'vessels'
+  | 'docks'
+  | 'resourcesCount'
+  | 'delayMinutes'
+  | 'createdBy'
+  | 'algorithm'
+  | 'createdAt';
 type SortDir = 'asc' | 'desc';
 
 @Component({
@@ -44,8 +60,16 @@ export class OperationPlansListComponent implements OnInit {
   loading = false;
   error: string | null = null;
   rows: PlanRow[] = [];
+  allRows: PlanRow[] = [];
+  plans: OperationPlanResponse[] = [];
   sortField: SortField = 'start';
   sortDir: SortDir = 'asc';
+  dockMap = new Map<string, string>();
+  vesselFilter = '';
+  dockFilter = '';
+  resourceFilter = '';
+  createdByFilter = '';
+  algorithmFilter = '';
 
   // Missing Plans tab
   activeTab: 'plans' | 'missing' = 'plans';
@@ -63,12 +87,12 @@ export class OperationPlansListComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private oemService: OemService,
-    private authService: AuthService
+    private authService: AuthService,
+    private dockService: DockService
   ) {
     this.form = this.fb.group({
       from: [''],
-      to: [''],
-      vesselId: ['']
+      to: ['']
     });
 
     this.regenerateForm = this.fb.group({
@@ -106,24 +130,26 @@ export class OperationPlansListComponent implements OnInit {
   load(): void {
     this.loading = true;
     this.error = null;
-    const { from, to, vesselId } = this.form.getRawValue();
-    this.oemService
-      .getOperationPlans({
+    const { from, to } = this.form.getRawValue();
+    forkJoin({
+      plans: this.oemService.getOperationPlans({
         from: from ? new Date(from).toISOString() : undefined,
-        to: to ? new Date(to).toISOString() : undefined,
-        vesselId: vesselId || undefined
-      })
-      .subscribe({
-        next: (plans: any) => {
-          this.rows = this.toRows(plans);
-          this.applySort();
-          this.loading = false;
-        },
-        error: (err: any) => {
-          this.error = err?.error?.message || err.message || 'Failed to load operation plans';
-          this.loading = false;
-        }
-      });
+        to: to ? new Date(to).toISOString() : undefined
+      }),
+      docks: this.dockService.getAll().pipe(catchError(() => of([] as DockDto[])))
+    }).subscribe({
+      next: ({ plans, docks }) => {
+        this.dockMap = this.buildDockMap(docks || []);
+        this.plans = plans || [];
+        this.allRows = this.toRows(this.plans);
+        this.applyFiltersAndSort();
+        this.loading = false;
+      },
+      error: (err: any) => {
+        this.error = err?.error?.message || err.message || 'Failed to load operation plans';
+        this.loading = false;
+      }
+    });
   }
 
   private toRows(plans: OperationPlanResponse[]): PlanRow[] {
@@ -131,23 +157,45 @@ export class OperationPlansListComponent implements OnInit {
       const ops = p.operations || [];
       const start = this.getDateBoundary(ops, 'start');
       const end = this.getDateBoundary(ops, 'end');
+      const targetDateValue = this.parseDate(p.targetDate);
+      const createdAt = this.parseDate(p.createdAt);
+      const planDate = this.parseDate(p.createdAt) || this.parseDate(p.generatedAt) || this.parseDate(p.targetDate);
+      const craneIds = ops.map(o => o.craneId).filter(Boolean).map(id => id!.toString());
+      const staffIds = ops.map(o => o.staffId).filter(Boolean).map(id => id!.toString());
+      const cranes = this.joinDistinct(craneIds, true);
+      const staff = this.joinDistinct(staffIds, true);
+      const dockNames = this.joinDistinct(
+        ops.map(o => this.getDockName(o.dockId)).filter(Boolean),
+        true
+      );
+      const uniqueCranes = new Set(craneIds.map(c => c.toString()));
+      const uniqueStaff = new Set(staffIds.map(s => s.toString()));
       return {
         id: p.id,
         planName: p.planName,
         targetDate: p.targetDate,
+        targetDateValue,
         start,
         end,
         vessels: this.joinDistinct(ops.map(o => o.vesselName || o.vesselId).filter(Boolean)),
-        docks: this.joinDistinct(ops.map(o => o.dockId).filter(Boolean)),
-        cranes: this.joinDistinct(ops.map(o => o.craneId).filter(Boolean)),
-        staff: this.joinDistinct(ops.map(o => o.staffId).filter(Boolean)),
+        docks: dockNames,
+        cranes,
+        staff,
         delayMinutes: ops.reduce((acc, o) => acc + (o.delayMinutes || 0), 0),
         status: p.status,
         algorithm: p.algorithmUsed || p.strategyUsed,
         createdBy: p.createdBy,
-        createdAt: p.createdAt ? new Date(p.createdAt) : undefined
+        createdAt,
+        planDate,
+        resourcesCount: uniqueCranes.size + uniqueStaff.size
       };
     });
+  }
+
+  private parseDate(value?: string): Date | undefined {
+    if (!value) return undefined;
+    const d = new Date(value);
+    return isNaN(d.getTime()) ? undefined : d;
   }
 
   private getDateBoundary(ops: PlannedOperation[], kind: 'start' | 'end'): Date | undefined {
@@ -160,9 +208,11 @@ export class OperationPlansListComponent implements OnInit {
     return kind === 'start' ? new Date(Math.min(...dates.map(d => d.getTime()))) : new Date(Math.max(...dates.map(d => d.getTime())));
   }
 
-  private joinDistinct(values: (string | undefined)[]): string {
+  private joinDistinct(values: (string | undefined)[], sort = false): string {
     const set = new Set(values.filter(Boolean) as string[]);
-    return Array.from(set).join(', ');
+    const arr = Array.from(set);
+    if (sort) arr.sort((a, b) => a.toString().localeCompare(b.toString()));
+    return arr.join(', ');
   }
 
   setSort(field: SortField): void {
@@ -172,12 +222,33 @@ export class OperationPlansListComponent implements OnInit {
       this.sortField = field;
       this.sortDir = 'asc';
     }
-    this.applySort();
+    this.applyFiltersAndSort();
   }
 
-  private applySort(): void {
+  private applyFiltersAndSort(): void {
+    const dockTerm = this.dockFilter.trim().toLowerCase();
+    const resourceTerm = this.resourceFilter.trim().toLowerCase();
+    const createdByTerm = this.createdByFilter.trim().toLowerCase();
+    const algorithmTerm = this.algorithmFilter.trim().toLowerCase();
+    const vesselTerm = this.vesselFilter.trim().toLowerCase();
+
+    const filtered = this.allRows.filter(row => {
+      const matchesVessel = vesselTerm ? row.vessels.toLowerCase().includes(vesselTerm) : true;
+      const matchesDock = dockTerm ? row.docks.toLowerCase().includes(dockTerm) : true;
+      const matchesResource = resourceTerm
+        ? row.cranes.toLowerCase().includes(resourceTerm) || row.staff.toLowerCase().includes(resourceTerm)
+        : true;
+      const matchesCreatedBy = createdByTerm ? (row.createdBy || '').toLowerCase().includes(createdByTerm) : true;
+      const matchesAlgorithm = algorithmTerm ? (row.algorithm || '').toLowerCase().includes(algorithmTerm) : true;
+      return matchesVessel && matchesDock && matchesResource && matchesCreatedBy && matchesAlgorithm;
+    });
+
+    this.rows = this.sortRows(filtered);
+  }
+
+  private sortRows(rows: PlanRow[]): PlanRow[] {
     const factor = this.sortDir === 'asc' ? 1 : -1;
-    this.rows = [...this.rows].sort((a, b) => {
+    return [...rows].sort((a, b) => {
       const va = this.sortValue(a, this.sortField);
       const vb = this.sortValue(b, this.sortField);
       if (va === vb) return 0;
@@ -187,10 +258,18 @@ export class OperationPlansListComponent implements OnInit {
 
   private sortValue(row: PlanRow, field: SortField): string | number {
     switch (field) {
-      case 'planName':
-        return row.planName.toLowerCase();
+      case 'planDate':
+        return row.planDate ? row.planDate.getTime() : 0;
+      case 'targetDate':
+        return row.targetDateValue ? row.targetDateValue.getTime() : 0;
+      case 'docks':
+        return row.docks.toLowerCase();
+      case 'resourcesCount':
+        return row.resourcesCount;
       case 'vessels':
         return row.vessels.toLowerCase();
+      case 'end':
+        return row.end ? row.end.getTime() : 0;
       case 'delayMinutes':
         return row.delayMinutes;
       case 'createdBy':
@@ -203,6 +282,31 @@ export class OperationPlansListComponent implements OnInit {
       default:
         return row.start ? row.start.getTime() : 0;
     }
+  }
+
+  onFiltersChanged(): void {
+    this.applyFiltersAndSort();
+  }
+
+  getSortIcon(field: SortField): string {
+    if (this.sortField !== field) return '';
+    return this.sortDir === 'asc' ? '▲' : '▼';
+  }
+
+  private buildDockMap(docks: DockDto[]): Map<string, string> {
+    const map = new Map<string, string>();
+    docks.forEach(d => {
+      const key = d.id != null ? String(d.id) : undefined;
+      if (!key) return;
+      map.set(key, d.name);
+    });
+    return map;
+  }
+
+  private getDockName(rawId: string | number | undefined): string | undefined {
+    if (rawId === undefined || rawId === null) return undefined;
+    const id = String(rawId);
+    return this.dockMap.get(id) || `Dock ${id}`;
   }
 
   loadMissingPlans(): void {

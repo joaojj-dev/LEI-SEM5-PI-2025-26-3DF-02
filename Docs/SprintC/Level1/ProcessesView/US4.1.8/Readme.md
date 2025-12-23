@@ -29,13 +29,13 @@ dock assignment are recorded.
 
 ## 2.1 System Sequence Diagram (SSD)
 
-<!-- ![System Sequence Diagram](svg/US4.1.7-SSD.svg) -->
+<!-- ![System Sequence Diagram](svg/US4.1.8-SSD.svg) -->
 
 # 3. Design
 
 ## 3.1 Sequence Diagram
 
-<!-- ![Sequence Diagram](svg/US4.1.7-SD.svg)-->
+<!-- ![Sequence Diagram](svg/US4.1.1-SSD.svg)-->
 
 ## 3.2 Class Diagram
 
