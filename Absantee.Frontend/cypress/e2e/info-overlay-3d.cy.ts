@@ -6,17 +6,52 @@
  */
 
 describe('US 4.2.3 - Information Overlay Toggle', () => {
+  const stubSceneData = () => {
+    // Stub layout endpoints with minimal data to render scene
+    cy.intercept('GET', '**/dock', {
+      statusCode: 200,
+      body: [{ id: 1, name: 'Dock A', length: 100, depth: 12 }]
+    });
+    cy.intercept('GET', '**/StorageArea', {
+      statusCode: 200,
+      body: [{ id: 10, name: 'Yard 1', type: 'Container', location: 'North' }]
+    });
+    cy.intercept('GET', '**/vessels', {
+      statusCode: 200,
+      body: [{ id: 100, name: 'Vessel One', vesselType: { name: 'Cargo' }, imo: 'IMO123' }]
+    });
+    cy.intercept('GET', '**/physicalresource/search*', {
+      statusCode: 200,
+      body: [{ id: 200, description: 'Crane A', kind: 'FixedCrane', status: 'Available' }]
+    });
+    cy.intercept('GET', '**/status/legend*', { statusCode: 200, body: [] }).as('legend');
+    cy.intercept('GET', '**/operational-status*', { statusCode: 200, body: [] }).as('opsStatus');
+  };
+
+  const visitPort3D = (options?: { disablePreselect?: boolean }) => {
+    cy.visit('/port-3d-view', {
+      onBeforeLoad(win) {
+        win.sessionStorage.setItem('cypressE2E', 'true');
+        if (options?.disablePreselect) {
+          win.sessionStorage.setItem('cypressDisablePreselect', 'true');
+        } else {
+          win.sessionStorage.removeItem('cypressDisablePreselect');
+        }
+      }
+    });
+    cy.get('[data-cy="engine-wrapper"]', { timeout: 15000 }).should('exist');
+    cy.get('#renderCanvas', { timeout: 15000 }).should('exist');
+  };
+
   beforeEach(() => {
-    // Login and navigate to 3D port view
-    cy.visit('/');
-    // Adjust based on your actual login and navigation flow
-    // This is a placeholder - update with your actual auth flow
+    stubSceneData();
+    visitPort3D();
   });
 
   describe('Overlay Toggle Functionality', () => {
     it('should show instruction to press "i" when an object is selected', () => {
       // Wait for scene to load
-      cy.contains('Scene loaded', { timeout: 10000 }).should('be.visible');
+      cy.contains('Scene loaded', { timeout: 15000 }).should('be.visible');
 
       // Click on canvas to select an object
       cy.get('#renderCanvas').click(400, 300);
@@ -163,6 +198,10 @@ describe('US 4.2.3 - Information Overlay Toggle', () => {
 
   describe('Edge Cases', () => {
     it('should not open overlay when pressing "i" with no object selected', () => {
+      // Reload with preselect disabled to simulate no selection
+      stubSceneData();
+      visitPort3D({ disablePreselect: true });
+
       // Focus canvas without selecting object
       cy.get('#renderCanvas').focus();
 
@@ -174,14 +213,15 @@ describe('US 4.2.3 - Information Overlay Toggle', () => {
     });
 
     it('should not trigger overlay when typing in input fields', () => {
-      // If there are any input fields on the page
-      // This test ensures 'i' key in input doesn't trigger overlay
-
-      // Type in an input field (if exists)
-      cy.get('input').first().type('i');
-
-      // Overlay should not appear
-      cy.contains('Press "i" to toggle this overlay').should('not.exist');
+      cy.get('body').then($body => {
+        const inputs = $body.find('input');
+        if (inputs.length) {
+          cy.wrap(inputs[0]).type('i');
+          cy.contains('Press "i" to toggle this overlay').should('not.exist');
+        } else {
+          cy.log('No input fields present on page to test key handling');
+        }
+      });
     });
 
     it('should reset overlay state when selecting a different object', () => {

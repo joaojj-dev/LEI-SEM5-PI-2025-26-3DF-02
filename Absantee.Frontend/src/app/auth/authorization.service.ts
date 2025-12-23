@@ -37,8 +37,10 @@ export class AuthorizationService implements OnDestroy {
     private http: HttpClient,
     private authService: AuthService
   ) {
-    // Automatically load role when user becomes authenticated
-    this.authSubscription = this.authService.isAuthenticated$.subscribe(isAuthenticated => {
+    // Automatically load role when user becomes authenticated.
+    // Guard against missing observable in tests by defaulting to `of(false)`.
+    const auth$ = (this.authService as any).isAuthenticated$ || of(false);
+    this.authSubscription = auth$.subscribe((isAuthenticated: boolean) => {
       if (isAuthenticated) {
         console.log('[Authorization] User authenticated, loading role...');
         this.loadUserRole().subscribe();

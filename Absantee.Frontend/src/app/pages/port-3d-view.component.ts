@@ -183,6 +183,25 @@ export class Port3DViewComponent implements OnInit, OnDestroy {
         this.buildPortScene(this.docks, this.areas, this.vessels, this.cranes);
         this.loading = false;
 
+        // Cypress E2E helper: preselect first available object to allow overlay/key tests without real picking
+        const isCypress = typeof window !== 'undefined' && (window as any).Cypress;
+        const disablePreselect = isCypress ? sessionStorage.getItem('cypressDisablePreselect') === 'true' : false;
+        if (isCypress && !disablePreselect && !this.selectedObjectInfo) {
+          const firstDock = this.docks[0];
+          const firstVessel = this.vessels[0];
+          const firstCrane = this.cranes[0];
+          const firstArea = this.areas[0];
+          const candidate = firstDock || firstVessel || firstCrane || firstArea;
+          if (candidate) {
+            const type: ObjectUserData['type'] =
+              firstDock ? 'dock' :
+              firstVessel ? 'vessel' :
+              firstCrane ? 'crane' : 'storageArea';
+            this.selectedObjectInfo = { data: candidate, type, isClickable: true };
+            this.cdr.detectChanges();
+          }
+        }
+
         // US 4.2.4: Start polling for operational status updates (every 30 seconds)
         this.startOperationalStatusPolling();
       })

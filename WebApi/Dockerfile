@@ -1,7 +1,7 @@
 ﻿# Dockerfile para Backend API (.NET 8)
 # Multi-stage build para otimizar tamanho da imagem
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 WORKDIR /src
 
 # Copiar ficheiros de projeto para restore de dependências
@@ -22,7 +22,7 @@ FROM build AS publish
 RUN dotnet publish "WebApi/WebApi.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 # Imagem runtime final (mais leve)
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
 WORKDIR /app
 
 # Copiar ficheiros publicados
