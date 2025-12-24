@@ -6,5 +6,4 @@ COPY vessel_scheduling_server.pl .
 
 EXPOSE 5000
 
-# ✅ Arrancar servidor sem flags adicionais
 CMD ["swipl", "-s", "vessel_scheduling_server.pl"]

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿﻿using Microsoft.AspNetCore.Mvc;
 using Planning.WebApi.Models;
 using Planning.WebApi.Services;
 
@@ -49,46 +49,48 @@ public class PlanningController : ControllerBase
             return BadRequest(new { Message = "Unsupported algorithm. Use auto, optimal, greedy, multi-crane or genetic." });
         }
 
-        if (string.Equals(request.Algorithm?.Trim(), "genetic", StringComparison.OrdinalIgnoreCase))
+        try
         {
-            var gp = request.GeneticParameters;
-            if (gp == null)
-            {
-                return BadRequest(new { Message = "Genetic parameters are required for algorithm=genetic." });
-            }
+            var result = await _planningService.ComputePlanningAsync(request);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error computing planning");
+            return StatusCode(500, new { Message = "An error occurred while computing the plan", Details = ex.Message });
+        }
+    }
 
-            if (gp.PopulationSize is <= 0 || gp.Generations is <= 0)
-            {
-                return BadRequest(new { Message = "PopulationSize and Generations must be positive." });
-            }
-
-            if (gp.MutationRate is < 0 or > 1 || gp.CrossoverRate is < 0 or > 1)
-            {
-                return BadRequest(new { Message = "MutationRate and CrossoverRate must be between 0 and 1." });
-            }
-
-            if (!string.IsNullOrWhiteSpace(gp.Mode) &&
-                !string.Equals(gp.Mode, "single", StringComparison.OrdinalIgnoreCase) &&
-                !string.Equals(gp.Mode, "multi", StringComparison.OrdinalIgnoreCase))
-            {
-                return BadRequest(new { Message = "Mode must be 'single' or 'multi' for genetic algorithm." });
-            }
+    [HttpPost("rebalance")]
+    [ProducesResponseType(typeof(PlanningResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> RebalanceSchedule([FromBody] PlanningRequest request)
+    {
+        if (request == null)
+        {
+            return BadRequest(new { Message = "Request body is required" });
         }
 
-        var result = await _planningService.ComputePlanningAsync(request);
-
-        if (result == null)
+        if (!ModelState.IsValid)
         {
-            return StatusCode(StatusCodes.Status500InternalServerError, new { Message = "Planning computation failed" });
+            return BadRequest(ModelState);
         }
 
-        if (string.Equals(result.Status, "Error", StringComparison.OrdinalIgnoreCase))
+        if (request.TargetDate == default)
         {
-            _logger.LogError("Planning computation returned error: {Message}", result.Message);
-            return StatusCode(StatusCodes.Status500InternalServerError, result);
+            return BadRequest(new { Message = "TargetDate is required" });
         }
 
-        return Ok(result);
+        try
+        {
+            var result = await _planningService.RebalanceScheduleAsync(request);
+            return Ok(result);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error during rebalancing");
+            return StatusCode(500, new { Message = "An error occurred during rebalancing", Details = ex.Message });
+        }
     }
 
     [HttpGet("health")]

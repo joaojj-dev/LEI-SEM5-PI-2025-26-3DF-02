@@ -44,7 +44,7 @@ export const routes: Routes = [
   {
     path: 'planning',
     component: PlanningSchedulingComponent,
-    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator'])],
+    canActivate: [authGuard, roleGuard(['Admin', 'LogisticsOperator', 'PortAuthorityOfficer'])],
     title: 'Planning Scheduling'
   },
   {

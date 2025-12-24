@@ -17,6 +17,10 @@ export class PlanningService {
     return this.http.post<PlanningResponse>(`${this.baseUrl}/compute`, request);
   }
 
+  rebalanceSchedule(request: PlanningRequest): Observable<PlanningResponse> {
+    return this.http.post<PlanningResponse>(`${this.baseUrl}/rebalance`, request);
+  }
+
   getVessels(): Observable<any[]> {
     return this.http.get<any[]>(`${this.baseUrl}/vessels`);
   }

@@ -43,8 +43,15 @@ public class VesselVisitNotificationController : ControllerBase
     [Authorize(Policy = "ShippingAgentOrAdmin")]
     public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Update(int id, [FromBody] UpdateVesselVisitNotificationDTO dto)
     {
-        var result = await _service.UpdateNotification(id, dto);
-        return result == null ? NotFound() : Ok(result);
+        try
+        {
+            var result = await _service.UpdateNotification(id, dto);
+            return result == null ? NotFound() : Ok(result);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
 
     [HttpDelete("{id}")]

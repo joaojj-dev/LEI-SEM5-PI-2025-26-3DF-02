@@ -1,7 +1,7 @@
 <div class="scheduling-container">
   <h2>Daily Vessel Scheduling</h2>
 
-  <form [formGroup]="form" (ngSubmit)="submit()">
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
     <div class="form-group">
       <label for="targetDate">Target Date:</label>
       <input
@@ -113,17 +113,17 @@
       </div>
     </div>
 
-    <button type="submit" [disabled]="loading || form.invalid" class="submit-btn">
-      {{ loading ? 'Computing...' : 'Generate Schedule' }}
-    </button>
+    <div class="actions">
+      <button type="submit" [disabled]="loading || form.invalid" class="btn-primary">
+        {{ loading ? 'Computing...' : 'Compute Schedule' }}
+      </button>
+      <button type="button" (click)="onRebalance()" [disabled]="loading || form.get('targetDate')?.invalid" class="btn-secondary">
+        {{ loading ? 'Rebalancing...' : 'Rebalance Schedule' }}
+      </button>
+    </div>
   </form>
 
-  <div *ngIf="loading" class="loading">
-    <div class="spinner"></div>
-    <p>Computing schedule using {{ selectedAlgorithm?.label }}...</p>
-  </div>
-
-  <div *ngIf="error" class="error">
+  <div *ngIf="error" class="error-message">
     <p>{{ error }}</p>
   </div>
 

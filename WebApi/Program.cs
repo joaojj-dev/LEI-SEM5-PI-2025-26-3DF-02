@@ -107,13 +107,25 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     {
         options.Authority = keycloakAuthority;
         options.RequireHttpsMetadata = false;
+        
+        // FIX: Force the Backchannel to use the internal Docker URL for Keycloak
+        // This overrides the metadata discovery to ensure we can reach Keycloak
+        // even if it advertises 'localhost' as its issuer.
+        options.MetadataAddress = $"{keycloakAuthority}/.well-known/openid-configuration";
+        options.BackchannelHttpHandler = new HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        };
+
         // Valide explicitamente a audience/cliente configurado no Keycloak
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateAudience = false,
             ValidateIssuer = !builder.Environment.IsDevelopment(),
             NameClaimType = "preferred_username",
-            RoleClaimType = ClaimTypes.Role
+            RoleClaimType = ClaimTypes.Role,
+            // Ensure we accept the issuer even if it differs slightly (e.g. http vs https or localhost vs keycloak)
+            ValidIssuers = new[] { keycloakAuthority, "http://localhost:8080/realms/absantee", "http://keycloak:8080/realms/absantee" }
         };
 
         options.Events = new JwtBearerEvents

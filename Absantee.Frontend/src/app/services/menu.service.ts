@@ -8,6 +8,7 @@ export interface MenuItem {
   requiredPermission?: string;
   allowedPermissions?: string[];
   requiredRole?: string;
+  allowedRoles?: string[];
   children?: MenuItem[];
 }
 
@@ -124,7 +125,7 @@ export class MenuService {
         {
           label: 'Planning Scheduling',
           route: '/planning',
-          requiredRole: 'LogisticsOperator',
+          allowedRoles: ['LogisticsOperator', 'PortAuthorityOfficer'],
           allowedPermissions: [
             'run_scheduling',
             'view_schedules',
@@ -245,8 +246,16 @@ export class MenuService {
         return true;
       }
 
+      // If item allows multiple roles
+      if (item.allowedRoles && role) {
+        const userRoleLower = role.toLowerCase();
+        if (item.allowedRoles.some(r => r.toLowerCase() === userRoleLower)) {
+          return true;
+        }
+      }
+
       // If no permission required and no role required, item is visible
-      if (!item.requiredPermission && !item.requiredRole && !item.allowedPermissions) {
+      if (!item.requiredPermission && !item.requiredRole && !item.allowedPermissions && !item.allowedRoles) {
         return true;
       }
 

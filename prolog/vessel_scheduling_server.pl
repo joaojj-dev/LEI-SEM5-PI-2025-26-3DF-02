@@ -15,6 +15,7 @@
 :- http_handler('/api/pp/vessel-scheduling-multi-crane', handle_vessel_schedule_multi_crane, []).
 :- http_handler('/api/pp/vessel-scheduling-genetic', handle_genetic_schedule, []).
 :- http_handler('/api/pp/vessel-scheduling-auto', handle_vessel_schedule_auto, []).
+:- http_handler('/api/pp/rebalance', handle_rebalance, []).
 
 % ---------------------------------------------------------------------------
 % Algorithm selection policy (configurable thresholds/weights)
@@ -117,6 +118,10 @@ handle_vessel_schedule_auto(Request) :-
     }),
 
     reply_json(ResultWithMeta).
+
+handle_rebalance(Request) :-
+    format(user_output, 'Rebalancing request received~n', []),
+    handle_vessel_schedule_auto(Request).
 
 % ---------------------------------------------------------------------------
 % Algorithm auto-selection helpers
@@ -273,6 +278,7 @@ handle_genetic_schedule(Request) :-
     reply_json(ResultWithTime).
 
 optimize_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Response) :-
+    get_time(Start),
     validate_resources(Docks, Cranes, Staff, StorageAreas, ValidationWarnings),
 
     (   ValidationWarnings \= []
@@ -306,13 +312,26 @@ optimize_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Response) :-
             Message = "Scheduling completed with some warnings"
         ),
 
+        get_time(End),
+        ComputationTime is End - Start,
+        calculate_crane_hours(Schedule, CraneHours),
+        count_multi_crane_operations(Schedule, 0, MultiOps),
+
         Response = _{
             status: Status,
             message: Message,
             is_feasible: IsFeasible,
             warnings: DetailedWarnings,
             total_delay_minutes: TotalDelay,
-            schedule: Schedule
+            schedule: Schedule,
+            metrics: _{
+                single_crane: _{
+                    total_delay_minutes: TotalDelay,
+                    crane_hours: CraneHours,
+                    multi_crane_operations: MultiOps,
+                    computation_time_seconds: ComputationTime
+                }
+            }
         }
     ).
 
@@ -898,6 +917,7 @@ count_multi_crane_operations([Task|Rest], Acc, FinalCount) :-
 % ============================================================================
 
 greedy_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Response) :-
+    get_time(Start),
     validate_resources(Docks, Cranes, Staff, StorageAreas, ValidationWarnings),
 
     (   ValidationWarnings \= []
@@ -931,13 +951,26 @@ greedy_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Response) :-
             Message = "Greedy scheduling completed with some warnings"
         ),
 
+        get_time(End),
+        ComputationTime is End - Start,
+        calculate_crane_hours(Schedule, CraneHours),
+        count_multi_crane_operations(Schedule, 0, MultiOps),
+
         Response = _{
             status: Status,
             message: Message,
             is_feasible: IsFeasible,
             warnings: DetailedWarnings,
             total_delay_minutes: TotalDelay,
-            schedule: Schedule
+            schedule: Schedule,
+            metrics: _{
+                single_crane: _{
+                    total_delay_minutes: TotalDelay,
+                    crane_hours: CraneHours,
+                    multi_crane_operations: MultiOps,
+                    computation_time_seconds: ComputationTime
+                }
+            }
         }
     ).
 

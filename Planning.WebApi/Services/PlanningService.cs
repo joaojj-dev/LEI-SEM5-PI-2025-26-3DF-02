@@ -310,6 +310,203 @@ public class PlanningService : IPlanningService
         }
     }
 
+    public async Task<PlanningResponse> RebalanceScheduleAsync(PlanningRequest request)
+    {
+        if (request == null)
+        {
+            return new PlanningResponse
+            {
+                Status = "Failed",
+                Message = "Rebalancing request is required",
+                IsFeasible = false
+            };
+        }
+
+        if (request.TargetDate == default)
+        {
+            return new PlanningResponse
+            {
+                Status = "Failed",
+                Message = "TargetDate is required",
+                IsFeasible = false
+            };
+        }
+
+        try
+        {
+            // Fetch all notifications
+            var allNotifications = await GetVesselVisitNotificationsForDateAsync(request.TargetDate);
+            
+            // Filter for Approved, Accepted, or Pending and assigned to a provisional dock (PreferredDockId > 0)
+            var notifications = allNotifications
+                .Where(n => n.Status != null && 
+                            (n.Status.Equals("Approved", StringComparison.OrdinalIgnoreCase) ||
+                             n.Status.Equals("Accepted", StringComparison.OrdinalIgnoreCase) ||
+                             n.Status.Equals("Pending", StringComparison.OrdinalIgnoreCase)) &&
+                            n.PreferredDockId > 0)
+                .ToList();
+
+            if (!notifications.Any())
+            {
+                return new PlanningResponse
+                {
+                    Status = "Success",
+                    Message = "No approved vessel visits found for rebalancing on this date",
+                    IsFeasible = true,
+                    Algorithm = "rebalance",
+                    TotalDelayMinutes = 0,
+                    Schedule = new List<ScheduledTaskDetail>(),
+                    Warnings = new List<string>()
+                };
+            }
+
+            var docks = await GetDocksAsync();
+            var cranes = await GetCranesAsync();
+            var staff = await GetStaffAsync();
+            var storageAreas = await GetStorageAreasAsync();
+
+            var vessels = notifications.Select(n => new
+            {
+                notification_id = n.Id,
+                vessel_id = n.VesselId,
+                vessel_name = n.VesselName,
+                preferred_dock = n.PreferredDockId,
+                arrival = n.EstimatedArrival.ToString("o"),
+                desired_departure = n.EstimatedDeparture.ToString("o"),
+                operations = BuildOperationsForManifest(n.CargoManifest, storageAreas)
+            }).ToList();
+
+            var geneticParams = BuildGeneticParams(request);
+
+            var prologRequest = new
+            {
+                vessels = vessels,
+                docks = docks.Select(d => new
+                {
+                    id = d.Id,
+                    name = d.Name,
+                    location = d.Location,
+                    max_draft = d.MaxDraft
+                }).ToList(),
+                cranes = cranes
+                    .Where(c => c.Status == "Active")
+                    .Select(c => new
+                    {
+                        id = c.Code,
+                        numeric_id = c.Id,
+                        capacity = c.OperationalCapacityValue,
+                        setup_time = c.SetupTimeMinutes ?? 0,
+                        qualifications = c.QualificationRequirements.Select(q => q.ToString()).ToList()
+                    }).ToList(),
+                staff = staff
+                    .Where(s => s.Status == "Active" || s.Status == "Available")
+                    .Where(s => s.QualificationNames.Any(q =>
+                        q.Contains("Crane", StringComparison.OrdinalIgnoreCase)))
+                    .Select(s => new
+                    {
+                        id = s.MecanographicNumber,
+                        numeric_id = s.Id,
+                        qualifications = s.QualificationNames,
+                        schedule = FormatSchedule(s.Schedule)
+                    }).ToList(),
+                storage_areas = storageAreas.Select(sa => new
+                {
+                    id = sa.Id,
+                    name = sa.Name,
+                    capacity = sa.MaxCapacity,
+                    current_occupancy = sa.CurrentOccupancy,
+                    served_docks = sa.ServedDocks
+                }).ToList(),
+                @params = geneticParams,
+                time_limit_seconds = request.TimeLimitSeconds ?? 0
+            };
+
+            var prologBaseUrl = _configuration["PrologService:Url"];
+            var prologUrl = prologBaseUrl?.Replace("/vessel-scheduling", "/rebalance")
+                    ?? "http://localhost:5000/api/pp/rebalance";
+            
+            _logger.LogInformation("Sending REBALANCE request to Prolog: {Url}", prologUrl);
+
+            var jsonContent = JsonSerializer.Serialize(prologRequest, new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+                WriteIndented = true
+            });
+
+            var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+            var response = await SendWithAuthAsync(HttpMethod.Post, prologUrl, content);
+            response.EnsureSuccessStatusCode();
+
+            var responseJson = await response.Content.ReadAsStringAsync();
+            var prologResponse = JsonSerializer.Deserialize<PrologScheduleResponse>(responseJson);
+
+            if (prologResponse == null)
+            {
+                throw new Exception("Failed to deserialize Prolog response");
+            }
+
+            var prologTasks = prologResponse.Schedule ?? new List<PrologScheduledTask>();
+
+            var schedule = prologTasks.Select(task =>
+            {
+                var notification = FindNotificationForTask(task, notifications);
+                var storageArea = storageAreas.FirstOrDefault(sa => sa.ServedDocks.Contains(task.DockId));
+                var storageAreaId = storageArea?.Id ?? 0;
+
+                return new ScheduledTaskDetail
+                {
+                    TaskId = task.TaskId,
+                    NotificationId = notification?.Id ?? 0,
+                    VesselId = task.VesselId,
+                    VesselName = notification?.VesselName ?? $"Unknown Vessel {task.VesselId}",
+                    DockId = task.DockId,
+                    CraneId = task.CraneId,
+                    StaffId = task.StaffId,
+                    StorageAreaId = storageAreaId,
+                    StartTime = task.StartTime,
+                    EndTime = task.EndTime,
+                    OperationType = task.OperationType,
+                    DelayMinutes = task.DelayMinutes,
+                    NumCranesUsed = task.NumCranesUsed,
+                    IsMultiCrane = task.IsMultiCrane
+                };
+            }).ToList();
+
+            return new PlanningResponse
+            {
+                PlanId = Guid.NewGuid().ToString(),
+                GeneratedAt = DateTime.UtcNow,
+                Status = prologResponse.Status,
+                Message = prologResponse.Message,
+                IsFeasible = prologResponse.IsFeasible,
+                TotalDelayMinutes = prologResponse.TotalDelayMinutes,
+                Schedule = schedule,
+                Warnings = prologResponse.Warnings ?? new List<string>(),
+                Algorithm = "rebalance",
+                ComputationTimeSeconds = prologResponse.ComputationTimeSeconds,
+                StrategyUsed = prologResponse.StrategyUsed,
+                MultiCraneNeeded = prologResponse.MultiCraneNeeded,
+                Metrics = MapMetrics(prologResponse.Metrics),
+                SelectionReason = prologResponse.SelectionReason,
+                SelectionMetrics = MapSelectionMetrics(prologResponse.SelectionMetrics),
+                SelectionPolicy = MapSelectionPolicy(prologResponse.SelectionPolicy)
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error computing rebalancing");
+            return new PlanningResponse
+            {
+                Status = "Error",
+                Message = $"Failed to compute rebalancing: {ex.Message}",
+                IsFeasible = false,
+                TotalDelayMinutes = 0,
+                Schedule = new List<ScheduledTaskDetail>(),
+                Warnings = new List<string> { ex.Message }
+            };
+        }
+    }
+
     public async Task<List<VesselVisitNotificationResponseDTO>> GetVesselVisitNotificationsForDateAsync(DateTime targetDate)
     {
         var startOfDay = new DateTime(targetDate.Year, targetDate.Month, targetDate.Day, 0, 0, 0, DateTimeKind.Utc);
@@ -329,7 +526,7 @@ public class PlanningService : IPlanningService
             "Approved",
             "Accepted",
             "InProgress",
-            "In Progress"
+            "Pending"
         };
 
         var filtered = allNotifications

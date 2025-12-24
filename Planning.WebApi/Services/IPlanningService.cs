@@ -5,6 +5,7 @@ namespace Planning.WebApi.Services;
 public interface IPlanningService
 {
     Task<PlanningResponse> ComputePlanningAsync(PlanningRequest request);
+    Task<PlanningResponse> RebalanceScheduleAsync(PlanningRequest request);
     Task<List<VesselVisitNotificationResponseDTO>> GetVesselVisitNotificationsForDateAsync(DateTime targetDate);
     Task<List<DockDto>> GetDocksAsync();
     Task<List<ResourceDto>> GetCranesAsync();
