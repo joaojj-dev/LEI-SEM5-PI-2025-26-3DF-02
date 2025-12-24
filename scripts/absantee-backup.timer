@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Absantee Database Backup Daily
+
+[Timer]
+# Run daily at 2:00 AM
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+

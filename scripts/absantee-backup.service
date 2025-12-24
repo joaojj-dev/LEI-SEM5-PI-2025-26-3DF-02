@@ -1,0 +1,19 @@
+[Unit]
+Description=Absantee Database Backup Service
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# Update User to the user who has docker permissions, or run as root
+User=root
+# Update WorkingDirectory to the absolute path of the scripts folder
+WorkingDirectory=/home/fabio/RiderProjects/LEI-SEM5-PI-2025-26-3DF-02/scripts
+# Update ExecStart to the absolute path of the script
+ExecStart=/home/fabio/RiderProjects/LEI-SEM5-PI-2025-26-3DF-02/scripts/backup_db.sh
+# Optional: Load environment variables from .env file
+# EnvironmentFile=/home/fabio/RiderProjects/LEI-SEM5-PI-2025-26-3DF-02/.env
+
+[Install]
+WantedBy=multi-user.target
+
