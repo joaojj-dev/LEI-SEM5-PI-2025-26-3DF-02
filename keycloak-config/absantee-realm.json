@@ -82,7 +82,11 @@
       { "name": "admin", "description": "Administrator role with full access" },
       { "name": "user", "description": "Regular user role" },
       { "name": "dock_manager", "description": "Dock manager role" },
-      { "name": "vessel_manager", "description": "Vessel manager role" }
+      { "name": "vessel_manager", "description": "Vessel manager role" },
+      { "name": "logistics_operator", "description": "Logistics Operator – can manage VVEs" },
+      { "name": "port_authority_officer", "description": "Port Authority Officer – can manage Incident Types and approvals" },
+      { "name": "shipping_agent_representative", "description": "Shipping Agent Representative – manages vessel visit notifications" },
+      { "name": "viewer", "description": "Viewer – read-only access to dashboards" }
     ]
   },
   "defaultRole": {
@@ -106,7 +110,14 @@
       "credentials": [
         { "type": "password", "value": "ChangeMe123!", "temporary": true }
       ],
-      "realmRoles": ["admin", "user"],
+      "realmRoles": [
+        "admin",
+        "user",
+        "logistics_operator",
+        "port_authority_officer",
+        "shipping_agent_representative",
+        "viewer"
+      ],
       "clientRoles": {
         "account": ["manage-account", "view-profile"]
       }
@@ -121,7 +132,7 @@
       "credentials": [
         { "type": "password", "value": "ChangeMe123!", "temporary": true }
       ],
-      "realmRoles": ["user"],
+      "realmRoles": ["user", "logistics_operator"],
       "clientRoles": {
         "account": ["view-profile"]
       }

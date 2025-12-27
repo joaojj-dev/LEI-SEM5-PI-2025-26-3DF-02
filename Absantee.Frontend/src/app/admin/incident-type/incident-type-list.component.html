@@ -32,11 +32,9 @@
             <div class="actions-inline">
               <a [routerLink]="['/dashboard/incident-types', node.id, 'edit']" class="btn btn-secondary btn-sm icon-btn">
                 <img src="/edit.png" alt="Edit" />
-                <span>Edit</span>
               </a>
               <button class="btn btn-danger btn-sm icon-btn" (click)="onDelete(node.id)">
                 <img src="/trash.png" alt="Delete" />
-                <span>Delete</span>
               </button>
             </div>
           </div>
