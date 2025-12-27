@@ -154,6 +154,9 @@ services:
       VESSEL_VISIT_API_URL: http://backend:80/api/VesselVisitNotification
       PLANNING_API_URL: http://planning-api:80/api/planning/compute
       CORS_ALLOWED_ORIGINS: ${FRONTEND_URL:-http://localhost:4200}
+      # Use the internal hostname for Keycloak inside Docker; override KEYCLOAK_ISSUER locally if you hit Keycloak via localhost.
+      KEYCLOAK_ISSUER: ${KEYCLOAK_ISSUER:-http://keycloak:8080/realms/absantee}
+      KEYCLOAK_AUDIENCE: ${KEYCLOAK_AUDIENCE:-absantee-frontend,account}
     ports:
       - "${OEM_API_PORT:-5010}:80"
     depends_on:

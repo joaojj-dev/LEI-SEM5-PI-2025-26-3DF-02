@@ -26,6 +26,7 @@ export class AuthInterceptor implements HttpInterceptor {
   private isApiRequest(url: string): boolean {
     return url.includes('/api/') ||
       url.startsWith(environment.apiUrl) ||
-      url.startsWith(environment.planningApiBaseUrl);
+      url.startsWith(environment.planningApiBaseUrl) ||
+      url.startsWith(environment.oemApiBaseUrl);
   }
 }

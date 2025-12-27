@@ -21,6 +21,7 @@ export class IncidentTypeFormComponent implements OnInit {
   severity: string = 'Minor';
   parentIncidentTypeId: string | null = null;
   availableParents: IncidentType[] = [];
+  errorMessage: string | null = null;
 
   constructor(
     private incidentTypeService: IncidentTypeService,
@@ -44,18 +45,24 @@ export class IncidentTypeFormComponent implements OnInit {
   }
 
   loadIncidentType(id: string): void {
-    this.incidentTypeService.getById(id).subscribe(type => {
-      this.code = type.code;
-      this.name = type.name;
-      this.description = type.description ?? '';
-      this.severity = type.severity ?? 'Minor';
-      this.parentIncidentTypeId = type.parentIncidentTypeId ?? null;
-      this.availableParents = this.availableParents.filter(p => p.id !== id);
+    this.incidentTypeService.getById(id).subscribe({
+      next: type => {
+        this.code = type.code;
+        this.name = type.name;
+        this.description = type.description ?? '';
+        this.severity = type.severity ?? 'Minor';
+        this.parentIncidentTypeId = type.parentIncidentTypeId ?? null;
+        this.availableParents = this.availableParents.filter(p => p.id !== id);
+      },
+      error: err => {
+        this.errorMessage = err?.error?.message || 'Failed to load incident type.';
+      }
     });
   }
 
   onSubmit(): void {
     if (!this.name || !this.code || !this.severity) return;
+    this.errorMessage = null;
 
     if (this.isEditMode && this.id) {
       const updateReq: IncidentTypeUpdateRequest = {
@@ -64,8 +71,13 @@ export class IncidentTypeFormComponent implements OnInit {
         description: this.description,
         parentIncidentTypeId: this.parentIncidentTypeId || null
       };
-      this.incidentTypeService.update(this.id, updateReq).subscribe(() => {
-        this.router.navigate(['/dashboard/incident-types']);
+      this.incidentTypeService.update(this.id, updateReq).subscribe({
+        next: () => {
+          this.router.navigate(['/dashboard/incident-types']);
+        },
+        error: err => {
+          this.errorMessage = err?.error?.message || 'Failed to update incident type.';
+        }
       });
     } else {
       const createReq: IncidentTypeRequest = {
@@ -75,8 +87,13 @@ export class IncidentTypeFormComponent implements OnInit {
         description: this.description,
         parentIncidentTypeId: this.parentIncidentTypeId || null
       };
-      this.incidentTypeService.create(createReq).subscribe(() => {
-        this.router.navigate(['/dashboard/incident-types']);
+      this.incidentTypeService.create(createReq).subscribe({
+        next: () => {
+          this.router.navigate(['/dashboard/incident-types']);
+        },
+        error: err => {
+          this.errorMessage = err?.error?.message || 'Failed to create incident type.';
+        }
       });
     }
   }

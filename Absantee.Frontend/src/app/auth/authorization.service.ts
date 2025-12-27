@@ -261,9 +261,20 @@ export class AuthorizationService implements OnDestroy {
 
       if (!roles.length) return null;
 
-      // Take the first role and transform to PascalCase (best-effort)
-      const raw = roles[0] as string;
-      const transformed = raw.split(/[_\-\s]+/).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join('');
+      // Map known realm roles to the app role names expected by the guards
+      const normalized = roles.map(r => r.toLowerCase());
+      const roleMap: Record<string, string> = {
+        'admin': 'Admin',
+        'logistics_operator': 'LogisticsOperator',
+        'port_authority_officer': 'PortAuthorityOfficer',
+        'shipping_agent_representative': 'ShippingAgentRepresentative',
+        'viewer': 'Viewer'
+      };
+
+      const matchedKey = Object.keys(roleMap).find(k => normalized.includes(k));
+      const transformed = matchedKey
+        ? roleMap[matchedKey]
+        : (roles[0] as string).split(/[_\-\s]+/).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join('');
 
       const fallback: UserRole = {
         userId: 0,

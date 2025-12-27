@@ -4,9 +4,10 @@
  */
 import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { Observable, throwError, from } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 import { FeedbackService } from '../services/feedback.service';
+import { AuthService } from '../auth/auth.service';
 
 export interface ErrorResponse {
   message: string;
@@ -24,26 +25,42 @@ export interface ValidationProblemDetails {
 
 @Injectable()
 export class ErrorInterceptor implements HttpInterceptor {
-  constructor(private feedbackService: FeedbackService) {}
+  constructor(
+    private feedbackService: FeedbackService,
+    private authService: AuthService
+  ) {}
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     return next.handle(req).pipe(
-      catchError((error: HttpErrorResponse) => {
-        return this.handleHttpError(error);
-      })
+      catchError((error: HttpErrorResponse) => this.handleHttpError(error, req, next))
     );
   }
 
   /**
    * Handle HTTP errors and display user-friendly messages
    */
-  private handleHttpError(error: HttpErrorResponse): Observable<never> {
+  private handleHttpError(error: HttpErrorResponse, req: HttpRequest<any>, next: HttpHandler): Observable<never | HttpEvent<any>> {
     let errorMessage: string;
 
     if (error.error instanceof ErrorEvent) {
       // Client-side or network error
       errorMessage = `Network error: ${error.error.message}`;
     } else {
+      if (error.status === 401) {
+        // Attempt a single refresh; if it succeeds, retry once.
+        return from(this.authService.tryRefresh()).pipe(
+          switchMap(refreshed => {
+            if (refreshed) {
+              const token = this.authService.getAccessToken();
+              const retryReq = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
+              return next.handle(retryReq);
+            }
+            this.authService.logout();
+            return throwError(() => error);
+          })
+        );
+      }
+
       // Backend returned an unsuccessful response code
       errorMessage = this.getUserFriendlyMessage(error.status);
 

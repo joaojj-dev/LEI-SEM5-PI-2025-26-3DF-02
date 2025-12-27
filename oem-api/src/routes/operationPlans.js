@@ -9,8 +9,11 @@ import {
   removeByDate,
   regenerate
 } from '../controllers/operationPlanController.js';
+import { verifyToken, requireRole } from '../middleware/authz.js';
 
 const router = express.Router();
+
+router.use(verifyToken, requireRole(['logistics_operator', 'admin']));
 
 router.get('/', getAll);
 router.get('/:id', getById);

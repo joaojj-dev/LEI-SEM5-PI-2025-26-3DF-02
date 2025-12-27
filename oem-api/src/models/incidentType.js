@@ -6,7 +6,7 @@ const incidentTypeSchema = new mongoose.Schema(
     _id: { type: String, default: uuid },
     code: { type: String, required: true, unique: true },
     name: { type: String, required: true },
-    severity: { type: String, default: 'Info' },
+    severity: { type: String, enum: ['Minor', 'Major', 'Critical'], default: 'Minor' },
     description: String,
     parentIncidentTypeId: String
   },

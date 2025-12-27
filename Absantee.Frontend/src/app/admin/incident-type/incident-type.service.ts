@@ -4,6 +4,7 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { IncidentType, IncidentTypeRequest, IncidentTypeUpdateRequest } from './incident-type.model';
 import { environment } from '../../../environments/environment';
+import { AuthService } from '../../auth/auth.service';
 
 @Injectable({
   providedIn: 'root'
@@ -11,14 +12,20 @@ import { environment } from '../../../environments/environment';
 export class IncidentTypeService {
   private apiUrl = `${environment.oemApiBaseUrl}/api/incident-types`;
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private authService: AuthService
+  ) {}
 
   private getHeaders(): HttpHeaders {
-    const token = localStorage.getItem('token');
-    return new HttpHeaders({
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    });
+    const token = this.authService.getAccessToken() || localStorage.getItem('access_token') || '';
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    return new HttpHeaders(headers);
   }
 
   getAll(filters?: { parentId?: string; rootsOnly?: boolean }): Observable<IncidentType[]> {

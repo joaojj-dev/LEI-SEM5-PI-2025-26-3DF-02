@@ -16,6 +16,8 @@ export class IncidentTypeListComponent implements OnInit {
   incidentTypes: IncidentType[] = [];
   tree: IncidentTypeNode[] = [];
   selectedParentId: string | 'all' = 'all';
+  severityFilter: 'all' | 'Minor' | 'Major' | 'Critical' = 'all';
+  searchTerm = '';
   errorMessage: string | null = null;
 
   constructor(private incidentTypeService: IncidentTypeService) {}
@@ -52,8 +54,20 @@ export class IncidentTypeListComponent implements OnInit {
   }
 
   filteredNodes(): IncidentTypeNode[] {
-    if (this.selectedParentId === 'all') return this.tree;
-    const node = this.findNode(this.selectedParentId, this.tree);
+    let nodes = this.tree;
+
+    if (this.severityFilter !== 'all' || this.searchTerm.trim()) {
+      const filtered = this.incidentTypes.filter(t => {
+        const severityOk = this.severityFilter === 'all' || t.severity === this.severityFilter;
+        const term = this.searchTerm.trim().toLowerCase();
+        const searchOk = !term || (t.code?.toLowerCase().includes(term) || t.name?.toLowerCase().includes(term) || t.description?.toLowerCase().includes(term));
+        return severityOk && searchOk;
+      });
+      nodes = this.buildTree(filtered);
+    }
+
+    if (this.selectedParentId === 'all') return nodes;
+    const node = this.findNode(this.selectedParentId, nodes);
     return node ? [node] : [];
   }
 

@@ -23,6 +23,11 @@ function parseDate(value) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+function isOperationFinished(status) {
+  const normalized = (status || '').toLowerCase();
+  return normalized === 'completed' || normalized === 'complete';
+}
+
 async function nextVveId() {
   const all = (await vesselVisitExecutionRepository.findAll()).map(v => v.toJSON());
   const maxSeq = all
@@ -118,6 +123,22 @@ export async function updateVve(id, payload, user) {
   vve.notes = payload.notes ?? vve.notes;
   if (payload.status) vve.status = payload.status;
 
+  // Validate temporal coherence if fields are present
+  const arrival = parseDate(vve.actualArrival);
+  const berth = parseDate(vve.actualBerthTime || vve.berthTime);
+  const unberth = parseDate(vve.actualUnberthTime);
+  const portDeparture = parseDate(vve.actualPortDeparture);
+
+  if (arrival && berth && berth.getTime() < arrival.getTime()) {
+    throw new Error('Actual berth time cannot be earlier than actual arrival.');
+  }
+  if (berth && unberth && unberth.getTime() < berth.getTime()) {
+    throw new Error('Actual unberth time cannot be earlier than berth time.');
+  }
+  if (unberth && portDeparture && portDeparture.getTime() < unberth.getTime()) {
+    throw new Error('Port departure cannot be earlier than unberth time.');
+  }
+
   if (payload.executedOperations) {
     const operatorId = user?.sub || user?.name || 'system';
     const now = new Date();
@@ -148,8 +169,35 @@ export async function updateVve(id, payload, user) {
     }));
   }
 
+  const mustBeCompleted = (payload.status && payload.status.toLowerCase() === 'completed') || vve.status === 'Completed';
+  if (mustBeCompleted && vve.executedOperations && vve.executedOperations.some(op => !isOperationFinished(op.status))) {
+    throw new Error('All cargo operations must be marked as completed before closing the VVE.');
+  }
+
   vve.lastModifiedAt = new Date();
   vve.lastModifiedBy = user?.name || user?.preferred_username || user?.email || 'system'; // US 4.1.9
+
+  // Audit trail entry for updates
+  const changedFields = [];
+  const fieldsToCheck = ['actualArrival', 'actualDeparture', 'actualPortDeparture', 'actualBerthTime', 'actualUnberthTime', 'status', 'notes', 'berth'];
+  fieldsToCheck.forEach(field => {
+    const newVal = vve[field];
+    const oldVal = vve.$__.priorDoc?.[field];
+    if (oldVal !== undefined && oldVal !== newVal) {
+      changedFields.push(`${field}: ${oldVal || '-'} -> ${newVal || '-'}`);
+    }
+  });
+  if (changedFields.length) {
+    vve.auditTrail.push({
+      _id: uuid(),
+      vesselVisitExecutionId: vve.id,
+      action: 'Updated',
+      performedBy: user?.sub || user?.name || 'system',
+      performedAt: new Date(),
+      details: changedFields.join('; ')
+    });
+  }
+
   await vesselVisitExecutionRepository.save(vve);
   return vve.toJSON();
 }

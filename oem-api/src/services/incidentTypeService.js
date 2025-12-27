@@ -2,13 +2,28 @@ import { incidentTypeRepository } from '../repositories/incidentTypeRepository.j
 
 export async function listIncidentTypes(filters) {
   const items = (await incidentTypeRepository.findAll()).map(i => i.toJSON());
+  let result = items;
+
   if (filters?.rootsOnly === 'true') {
-    return items.filter(t => !t.parentIncidentTypeId);
+    result = result.filter(t => !t.parentIncidentTypeId);
+  } else if (filters?.parentId) {
+    result = result.filter(t => t.parentIncidentTypeId === filters.parentId);
   }
-  if (filters?.parentId) {
-    return items.filter(t => t.parentIncidentTypeId === filters.parentId);
+
+  if (filters?.severity) {
+    result = result.filter(t => (t.severity || '').toLowerCase() === filters.severity.toLowerCase());
   }
-  return items;
+
+  if (filters?.q) {
+    const term = filters.q.toLowerCase();
+    result = result.filter(t =>
+      (t.code || '').toLowerCase().includes(term) ||
+      (t.name || '').toLowerCase().includes(term) ||
+      (t.description || '').toLowerCase().includes(term)
+    );
+  }
+
+  return result;
 }
 
 export async function getIncidentType(id) {
@@ -17,6 +32,8 @@ export async function getIncidentType(id) {
 }
 
 export async function createIncidentType(payload) {
+  validateRequiredFields(payload);
+
   const duplicate = await incidentTypeRepository.findByCode(payload.code.trim());
   if (duplicate) {
     throw new Error('Code must be unique.');
@@ -43,6 +60,10 @@ export async function updateIncidentType(id, payload) {
   const entity = await incidentTypeRepository.findById(id);
   if (!entity) return null;
 
+  if (payload.name !== undefined && !payload.name.trim()) {
+    throw new Error('Name is required.');
+  }
+
   if (payload.code && payload.code.trim() !== entity.code) {
     throw new Error('Code cannot be changed once created.');
   }
@@ -68,7 +89,10 @@ export async function updateIncidentType(id, payload) {
   }
 
   if (payload.name) entity.name = payload.name.trim();
-  if (payload.severity) entity.severity = payload.severity.trim();
+  if (payload.severity) {
+    ensureSeverityAllowed(payload.severity);
+    entity.severity = payload.severity.trim();
+  }
   if (payload.description !== undefined) entity.description = payload.description;
   if (payload.parentIncidentTypeId !== undefined) entity.parentIncidentTypeId = payload.parentIncidentTypeId;
 
@@ -95,4 +119,24 @@ async function ensureNoCycle(id, newParentId) {
     const parent = await incidentTypeRepository.findById(cursor);
     cursor = parent?.parentIncidentTypeId || null;
   }
+}
+
+function ensureSeverityAllowed(severity) {
+  const allowed = ['Minor', 'Major', 'Critical'];
+  if (!allowed.includes(severity)) {
+    throw new Error('Severity must be one of Minor, Major, or Critical.');
+  }
+}
+
+function validateRequiredFields(payload) {
+  if (!payload.code || !payload.code.trim()) {
+    throw new Error('Code is required.');
+  }
+  if (!payload.name || !payload.name.trim()) {
+    throw new Error('Name is required.');
+  }
+  if (!payload.severity || !payload.severity.trim()) {
+    throw new Error('Severity is required.');
+  }
+  ensureSeverityAllowed(payload.severity.trim());
 }

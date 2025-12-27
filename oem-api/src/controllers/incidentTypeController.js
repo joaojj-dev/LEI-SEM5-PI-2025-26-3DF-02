@@ -8,7 +8,12 @@ import {
 } from '../services/incidentTypeService.js';
 
 export async function getAll(req, res) {
-  const items = await listIncidentTypes({ parentId: req.query.parentId, rootsOnly: req.query.rootsOnly });
+  const items = await listIncidentTypes({
+    parentId: req.query.parentId,
+    rootsOnly: req.query.rootsOnly,
+    severity: req.query.severity,
+    q: req.query.q
+  });
   res.json(items);
 }
 

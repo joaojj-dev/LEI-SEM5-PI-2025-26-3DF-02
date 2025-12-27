@@ -7,8 +7,11 @@ import {
   update,
   remove
 } from '../controllers/incidentTypeController.js';
+import { verifyToken, requireRole } from '../middleware/authz.js';
 
 const router = express.Router();
+
+router.use(verifyToken, requireRole(['port_authority_officer', 'admin']));
 
 router.get('/', getAll);
 router.get('/:id', getById);
@@ -26,6 +29,7 @@ router.put(
     // Code is immutable after creation.
     throw new Error('Code cannot be changed once created.');
   }),
+  body('name').optional().notEmpty(),
   body('description').optional().isString(),
   body('severity').optional().isIn(['Minor', 'Major', 'Critical']),
   update

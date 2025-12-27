@@ -1,6 +1,10 @@
 <div class="container">
   <h2>{{ isEditMode ? 'Edit Incident Type' : 'Create Incident Type' }}</h2>
 
+  <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+    {{ errorMessage }}
+  </div>
+
   <form (ngSubmit)="onSubmit()">
     <div class="form-group">
       <label>Code (max 10 chars)</label>
@@ -9,7 +13,7 @@
              name="code"
              [readonly]="isEditMode"
              maxlength="10"
-             pattern="^[A-Za-z0-9-]+$"
+             pattern="^[A-Za-z0-9\\-]+$"
              required
              class="form-control">
       <div class="hint" *ngIf="isEditMode">Code cannot be changed after creation.</div>

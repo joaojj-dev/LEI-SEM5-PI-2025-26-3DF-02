@@ -1,20 +1,39 @@
 <div class="container">
-  <h2>Incident Types</h2>
+  <div class="title-row">
+    <h2>Incident Types</h2>
+    <a routerLink="/dashboard/incident-types/new" class="btn btn-primary title-btn">Create Incident Type</a>
+  </div>
 
   <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
     {{ errorMessage }}
   </div>
 
-  <div class="actions">
+  <div class="filters-panel">
     <div class="filter">
       <label>Filter by parent</label>
-      <select [(ngModel)]="selectedParentId" class="form-select">
-        <option value="all">All roots</option>
-        <option *ngFor="let type of incidentTypes" [ngValue]="type.id">{{ type.code }} — {{ type.name }}</option>
-      </select>
+      <div class="input-shell">
+        <select [(ngModel)]="selectedParentId" class="form-select">
+          <option value="all">All roots</option>
+          <option *ngFor="let type of incidentTypes" [ngValue]="type.id">{{ type.code }} — {{ type.name }}</option>
+        </select>
+      </div>
     </div>
-    <div class="actions-right">
-      <a routerLink="/dashboard/incident-types/new" class="btn btn-primary">Create Incident Type</a>
+    <div class="filter">
+      <label>Severity</label>
+      <div class="input-shell">
+        <select [(ngModel)]="severityFilter" class="form-select">
+          <option value="all">All</option>
+          <option value="Minor">Minor</option>
+          <option value="Major">Major</option>
+          <option value="Critical">Critical</option>
+        </select>
+      </div>
+    </div>
+    <div class="filter search">
+      <label>Search</label>
+      <div class="input-shell">
+        <input type="text" [(ngModel)]="searchTerm" class="form-control" placeholder="Code, name or description" />
+      </div>
     </div>
   </div>
 
