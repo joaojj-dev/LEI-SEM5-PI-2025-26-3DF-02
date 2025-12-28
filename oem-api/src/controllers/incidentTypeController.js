@@ -4,7 +4,9 @@ import {
   getIncidentType,
   createIncidentType,
   updateIncidentType,
-  deleteIncidentType
+  updateIncidentTypeByCode,
+  deleteIncidentType,
+  deleteIncidentTypeByCode
 } from '../services/incidentTypeService.js';
 
 export async function getAll(req, res) {
@@ -50,6 +52,26 @@ export async function update(req, res) {
 export async function remove(req, res) {
   try {
     const deleted = await deleteIncidentType(req.params.id);
+    if (!deleted) return res.status(404).json({ message: 'Incident type not found' });
+    res.status(204).send();
+  } catch (err) {
+    res.status(400).json({ message: err.message || 'Failed to delete incident type' });
+  }
+}
+
+export async function updateByCode(req, res) {
+  try {
+    const entity = await updateIncidentTypeByCode(req.params.code, req.body);
+    if (!entity) return res.status(404).json({ message: 'Incident type not found' });
+    res.status(204).send();
+  } catch (err) {
+    res.status(400).json({ message: err.message || 'Failed to update incident type' });
+  }
+}
+
+export async function removeByCode(req, res) {
+  try {
+    const deleted = await deleteIncidentTypeByCode(req.params.code);
     if (!deleted) return res.status(404).json({ message: 'Incident type not found' });
     res.status(204).send();
   } catch (err) {

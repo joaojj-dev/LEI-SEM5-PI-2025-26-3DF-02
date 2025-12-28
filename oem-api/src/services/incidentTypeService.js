@@ -100,6 +100,12 @@ export async function updateIncidentType(id, payload) {
   return entity.toJSON();
 }
 
+export async function updateIncidentTypeByCode(code, payload) {
+  const entity = await incidentTypeRepository.findByCode(code);
+  if (!entity) return null;
+  return updateIncidentType(entity.id, payload);
+}
+
 export async function deleteIncidentType(id) {
   const all = (await incidentTypeRepository.findAll()).map(i => i.toJSON());
   const hasChildren = all.some(t => t.parentIncidentTypeId === id);
@@ -107,6 +113,12 @@ export async function deleteIncidentType(id) {
     throw new Error('Cannot delete an incident type that has child types. Reassign or delete children first.');
   }
   return incidentTypeRepository.delete(id);
+}
+
+export async function deleteIncidentTypeByCode(code) {
+  const entity = await incidentTypeRepository.findByCode(code);
+  if (!entity) return null;
+  return deleteIncidentType(entity.id);
 }
 
 async function ensureNoCycle(id, newParentId) {

@@ -4,8 +4,9 @@ import {
   getAll,
   getById,
   create,
-  update,
-  remove
+  updateByCode,
+  remove,
+  removeByCode
 } from '../controllers/incidentTypeController.js';
 import { verifyToken, requireRole } from '../middleware/authz.js';
 
@@ -24,16 +25,20 @@ router.post(
   create
 );
 router.put(
-  '/:id',
-  body('code').optional().custom(() => {
-    // Code is immutable after creation.
-    throw new Error('Code cannot be changed once created.');
-  }),
+  '/code/:code',
+  body('code')
+    .optional()
+    .custom((value, { req }) => {
+      if (value && value !== req.params.code) {
+        throw new Error('Code cannot be changed once created.');
+      }
+      return true;
+    }),
   body('name').optional().notEmpty(),
   body('description').optional().isString(),
   body('severity').optional().isIn(['Minor', 'Major', 'Critical']),
-  update
+  updateByCode
 );
-router.delete('/:id', remove);
+router.delete('/:code', removeByCode);
 
 export default router;
