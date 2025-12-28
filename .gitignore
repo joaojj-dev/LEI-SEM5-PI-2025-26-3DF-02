@@ -83,3 +83,5 @@ nginx/ssl/*.crt
 
 # Node.js dependencies
 node_modules/
+oem-api.IntegrationTests/node_modules
+oem-api.IntegrationTests/.env

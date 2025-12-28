@@ -147,4 +147,40 @@ describe('US 4.1.12 - Incident Type Service', () => {
     const req = httpMock.expectOne(`${BASE}/code/T-INC001`);
     req.flush({ message: 'Invalid hierarchy' }, { status: 400, statusText: 'Bad Request' });
   });
+
+  it('should propagate invalid severity error (400)', () => {
+    const badRequest: IncidentTypeRequest = {
+      code: 'T-INC-BAD',
+      name: 'Bad',
+      description: 'Bad severity',
+      severity: 'Low' as any,
+      parentIncidentTypeId: null
+    };
+
+    service.create(badRequest).subscribe({
+      next: () => fail('expected error'),
+      error: (err) => {
+        expect(err.status).toBe(400);
+      },
+    });
+
+    const req = httpMock.expectOne(BASE);
+    req.flush({ message: 'Severity must be one of Minor, Major, or Critical.' }, { status: 400, statusText: 'Bad Request' });
+  });
+
+  it('should surface 401 when no auth token present', () => {
+    localStorage.removeItem('access_token');
+    (mockAuth as any).getAccessToken = () => '';
+
+    service.getAll().subscribe({
+      next: () => fail('expected error'),
+      error: (err) => {
+        expect(err.status).toBe(401);
+      },
+    });
+
+    const req = httpMock.expectOne(BASE);
+    expect(req.request.headers.has('Authorization')).toBeFalse();
+    req.flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
+  });
 });

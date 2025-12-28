@@ -36,6 +36,16 @@ function getSigningKeyForIssuer(issuer, header, callback) {
 }
 
 export function verifyToken(req, res, next) {
+  // Test bypass: allow injecting a user via header when enabled
+  if (process.env.TEST_BYPASS_AUTH === 'true' && req.headers['x-test-user']) {
+    try {
+      req.user = JSON.parse(req.headers['x-test-user'].toString());
+      return next();
+    } catch {
+      // fall through
+    }
+  }
+
   const authHeader = req.headers.authorization || req.headers.Authorization;
   if (!authHeader || !authHeader.toString().startsWith('Bearer ')) {
     return res.status(401).json({ message: 'Missing Authorization header' });

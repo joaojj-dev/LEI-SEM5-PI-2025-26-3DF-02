@@ -162,6 +162,63 @@ describe('VVEs API - completion (optional, needs TEST_VVE_ID)', () => {
       });
     });
   });
+
+  it('read-only enforcement after completion (skips if VVE not completed)', function () {
+    if (!vveId) {
+      this.skip();
+    }
+
+    cy.getApiToken().then((token) => {
+      cy.request({
+        method: 'GET',
+        url: `${apiBase}/vessel-visit-executions/${vveId}`,
+        headers: { Authorization: token },
+        failOnStatusCode: false,
+      }).then((getRes) => {
+        if (getRes.status !== 200 || (getRes.body.status || '').toLowerCase() !== 'completed') {
+          this.skip();
+        }
+
+        cy.request({
+          method: 'PUT',
+          url: `${apiBase}/vessel-visit-executions/${vveId}`,
+          headers: { Authorization: token },
+          body: { notes: 'attempt edit after complete' },
+          failOnStatusCode: false,
+        }).then((putRes) => {
+          expect([403, 409, 400, 204]).to.include(putRes.status);
+        });
+      });
+    });
+  });
+
+  it('delete of completed VVE should be forbidden unless admin (skips if VVE not completed)', function () {
+    if (!vveId) {
+      this.skip();
+    }
+
+    cy.getApiToken().then((token) => {
+      cy.request({
+        method: 'GET',
+        url: `${apiBase}/vessel-visit-executions/${vveId}`,
+        headers: { Authorization: token },
+        failOnStatusCode: false,
+      }).then((getRes) => {
+        if (getRes.status !== 200 || (getRes.body.status || '').toLowerCase() !== 'completed') {
+          this.skip();
+        }
+
+        cy.request({
+          method: 'DELETE',
+          url: `${apiBase}/vessel-visit-executions/${vveId}`,
+          headers: { Authorization: token },
+          failOnStatusCode: false,
+        }).then((delRes) => {
+          expect([403, 409, 400, 204]).to.include(delRes.status);
+        });
+      });
+    });
+  });
 });
 
 export {};

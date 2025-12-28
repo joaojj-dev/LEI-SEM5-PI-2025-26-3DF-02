@@ -172,4 +172,17 @@ describe('US 4.1.10 & 4.1.11 - Vessel Visit Execution Service', () => {
     expect(req.request.method).toBe('POST');
     req.flush({ message: 'All cargo operations must be marked as completed' }, { status: 409, statusText: 'Conflict' });
   });
+
+  it('should propagate update error when VVE is completed/read-only', () => {
+    service.update(SAMPLE_VVE.id, { notes: 'edit attempt' }).subscribe({
+      next: () => fail('expected error'),
+      error: (err) => {
+        expect([403, 409].includes(err.status)).toBeTrue();
+      },
+    });
+
+    const req = httpMock.expectOne(`${baseUrl}/${SAMPLE_VVE.id}`);
+    expect(req.request.method).toBe('PUT');
+    req.flush({ message: 'Completed VVEs are read-only. Admin privileges are required for corrections.' }, { status: 403, statusText: 'Forbidden' });
+  });
 });
