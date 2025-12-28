@@ -50,13 +50,13 @@ export class IncidentTypeService {
       .pipe(catchError(this.handleError));
   }
 
-  update(id: string, request: IncidentTypeUpdateRequest): Observable<void> {
-    return this.http.put<void>(`${this.apiUrl}/${id}`, request, { headers: this.getHeaders() })
+  update(code: string, request: IncidentTypeUpdateRequest): Observable<void> {
+    return this.http.put<void>(`${this.apiUrl}/code/${code}`, request, { headers: this.getHeaders() })
       .pipe(catchError(this.handleError));
   }
 
-  delete(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`, { headers: this.getHeaders() })
+  delete(code: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${code}`, { headers: this.getHeaders() })
       .pipe(catchError(this.handleError));
   }
 

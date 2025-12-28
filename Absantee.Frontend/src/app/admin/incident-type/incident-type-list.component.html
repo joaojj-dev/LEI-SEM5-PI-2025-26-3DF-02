@@ -52,7 +52,7 @@
               <a [routerLink]="['/dashboard/incident-types', node.id, 'edit']" class="btn btn-secondary btn-sm icon-btn">
                 <img src="/edit.png" alt="Edit" />
               </a>
-              <button class="btn btn-danger btn-sm icon-btn" (click)="onDelete(node.id)">
+              <button class="btn btn-danger btn-sm icon-btn" (click)="onDelete(node.code)">
                 <img src="/trash.png" alt="Delete" />
               </button>
             </div>

@@ -34,9 +34,9 @@ export class IncidentTypeListComponent implements OnInit {
     });
   }
 
-  onDelete(id: string): void {
+  onDelete(code: string): void {
     if (!confirm('Delete this incident type?')) return;
-    this.incidentTypeService.delete(id).subscribe({
+    this.incidentTypeService.delete(code).subscribe({
       next: () => {
         this.errorMessage = null;
         this.loadIncidentTypes();

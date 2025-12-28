@@ -18,7 +18,7 @@ router.get('/', getAll);
 router.get('/:id', getById);
 router.post(
   '/',
-  body('code').notEmpty().isLength({ max: 10 }).matches(/^[A-Za-z0-9-]+$/),
+  body('code').notEmpty().isLength({ max: 30 }).matches(/^[A-Za-z0-9-]+$/),
   body('name').notEmpty(),
   body('description').notEmpty(),
   body('severity').isIn(['Minor', 'Major', 'Critical']),

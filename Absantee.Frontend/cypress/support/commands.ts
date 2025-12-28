@@ -1,4 +1,3 @@
-// Custom Cypress commands
 declare global {
   namespace Cypress {
     interface Chainable {
@@ -6,8 +5,13 @@ declare global {
        * Simulate an authenticated user by stubbing tokens and intercepting the /api/user/role call.
        * @param role internal app role (e.g., 'Admin', 'User')
        * @param permissions array of permission strings
-       */
+      */
       loginAs(role: string, permissions?: string[]): Chainable<void>;
+      /**
+       * Fetches an API bearer token. If CYPRESS_OEM_TOKEN/OEM_TOKEN is already set,
+       * it is reused. Otherwise, a Keycloak token is requested using CYPRESS_KC_* envs.
+       */
+      getApiToken(): Chainable<string>;
     }
   }
 }
@@ -37,6 +41,57 @@ Cypress.Commands.add('loginAs', (role: string, permissions: string[] = []) => {
   });
 
   cy.wait('@getUserRole');
+});
+
+Cypress.Commands.add('getApiToken', () => {
+  const existing =
+    (Cypress.env('OEM_TOKEN') as string | undefined) ||
+    (Cypress.env('CYPRESS_OEM_TOKEN') as string | undefined);
+
+  if (existing) {
+    return cy.wrap(existing);
+  }
+
+  const kcUrl = (Cypress.env('CYPRESS_KC_URL') as string | undefined) || (Cypress.env('KC_URL') as string | undefined);
+  const realm =
+    (Cypress.env('CYPRESS_KC_REALM') as string | undefined) || (Cypress.env('KC_REALM') as string | undefined) || 'absantee';
+  const clientId =
+    (Cypress.env('CYPRESS_KC_CLIENT') as string | undefined) || (Cypress.env('KC_CLIENT') as string | undefined);
+  const clientSecret =
+    (Cypress.env('CYPRESS_KC_CLIENT_SECRET') as string | undefined) ||
+    (Cypress.env('KC_CLIENT_SECRET') as string | undefined);
+  const username =
+    (Cypress.env('CYPRESS_KC_USER') as string | undefined) || (Cypress.env('KC_USER') as string | undefined);
+  const password =
+    (Cypress.env('CYPRESS_KC_PASS') as string | undefined) || (Cypress.env('KC_PASS') as string | undefined);
+
+  if (!kcUrl || !clientId || !username || !password) {
+    throw new Error(
+      'Missing API token and Keycloak env vars (CYPRESS_KC_URL, CYPRESS_KC_REALM, CYPRESS_KC_CLIENT, CYPRESS_KC_USER, CYPRESS_KC_PASS).',
+    );
+  }
+
+  return cy
+    .request({
+      method: 'POST',
+      url: `${kcUrl}/realms/${realm}/protocol/openid-connect/token`,
+      form: true,
+      body: {
+        grant_type: 'password',
+        client_id: clientId,
+        client_secret: clientSecret,
+        username,
+        password,
+      },
+      failOnStatusCode: false,
+    })
+    .then((res) => {
+      expect(res.status, `token request failed: ${res.status}`).to.eq(200);
+      const token = `Bearer ${res.body.access_token}`;
+      Cypress.env('OEM_TOKEN', token);
+      Cypress.env('CYPRESS_OEM_TOKEN', token);
+      return token;
+    });
 });
 
 export {};

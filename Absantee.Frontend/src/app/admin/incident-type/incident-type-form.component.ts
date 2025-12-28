@@ -71,7 +71,7 @@ export class IncidentTypeFormComponent implements OnInit {
         description: this.description,
         parentIncidentTypeId: this.parentIncidentTypeId || null
       };
-      this.incidentTypeService.update(this.id, updateReq).subscribe({
+      this.incidentTypeService.update(this.code, updateReq).subscribe({
         next: () => {
           this.router.navigate(['/dashboard/incident-types']);
         },
