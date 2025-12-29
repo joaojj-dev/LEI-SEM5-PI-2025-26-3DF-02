@@ -1,0 +1,2984 @@
+
+> absantee.frontend@0.0.0 test
+> ng test --watch=false
+
+[33m❯[39m Building...
+[32m✔[39m Building...
+[1mInitial chunk files[22m                                                         [2m | [22m[1mNames[22m                                                                    [2m | [22m [1mRaw size[22m
+[32mchunk-CDGJLXIR.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m  [36m1.32 MB[39m[2m | [22m
+[32mchunk-X3LRMHXU.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m  [36m1.18 MB[39m[2m | [22m
+[32mchunk-GNCLXFS3.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m  [36m1.13 MB[39m[2m | [22m
+[32mpolyfills.js[39m                                                                [2m | [22m[2mpolyfills[22m                                                                [2m | [22m  [36m1.03 MB[39m[2m | [22m
+[32mspec-app-services-feedback.service.spec.js[39m                                  [2m | [22m[2mspec-app-services-feedback.service.spec[22m                                  [2m | [22m[36m482.65 kB[39m[2m | [22m
+[32mchunk-MEMLPYNH.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m[36m365.18 kB[39m[2m | [22m
+[32mchunk-XWKGFCO7.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m[36m242.88 kB[39m[2m | [22m
+[32mspec-app-pages-port-3d-view.component.spec.js[39m                               [2m | [22m[2mspec-app-pages-port-3d-view.component.spec[22m                               [2m | [22m[36m226.06 kB[39m[2m | [22m
+[32mchunk-AYTGMEKS.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m[36m197.79 kB[39m[2m | [22m
+[32mchunk-DGSK5ILT.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m [36m96.75 kB[39m[2m | [22m
+[32mjasmine-cleanup-1.js[39m                                                        [2m | [22m[2mjasmine-cleanup-1[22m                                                        [2m | [22m [36m67.20 kB[39m[2m | [22m
+[32mspec-app-admin-user-management-user-management.component.spec.js[39m            [2m | [22m[2mspec-app-admin-user-management-user-management.component.spec[22m            [2m | [22m [36m47.42 kB[39m[2m | [22m
+[32mchunk-KAXOB3KG.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m [36m43.45 kB[39m[2m | [22m
+[32mchunk-TGKQFLFO.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m [36m40.53 kB[39m[2m | [22m
+[32mspec-app-app.spec.js[39m                                                        [2m | [22m[2mspec-app-app.spec[22m                                                        [2m | [22m [36m25.48 kB[39m[2m | [22m
+[32mspec-app-pages-activate.component.spec.js[39m                                   [2m | [22m[2mspec-app-pages-activate.component.spec[22m                                   [2m | [22m [36m23.65 kB[39m[2m | [22m
+[32mchunk-5NRDNZHE.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m [36m20.50 kB[39m[2m | [22m
+[32mspec-app-services-organization.service.spec.js[39m                              [2m | [22m[2mspec-app-services-organization.service.spec[22m                              [2m | [22m [36m19.34 kB[39m[2m | [22m
+[32mchunk-D3CRV33Y.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m [36m18.87 kB[39m[2m | [22m
+[32mspec-app-services-validation.service.spec.js[39m                                [2m | [22m[2mspec-app-services-validation.service.spec[22m                                [2m | [22m [36m17.11 kB[39m[2m | [22m
+[32mspec-app-pages-home.component.spec.js[39m                                       [2m | [22m[2mspec-app-pages-home.component.spec[22m                                       [2m | [22m [36m16.43 kB[39m[2m | [22m
+[32mspec-app-services-physical-resource.service.spec.js[39m                         [2m | [22m[2mspec-app-services-physical-resource.service.spec[22m                         [2m | [22m [36m15.70 kB[39m[2m | [22m
+[32mspec-app-services-user.service.spec.js[39m                                      [2m | [22m[2mspec-app-services-user.service.spec[22m                                      [2m | [22m [36m15.29 kB[39m[2m | [22m
+[32mspec-app-admin-vessel-visit-execution-vessel-visit-execution.service.spec.js[39m[2m | [22m[2mspec-app-admin-vessel-visit-execution-vessel-visit-execution.service.spec[22m[2m | [22m [36m12.58 kB[39m[2m | [22m
+[32mchunk-C4ULVM22.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m [36m12.24 kB[39m[2m | [22m
+[32mspec-app-services-vessel-visit-notification.service.spec.js[39m                 [2m | [22m[2mspec-app-services-vessel-visit-notification.service.spec[22m                 [2m | [22m [36m10.21 kB[39m[2m | [22m
+[32mchunk-Z6QIVMV5.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m  [36m9.96 kB[39m[2m | [22m
+[32mchunk-RZVNWJOG.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m  [36m9.65 kB[39m[2m | [22m
+[32mchunk-EW5ODWVR.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m  [36m8.57 kB[39m[2m | [22m
+[32mspec-app-admin-incident-type-incident-type.service.spec.js[39m                  [2m | [22m[2mspec-app-admin-incident-type-incident-type.service.spec[22m                  [2m | [22m  [36m8.54 kB[39m[2m | [22m
+[32mspec-app-services-dock.service.spec.js[39m                                      [2m | [22m[2mspec-app-services-dock.service.spec[22m                                      [2m | [22m  [36m6.54 kB[39m[2m | [22m
+[32mspec-app-services-storage-area.service.spec.js[39m                              [2m | [22m[2mspec-app-services-storage-area.service.spec[22m                              [2m | [22m  [36m5.58 kB[39m[2m | [22m
+[32mspec-app-auth-has-role.directive.spec.js[39m                                    [2m | [22m[2mspec-app-auth-has-role.directive.spec[22m                                    [2m | [22m  [36m4.88 kB[39m[2m | [22m
+[32mspec-app-auth-has-permission.directive.spec.js[39m                              [2m | [22m[2mspec-app-auth-has-permission.directive.spec[22m                              [2m | [22m  [36m4.73 kB[39m[2m | [22m
+[32mspec-app-auth-authorization.service.spec.js[39m                                 [2m | [22m[2mspec-app-auth-authorization.service.spec[22m                                 [2m | [22m  [36m4.51 kB[39m[2m | [22m
+[32mtest_main.js[39m                                                                [2m | [22m[2mtest_main[22m                                                                [2m | [22m  [36m4.46 kB[39m[2m | [22m
+[32mspec-app-auth-role.guard.spec.js[39m                                            [2m | [22m[2mspec-app-auth-role.guard.spec[22m                                            [2m | [22m  [36m4.23 kB[39m[2m | [22m
+[32mchunk-NV75RJWI.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m  [36m3.93 kB[39m[2m | [22m
+[32mchunk-KAHGHWFT.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m  [36m3.53 kB[39m[2m | [22m
+[32mspec-app-menu-bar-menu-bar.spec.js[39m                                          [2m | [22m[2mspec-app-menu-bar-menu-bar.spec[22m                                          [2m | [22m  [36m3.19 kB[39m[2m | [22m
+[32mspec-app-auth-auth.service.spec.js[39m                                          [2m | [22m[2mspec-app-auth-auth.service.spec[22m                                          [2m | [22m  [36m3.02 kB[39m[2m | [22m
+[32mchunk-X3J4Z23G.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m  [36m2.76 kB[39m[2m | [22m
+[32mstyles.css[39m                                                                  [2m | [22m[2mstyles[22m                                                                   [2m | [22m  [36m2.44 kB[39m[2m | [22m
+[32mspec-app-services-menu.service.spec.js[39m                                      [2m | [22m[2mspec-app-services-menu.service.spec[22m                                      [2m | [22m  [36m2.31 kB[39m[2m | [22m
+[32mspec-app-text-display-text-display.spec.js[39m                                  [2m | [22m[2mspec-app-text-display-text-display.spec[22m                                  [2m | [22m  [36m2.24 kB[39m[2m | [22m
+[32mchunk-TTULUY32.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m  [36m1.99 kB[39m[2m | [22m
+[32mspec-app-services-port-layout.service.spec.js[39m                               [2m | [22m[2mspec-app-services-port-layout.service.spec[22m                               [2m | [22m  [36m1.71 kB[39m[2m | [22m
+[32mspec-app-three-environment-three-environment.spec.js[39m                        [2m | [22m[2mspec-app-three-environment-three-environment.spec[22m                        [2m | [22m  [36m1.10 kB[39m[2m | [22m
+[32mchunk-JHL2YYUW.js[39m                                                           [2m | [22m[2m-[22m                                                                        [2m | [22m[36m936 bytes[39m[2m | [22m
+[32mjasmine-cleanup-0.js[39m                                                        [2m | [22m[2mjasmine-cleanup-0[22m                                                        [2m | [22m[36m519 bytes[39m[2m | [22m
+[32mspec-app-services-representative.service.spec.js[39m                            [2m | [22m[2mspec-app-services-representative.service.spec[22m                            [2m | [22m [36m74 bytes[39m[2m | [22m
+[32mspec-app-services-vessel.service.spec.js[39m                                    [2m | [22m[2mspec-app-services-vessel.service.spec[22m                                    [2m | [22m [36m66 bytes[39m[2m | [22m
+
+[1m [22m                                                                           [2m | [22m[1mInitial total[22m                                                            [2m | [22m  [1m6.77 MB[22m
+
+Application bundle generation complete. [28.104 seconds] - 2025-12-29T03:39:09.666Z
+
+[32m29 12 2025 03:39:12.660:INFO [karma-server]: [39mKarma v6.4.4 server started at http://localhost:9876/
+[32m29 12 2025 03:39:12.665:INFO [launcher]: [39mLaunching browsers ChromeHeadlessNoSandbox with concurrency unlimited
+[32m29 12 2025 03:39:12.672:INFO [launcher]: [39mStarting browser ChromeHeadless
+[32m29 12 2025 03:39:16.126:INFO [Chrome Headless 142.0.0.0 (Linux 0.0.0)]: [39mConnected on socket idHCUneqyYr7J5YzAAAB with id 56949858
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 0 of 262 SUCCESS (0 secs / 0 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 1 of 262 SUCCESS (0 secs / 0.084 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 2 of 262 SUCCESS (0 secs / 0.104 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 3 of 262 SUCCESS (0 secs / 0.111 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 4 of 262 SUCCESS (0 secs / 0.116 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 5 of 262 SUCCESS (0 secs / 0.141 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 6 of 262 SUCCESS (0 secs / 0.151 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 7 of 262 SUCCESS (0 secs / 0.16 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 8 of 262 SUCCESS (0 secs / 0.169 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 9 of 262 SUCCESS (0 secs / 0.177 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 10 of 262 SUCCESS (0 secs / 0.181 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 11 of 262 SUCCESS (0 secs / 0.184 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 12 of 262 SUCCESS (0 secs / 0.19 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 13 of 262 SUCCESS (0 secs / 0.197 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 14 of 262 SUCCESS (0 secs / 0.202 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 15 of 262 SUCCESS (0 secs / 0.207 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 16 of 262 SUCCESS (0 secs / 0.212 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 17 of 262 SUCCESS (0 secs / 0.217 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 18 of 262 SUCCESS (0 secs / 0.221 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 19 of 262 SUCCESS (0 secs / 0.227 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 20 of 262 SUCCESS (0 secs / 0.23 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 21 of 262 SUCCESS (0 secs / 0.234 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 22 of 262 SUCCESS (0 secs / 0.237 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 23 of 262 SUCCESS (0 secs / 0.24 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 24 of 262 SUCCESS (0 secs / 0.244 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 25 of 262 SUCCESS (0 secs / 0.247 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 26 of 262 SUCCESS (0 secs / 0.252 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 27 of 262 SUCCESS (0 secs / 0.255 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 28 of 262 SUCCESS (0 secs / 0.26 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 29 of 262 SUCCESS (0 secs / 0.264 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 30 of 262 SUCCESS (0 secs / 0.268 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 31 of 262 SUCCESS (0 secs / 0.271 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 32 of 262 SUCCESS (0 secs / 0.277 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 33 of 262 SUCCESS (0 secs / 0.281 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 34 of 262 SUCCESS (0 secs / 0.33 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 35 of 262 SUCCESS (0 secs / 0.336 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 36 of 262 SUCCESS (0 secs / 0.612 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 37 of 262 SUCCESS (0 secs / 0.649 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 38 of 262 SUCCESS (0 secs / 0.674 secs)
+[1A[2KERROR: Object{error: Object{message: 'Failed to load users'}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 38 of 262 SUCCESS (0 secs / 0.674 secs)
+ERROR: Object{error: Object{message: 'Failed to load users'}}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 39 of 262 SUCCESS (0 secs / 0.7 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 40 of 262 SUCCESS (0 secs / 0.707 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 41 of 262 SUCCESS (0 secs / 0.741 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 42 of 262 SUCCESS (0 secs / 0.773 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 43 of 262 SUCCESS (0 secs / 0.796 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 44 of 262 SUCCESS (0 secs / 0.831 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 45 of 262 SUCCESS (0 secs / 0.86 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 46 of 262 SUCCESS (0 secs / 0.88 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 47 of 262 SUCCESS (0 secs / 0.898 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 48 of 262 SUCCESS (0 secs / 0.913 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 49 of 262 SUCCESS (0 secs / 0.934 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 50 of 262 SUCCESS (0 secs / 0.951 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 51 of 262 SUCCESS (0 secs / 0.975 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 52 of 262 SUCCESS (0 secs / 0.998 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 53 of 262 SUCCESS (0 secs / 1.016 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 54 of 262 SUCCESS (0 secs / 1.036 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 55 of 262 SUCCESS (0 secs / 1.053 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 56 of 262 SUCCESS (0 secs / 1.07 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 57 of 262 SUCCESS (0 secs / 1.088 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 58 of 262 SUCCESS (0 secs / 1.115 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 59 of 262 SUCCESS (0 secs / 1.133 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 60 of 262 SUCCESS (0 secs / 1.147 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 61 of 262 SUCCESS (0 secs / 1.167 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 62 of 262 SUCCESS (0 secs / 1.191 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 63 of 262 SUCCESS (0 secs / 1.218 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 64 of 262 SUCCESS (0 secs / 1.233 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 65 of 262 SUCCESS (0 secs / 1.251 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 66 of 262 SUCCESS (0 secs / 1.265 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 67 of 262 SUCCESS (0 secs / 1.279 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 68 of 262 SUCCESS (0 secs / 1.291 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 69 of 262 SUCCESS (0 secs / 1.303 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 70 of 262 SUCCESS (0 secs / 1.317 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 71 of 262 SUCCESS (0 secs / 1.33 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 72 of 262 SUCCESS (0 secs / 1.338 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 73 of 262 SUCCESS (0 secs / 1.35 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 74 of 262 SUCCESS (0 secs / 1.365 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 75 of 262 SUCCESS (0 secs / 1.374 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 76 of 262 SUCCESS (0 secs / 1.387 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 77 of 262 SUCCESS (0 secs / 1.396 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 78 of 262 SUCCESS (0 secs / 1.421 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 79 of 262 SUCCESS (0 secs / 1.437 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 80 of 262 SUCCESS (0 secs / 1.546 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 81 of 262 SUCCESS (0 secs / 1.563 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 82 of 262 SUCCESS (0 secs / 1.576 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 83 of 262 SUCCESS (0 secs / 1.587 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 84 of 262 SUCCESS (0 secs / 1.598 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 85 of 262 SUCCESS (0 secs / 1.61 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 86 of 262 SUCCESS (0 secs / 1.621 secs)
+[1A[2KERROR: 'Error loading user role:', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 401, statusText: 'Unauthorized', url: 'http://10.9.10.31:5005/api/user/role', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5005/api/user/role: 401 Unauthorized', error: 'unauthorized'}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 86 of 262 SUCCESS (0 secs / 1.621 secs)
+ERROR: 'Error loading user role:', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 401, statusText: 'Unauthorized', url: 'http://10.9.10.31:5005/api/user/role', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5005/api/user/role: 401 Unauthorized', error: 'unauthorized'}
+[1A[2KWARN: '401 received, attempting token refresh and retry'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 86 of 262 SUCCESS (0 secs / 1.621 secs)
+WARN: '401 received, attempting token refresh and retry'
+[1A[2KLOG: 'User role loaded after refresh:', Object{userId: 1, externalId: 'ext', email: 'user@test', role: 'Admin', isActive: true, permissions: ['manage_users']}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 86 of 262 SUCCESS (0 secs / 1.621 secs)
+LOG: 'User role loaded after refresh:', Object{userId: 1, externalId: 'ext', email: 'user@test', role: 'Admin', isActive: true, permissions: ['manage_users']}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 87 of 262 SUCCESS (0 secs / 1.63 secs)
+[1A[2KLOG: 'User role loaded from backend:', Object{userId: 1, externalId: 'ext', email: 'user@test', role: 'Admin', isActive: true, permissions: ['manage_users']}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 87 of 262 SUCCESS (0 secs / 1.63 secs)
+LOG: 'User role loaded from backend:', Object{userId: 1, externalId: 'ext', email: 'user@test', role: 'Admin', isActive: true, permissions: ['manage_users']}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 88 of 262 SUCCESS (0 secs / 1.636 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 89 of 262 SUCCESS (0 secs / 1.64 secs)
+[1A[2KERROR: 'Error loading user role:', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 401, statusText: 'Unauthorized', url: 'http://10.9.10.31:5005/api/user/role', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5005/api/user/role: 401 Unauthorized', error: 'unauthorized'}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 89 of 262 SUCCESS (0 secs / 1.64 secs)
+ERROR: 'Error loading user role:', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 401, statusText: 'Unauthorized', url: 'http://10.9.10.31:5005/api/user/role', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5005/api/user/role: 401 Unauthorized', error: 'unauthorized'}
+[1A[2KWARN: '401 received, attempting token refresh and retry'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 89 of 262 SUCCESS (0 secs / 1.64 secs)
+WARN: '401 received, attempting token refresh and retry'
+[1A[2KWARN: 'Failed to extract role from token claims:', TypeError: this.authService.getUserClaims is not a function
+TypeError: this.authService.getUserClaims is not a function
+    at AuthorizationService2.extractRoleFromToken (http://localhost:9876/base/src/app/auth/authorization.service.ts:235:39)
+    at http://localhost:9876/base/src/app/auth/authorization.service.ts:129:41
+    at source.subscribe.isComplete (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/operators/switchMap.js:14:23)
+    at OperatorSubscriber._next (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/operators/OperatorSubscriber.js:13:21)
+    at OperatorSubscriber.next (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Subscriber.js:31:18)
+    at http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/observable/innerFrom.js:61:28
+    at _ZoneDelegate.invoke (http://localhost:9876/base/node_modules/zone.js/fesm2015/zone.js:398:28)
+    at _FakeAsyncTestZoneSpec.onInvoke (http://localhost:9876/base/node_modules/zone.js/fesm2015/zone-testing.js:1620:29)
+    at _ProxyZoneSpec.onInvoke (http://localhost:9876/base/node_modules/zone.js/fesm2015/zone-testing.js:2129:39)
+    at _ZoneDelegate.invoke (http://localhost:9876/base/node_modules/zone.js/fesm2015/zone.js:397:34)
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 89 of 262 SUCCESS (0 secs / 1.64 secs)
+WARN: 'Failed to extract role from token claims:', TypeError: this.authService.getUserClaims is not a function
+TypeError: this.authService.getUserClaims is not a function
+    at AuthorizationService2.extractRoleFromToken (http://localhost:9876/base/src/app/auth/authorization.service.ts:235:39)
+    at http://localhost:9876/base/src/app/auth/authorization.service.ts:129:41
+    at source.subscribe.isComplete (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/operators/switchMap.js:14:23)
+    at OperatorSubscriber._next (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/operators/OperatorSubscriber.js:13:21)
+    at OperatorSubscriber.next (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Subscriber.js:31:18)
+    at http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/observable/innerFrom.js:61:28
+    at _ZoneDelegate.invoke (http://localhost:9876/base/node_modules/zone.js/fesm2015/zone.js:398:28)
+    at _FakeAsyncTestZoneSpec.onInvoke (http://localhost:9876/base/node_modules/zone.js/fesm2015/zone-testing.js:1620:29)
+    at _ProxyZoneSpec.onInvoke (http://localhost:9876/base/node_modules/zone.js/fesm2015/zone-testing.js:2129:39)
+    at _ZoneDelegate.invoke (http://localhost:9876/base/node_modules/zone.js/fesm2015/zone.js:397:34)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 90 of 262 SUCCESS (0 secs / 2.311 secs)
+[1A[2KWARN: 'User not authenticated, cannot load role'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 90 of 262 SUCCESS (0 secs / 2.311 secs)
+WARN: 'User not authenticated, cannot load role'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 91 of 262 SUCCESS (0 secs / 2.319 secs)
+[1A[2KERROR: 'Error loading user role:', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 403, statusText: 'Forbidden', url: 'http://10.9.10.31:5005/api/user/role', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5005/api/user/role: 403 Forbidden', error: 'forbidden'}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 91 of 262 SUCCESS (0 secs / 2.319 secs)
+ERROR: 'Error loading user role:', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 403, statusText: 'Forbidden', url: 'http://10.9.10.31:5005/api/user/role', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5005/api/user/role: 403 Forbidden', error: 'forbidden'}
+[1A[2KWARN: 'Access denied: User has no role or inactive role'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 91 of 262 SUCCESS (0 secs / 2.319 secs)
+WARN: 'Access denied: User has no role or inactive role'
+[1A[2KWARN: 'Failed to extract role from token claims:', TypeError: this.authService.getUserClaims is not a function
+TypeError: this.authService.getUserClaims is not a function
+    at AuthorizationService2.extractRoleFromToken (http://localhost:9876/base/src/app/auth/authorization.service.ts:235:39)
+    at http://localhost:9876/base/src/app/auth/authorization.service.ts:157:37
+    at http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/operators/catchError.js:10:39
+    at OperatorSubscriber._error (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/operators/OperatorSubscriber.js:23:21)
+    at OperatorSubscriber.error (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Subscriber.js:40:18)
+    at source.subscribe._a2 (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/operators/tap.js:28:28)
+    at OperatorSubscriber._error (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/operators/OperatorSubscriber.js:23:21)
+    at OperatorSubscriber.error (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Subscriber.js:40:18)
+    at OperatorSubscriber._error (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Subscriber.js:64:30)
+    at OperatorSubscriber.error (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Subscriber.js:40:18)
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 91 of 262 SUCCESS (0 secs / 2.319 secs)
+WARN: 'Failed to extract role from token claims:', TypeError: this.authService.getUserClaims is not a function
+TypeError: this.authService.getUserClaims is not a function
+    at AuthorizationService2.extractRoleFromToken (http://localhost:9876/base/src/app/auth/authorization.service.ts:235:39)
+    at http://localhost:9876/base/src/app/auth/authorization.service.ts:157:37
+    at http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/operators/catchError.js:10:39
+    at OperatorSubscriber._error (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/operators/OperatorSubscriber.js:23:21)
+    at OperatorSubscriber.error (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Subscriber.js:40:18)
+    at source.subscribe._a2 (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/operators/tap.js:28:28)
+    at OperatorSubscriber._error (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/operators/OperatorSubscriber.js:23:21)
+    at OperatorSubscriber.error (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Subscriber.js:40:18)
+    at OperatorSubscriber._error (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Subscriber.js:64:30)
+    at OperatorSubscriber.error (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Subscriber.js:40:18)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 92 of 262 SUCCESS (0 secs / 2.334 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 93 of 262 SUCCESS (0 secs / 2.453 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 94 of 262 SUCCESS (0 secs / 2.468 secs)
+[1A[2KLOG: '[US 3.1.4 FeedbackService] Constructor called'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 94 of 262 SUCCESS (0 secs / 2.468 secs)
+LOG: '[US 3.1.4 FeedbackService] Constructor called'
+[1A[2KLOG: '[US 3.1.4 FeedbackService] CustomToastService:', MockToast{showSuccess: function wrap() { ... }, showError: function wrap() { ... }, showWarning: function wrap() { ... }, showInfo: function wrap() { ... }}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 94 of 262 SUCCESS (0 secs / 2.468 secs)
+LOG: '[US 3.1.4 FeedbackService] CustomToastService:', MockToast{showSuccess: function wrap() { ... }, showError: function wrap() { ... }, showWarning: function wrap() { ... }, showInfo: function wrap() { ... }}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 95 of 262 SUCCESS (0 secs / 2.473 secs)
+[1A[2KLOG: '[US 3.1.4 FeedbackService] Constructor called'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 95 of 262 SUCCESS (0 secs / 2.473 secs)
+LOG: '[US 3.1.4 FeedbackService] Constructor called'
+[1A[2KLOG: '[US 3.1.4 FeedbackService] CustomToastService:', MockToast{showSuccess: function wrap() { ... }, showError: function wrap() { ... }, showWarning: function wrap() { ... }, showInfo: function wrap() { ... }}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 95 of 262 SUCCESS (0 secs / 2.473 secs)
+LOG: '[US 3.1.4 FeedbackService] CustomToastService:', MockToast{showSuccess: function wrap() { ... }, showError: function wrap() { ... }, showWarning: function wrap() { ... }, showInfo: function wrap() { ... }}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 96 of 262 SUCCESS (0 secs / 2.48 secs)
+[1A[2KLOG: '[US 3.1.4 FeedbackService] Constructor called'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 96 of 262 SUCCESS (0 secs / 2.48 secs)
+LOG: '[US 3.1.4 FeedbackService] Constructor called'
+[1A[2KLOG: '[US 3.1.4 FeedbackService] CustomToastService:', MockToast{showSuccess: function wrap() { ... }, showError: function wrap() { ... }, showWarning: function wrap() { ... }, showInfo: function wrap() { ... }}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 96 of 262 SUCCESS (0 secs / 2.48 secs)
+LOG: '[US 3.1.4 FeedbackService] CustomToastService:', MockToast{showSuccess: function wrap() { ... }, showError: function wrap() { ... }, showWarning: function wrap() { ... }, showInfo: function wrap() { ... }}
+[1A[2KLOG: '[US 3.1.4 FeedbackService] showError called with:', 'Fail'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 96 of 262 SUCCESS (0 secs / 2.48 secs)
+LOG: '[US 3.1.4 FeedbackService] showError called with:', 'Fail'
+[1A[2KLOG: '[US 3.1.4 FeedbackService] Custom toast shown (error)'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 96 of 262 SUCCESS (0 secs / 2.48 secs)
+LOG: '[US 3.1.4 FeedbackService] Custom toast shown (error)'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 97 of 262 SUCCESS (0 secs / 2.486 secs)
+[1A[2KLOG: '[US 3.1.4 FeedbackService] Constructor called'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 97 of 262 SUCCESS (0 secs / 2.486 secs)
+LOG: '[US 3.1.4 FeedbackService] Constructor called'
+[1A[2KLOG: '[US 3.1.4 FeedbackService] CustomToastService:', MockToast{showSuccess: function wrap() { ... }, showError: function wrap() { ... }, showWarning: function wrap() { ... }, showInfo: function wrap() { ... }}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 97 of 262 SUCCESS (0 secs / 2.486 secs)
+LOG: '[US 3.1.4 FeedbackService] CustomToastService:', MockToast{showSuccess: function wrap() { ... }, showError: function wrap() { ... }, showWarning: function wrap() { ... }, showInfo: function wrap() { ... }}
+[1A[2KLOG: '[US 3.1.4 FeedbackService] showSuccess called with:', 'OK'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 97 of 262 SUCCESS (0 secs / 2.486 secs)
+LOG: '[US 3.1.4 FeedbackService] showSuccess called with:', 'OK'
+[1A[2KLOG: '[US 3.1.4 FeedbackService] Custom toast shown (success)'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 97 of 262 SUCCESS (0 secs / 2.486 secs)
+LOG: '[US 3.1.4 FeedbackService] Custom toast shown (success)'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 98 of 262 SUCCESS (0 secs / 2.492 secs)
+[1A[2KLOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'TEU/hour', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 98 of 262 SUCCESS (0 secs / 2.492 secs)
+LOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'TEU/hour', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 99 of 262 SUCCESS (0 secs / 2.496 secs)
+[1A[2KLOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'containers/hour', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 99 of 262 SUCCESS (0 secs / 2.496 secs)
+LOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'containers/hour', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 100 of 262 SUCCESS (0 secs / 2.5 secs)
+[1A[2KLOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'kg', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 100 of 262 SUCCESS (0 secs / 2.5 secs)
+LOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'kg', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 101 of 262 SUCCESS (0 secs / 2.506 secs)
+[1A[2KLOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 101 of 262 SUCCESS (0 secs / 2.506 secs)
+LOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 102 of 262 SUCCESS (0 secs / 2.512 secs)
+[1A[2KLOG: '[PhysicalResourceService] list called, filters=', undefined
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 102 of 262 SUCCESS (0 secs / 2.512 secs)
+LOG: '[PhysicalResourceService] list called, filters=', undefined
+[1A[2KLOG: '[PhysicalResourceService] GET', 'http://10.9.10.31:5005/api/physicalresource', Object{}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 102 of 262 SUCCESS (0 secs / 2.512 secs)
+LOG: '[PhysicalResourceService] GET', 'http://10.9.10.31:5005/api/physicalresource', Object{}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 103 of 262 SUCCESS (0 secs / 2.536 secs)
+[1A[2KLOG: '[PhysicalResourceService] get by id=', 999
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 103 of 262 SUCCESS (0 secs / 2.536 secs)
+LOG: '[PhysicalResourceService] get by id=', 999
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 104 of 262 SUCCESS (0 secs / 2.551 secs)
+[1A[2KLOG: '[PhysicalResourceService] create', Object{}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 104 of 262 SUCCESS (0 secs / 2.551 secs)
+LOG: '[PhysicalResourceService] create', Object{}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 105 of 262 SUCCESS (0 secs / 2.563 secs)
+[1A[2KLOG: '[PhysicalResourceService] create', Object{code: '', description: ''}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 105 of 262 SUCCESS (0 secs / 2.563 secs)
+LOG: '[PhysicalResourceService] create', Object{code: '', description: ''}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 106 of 262 SUCCESS (0 secs / 2.575 secs)
+[1A[2KLOG: '[PhysicalResourceService] create', Object{code: 'CRANE-001'}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 106 of 262 SUCCESS (0 secs / 2.575 secs)
+LOG: '[PhysicalResourceService] create', Object{code: 'CRANE-001'}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 107 of 262 SUCCESS (0 secs / 2.598 secs)
+[1A[2KLOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 107 of 262 SUCCESS (0 secs / 2.598 secs)
+LOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 108 of 262 SUCCESS (0 secs / 2.603 secs)
+[1A[2KLOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'Forklift', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 108 of 262 SUCCESS (0 secs / 2.603 secs)
+LOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'Forklift', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 109 of 262 SUCCESS (0 secs / 2.611 secs)
+[1A[2KLOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'Truck', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 109 of 262 SUCCESS (0 secs / 2.611 secs)
+LOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'Truck', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 110 of 262 SUCCESS (0 secs / 2.623 secs)
+[1A[2KLOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'ReachStacker', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 110 of 262 SUCCESS (0 secs / 2.623 secs)
+LOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'ReachStacker', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 111 of 262 SUCCESS (0 secs / 2.639 secs)
+[1A[2KLOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'StraddleCarrier', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 111 of 262 SUCCESS (0 secs / 2.639 secs)
+LOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'StraddleCarrier', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 112 of 262 SUCCESS (0 secs / 2.655 secs)
+[1A[2KLOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'MobileCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 112 of 262 SUCCESS (0 secs / 2.655 secs)
+LOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'MobileCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 113 of 262 SUCCESS (0 secs / 2.659 secs)
+[1A[2KLOG: '[PhysicalResourceService] get by id=', 1
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 113 of 262 SUCCESS (0 secs / 2.659 secs)
+LOG: '[PhysicalResourceService] get by id=', 1
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 114 of 262 SUCCESS (0 secs / 2.663 secs)
+[1A[2KLOG: '[PhysicalResourceService] list called, filters=', undefined
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 114 of 262 SUCCESS (0 secs / 2.663 secs)
+LOG: '[PhysicalResourceService] list called, filters=', undefined
+[1A[2KLOG: '[PhysicalResourceService] GET', 'http://10.9.10.31:5005/api/physicalresource', Object{}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 114 of 262 SUCCESS (0 secs / 2.663 secs)
+LOG: '[PhysicalResourceService] GET', 'http://10.9.10.31:5005/api/physicalresource', Object{}
+[1A[2KLOG: '[PhysicalResourceService] response:', [Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [..., ..., ...]}]
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 114 of 262 SUCCESS (0 secs / 2.663 secs)
+LOG: '[PhysicalResourceService] response:', [Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [..., ..., ...]}]
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 115 of 262 SUCCESS (0 secs / 2.678 secs)
+[1A[2KLOG: '[PhysicalResourceService] create', Object{code: 'TRUCK-005', description: 'Heavy Duty Truck', kind: 'Truck', operationalCapacityValue: 20, operationalCapacityUnit: 'tons', assignedArea: 'Yard B', status: 'Active', setupTimeMinutes: 10, qualificationIds: [1, 2]}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 115 of 262 SUCCESS (0 secs / 2.678 secs)
+LOG: '[PhysicalResourceService] create', Object{code: 'TRUCK-005', description: 'Heavy Duty Truck', kind: 'Truck', operationalCapacityValue: 20, operationalCapacityUnit: 'tons', assignedArea: 'Yard B', status: 'Active', setupTimeMinutes: 10, qualificationIds: [1, 2]}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 116 of 262 SUCCESS (0 secs / 2.681 secs)
+[1A[2KLOG: '[PhysicalResourceService] update code=', 'CRANE-001', Object{code: 'CRANE-001', description: 'Updated Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 60, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 25, qualificationIds: [1, 2, 3, 4]}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 116 of 262 SUCCESS (0 secs / 2.681 secs)
+LOG: '[PhysicalResourceService] update code=', 'CRANE-001', Object{code: 'CRANE-001', description: 'Updated Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 60, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 25, qualificationIds: [1, 2, 3, 4]}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 117 of 262 SUCCESS (0 secs / 2.684 secs)
+[1A[2KLOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3, 4, 5]}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 117 of 262 SUCCESS (0 secs / 2.684 secs)
+LOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3, 4, 5]}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 118 of 262 SUCCESS (0 secs / 2.687 secs)
+[1A[2KLOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 45, qualificationIds: [1, 2, 3]}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 118 of 262 SUCCESS (0 secs / 2.687 secs)
+LOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 45, qualificationIds: [1, 2, 3]}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 119 of 262 SUCCESS (0 secs / 2.692 secs)
+[1A[2KLOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 100, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 119 of 262 SUCCESS (0 secs / 2.692 secs)
+LOG: '[PhysicalResourceService] create', Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 100, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [1, 2, 3]}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 120 of 262 SUCCESS (0 secs / 2.696 secs)
+[1A[2KLOG: '[PhysicalResourceService] create', Object{code: 'FORK-010', description: 'Forklift Type A', kind: 'Forklift', operationalCapacityValue: 5, operationalCapacityUnit: 'tons', assignedArea: 'Warehouse C', status: 'Active', setupTimeMinutes: 5, qualificationIds: [5]}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 120 of 262 SUCCESS (0 secs / 2.696 secs)
+LOG: '[PhysicalResourceService] create', Object{code: 'FORK-010', description: 'Forklift Type A', kind: 'Forklift', operationalCapacityValue: 5, operationalCapacityUnit: 'tons', assignedArea: 'Warehouse C', status: 'Active', setupTimeMinutes: 5, qualificationIds: [5]}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 121 of 262 SUCCESS (0 secs / 2.699 secs)
+[1A[2KLOG: '[PhysicalResourceService] list called, filters=', Object{code: 'CRANE'}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 121 of 262 SUCCESS (0 secs / 2.699 secs)
+LOG: '[PhysicalResourceService] list called, filters=', Object{code: 'CRANE'}
+[1A[2KLOG: '[PhysicalResourceService] GET', 'http://10.9.10.31:5005/api/physicalresource/search', Object{params: Object{code: 'CRANE'}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 121 of 262 SUCCESS (0 secs / 2.699 secs)
+LOG: '[PhysicalResourceService] GET', 'http://10.9.10.31:5005/api/physicalresource/search', Object{params: Object{code: 'CRANE'}}
+[1A[2KLOG: '[PhysicalResourceService] response:', [Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [..., ..., ...]}]
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 121 of 262 SUCCESS (0 secs / 2.699 secs)
+LOG: '[PhysicalResourceService] response:', [Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [..., ..., ...]}]
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 122 of 262 SUCCESS (0 secs / 2.711 secs)
+[1A[2KLOG: '[PhysicalResourceService] list called, filters=', Object{status: 'Active'}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 122 of 262 SUCCESS (0 secs / 2.711 secs)
+LOG: '[PhysicalResourceService] list called, filters=', Object{status: 'Active'}
+[1A[2KLOG: '[PhysicalResourceService] GET', 'http://10.9.10.31:5005/api/physicalresource/search', Object{params: Object{status: 'Active'}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 122 of 262 SUCCESS (0 secs / 2.711 secs)
+LOG: '[PhysicalResourceService] GET', 'http://10.9.10.31:5005/api/physicalresource/search', Object{params: Object{status: 'Active'}}
+[1A[2KLOG: '[PhysicalResourceService] response:', [Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [..., ..., ...]}]
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 122 of 262 SUCCESS (0 secs / 2.711 secs)
+LOG: '[PhysicalResourceService] response:', [Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [..., ..., ...]}]
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 123 of 262 SUCCESS (0 secs / 2.722 secs)
+[1A[2KLOG: '[PhysicalResourceService] list called, filters=', Object{code: 'CRANE', kind: 'FixedCrane', status: 'Active'}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 123 of 262 SUCCESS (0 secs / 2.722 secs)
+LOG: '[PhysicalResourceService] list called, filters=', Object{code: 'CRANE', kind: 'FixedCrane', status: 'Active'}
+[1A[2KLOG: '[PhysicalResourceService] GET', 'http://10.9.10.31:5005/api/physicalresource/search', Object{params: Object{code: 'CRANE', kind: 'FixedCrane', status: 'Active'}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 123 of 262 SUCCESS (0 secs / 2.722 secs)
+LOG: '[PhysicalResourceService] GET', 'http://10.9.10.31:5005/api/physicalresource/search', Object{params: Object{code: 'CRANE', kind: 'FixedCrane', status: 'Active'}}
+[1A[2KLOG: '[PhysicalResourceService] response:', [Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [..., ..., ...]}]
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 123 of 262 SUCCESS (0 secs / 2.722 secs)
+LOG: '[PhysicalResourceService] response:', [Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [..., ..., ...]}]
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 124 of 262 SUCCESS (0 secs / 2.74 secs)
+[1A[2KLOG: '[PhysicalResourceService] list called, filters=', Object{description: 'Container'}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 124 of 262 SUCCESS (0 secs / 2.74 secs)
+LOG: '[PhysicalResourceService] list called, filters=', Object{description: 'Container'}
+[1A[2KLOG: '[PhysicalResourceService] GET', 'http://10.9.10.31:5005/api/physicalresource/search', Object{params: Object{description: 'Container'}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 124 of 262 SUCCESS (0 secs / 2.74 secs)
+LOG: '[PhysicalResourceService] GET', 'http://10.9.10.31:5005/api/physicalresource/search', Object{params: Object{description: 'Container'}}
+[1A[2KLOG: '[PhysicalResourceService] response:', [Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [..., ..., ...]}]
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 124 of 262 SUCCESS (0 secs / 2.74 secs)
+LOG: '[PhysicalResourceService] response:', [Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [..., ..., ...]}]
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 125 of 262 SUCCESS (0 secs / 2.751 secs)
+[1A[2KLOG: '[PhysicalResourceService] list called, filters=', Object{kind: 'FixedCrane'}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 125 of 262 SUCCESS (0 secs / 2.751 secs)
+LOG: '[PhysicalResourceService] list called, filters=', Object{kind: 'FixedCrane'}
+[1A[2KLOG: '[PhysicalResourceService] GET', 'http://10.9.10.31:5005/api/physicalresource/search', Object{params: Object{kind: 'FixedCrane'}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 125 of 262 SUCCESS (0 secs / 2.751 secs)
+LOG: '[PhysicalResourceService] GET', 'http://10.9.10.31:5005/api/physicalresource/search', Object{params: Object{kind: 'FixedCrane'}}
+[1A[2KLOG: '[PhysicalResourceService] response:', [Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [..., ..., ...]}]
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 125 of 262 SUCCESS (0 secs / 2.751 secs)
+LOG: '[PhysicalResourceService] response:', [Object{id: 1, code: 'CRANE-001', description: 'Fixed Container Crane', kind: 'FixedCrane', operationalCapacityValue: 50, operationalCapacityUnit: 'tons', assignedArea: 'Terminal A', status: 'Active', setupTimeMinutes: 30, qualificationIds: [..., ..., ...]}]
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 126 of 262 SUCCESS (0 secs / 2.759 secs)
+[1A[2KLOG: '[PhysicalResourceService] list called, filters=', Object{code: 'NONEXISTENT'}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 126 of 262 SUCCESS (0 secs / 2.759 secs)
+LOG: '[PhysicalResourceService] list called, filters=', Object{code: 'NONEXISTENT'}
+[1A[2KLOG: '[PhysicalResourceService] GET', 'http://10.9.10.31:5005/api/physicalresource/search', Object{params: Object{code: 'NONEXISTENT'}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 126 of 262 SUCCESS (0 secs / 2.759 secs)
+LOG: '[PhysicalResourceService] GET', 'http://10.9.10.31:5005/api/physicalresource/search', Object{params: Object{code: 'NONEXISTENT'}}
+[1A[2KLOG: '[PhysicalResourceService] response:', []
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 126 of 262 SUCCESS (0 secs / 2.759 secs)
+LOG: '[PhysicalResourceService] response:', []
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 127 of 262 SUCCESS (0 secs / 2.765 secs)
+[1A[2KDEBUG: '[Auth Event]', 'token_received', Object{type: 'token_received'}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 127 of 262 SUCCESS (0 secs / 2.765 secs)
+DEBUG: '[Auth Event]', 'token_received', Object{type: 'token_received'}
+[1A[2KLOG: '[Auth] Token received!'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 127 of 262 SUCCESS (0 secs / 2.765 secs)
+LOG: '[Auth] Token received!'
+[1A[2KLOG: '[Auth] Access token present:', false
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 127 of 262 SUCCESS (0 secs / 2.765 secs)
+LOG: '[Auth] Access token present:', false
+[1A[2KLOG: '[Auth] ID token present:', true
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 127 of 262 SUCCESS (0 secs / 2.765 secs)
+LOG: '[Auth] ID token present:', true
+[1A[2KDEBUG: '[Auth] Stored id_token in localStorage'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 127 of 262 SUCCESS (0 secs / 2.765 secs)
+DEBUG: '[Auth] Stored id_token in localStorage'
+[1A[2KLOG: '[Auth] Login successful! User authenticated.'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 127 of 262 SUCCESS (0 secs / 2.765 secs)
+LOG: '[Auth] Login successful! User authenticated.'
+[1A[2KDEBUG: '[Auth Event]', 'token_received', Object{type: 'token_received'}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 127 of 262 SUCCESS (0 secs / 2.765 secs)
+DEBUG: '[Auth Event]', 'token_received', Object{type: 'token_received'}
+[1A[2KLOG: '[Auth] Token received!'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 127 of 262 SUCCESS (0 secs / 2.765 secs)
+LOG: '[Auth] Token received!'
+[1A[2KLOG: '[Auth] Access token present:', false
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 127 of 262 SUCCESS (0 secs / 2.765 secs)
+LOG: '[Auth] Access token present:', false
+[1A[2KLOG: '[Auth] ID token present:', true
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 127 of 262 SUCCESS (0 secs / 2.765 secs)
+LOG: '[Auth] ID token present:', true
+[1A[2KDEBUG: '[Auth] Stored id_token in localStorage'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 127 of 262 SUCCESS (0 secs / 2.765 secs)
+DEBUG: '[Auth] Stored id_token in localStorage'
+[1A[2KLOG: '[Auth] Login successful! User authenticated.'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 127 of 262 SUCCESS (0 secs / 2.765 secs)
+LOG: '[Auth] Login successful! User authenticated.'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 128 of 262 SUCCESS (0 secs / 2.784 secs)
+[1A[2KDEBUG: '[Auth Event]', 'token_received', Object{type: 'token_received'}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 128 of 262 SUCCESS (0 secs / 2.784 secs)
+DEBUG: '[Auth Event]', 'token_received', Object{type: 'token_received'}
+[1A[2KLOG: '[Auth] Token received!'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 128 of 262 SUCCESS (0 secs / 2.784 secs)
+LOG: '[Auth] Token received!'
+[1A[2KLOG: '[Auth] Access token present:', false
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 128 of 262 SUCCESS (0 secs / 2.784 secs)
+LOG: '[Auth] Access token present:', false
+[1A[2KLOG: '[Auth] ID token present:', true
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 128 of 262 SUCCESS (0 secs / 2.784 secs)
+LOG: '[Auth] ID token present:', true
+[1A[2KDEBUG: '[Auth] Stored id_token in localStorage'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 128 of 262 SUCCESS (0 secs / 2.784 secs)
+DEBUG: '[Auth] Stored id_token in localStorage'
+[1A[2KLOG: '[Auth] Login successful! User authenticated.'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 128 of 262 SUCCESS (0 secs / 2.784 secs)
+LOG: '[Auth] Login successful! User authenticated.'
+[1A[2KLOG: '[Auth] Starting initAuth...'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 128 of 262 SUCCESS (0 secs / 2.784 secs)
+LOG: '[Auth] Starting initAuth...'
+[1A[2KLOG: '[Auth] Discovery document loaded'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 128 of 262 SUCCESS (0 secs / 2.784 secs)
+LOG: '[Auth] Discovery document loaded'
+[1A[2KLOG: '[Auth] Valid access token found'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 128 of 262 SUCCESS (0 secs / 2.784 secs)
+LOG: '[Auth] Valid access token found'
+[1A[2KLOG: '[Auth] ID Token present:', true
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 128 of 262 SUCCESS (0 secs / 2.784 secs)
+LOG: '[Auth] ID Token present:', true
+[1A[2KDEBUG: '[Auth] Stored id_token during initAuth'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 128 of 262 SUCCESS (0 secs / 2.784 secs)
+DEBUG: '[Auth] Stored id_token during initAuth'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 129 of 262 SUCCESS (0 secs / 2.854 secs)
+[1A[2KDEBUG: '[Auth Event]', 'token_received', Object{type: 'token_received'}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 129 of 262 SUCCESS (0 secs / 2.854 secs)
+DEBUG: '[Auth Event]', 'token_received', Object{type: 'token_received'}
+[1A[2KLOG: '[Auth] Token received!'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 129 of 262 SUCCESS (0 secs / 2.854 secs)
+LOG: '[Auth] Token received!'
+[1A[2KLOG: '[Auth] Access token present:', false
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 129 of 262 SUCCESS (0 secs / 2.854 secs)
+LOG: '[Auth] Access token present:', false
+[1A[2KLOG: '[Auth] ID token present:', true
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 129 of 262 SUCCESS (0 secs / 2.854 secs)
+LOG: '[Auth] ID token present:', true
+[1A[2KDEBUG: '[Auth] Stored id_token in localStorage'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 129 of 262 SUCCESS (0 secs / 2.854 secs)
+DEBUG: '[Auth] Stored id_token in localStorage'
+[1A[2KLOG: '[Auth] Login successful! User authenticated.'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 129 of 262 SUCCESS (0 secs / 2.854 secs)
+LOG: '[Auth] Login successful! User authenticated.'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 130 of 262 SUCCESS (0 secs / 2.863 secs)
+[1A[2KDEBUG: '[Auth Event]', 'token_received', Object{type: 'token_received'}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 130 of 262 SUCCESS (0 secs / 2.863 secs)
+DEBUG: '[Auth Event]', 'token_received', Object{type: 'token_received'}
+[1A[2KLOG: '[Auth] Token received!'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 130 of 262 SUCCESS (0 secs / 2.863 secs)
+LOG: '[Auth] Token received!'
+[1A[2KLOG: '[Auth] Access token present:', false
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 130 of 262 SUCCESS (0 secs / 2.863 secs)
+LOG: '[Auth] Access token present:', false
+[1A[2KLOG: '[Auth] ID token present:', true
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 130 of 262 SUCCESS (0 secs / 2.863 secs)
+LOG: '[Auth] ID token present:', true
+[1A[2KDEBUG: '[Auth] Stored id_token in localStorage'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 130 of 262 SUCCESS (0 secs / 2.863 secs)
+DEBUG: '[Auth] Stored id_token in localStorage'
+[1A[2KLOG: '[Auth] Login successful! User authenticated.'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 130 of 262 SUCCESS (0 secs / 2.863 secs)
+LOG: '[Auth] Login successful! User authenticated.'
+[1A[2KLOG: '[Auth] Starting initAuth...'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 130 of 262 SUCCESS (0 secs / 2.863 secs)
+LOG: '[Auth] Starting initAuth...'
+[1A[2KLOG: '[Auth] Discovery document loaded'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 130 of 262 SUCCESS (0 secs / 2.863 secs)
+LOG: '[Auth] Discovery document loaded'
+[1A[2KLOG: '[Auth] No valid access token present after init'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 130 of 262 SUCCESS (0 secs / 2.863 secs)
+LOG: '[Auth] No valid access token present after init'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 131 of 262 SUCCESS (0 secs / 2.873 secs)
+[1A[2KLOG: '[Port3DView] Initializing with canvas size:', Object{width: 665, height: 600}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 131 of 262 SUCCESS (0 secs / 2.873 secs)
+LOG: '[Port3DView] Initializing with canvas size:', Object{width: 665, height: 600}
+[1A[2KLOG: '[Port3DView] Loading port layout from backend...'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 131 of 262 SUCCESS (0 secs / 2.873 secs)
+LOG: '[Port3DView] Loading port layout from backend...'
+[1A[2KLOG: '[Port3DView] Docks loaded:', 2, [Object{id: 1, name: 'Dock 1'}, Object{id: 2, name: 'Dock 2'}]
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 131 of 262 SUCCESS (0 secs / 2.873 secs)
+LOG: '[Port3DView] Docks loaded:', 2, [Object{id: 1, name: 'Dock 1'}, Object{id: 2, name: 'Dock 2'}]
+[1A[2KLOG: '[Port3DView] Storage areas loaded:', 1, [Object{id: 1, name: 'Area 1'}]
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 131 of 262 SUCCESS (0 secs / 2.873 secs)
+LOG: '[Port3DView] Storage areas loaded:', 1, [Object{id: 1, name: 'Area 1'}]
+[1A[2KLOG: '[Port3DView] Vessels loaded:', 1, [Object{id: 'v1', name: 'Vessel 1', type: 'Cargo'}]
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 131 of 262 SUCCESS (0 secs / 2.873 secs)
+LOG: '[Port3DView] Vessels loaded:', 1, [Object{id: 'v1', name: 'Vessel 1', type: 'Cargo'}]
+[1A[2KLOG: '[Port3DView] Cranes loaded:', 1, [Object{id: 'c1', name: 'Crane 1', kind: 'FixedCrane'}]
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 131 of 262 SUCCESS (0 secs / 2.873 secs)
+LOG: '[Port3DView] Cranes loaded:', 1, [Object{id: 'c1', name: 'Crane 1', kind: 'FixedCrane'}]
+[1A[2KLOG: '[Port3DView] Building 3D scene with enhanced materials and textures...'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 131 of 262 SUCCESS (0 secs / 2.873 secs)
+LOG: '[Port3DView] Building 3D scene with enhanced materials and textures...'
+[1A[2KLOG: '[Port3DView] Scene built successfully with distinct textures per object type'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 131 of 262 SUCCESS (0 secs / 2.873 secs)
+LOG: '[Port3DView] Scene built successfully with distinct textures per object type'
+[1A[2KLOG: '[Port3DView] Materials include: color maps, roughness maps, and bump maps'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 131 of 262 SUCCESS (0 secs / 2.873 secs)
+LOG: '[Port3DView] Materials include: color maps, roughness maps, and bump maps'
+[1A[2KLOG: '[Port3DView] Starting operational status polling (30s interval)'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 131 of 262 SUCCESS (0 secs / 2.873 secs)
+LOG: '[Port3DView] Starting operational status polling (30s interval)'
+[1A[2KLOG: '[Port3DView] Operational status updated:', 0, 'vessels'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 131 of 262 SUCCESS (0 secs / 2.873 secs)
+LOG: '[Port3DView] Operational status updated:', 0, 'vessels'
+[1A[2KLOG: '[Port3DView] Operational status updated:', 0, 'vessels'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 131 of 262 SUCCESS (0 secs / 2.873 secs)
+LOG: '[Port3DView] Operational status updated:', 0, 'vessels'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 132 of 262 SUCCESS (0 secs / 3.304 secs)
+[1A[2KLOG: '[Port3DView] Initializing with canvas size:', Object{width: 665, height: 600}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 132 of 262 SUCCESS (0 secs / 3.304 secs)
+LOG: '[Port3DView] Initializing with canvas size:', Object{width: 665, height: 600}
+[1A[2KLOG: '[Port3DView] Loading port layout from backend...'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 132 of 262 SUCCESS (0 secs / 3.304 secs)
+LOG: '[Port3DView] Loading port layout from backend...'
+[1A[2KERROR: '[Port3DView] Error loading port layout:', Error: network
+Error: network
+    at http://localhost:9876/base/src/app/pages/port-3d-view.component.spec.ts:90:61
+    at _Observable.init [as _subscribe] (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/observable/throwError.js:5:51)
+    at _Observable._trySubscribe (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Observable.js:37:25)
+    at http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Observable.js:31:30
+    at errorContext (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/util/errorContext.js:19:9)
+    at _Observable.subscribe (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Observable.js:22:9)
+    at http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Observable.js:76:18
+    at new ZoneAwarePromise (http://localhost:9876/base/node_modules/zone.js/fesm2015/zone.js:2701:25)
+    at _Observable.toPromise (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Observable.js:74:16)
+    at Port3DViewComponent2.loadPortLayout (http://localhost:9876/base/src/app/pages/port-3d-view.component.ts:141:41)
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 132 of 262 SUCCESS (0 secs / 3.304 secs)
+ERROR: '[Port3DView] Error loading port layout:', Error: network
+Error: network
+    at http://localhost:9876/base/src/app/pages/port-3d-view.component.spec.ts:90:61
+    at _Observable.init [as _subscribe] (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/observable/throwError.js:5:51)
+    at _Observable._trySubscribe (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Observable.js:37:25)
+    at http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Observable.js:31:30
+    at errorContext (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/util/errorContext.js:19:9)
+    at _Observable.subscribe (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Observable.js:22:9)
+    at http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Observable.js:76:18
+    at new ZoneAwarePromise (http://localhost:9876/base/node_modules/zone.js/fesm2015/zone.js:2701:25)
+    at _Observable.toPromise (http://localhost:9876/base/node_modules/rxjs/dist/esm/internal/Observable.js:74:16)
+    at Port3DViewComponent2.loadPortLayout (http://localhost:9876/base/src/app/pages/port-3d-view.component.ts:141:41)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+[1A[2KLOG: '[MenuService] buildMenu called. role=', 'Admin', 'permissions=', ['MANAGE_VESSELS']
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] buildMenu called. role=', 'Admin', 'permissions=', ['MANAGE_VESSELS']
+[1A[2KLOG: '[MenuService] allMenuItems BEFORE filter:', '[
+  {
+    "label": "Dashboard",
+    "route": "/dashboard",
+    "children": [
+      {
+        "label": "User Management",
+        "route": "/dashboard/users",
+        "requiredPermission": "manage_users",
+        "requiredRole": "Admin"
+      },
+      {
+        "label": "Vessel Types",
+        "route": "/dashboard/vessel-types",
+        "allowedPermissions": [
+          "manage_vessel_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessels",
+        "route": "/dashboard/vessels",
+        "allowedPermissions": [
+          "view_vessels",
+          "edit_vessels",
+          "manage_vessels",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Organizations",
+        "route": "/dashboard/organizations",
+        "allowedPermissions": [
+          "manage_organizations",
+          "view_organizations",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Representatives",
+        "route": "/dashboard/representatives",
+        "allowedPermissions": [
+          "manage_representatives",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Staff",
+        "route": "/dashboard/staff",
+        "allowedPermissions": [
+          "manage_staff",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Physical Resources",
+        "route": "/dashboard/physical-resources",
+        "allowedPermissions": [
+          "manage_physical_resources",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Storage Areas",
+        "route": "/dashboard/storage-areas",
+        "allowedPermissions": [
+          "manage_storage_areas",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Docks",
+        "route": "/dashboard/docks",
+        "allowedPermissions": [
+          "view_docks",
+          "edit_docks",
+          "manage_docks",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Notifications",
+        "route": "/dashboard/vessel-visit-notifications",
+        "allowedPermissions": [
+          "create_visit_notifications",
+          "update_visit_notifications",
+          "view_own_notifications",
+          "approve_visit_notifications",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Executions",
+        "route": "/dashboard/vessel-visit-executions",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incident Types",
+        "route": "/dashboard/incident-types",
+        "allowedPermissions": [
+          "manage_incident_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Qualifications",
+        "route": "/dashboard/qualifications",
+        "allowedPermissions": [
+          "manage_qualifications",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Planning Scheduling",
+        "route": "/planning",
+        "allowedRoles": [
+          "LogisticsOperator",
+          "PortAuthorityOfficer"
+        ],
+        "allowedPermissions": [
+          "run_scheduling",
+          "view_schedules",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operations & Execution Management",
+        "route": "/operations-execution",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operation Plans",
+        "route": "/operation-plans",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incidents",
+        "route": "/incidents",
+        "allowedPermissions": [
+          "manage_incidents",
+          "view_incidents",
+          "view_all"
+        ]
+      },
+      {
+        "label": "View Port in 3D",
+        "route": "/port-3d-view",
+        "requiredRole": "Viewer"
+      }
+    ]
+  }
+]'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] allMenuItems BEFORE filter:', '[
+  {
+    "label": "Dashboard",
+    "route": "/dashboard",
+    "children": [
+      {
+        "label": "User Management",
+        "route": "/dashboard/users",
+        "requiredPermission": "manage_users",
+        "requiredRole": "Admin"
+      },
+      {
+        "label": "Vessel Types",
+        "route": "/dashboard/vessel-types",
+        "allowedPermissions": [
+          "manage_vessel_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessels",
+        "route": "/dashboard/vessels",
+        "allowedPermissions": [
+          "view_vessels",
+          "edit_vessels",
+          "manage_vessels",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Organizations",
+        "route": "/dashboard/organizations",
+        "allowedPermissions": [
+          "manage_organizations",
+          "view_organizations",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Representatives",
+        "route": "/dashboard/representatives",
+        "allowedPermissions": [
+          "manage_representatives",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Staff",
+        "route": "/dashboard/staff",
+        "allowedPermissions": [
+          "manage_staff",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Physical Resources",
+        "route": "/dashboard/physical-resources",
+        "allowedPermissions": [
+          "manage_physical_resources",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Storage Areas",
+        "route": "/dashboard/storage-areas",
+        "allowedPermissions": [
+          "manage_storage_areas",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Docks",
+        "route": "/dashboard/docks",
+        "allowedPermissions": [
+          "view_docks",
+          "edit_docks",
+          "manage_docks",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Notifications",
+        "route": "/dashboard/vessel-visit-notifications",
+        "allowedPermissions": [
+          "create_visit_notifications",
+          "update_visit_notifications",
+          "view_own_notifications",
+          "approve_visit_notifications",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Executions",
+        "route": "/dashboard/vessel-visit-executions",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incident Types",
+        "route": "/dashboard/incident-types",
+        "allowedPermissions": [
+          "manage_incident_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Qualifications",
+        "route": "/dashboard/qualifications",
+        "allowedPermissions": [
+          "manage_qualifications",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Planning Scheduling",
+        "route": "/planning",
+        "allowedRoles": [
+          "LogisticsOperator",
+          "PortAuthorityOfficer"
+        ],
+        "allowedPermissions": [
+          "run_scheduling",
+          "view_schedules",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operations & Execution Management",
+        "route": "/operations-execution",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operation Plans",
+        "route": "/operation-plans",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incidents",
+        "route": "/incidents",
+        "allowedPermissions": [
+          "manage_incidents",
+          "view_incidents",
+          "view_all"
+        ]
+      },
+      {
+        "label": "View Port in 3D",
+        "route": "/port-3d-view",
+        "requiredRole": "Viewer"
+      }
+    ]
+  }
+]'
+[1A[2KLOG: '[MenuService] filterMenuByPermissions - isAdmin:', true, 'role:', 'Admin', 'items count:', 1
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] filterMenuByPermissions - isAdmin:', true, 'role:', 'Admin', 'items count:', 1
+[1A[2KLOG: '[MenuService] filterMenuByPermissions - isAdmin:', true, 'role:', 'Admin', 'items count:', 18
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] filterMenuByPermissions - isAdmin:', true, 'role:', 'Admin', 'items count:', 18
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'User Management'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'User Management'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Vessel Types'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'Vessel Types'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Vessels'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'Vessels'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Organizations'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'Organizations'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Representatives'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'Representatives'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Staff'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'Staff'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Physical Resources'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'Physical Resources'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Storage Areas'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'Storage Areas'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Docks'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'Docks'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Vessel Visit Notifications'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'Vessel Visit Notifications'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Vessel Visit Executions'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'Vessel Visit Executions'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Incident Types'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'Incident Types'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Qualifications'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'Qualifications'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Planning Scheduling'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'Planning Scheduling'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Operations & Execution Management'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'Operations & Execution Management'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Operation Plans'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'Operation Plans'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Incidents'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'Incidents'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'View Port in 3D'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'View Port in 3D'
+[1A[2KLOG: '[MenuService] filterMenuByPermissions result count:', 18
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] filterMenuByPermissions result count:', 18
+[1A[2KLOG: '[MenuService] Item:', 'Dashboard', 'had', 18, 'children, now has', 18, 'children after filter'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Item:', 'Dashboard', 'had', 18, 'children, now has', 18, 'children after filter'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Dashboard'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] Admin user - including item:', 'Dashboard'
+[1A[2KLOG: '[MenuService] filterMenuByPermissions result count:', 1
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] filterMenuByPermissions result count:', 1
+[1A[2KLOG: '[MenuService] filteredItems=', ['Dashboard']
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] filteredItems=', ['Dashboard']
+[1A[2KLOG: '[MenuService] filteredItems with children:', '[
+  {
+    "label": "Dashboard",
+    "route": "/dashboard",
+    "children": [
+      {
+        "label": "User Management",
+        "route": "/dashboard/users",
+        "requiredPermission": "manage_users",
+        "requiredRole": "Admin"
+      },
+      {
+        "label": "Vessel Types",
+        "route": "/dashboard/vessel-types",
+        "allowedPermissions": [
+          "manage_vessel_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessels",
+        "route": "/dashboard/vessels",
+        "allowedPermissions": [
+          "view_vessels",
+          "edit_vessels",
+          "manage_vessels",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Organizations",
+        "route": "/dashboard/organizations",
+        "allowedPermissions": [
+          "manage_organizations",
+          "view_organizations",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Representatives",
+        "route": "/dashboard/representatives",
+        "allowedPermissions": [
+          "manage_representatives",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Staff",
+        "route": "/dashboard/staff",
+        "allowedPermissions": [
+          "manage_staff",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Physical Resources",
+        "route": "/dashboard/physical-resources",
+        "allowedPermissions": [
+          "manage_physical_resources",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Storage Areas",
+        "route": "/dashboard/storage-areas",
+        "allowedPermissions": [
+          "manage_storage_areas",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Docks",
+        "route": "/dashboard/docks",
+        "allowedPermissions": [
+          "view_docks",
+          "edit_docks",
+          "manage_docks",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Notifications",
+        "route": "/dashboard/vessel-visit-notifications",
+        "allowedPermissions": [
+          "create_visit_notifications",
+          "update_visit_notifications",
+          "view_own_notifications",
+          "approve_visit_notifications",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Executions",
+        "route": "/dashboard/vessel-visit-executions",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incident Types",
+        "route": "/dashboard/incident-types",
+        "allowedPermissions": [
+          "manage_incident_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Qualifications",
+        "route": "/dashboard/qualifications",
+        "allowedPermissions": [
+          "manage_qualifications",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Planning Scheduling",
+        "route": "/planning",
+        "allowedRoles": [
+          "LogisticsOperator",
+          "PortAuthorityOfficer"
+        ],
+        "allowedPermissions": [
+          "run_scheduling",
+          "view_schedules",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operations & Execution Management",
+        "route": "/operations-execution",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operation Plans",
+        "route": "/operation-plans",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incidents",
+        "route": "/incidents",
+        "allowedPermissions": [
+          "manage_incidents",
+          "view_incidents",
+          "view_all"
+        ]
+      },
+      {
+        "label": "View Port in 3D",
+        "route": "/port-3d-view",
+        "requiredRole": "Viewer"
+      }
+    ]
+  }
+]'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 133 of 262 SUCCESS (0 secs / 3.321 secs)
+LOG: '[MenuService] filteredItems with children:', '[
+  {
+    "label": "Dashboard",
+    "route": "/dashboard",
+    "children": [
+      {
+        "label": "User Management",
+        "route": "/dashboard/users",
+        "requiredPermission": "manage_users",
+        "requiredRole": "Admin"
+      },
+      {
+        "label": "Vessel Types",
+        "route": "/dashboard/vessel-types",
+        "allowedPermissions": [
+          "manage_vessel_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessels",
+        "route": "/dashboard/vessels",
+        "allowedPermissions": [
+          "view_vessels",
+          "edit_vessels",
+          "manage_vessels",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Organizations",
+        "route": "/dashboard/organizations",
+        "allowedPermissions": [
+          "manage_organizations",
+          "view_organizations",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Representatives",
+        "route": "/dashboard/representatives",
+        "allowedPermissions": [
+          "manage_representatives",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Staff",
+        "route": "/dashboard/staff",
+        "allowedPermissions": [
+          "manage_staff",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Physical Resources",
+        "route": "/dashboard/physical-resources",
+        "allowedPermissions": [
+          "manage_physical_resources",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Storage Areas",
+        "route": "/dashboard/storage-areas",
+        "allowedPermissions": [
+          "manage_storage_areas",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Docks",
+        "route": "/dashboard/docks",
+        "allowedPermissions": [
+          "view_docks",
+          "edit_docks",
+          "manage_docks",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Notifications",
+        "route": "/dashboard/vessel-visit-notifications",
+        "allowedPermissions": [
+          "create_visit_notifications",
+          "update_visit_notifications",
+          "view_own_notifications",
+          "approve_visit_notifications",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Executions",
+        "route": "/dashboard/vessel-visit-executions",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incident Types",
+        "route": "/dashboard/incident-types",
+        "allowedPermissions": [
+          "manage_incident_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Qualifications",
+        "route": "/dashboard/qualifications",
+        "allowedPermissions": [
+          "manage_qualifications",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Planning Scheduling",
+        "route": "/planning",
+        "allowedRoles": [
+          "LogisticsOperator",
+          "PortAuthorityOfficer"
+        ],
+        "allowedPermissions": [
+          "run_scheduling",
+          "view_schedules",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operations & Execution Management",
+        "route": "/operations-execution",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operation Plans",
+        "route": "/operation-plans",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incidents",
+        "route": "/incidents",
+        "allowedPermissions": [
+          "manage_incidents",
+          "view_incidents",
+          "view_all"
+        ]
+      },
+      {
+        "label": "View Port in 3D",
+        "route": "/port-3d-view",
+        "requiredRole": "Viewer"
+      }
+    ]
+  }
+]'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 134 of 262 SUCCESS (0 secs / 3.331 secs)
+[1A[2KLOG: '[MenuService] buildMenu called. role=', 'User', 'permissions=', ['view_item']
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 134 of 262 SUCCESS (0 secs / 3.331 secs)
+LOG: '[MenuService] buildMenu called. role=', 'User', 'permissions=', ['view_item']
+[1A[2KLOG: '[MenuService] allMenuItems BEFORE filter:', '[
+  {
+    "label": "View-only Item",
+    "route": "/view-item",
+    "allowedPermissions": [
+      "view_item"
+    ]
+  }
+]'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 134 of 262 SUCCESS (0 secs / 3.331 secs)
+LOG: '[MenuService] allMenuItems BEFORE filter:', '[
+  {
+    "label": "View-only Item",
+    "route": "/view-item",
+    "allowedPermissions": [
+      "view_item"
+    ]
+  }
+]'
+[1A[2KLOG: '[MenuService] filterMenuByPermissions - isAdmin:', false, 'role:', 'User', 'items count:', 1
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 134 of 262 SUCCESS (0 secs / 3.331 secs)
+LOG: '[MenuService] filterMenuByPermissions - isAdmin:', false, 'role:', 'User', 'items count:', 1
+[1A[2KLOG: '[MenuService] filterMenuByPermissions result count:', 1
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 134 of 262 SUCCESS (0 secs / 3.331 secs)
+LOG: '[MenuService] filterMenuByPermissions result count:', 1
+[1A[2KLOG: '[MenuService] filteredItems=', ['View-only Item']
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 134 of 262 SUCCESS (0 secs / 3.331 secs)
+LOG: '[MenuService] filteredItems=', ['View-only Item']
+[1A[2KLOG: '[MenuService] filteredItems with children:', '[
+  {
+    "label": "View-only Item",
+    "route": "/view-item",
+    "allowedPermissions": [
+      "view_item"
+    ]
+  }
+]'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 134 of 262 SUCCESS (0 secs / 3.331 secs)
+LOG: '[MenuService] filteredItems with children:', '[
+  {
+    "label": "View-only Item",
+    "route": "/view-item",
+    "allowedPermissions": [
+      "view_item"
+    ]
+  }
+]'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+[1A[2KLOG: '[MenuService] buildMenu called. role=', 'Admin', 'permissions=', ['ANY_PERMISSION']
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] buildMenu called. role=', 'Admin', 'permissions=', ['ANY_PERMISSION']
+[1A[2KLOG: '[MenuService] allMenuItems BEFORE filter:', '[
+  {
+    "label": "Dashboard",
+    "route": "/dashboard",
+    "children": [
+      {
+        "label": "User Management",
+        "route": "/dashboard/users",
+        "requiredPermission": "manage_users",
+        "requiredRole": "Admin"
+      },
+      {
+        "label": "Vessel Types",
+        "route": "/dashboard/vessel-types",
+        "allowedPermissions": [
+          "manage_vessel_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessels",
+        "route": "/dashboard/vessels",
+        "allowedPermissions": [
+          "view_vessels",
+          "edit_vessels",
+          "manage_vessels",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Organizations",
+        "route": "/dashboard/organizations",
+        "allowedPermissions": [
+          "manage_organizations",
+          "view_organizations",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Representatives",
+        "route": "/dashboard/representatives",
+        "allowedPermissions": [
+          "manage_representatives",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Staff",
+        "route": "/dashboard/staff",
+        "allowedPermissions": [
+          "manage_staff",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Physical Resources",
+        "route": "/dashboard/physical-resources",
+        "allowedPermissions": [
+          "manage_physical_resources",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Storage Areas",
+        "route": "/dashboard/storage-areas",
+        "allowedPermissions": [
+          "manage_storage_areas",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Docks",
+        "route": "/dashboard/docks",
+        "allowedPermissions": [
+          "view_docks",
+          "edit_docks",
+          "manage_docks",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Notifications",
+        "route": "/dashboard/vessel-visit-notifications",
+        "allowedPermissions": [
+          "create_visit_notifications",
+          "update_visit_notifications",
+          "view_own_notifications",
+          "approve_visit_notifications",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Executions",
+        "route": "/dashboard/vessel-visit-executions",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incident Types",
+        "route": "/dashboard/incident-types",
+        "allowedPermissions": [
+          "manage_incident_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Qualifications",
+        "route": "/dashboard/qualifications",
+        "allowedPermissions": [
+          "manage_qualifications",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Planning Scheduling",
+        "route": "/planning",
+        "allowedRoles": [
+          "LogisticsOperator",
+          "PortAuthorityOfficer"
+        ],
+        "allowedPermissions": [
+          "run_scheduling",
+          "view_schedules",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operations & Execution Management",
+        "route": "/operations-execution",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operation Plans",
+        "route": "/operation-plans",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incidents",
+        "route": "/incidents",
+        "allowedPermissions": [
+          "manage_incidents",
+          "view_incidents",
+          "view_all"
+        ]
+      },
+      {
+        "label": "View Port in 3D",
+        "route": "/port-3d-view",
+        "requiredRole": "Viewer"
+      }
+    ]
+  }
+]'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] allMenuItems BEFORE filter:', '[
+  {
+    "label": "Dashboard",
+    "route": "/dashboard",
+    "children": [
+      {
+        "label": "User Management",
+        "route": "/dashboard/users",
+        "requiredPermission": "manage_users",
+        "requiredRole": "Admin"
+      },
+      {
+        "label": "Vessel Types",
+        "route": "/dashboard/vessel-types",
+        "allowedPermissions": [
+          "manage_vessel_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessels",
+        "route": "/dashboard/vessels",
+        "allowedPermissions": [
+          "view_vessels",
+          "edit_vessels",
+          "manage_vessels",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Organizations",
+        "route": "/dashboard/organizations",
+        "allowedPermissions": [
+          "manage_organizations",
+          "view_organizations",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Representatives",
+        "route": "/dashboard/representatives",
+        "allowedPermissions": [
+          "manage_representatives",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Staff",
+        "route": "/dashboard/staff",
+        "allowedPermissions": [
+          "manage_staff",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Physical Resources",
+        "route": "/dashboard/physical-resources",
+        "allowedPermissions": [
+          "manage_physical_resources",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Storage Areas",
+        "route": "/dashboard/storage-areas",
+        "allowedPermissions": [
+          "manage_storage_areas",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Docks",
+        "route": "/dashboard/docks",
+        "allowedPermissions": [
+          "view_docks",
+          "edit_docks",
+          "manage_docks",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Notifications",
+        "route": "/dashboard/vessel-visit-notifications",
+        "allowedPermissions": [
+          "create_visit_notifications",
+          "update_visit_notifications",
+          "view_own_notifications",
+          "approve_visit_notifications",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Executions",
+        "route": "/dashboard/vessel-visit-executions",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incident Types",
+        "route": "/dashboard/incident-types",
+        "allowedPermissions": [
+          "manage_incident_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Qualifications",
+        "route": "/dashboard/qualifications",
+        "allowedPermissions": [
+          "manage_qualifications",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Planning Scheduling",
+        "route": "/planning",
+        "allowedRoles": [
+          "LogisticsOperator",
+          "PortAuthorityOfficer"
+        ],
+        "allowedPermissions": [
+          "run_scheduling",
+          "view_schedules",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operations & Execution Management",
+        "route": "/operations-execution",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operation Plans",
+        "route": "/operation-plans",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incidents",
+        "route": "/incidents",
+        "allowedPermissions": [
+          "manage_incidents",
+          "view_incidents",
+          "view_all"
+        ]
+      },
+      {
+        "label": "View Port in 3D",
+        "route": "/port-3d-view",
+        "requiredRole": "Viewer"
+      }
+    ]
+  }
+]'
+[1A[2KLOG: '[MenuService] filterMenuByPermissions - isAdmin:', true, 'role:', 'Admin', 'items count:', 1
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] filterMenuByPermissions - isAdmin:', true, 'role:', 'Admin', 'items count:', 1
+[1A[2KLOG: '[MenuService] filterMenuByPermissions - isAdmin:', true, 'role:', 'Admin', 'items count:', 18
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] filterMenuByPermissions - isAdmin:', true, 'role:', 'Admin', 'items count:', 18
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'User Management'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'User Management'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Vessel Types'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'Vessel Types'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Vessels'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'Vessels'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Organizations'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'Organizations'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Representatives'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'Representatives'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Staff'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'Staff'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Physical Resources'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'Physical Resources'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Storage Areas'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'Storage Areas'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Docks'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'Docks'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Vessel Visit Notifications'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'Vessel Visit Notifications'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Vessel Visit Executions'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'Vessel Visit Executions'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Incident Types'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'Incident Types'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Qualifications'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'Qualifications'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Planning Scheduling'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'Planning Scheduling'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Operations & Execution Management'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'Operations & Execution Management'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Operation Plans'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'Operation Plans'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Incidents'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'Incidents'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'View Port in 3D'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'View Port in 3D'
+[1A[2KLOG: '[MenuService] filterMenuByPermissions result count:', 18
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] filterMenuByPermissions result count:', 18
+[1A[2KLOG: '[MenuService] Item:', 'Dashboard', 'had', 18, 'children, now has', 18, 'children after filter'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Item:', 'Dashboard', 'had', 18, 'children, now has', 18, 'children after filter'
+[1A[2KLOG: '[MenuService] Admin user - including item:', 'Dashboard'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] Admin user - including item:', 'Dashboard'
+[1A[2KLOG: '[MenuService] filterMenuByPermissions result count:', 1
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] filterMenuByPermissions result count:', 1
+[1A[2KLOG: '[MenuService] filteredItems=', ['Dashboard']
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] filteredItems=', ['Dashboard']
+[1A[2KLOG: '[MenuService] filteredItems with children:', '[
+  {
+    "label": "Dashboard",
+    "route": "/dashboard",
+    "children": [
+      {
+        "label": "User Management",
+        "route": "/dashboard/users",
+        "requiredPermission": "manage_users",
+        "requiredRole": "Admin"
+      },
+      {
+        "label": "Vessel Types",
+        "route": "/dashboard/vessel-types",
+        "allowedPermissions": [
+          "manage_vessel_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessels",
+        "route": "/dashboard/vessels",
+        "allowedPermissions": [
+          "view_vessels",
+          "edit_vessels",
+          "manage_vessels",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Organizations",
+        "route": "/dashboard/organizations",
+        "allowedPermissions": [
+          "manage_organizations",
+          "view_organizations",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Representatives",
+        "route": "/dashboard/representatives",
+        "allowedPermissions": [
+          "manage_representatives",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Staff",
+        "route": "/dashboard/staff",
+        "allowedPermissions": [
+          "manage_staff",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Physical Resources",
+        "route": "/dashboard/physical-resources",
+        "allowedPermissions": [
+          "manage_physical_resources",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Storage Areas",
+        "route": "/dashboard/storage-areas",
+        "allowedPermissions": [
+          "manage_storage_areas",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Docks",
+        "route": "/dashboard/docks",
+        "allowedPermissions": [
+          "view_docks",
+          "edit_docks",
+          "manage_docks",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Notifications",
+        "route": "/dashboard/vessel-visit-notifications",
+        "allowedPermissions": [
+          "create_visit_notifications",
+          "update_visit_notifications",
+          "view_own_notifications",
+          "approve_visit_notifications",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Executions",
+        "route": "/dashboard/vessel-visit-executions",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incident Types",
+        "route": "/dashboard/incident-types",
+        "allowedPermissions": [
+          "manage_incident_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Qualifications",
+        "route": "/dashboard/qualifications",
+        "allowedPermissions": [
+          "manage_qualifications",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Planning Scheduling",
+        "route": "/planning",
+        "allowedRoles": [
+          "LogisticsOperator",
+          "PortAuthorityOfficer"
+        ],
+        "allowedPermissions": [
+          "run_scheduling",
+          "view_schedules",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operations & Execution Management",
+        "route": "/operations-execution",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operation Plans",
+        "route": "/operation-plans",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incidents",
+        "route": "/incidents",
+        "allowedPermissions": [
+          "manage_incidents",
+          "view_incidents",
+          "view_all"
+        ]
+      },
+      {
+        "label": "View Port in 3D",
+        "route": "/port-3d-view",
+        "requiredRole": "Viewer"
+      }
+    ]
+  }
+]'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 135 of 262 SUCCESS (0 secs / 3.334 secs)
+LOG: '[MenuService] filteredItems with children:', '[
+  {
+    "label": "Dashboard",
+    "route": "/dashboard",
+    "children": [
+      {
+        "label": "User Management",
+        "route": "/dashboard/users",
+        "requiredPermission": "manage_users",
+        "requiredRole": "Admin"
+      },
+      {
+        "label": "Vessel Types",
+        "route": "/dashboard/vessel-types",
+        "allowedPermissions": [
+          "manage_vessel_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessels",
+        "route": "/dashboard/vessels",
+        "allowedPermissions": [
+          "view_vessels",
+          "edit_vessels",
+          "manage_vessels",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Organizations",
+        "route": "/dashboard/organizations",
+        "allowedPermissions": [
+          "manage_organizations",
+          "view_organizations",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Representatives",
+        "route": "/dashboard/representatives",
+        "allowedPermissions": [
+          "manage_representatives",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Staff",
+        "route": "/dashboard/staff",
+        "allowedPermissions": [
+          "manage_staff",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Physical Resources",
+        "route": "/dashboard/physical-resources",
+        "allowedPermissions": [
+          "manage_physical_resources",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Storage Areas",
+        "route": "/dashboard/storage-areas",
+        "allowedPermissions": [
+          "manage_storage_areas",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Docks",
+        "route": "/dashboard/docks",
+        "allowedPermissions": [
+          "view_docks",
+          "edit_docks",
+          "manage_docks",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Notifications",
+        "route": "/dashboard/vessel-visit-notifications",
+        "allowedPermissions": [
+          "create_visit_notifications",
+          "update_visit_notifications",
+          "view_own_notifications",
+          "approve_visit_notifications",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Executions",
+        "route": "/dashboard/vessel-visit-executions",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incident Types",
+        "route": "/dashboard/incident-types",
+        "allowedPermissions": [
+          "manage_incident_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Qualifications",
+        "route": "/dashboard/qualifications",
+        "allowedPermissions": [
+          "manage_qualifications",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Planning Scheduling",
+        "route": "/planning",
+        "allowedRoles": [
+          "LogisticsOperator",
+          "PortAuthorityOfficer"
+        ],
+        "allowedPermissions": [
+          "run_scheduling",
+          "view_schedules",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operations & Execution Management",
+        "route": "/operations-execution",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operation Plans",
+        "route": "/operation-plans",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incidents",
+        "route": "/incidents",
+        "allowedPermissions": [
+          "manage_incidents",
+          "view_incidents",
+          "view_all"
+        ]
+      },
+      {
+        "label": "View Port in 3D",
+        "route": "/port-3d-view",
+        "requiredRole": "Viewer"
+      }
+    ]
+  }
+]'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 136 of 262 SUCCESS (0 secs / 3.376 secs)
+[1A[2KLOG: '[MenuService] buildMenu called. role=', 'Viewer', 'permissions=', []
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 136 of 262 SUCCESS (0 secs / 3.376 secs)
+LOG: '[MenuService] buildMenu called. role=', 'Viewer', 'permissions=', []
+[1A[2KLOG: '[MenuService] allMenuItems BEFORE filter:', '[
+  {
+    "label": "Dashboard",
+    "route": "/dashboard",
+    "children": [
+      {
+        "label": "User Management",
+        "route": "/dashboard/users",
+        "requiredPermission": "manage_users",
+        "requiredRole": "Admin"
+      },
+      {
+        "label": "Vessel Types",
+        "route": "/dashboard/vessel-types",
+        "allowedPermissions": [
+          "manage_vessel_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessels",
+        "route": "/dashboard/vessels",
+        "allowedPermissions": [
+          "view_vessels",
+          "edit_vessels",
+          "manage_vessels",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Organizations",
+        "route": "/dashboard/organizations",
+        "allowedPermissions": [
+          "manage_organizations",
+          "view_organizations",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Representatives",
+        "route": "/dashboard/representatives",
+        "allowedPermissions": [
+          "manage_representatives",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Staff",
+        "route": "/dashboard/staff",
+        "allowedPermissions": [
+          "manage_staff",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Physical Resources",
+        "route": "/dashboard/physical-resources",
+        "allowedPermissions": [
+          "manage_physical_resources",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Storage Areas",
+        "route": "/dashboard/storage-areas",
+        "allowedPermissions": [
+          "manage_storage_areas",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Docks",
+        "route": "/dashboard/docks",
+        "allowedPermissions": [
+          "view_docks",
+          "edit_docks",
+          "manage_docks",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Notifications",
+        "route": "/dashboard/vessel-visit-notifications",
+        "allowedPermissions": [
+          "create_visit_notifications",
+          "update_visit_notifications",
+          "view_own_notifications",
+          "approve_visit_notifications",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Executions",
+        "route": "/dashboard/vessel-visit-executions",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incident Types",
+        "route": "/dashboard/incident-types",
+        "allowedPermissions": [
+          "manage_incident_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Qualifications",
+        "route": "/dashboard/qualifications",
+        "allowedPermissions": [
+          "manage_qualifications",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Planning Scheduling",
+        "route": "/planning",
+        "allowedRoles": [
+          "LogisticsOperator",
+          "PortAuthorityOfficer"
+        ],
+        "allowedPermissions": [
+          "run_scheduling",
+          "view_schedules",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operations & Execution Management",
+        "route": "/operations-execution",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operation Plans",
+        "route": "/operation-plans",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incidents",
+        "route": "/incidents",
+        "allowedPermissions": [
+          "manage_incidents",
+          "view_incidents",
+          "view_all"
+        ]
+      },
+      {
+        "label": "View Port in 3D",
+        "route": "/port-3d-view",
+        "requiredRole": "Viewer"
+      }
+    ]
+  }
+]'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 136 of 262 SUCCESS (0 secs / 3.376 secs)
+LOG: '[MenuService] allMenuItems BEFORE filter:', '[
+  {
+    "label": "Dashboard",
+    "route": "/dashboard",
+    "children": [
+      {
+        "label": "User Management",
+        "route": "/dashboard/users",
+        "requiredPermission": "manage_users",
+        "requiredRole": "Admin"
+      },
+      {
+        "label": "Vessel Types",
+        "route": "/dashboard/vessel-types",
+        "allowedPermissions": [
+          "manage_vessel_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessels",
+        "route": "/dashboard/vessels",
+        "allowedPermissions": [
+          "view_vessels",
+          "edit_vessels",
+          "manage_vessels",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Organizations",
+        "route": "/dashboard/organizations",
+        "allowedPermissions": [
+          "manage_organizations",
+          "view_organizations",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Representatives",
+        "route": "/dashboard/representatives",
+        "allowedPermissions": [
+          "manage_representatives",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Staff",
+        "route": "/dashboard/staff",
+        "allowedPermissions": [
+          "manage_staff",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Physical Resources",
+        "route": "/dashboard/physical-resources",
+        "allowedPermissions": [
+          "manage_physical_resources",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Storage Areas",
+        "route": "/dashboard/storage-areas",
+        "allowedPermissions": [
+          "manage_storage_areas",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Docks",
+        "route": "/dashboard/docks",
+        "allowedPermissions": [
+          "view_docks",
+          "edit_docks",
+          "manage_docks",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Notifications",
+        "route": "/dashboard/vessel-visit-notifications",
+        "allowedPermissions": [
+          "create_visit_notifications",
+          "update_visit_notifications",
+          "view_own_notifications",
+          "approve_visit_notifications",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Vessel Visit Executions",
+        "route": "/dashboard/vessel-visit-executions",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incident Types",
+        "route": "/dashboard/incident-types",
+        "allowedPermissions": [
+          "manage_incident_types",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Qualifications",
+        "route": "/dashboard/qualifications",
+        "allowedPermissions": [
+          "manage_qualifications",
+          "view_all",
+          "edit_all"
+        ]
+      },
+      {
+        "label": "Planning Scheduling",
+        "route": "/planning",
+        "allowedRoles": [
+          "LogisticsOperator",
+          "PortAuthorityOfficer"
+        ],
+        "allowedPermissions": [
+          "run_scheduling",
+          "view_schedules",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operations & Execution Management",
+        "route": "/operations-execution",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Operation Plans",
+        "route": "/operation-plans",
+        "allowedPermissions": [
+          "manage_operations",
+          "view_operations",
+          "view_all"
+        ]
+      },
+      {
+        "label": "Incidents",
+        "route": "/incidents",
+        "allowedPermissions": [
+          "manage_incidents",
+          "view_incidents",
+          "view_all"
+        ]
+      },
+      {
+        "label": "View Port in 3D",
+        "route": "/port-3d-view",
+        "requiredRole": "Viewer"
+      }
+    ]
+  }
+]'
+[1A[2KLOG: '[MenuService] filterMenuByPermissions - isAdmin:', false, 'role:', 'Viewer', 'items count:', 1
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 136 of 262 SUCCESS (0 secs / 3.376 secs)
+LOG: '[MenuService] filterMenuByPermissions - isAdmin:', false, 'role:', 'Viewer', 'items count:', 1
+[1A[2KLOG: '[MenuService] filterMenuByPermissions - isAdmin:', false, 'role:', 'Viewer', 'items count:', 18
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 136 of 262 SUCCESS (0 secs / 3.376 secs)
+LOG: '[MenuService] filterMenuByPermissions - isAdmin:', false, 'role:', 'Viewer', 'items count:', 18
+[1A[2KLOG: '[MenuService] filterMenuByPermissions result count:', 1
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 136 of 262 SUCCESS (0 secs / 3.376 secs)
+LOG: '[MenuService] filterMenuByPermissions result count:', 1
+[1A[2KLOG: '[MenuService] Item:', 'Dashboard', 'had', 18, 'children, now has', 1, 'children after filter'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 136 of 262 SUCCESS (0 secs / 3.376 secs)
+LOG: '[MenuService] Item:', 'Dashboard', 'had', 18, 'children, now has', 1, 'children after filter'
+[1A[2KLOG: '[MenuService] filterMenuByPermissions result count:', 1
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 136 of 262 SUCCESS (0 secs / 3.376 secs)
+LOG: '[MenuService] filterMenuByPermissions result count:', 1
+[1A[2KLOG: '[MenuService] filteredItems=', ['Dashboard']
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 136 of 262 SUCCESS (0 secs / 3.376 secs)
+LOG: '[MenuService] filteredItems=', ['Dashboard']
+[1A[2KLOG: '[MenuService] filteredItems with children:', '[
+  {
+    "label": "Dashboard",
+    "route": "/dashboard",
+    "children": [
+      {
+        "label": "View Port in 3D",
+        "route": "/port-3d-view",
+        "requiredRole": "Viewer"
+      }
+    ]
+  }
+]'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 136 of 262 SUCCESS (0 secs / 3.376 secs)
+LOG: '[MenuService] filteredItems with children:', '[
+  {
+    "label": "Dashboard",
+    "route": "/dashboard",
+    "children": [
+      {
+        "label": "View Port in 3D",
+        "route": "/port-3d-view",
+        "requiredRole": "Viewer"
+      }
+    ]
+  }
+]'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 137 of 262 SUCCESS (0 secs / 3.404 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 138 of 262 SUCCESS (0 secs / 3.649 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 139 of 262 SUCCESS (0 secs / 3.653 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 140 of 262 SUCCESS (0 secs / 3.658 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 141 of 262 SUCCESS (0 secs / 3.662 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 142 of 262 SUCCESS (0 secs / 3.665 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 143 of 262 SUCCESS (0 secs / 3.668 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 144 of 262 SUCCESS (0 secs / 3.671 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 145 of 262 SUCCESS (0 secs / 3.674 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 146 of 262 SUCCESS (0 secs / 3.68 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 147 of 262 SUCCESS (0 secs / 3.683 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 148 of 262 SUCCESS (0 secs / 3.689 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 149 of 262 SUCCESS (0 secs / 3.692 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 150 of 262 SUCCESS (0 secs / 3.696 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 151 of 262 SUCCESS (0 secs / 3.7 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 152 of 262 SUCCESS (0 secs / 3.703 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 153 of 262 SUCCESS (0 secs / 3.706 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 154 of 262 SUCCESS (0 secs / 3.709 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 155 of 262 SUCCESS (0 secs / 3.712 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 156 of 262 SUCCESS (0 secs / 3.716 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 157 of 262 SUCCESS (0 secs / 3.721 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 158 of 262 SUCCESS (0 secs / 3.724 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 159 of 262 SUCCESS (0 secs / 3.727 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 160 of 262 SUCCESS (0 secs / 3.737 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 161 of 262 SUCCESS (0 secs / 3.741 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 162 of 262 SUCCESS (0 secs / 3.744 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 163 of 262 SUCCESS (0 secs / 3.747 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 164 of 262 SUCCESS (0 secs / 3.75 secs)
+[1A[2KLOG: '[PortLayoutService] GET', 'http://10.9.10.31:5005/api/StorageArea'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 164 of 262 SUCCESS (0 secs / 3.75 secs)
+LOG: '[PortLayoutService] GET', 'http://10.9.10.31:5005/api/StorageArea'
+[1A[2KLOG: '[PortLayoutService] Storage areas response:', 1, 'items'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 164 of 262 SUCCESS (0 secs / 3.75 secs)
+LOG: '[PortLayoutService] Storage areas response:', 1, 'items'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 165 of 262 SUCCESS (0 secs / 3.758 secs)
+[1A[2KLOG: '[PortLayoutService] GET', 'http://10.9.10.31:5005/api/dock'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 165 of 262 SUCCESS (0 secs / 3.758 secs)
+LOG: '[PortLayoutService] GET', 'http://10.9.10.31:5005/api/dock'
+[1A[2KLOG: '[PortLayoutService] Docks response:', 1, 'items'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 165 of 262 SUCCESS (0 secs / 3.758 secs)
+LOG: '[PortLayoutService] Docks response:', 1, 'items'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 166 of 262 SUCCESS (0 secs / 3.765 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 167 of 262 SUCCESS (0 secs / 3.769 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 168 of 262 SUCCESS (0 secs / 3.774 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 169 of 262 SUCCESS (0 secs / 3.777 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 170 of 262 SUCCESS (0 secs / 3.78 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 171 of 262 SUCCESS (0 secs / 3.783 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 172 of 262 SUCCESS (0 secs / 3.786 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 173 of 262 SUCCESS (0 secs / 3.79 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 174 of 262 SUCCESS (0 secs / 3.794 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 175 of 262 SUCCESS (0 secs / 3.798 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 176 of 262 SUCCESS (0 secs / 3.802 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 177 of 262 SUCCESS (0 secs / 3.805 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 178 of 262 SUCCESS (0 secs / 3.809 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 179 of 262 SUCCESS (0 secs / 3.812 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 180 of 262 SUCCESS (0 secs / 3.819 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 181 of 262 SUCCESS (0 secs / 3.822 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 182 of 262 SUCCESS (0 secs / 3.825 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 183 of 262 SUCCESS (0 secs / 3.83 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 184 of 262 SUCCESS (0 secs / 3.833 secs)
+[1A[2KLOG: '[StorageAreaService] GET', 'http://10.9.10.31:5005/api/StorageArea', 'search=', 'north'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 184 of 262 SUCCESS (0 secs / 3.833 secs)
+LOG: '[StorageAreaService] GET', 'http://10.9.10.31:5005/api/StorageArea', 'search=', 'north'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 185 of 262 SUCCESS (0 secs / 3.842 secs)
+[1A[2KLOG: '[StorageAreaService] GET', 'http://10.9.10.31:5005/api/StorageArea', 'search=', undefined
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 185 of 262 SUCCESS (0 secs / 3.842 secs)
+LOG: '[StorageAreaService] GET', 'http://10.9.10.31:5005/api/StorageArea', 'search=', undefined
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 186 of 262 SUCCESS (0 secs / 3.846 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 187 of 262 SUCCESS (0 secs / 3.85 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 188 of 262 SUCCESS (0 secs / 3.854 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 189 of 262 SUCCESS (0 secs / 3.857 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 190 of 262 SUCCESS (0 secs / 3.861 secs)
+[1A[2KLOG: '[IncidentTypeService] fetched', 1, 'items'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 190 of 262 SUCCESS (0 secs / 3.861 secs)
+LOG: '[IncidentTypeService] fetched', 1, 'items'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 191 of 262 SUCCESS (0 secs / 3.872 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 192 of 262 SUCCESS (0 secs / 3.876 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 193 of 262 SUCCESS (0 secs / 3.881 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 194 of 262 SUCCESS (0 secs / 3.884 secs)
+[1A[2KERROR: '[IncidentTypeService] error', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 400, statusText: 'Bad Request', url: 'http://10.9.10.31:5010/api/incident-types', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5010/api/incident-types: 400 Bad Request', error: Object{message: 'Code must be unique'}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 194 of 262 SUCCESS (0 secs / 3.884 secs)
+ERROR: '[IncidentTypeService] error', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 400, statusText: 'Bad Request', url: 'http://10.9.10.31:5010/api/incident-types', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5010/api/incident-types: 400 Bad Request', error: Object{message: 'Code must be unique'}}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 195 of 262 SUCCESS (0 secs / 3.893 secs)
+[1A[2KERROR: '[IncidentTypeService] error', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 409, statusText: 'Conflict', url: 'http://10.9.10.31:5010/api/incident-types/T-INC-PARENT', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5010/api/incident-types/T-INC-PARENT: 409 Conflict', error: Object{message: 'Cannot delete an incident type that has child types.'}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 195 of 262 SUCCESS (0 secs / 3.893 secs)
+ERROR: '[IncidentTypeService] error', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 409, statusText: 'Conflict', url: 'http://10.9.10.31:5010/api/incident-types/T-INC-PARENT', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5010/api/incident-types/T-INC-PARENT: 409 Conflict', error: Object{message: 'Cannot delete an incident type that has child types.'}}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 196 of 262 SUCCESS (0 secs / 3.899 secs)
+[1A[2KERROR: '[IncidentTypeService] error', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 400, statusText: 'Bad Request', url: 'http://10.9.10.31:5010/api/incident-types', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5010/api/incident-types: 400 Bad Request', error: Object{message: 'Severity must be one of Minor, Major, or Critical.'}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 196 of 262 SUCCESS (0 secs / 3.899 secs)
+ERROR: '[IncidentTypeService] error', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 400, statusText: 'Bad Request', url: 'http://10.9.10.31:5010/api/incident-types', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5010/api/incident-types: 400 Bad Request', error: Object{message: 'Severity must be one of Minor, Major, or Critical.'}}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 197 of 262 SUCCESS (0 secs / 3.903 secs)
+[1A[2KERROR: '[IncidentTypeService] error', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 400, statusText: 'Bad Request', url: 'http://10.9.10.31:5010/api/incident-types/code/T-INC001', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5010/api/incident-types/code/T-INC001: 400 Bad Request', error: Object{message: 'Invalid hierarchy'}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 197 of 262 SUCCESS (0 secs / 3.903 secs)
+ERROR: '[IncidentTypeService] error', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 400, statusText: 'Bad Request', url: 'http://10.9.10.31:5010/api/incident-types/code/T-INC001', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5010/api/incident-types/code/T-INC001: 400 Bad Request', error: Object{message: 'Invalid hierarchy'}}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 198 of 262 SUCCESS (0 secs / 3.911 secs)
+[1A[2KERROR: '[IncidentTypeService] error', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 401, statusText: 'Unauthorized', url: 'http://10.9.10.31:5010/api/incident-types', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5010/api/incident-types: 401 Unauthorized', error: Object{message: 'Unauthorized'}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 198 of 262 SUCCESS (0 secs / 3.911 secs)
+ERROR: '[IncidentTypeService] error', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 401, statusText: 'Unauthorized', url: 'http://10.9.10.31:5010/api/incident-types', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5010/api/incident-types: 401 Unauthorized', error: Object{message: 'Unauthorized'}}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 199 of 262 SUCCESS (0 secs / 3.919 secs)
+[1A[2KERROR: 'THREE.WebGLRenderer: A WebGL context could not be created. Reason: ', 'Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 199 of 262 SUCCESS (0 secs / 3.919 secs)
+ERROR: 'THREE.WebGLRenderer: A WebGL context could not be created. Reason: ', 'Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .'
+[1A[2KERROR: 'THREE.WebGLRenderer: A WebGL context could not be created. Reason: ', 'Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 199 of 262 SUCCESS (0 secs / 3.919 secs)
+ERROR: 'THREE.WebGLRenderer: A WebGL context could not be created. Reason: ', 'Could not create a WebGL context, VENDOR = 0xffff, DEVICE = 0xffff, Sandboxed = no, Optimus = no, AMD switchable = no, Reset notification strategy = 0x0000, ErrorMessage = BindToCurrentSequence failed: .'
+[1A[2KWARN: '[EngineService] WebGL unavailable, using stub renderer for tests', TypeError: error2 is not a function
+TypeError: error2 is not a function
+    at new WebGLRenderer (http://localhost:9876/base/node_modules/three/build/three.module.js:15492:4)
+    at EngineService2.createScene (http://localhost:9876/base/src/app/three-environment/three.service.ts:31:23)
+    at ThreeEnvironment2.ngOnInit (http://localhost:9876/base/src/app/three-environment/three-environment.ts:41:18)
+    at callHookInternal (http://localhost:9876/base/node_modules/@angular/core/fesm2022/debug_node.mjs:860:14)
+    at callHook (http://localhost:9876/base/node_modules/@angular/core/fesm2022/debug_node.mjs:887:13)
+    at callHooks (http://localhost:9876/base/node_modules/@angular/core/fesm2022/debug_node.mjs:841:17)
+    at executeInitAndCheckHooks (http://localhost:9876/base/node_modules/@angular/core/fesm2022/debug_node.mjs:791:9)
+    at refreshView (http://localhost:9876/base/node_modules/@angular/core/fesm2022/debug_node.mjs:10107:21)
+    at detectChangesInView (http://localhost:9876/base/node_modules/@angular/core/fesm2022/debug_node.mjs:10312:9)
+    at detectChangesInViewWhileDirty (http://localhost:9876/base/node_modules/@angular/core/fesm2022/debug_node.mjs:10001:9)
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 199 of 262 SUCCESS (0 secs / 3.919 secs)
+WARN: '[EngineService] WebGL unavailable, using stub renderer for tests', TypeError: error2 is not a function
+TypeError: error2 is not a function
+    at new WebGLRenderer (http://localhost:9876/base/node_modules/three/build/three.module.js:15492:4)
+    at EngineService2.createScene (http://localhost:9876/base/src/app/three-environment/three.service.ts:31:23)
+    at ThreeEnvironment2.ngOnInit (http://localhost:9876/base/src/app/three-environment/three-environment.ts:41:18)
+    at callHookInternal (http://localhost:9876/base/node_modules/@angular/core/fesm2022/debug_node.mjs:860:14)
+    at callHook (http://localhost:9876/base/node_modules/@angular/core/fesm2022/debug_node.mjs:887:13)
+    at callHooks (http://localhost:9876/base/node_modules/@angular/core/fesm2022/debug_node.mjs:841:17)
+    at executeInitAndCheckHooks (http://localhost:9876/base/node_modules/@angular/core/fesm2022/debug_node.mjs:791:9)
+    at refreshView (http://localhost:9876/base/node_modules/@angular/core/fesm2022/debug_node.mjs:10107:21)
+    at detectChangesInView (http://localhost:9876/base/node_modules/@angular/core/fesm2022/debug_node.mjs:10312:9)
+    at detectChangesInViewWhileDirty (http://localhost:9876/base/node_modules/@angular/core/fesm2022/debug_node.mjs:10001:9)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 200 of 262 SUCCESS (0 secs / 4.78 secs)
+[1A[2KLOG: '[DEBUG] Access Token after login:', ''
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 200 of 262 SUCCESS (0 secs / 4.78 secs)
+LOG: '[DEBUG] Access Token after login:', ''
+[1A[2KLOG: 'Completed VVE:', 'e1a90a23-2d92-4fbf-a582-53f7487ac4b7'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 200 of 262 SUCCESS (0 secs / 4.78 secs)
+LOG: 'Completed VVE:', 'e1a90a23-2d92-4fbf-a582-53f7487ac4b7'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 201 of 262 SUCCESS (0 secs / 4.794 secs)
+[1A[2KERROR: 'An error occurred:', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 403, statusText: 'Forbidden', url: 'http://10.9.10.31:5010/api/vessel-visit-executions/e1a90a23-2d92-4fbf-a582-53f7487ac4b7', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5010/api/vessel-visit-executions/e1a90a23-2d92-4fbf-a582-53f7487ac4b7: 403 Forbidden', error: Object{message: 'Completed VVEs are read-only. Admin privileges are required for corrections.'}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 201 of 262 SUCCESS (0 secs / 4.794 secs)
+ERROR: 'An error occurred:', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 403, statusText: 'Forbidden', url: 'http://10.9.10.31:5010/api/vessel-visit-executions/e1a90a23-2d92-4fbf-a582-53f7487ac4b7', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5010/api/vessel-visit-executions/e1a90a23-2d92-4fbf-a582-53f7487ac4b7: 403 Forbidden', error: Object{message: 'Completed VVEs are read-only. Admin privileges are required for corrections.'}}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 202 of 262 SUCCESS (0 secs / 4.806 secs)
+[1A[2KLOG: 'Fetched VVEs:', [Object{vveId: 'VVE-1', vvnId: 1, vesselId: '1', vesselName: 'MSC Vessel', plannedArrival: '2026-11-28T08:45:00.000Z', plannedDeparture: '2026-11-28T20:00:00.000Z', actualArrival: '2026-11-28T09:00:00.000Z', actualDeparture: '2026-11-28T20:05:00.000Z', berth: 'DOCK-1', createdBy: 'Admin User', createdAt: '2025-12-22T14:21:39.676Z', status: 'Completed', notes: 'teste', executedOperations: [...], auditTrail: [...], actualBerthTime: '2026-11-28T09:30:00.000Z', actualUnberthTime: '2026-11-28T19:30:00.000Z', lastModifiedAt: '2025-12-22T14:26:26.695Z', lastModifiedBy: 'Admin User', actualPortDeparture: '2026-11-28T20:05:00.000Z', id: 'e1a90a23-2d92-4fbf-a582-53f7487ac4b7', totalTurnaroundMinutes: 665, berthOccupancyMinutes: 600, waitingForBerthMinutes: 30, arrivalDelayMinutes: 15, departureDelayMinutes: 5, operationsDelayMinutes: 0}]
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 202 of 262 SUCCESS (0 secs / 4.806 secs)
+LOG: 'Fetched VVEs:', [Object{vveId: 'VVE-1', vvnId: 1, vesselId: '1', vesselName: 'MSC Vessel', plannedArrival: '2026-11-28T08:45:00.000Z', plannedDeparture: '2026-11-28T20:00:00.000Z', actualArrival: '2026-11-28T09:00:00.000Z', actualDeparture: '2026-11-28T20:05:00.000Z', berth: 'DOCK-1', createdBy: 'Admin User', createdAt: '2025-12-22T14:21:39.676Z', status: 'Completed', notes: 'teste', executedOperations: [...], auditTrail: [...], actualBerthTime: '2026-11-28T09:30:00.000Z', actualUnberthTime: '2026-11-28T19:30:00.000Z', lastModifiedAt: '2025-12-22T14:26:26.695Z', lastModifiedBy: 'Admin User', actualPortDeparture: '2026-11-28T20:05:00.000Z', id: 'e1a90a23-2d92-4fbf-a582-53f7487ac4b7', totalTurnaroundMinutes: 665, berthOccupancyMinutes: 600, waitingForBerthMinutes: 30, arrivalDelayMinutes: 15, departureDelayMinutes: 5, operationsDelayMinutes: 0}]
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 203 of 262 SUCCESS (0 secs / 4.837 secs)
+[1A[2KLOG: 'Fetched VVEs:', [Object{vveId: 'VVE-1', vvnId: 1, vesselId: '1', vesselName: 'MSC Vessel', plannedArrival: '2026-11-28T08:45:00.000Z', plannedDeparture: '2026-11-28T20:00:00.000Z', actualArrival: '2026-11-28T09:00:00.000Z', actualDeparture: '2026-11-28T20:05:00.000Z', berth: 'DOCK-1', createdBy: 'Admin User', createdAt: '2025-12-22T14:21:39.676Z', status: 'Completed', notes: 'teste', executedOperations: [...], auditTrail: [...], actualBerthTime: '2026-11-28T09:30:00.000Z', actualUnberthTime: '2026-11-28T19:30:00.000Z', lastModifiedAt: '2025-12-22T14:26:26.695Z', lastModifiedBy: 'Admin User', actualPortDeparture: '2026-11-28T20:05:00.000Z', id: 'e1a90a23-2d92-4fbf-a582-53f7487ac4b7', totalTurnaroundMinutes: 665, berthOccupancyMinutes: 600, waitingForBerthMinutes: 30, arrivalDelayMinutes: 15, departureDelayMinutes: 5, operationsDelayMinutes: 0}]
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 203 of 262 SUCCESS (0 secs / 4.837 secs)
+LOG: 'Fetched VVEs:', [Object{vveId: 'VVE-1', vvnId: 1, vesselId: '1', vesselName: 'MSC Vessel', plannedArrival: '2026-11-28T08:45:00.000Z', plannedDeparture: '2026-11-28T20:00:00.000Z', actualArrival: '2026-11-28T09:00:00.000Z', actualDeparture: '2026-11-28T20:05:00.000Z', berth: 'DOCK-1', createdBy: 'Admin User', createdAt: '2025-12-22T14:21:39.676Z', status: 'Completed', notes: 'teste', executedOperations: [...], auditTrail: [...], actualBerthTime: '2026-11-28T09:30:00.000Z', actualUnberthTime: '2026-11-28T19:30:00.000Z', lastModifiedAt: '2025-12-22T14:26:26.695Z', lastModifiedBy: 'Admin User', actualPortDeparture: '2026-11-28T20:05:00.000Z', id: 'e1a90a23-2d92-4fbf-a582-53f7487ac4b7', totalTurnaroundMinutes: 665, berthOccupancyMinutes: 600, waitingForBerthMinutes: 30, arrivalDelayMinutes: 15, departureDelayMinutes: 5, operationsDelayMinutes: 0}]
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 204 of 262 SUCCESS (0 secs / 4.852 secs)
+[1A[2KERROR: 'An error occurred:', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 400, statusText: 'Bad Request', url: 'http://10.9.10.31:5010/api/vessel-visit-executions?from=invalid&to=2026-11-29', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5010/api/vessel-visit-executions?from=invalid&to=2026-11-29: 400 Bad Request', error: Object{message: 'Invalid date range'}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 204 of 262 SUCCESS (0 secs / 4.852 secs)
+ERROR: 'An error occurred:', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 400, statusText: 'Bad Request', url: 'http://10.9.10.31:5010/api/vessel-visit-executions?from=invalid&to=2026-11-29', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5010/api/vessel-visit-executions?from=invalid&to=2026-11-29: 400 Bad Request', error: Object{message: 'Invalid date range'}}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 205 of 262 SUCCESS (0 secs / 4.863 secs)
+[1A[2KERROR: 'An error occurred:', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 400, statusText: 'Bad Request', url: 'http://10.9.10.31:5010/api/vessel-visit-executions/e1a90a23-2d92-4fbf-a582-53f7487ac4b7/complete', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5010/api/vessel-visit-executions/e1a90a23-2d92-4fbf-a582-53f7487ac4b7/complete: 400 Bad Request', error: Object{message: 'Validation failed'}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 205 of 262 SUCCESS (0 secs / 4.863 secs)
+ERROR: 'An error occurred:', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 400, statusText: 'Bad Request', url: 'http://10.9.10.31:5010/api/vessel-visit-executions/e1a90a23-2d92-4fbf-a582-53f7487ac4b7/complete', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5010/api/vessel-visit-executions/e1a90a23-2d92-4fbf-a582-53f7487ac4b7/complete: 400 Bad Request', error: Object{message: 'Validation failed'}}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 206 of 262 SUCCESS (0 secs / 4.874 secs)
+[1A[2KERROR: 'An error occurred:', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 409, statusText: 'Conflict', url: 'http://10.9.10.31:5010/api/vessel-visit-executions/e1a90a23-2d92-4fbf-a582-53f7487ac4b7/complete', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5010/api/vessel-visit-executions/e1a90a23-2d92-4fbf-a582-53f7487ac4b7/complete: 409 Conflict', error: Object{message: 'All cargo operations must be marked as completed'}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 206 of 262 SUCCESS (0 secs / 4.874 secs)
+ERROR: 'An error occurred:', HttpErrorResponse{headers: _HttpHeaders{headers: Map{}, normalizedNames: Map{}, lazyInit: undefined, lazyUpdate: null}, status: 409, statusText: 'Conflict', url: 'http://10.9.10.31:5010/api/vessel-visit-executions/e1a90a23-2d92-4fbf-a582-53f7487ac4b7/complete', ok: false, type: undefined, redirected: undefined, name: 'HttpErrorResponse', message: 'Http failure response for http://10.9.10.31:5010/api/vessel-visit-executions/e1a90a23-2d92-4fbf-a582-53f7487ac4b7/complete: 409 Conflict', error: Object{message: 'All cargo operations must be marked as completed'}}
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 207 of 262 SUCCESS (0 secs / 4.885 secs)
+[1A[2KLOG: '[MenuBar] Received menu items:', []
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 207 of 262 SUCCESS (0 secs / 4.885 secs)
+LOG: '[MenuBar] Received menu items:', []
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 208 of 262 SUCCESS (0 secs / 4.896 secs)
+[1A[2KLOG: ' [Activate] Checking for token...'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 208 of 262 SUCCESS (0 secs / 4.896 secs)
+LOG: ' [Activate] Checking for token...'
+[1A[2KLOG: '   - From URL:', 'expired-1'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 208 of 262 SUCCESS (0 secs / 4.896 secs)
+LOG: '   - From URL:', 'expired-1'
+[1A[2KLOG: '   - From sessionStorage:', null
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 208 of 262 SUCCESS (0 secs / 4.896 secs)
+LOG: '   - From sessionStorage:', null
+[1A[2KLOG: '   - Final token:', 'expired-1'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 208 of 262 SUCCESS (0 secs / 4.896 secs)
+LOG: '   - Final token:', 'expired-1'
+[1A[2KLOG: '🔑 Activation token received:', 'expired-1'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 208 of 262 SUCCESS (0 secs / 4.896 secs)
+LOG: '🔑 Activation token received:', 'expired-1'
+[1A[2KLOG: '🔐 Authentication status:', true
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 208 of 262 SUCCESS (0 secs / 4.896 secs)
+LOG: '🔐 Authentication status:', true
+[1A[2KLOG: '✅ User is authenticated, proceeding with activation...'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 208 of 262 SUCCESS (0 secs / 4.896 secs)
+LOG: '✅ User is authenticated, proceeding with activation...'
+[1A[2KLOG: '🔑 [CompleteActivation] Using token:', 'expired-1'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 208 of 262 SUCCESS (0 secs / 4.896 secs)
+LOG: '🔑 [CompleteActivation] Using token:', 'expired-1'
+[1A[2KLOG: '🎫 [CompleteActivation] Access token present:', true
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 208 of 262 SUCCESS (0 secs / 4.896 secs)
+LOG: '🎫 [CompleteActivation] Access token present:', true
+[1A[2KLOG: '📡 Calling backend /activate/complete...'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 208 of 262 SUCCESS (0 secs / 4.896 secs)
+LOG: '📡 Calling backend /activate/complete...'
+[1A[2KLOG: '   - URL:', 'http://10.9.10.31:5005/api/activate/complete'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 208 of 262 SUCCESS (0 secs / 4.896 secs)
+LOG: '   - URL:', 'http://10.9.10.31:5005/api/activate/complete'
+[1A[2KLOG: '   - Token length:', 9
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 208 of 262 SUCCESS (0 secs / 4.896 secs)
+LOG: '   - Token length:', 9
+[1A[2KERROR: '❌ Activation API error:', Object{status: 400, error: Object{message: 'Token inválido', details: Object{isExpired: ...}}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 208 of 262 SUCCESS (0 secs / 4.896 secs)
+ERROR: '❌ Activation API error:', Object{status: 400, error: Object{message: 'Token inválido', details: Object{isExpired: ...}}}
+[1A[2KERROR: '   - Status:', 400
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 208 of 262 SUCCESS (0 secs / 4.896 secs)
+ERROR: '   - Status:', 400
+[1A[2KERROR: '   - Error object:', Object{message: 'Token inválido', details: Object{isExpired: true}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 208 of 262 SUCCESS (0 secs / 4.896 secs)
+ERROR: '   - Error object:', Object{message: 'Token inválido', details: Object{isExpired: true}}
+[1A[2KERROR: '   - Message:', undefined
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 208 of 262 SUCCESS (0 secs / 4.896 secs)
+ERROR: '   - Message:', undefined
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 209 of 262 SUCCESS (0 secs / 4.952 secs)
+[1A[2KLOG: ' [Activate] Checking for token...'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 209 of 262 SUCCESS (0 secs / 4.952 secs)
+LOG: ' [Activate] Checking for token...'
+[1A[2KLOG: '   - From URL:', 'abc-123'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 209 of 262 SUCCESS (0 secs / 4.952 secs)
+LOG: '   - From URL:', 'abc-123'
+[1A[2KLOG: '   - From sessionStorage:', null
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 209 of 262 SUCCESS (0 secs / 4.952 secs)
+LOG: '   - From sessionStorage:', null
+[1A[2KLOG: '   - Final token:', 'abc-123'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 209 of 262 SUCCESS (0 secs / 4.952 secs)
+LOG: '   - Final token:', 'abc-123'
+[1A[2KLOG: '🔑 Activation token received:', 'abc-123'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 209 of 262 SUCCESS (0 secs / 4.952 secs)
+LOG: '🔑 Activation token received:', 'abc-123'
+[1A[2KLOG: '🔐 Authentication status:', false
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 209 of 262 SUCCESS (0 secs / 4.952 secs)
+LOG: '🔐 Authentication status:', false
+[1A[2KLOG: '⚠️ User not authenticated, redirecting to login...'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 209 of 262 SUCCESS (0 secs / 4.952 secs)
+LOG: '⚠️ User not authenticated, redirecting to login...'
+[1A[2KLOG: '💾 Stored activation_token in sessionStorage'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 209 of 262 SUCCESS (0 secs / 4.952 secs)
+LOG: '💾 Stored activation_token in sessionStorage'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 210 of 262 SUCCESS (0 secs / 4.976 secs)
+[1A[2KLOG: ' [Activate] Checking for token...'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 210 of 262 SUCCESS (0 secs / 4.976 secs)
+LOG: ' [Activate] Checking for token...'
+[1A[2KLOG: '   - From URL:', null
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 210 of 262 SUCCESS (0 secs / 4.976 secs)
+LOG: '   - From URL:', null
+[1A[2KLOG: '   - From sessionStorage:', null
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 210 of 262 SUCCESS (0 secs / 4.976 secs)
+LOG: '   - From sessionStorage:', null
+[1A[2KLOG: '   - Final token:', null
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 210 of 262 SUCCESS (0 secs / 4.976 secs)
+LOG: '   - Final token:', null
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 211 of 262 SUCCESS (0 secs / 4.98 secs)
+[1A[2KLOG: ' [Activate] Checking for token...'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 211 of 262 SUCCESS (0 secs / 4.98 secs)
+LOG: ' [Activate] Checking for token...'
+[1A[2KLOG: '   - From URL:', 'tkn-xyz'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 211 of 262 SUCCESS (0 secs / 4.98 secs)
+LOG: '   - From URL:', 'tkn-xyz'
+[1A[2KLOG: '   - From sessionStorage:', 'tkn-xyz'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 211 of 262 SUCCESS (0 secs / 4.98 secs)
+LOG: '   - From sessionStorage:', 'tkn-xyz'
+[1A[2KLOG: '   - Final token:', 'tkn-xyz'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 211 of 262 SUCCESS (0 secs / 4.98 secs)
+LOG: '   - Final token:', 'tkn-xyz'
+[1A[2KLOG: '🔑 Activation token received:', 'tkn-xyz'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 211 of 262 SUCCESS (0 secs / 4.98 secs)
+LOG: '🔑 Activation token received:', 'tkn-xyz'
+[1A[2KLOG: '🔐 Authentication status:', true
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 211 of 262 SUCCESS (0 secs / 4.98 secs)
+LOG: '🔐 Authentication status:', true
+[1A[2KLOG: '✅ User is authenticated, proceeding with activation...'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 211 of 262 SUCCESS (0 secs / 4.98 secs)
+LOG: '✅ User is authenticated, proceeding with activation...'
+[1A[2KLOG: '🔑 [CompleteActivation] Using token:', 'tkn-xyz'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 211 of 262 SUCCESS (0 secs / 4.98 secs)
+LOG: '🔑 [CompleteActivation] Using token:', 'tkn-xyz'
+[1A[2KLOG: '🎫 [CompleteActivation] Access token present:', true
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 211 of 262 SUCCESS (0 secs / 4.98 secs)
+LOG: '🎫 [CompleteActivation] Access token present:', true
+[1A[2KLOG: '📡 Calling backend /activate/complete...'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 211 of 262 SUCCESS (0 secs / 4.98 secs)
+LOG: '📡 Calling backend /activate/complete...'
+[1A[2KLOG: '   - URL:', 'http://10.9.10.31:5005/api/activate/complete'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 211 of 262 SUCCESS (0 secs / 4.98 secs)
+LOG: '   - URL:', 'http://10.9.10.31:5005/api/activate/complete'
+[1A[2KLOG: '   - Token length:', 7
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 211 of 262 SUCCESS (0 secs / 4.98 secs)
+LOG: '   - Token length:', 7
+[1A[2KLOG: '✅ Activation response:', Object{success: true, message: 'Ativado com sucesso', user: Object{name: 'Test User', email: 't@test.com', role: 'User'}}
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 211 of 262 SUCCESS (0 secs / 4.98 secs)
+LOG: '✅ Activation response:', Object{success: true, message: 'Ativado com sucesso', user: Object{name: 'Test User', email: 't@test.com', role: 'User'}}
+[1A[2KLOG: '🧹 Cleared activation_token from sessionStorage'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 211 of 262 SUCCESS (0 secs / 4.98 secs)
+LOG: '🧹 Cleared activation_token from sessionStorage'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 212 of 262 SUCCESS (0 secs / 5.027 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 213 of 262 SUCCESS (0 secs / 5.04 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 214 of 262 SUCCESS (0 secs / 5.057 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 215 of 262 SUCCESS (0 secs / 5.063 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 216 of 262 SUCCESS (0 secs / 5.07 secs)
+[1A[2KWARN: 'User role 'User' not allowed for: /dashboard - Required roles:', ['Admin']
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 216 of 262 SUCCESS (0 secs / 5.07 secs)
+WARN: 'User role 'User' not allowed for: /dashboard - Required roles:', ['Admin']
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 217 of 262 SUCCESS (0 secs / 5.118 secs)
+[1A[2KWARN: 'User role is inactive - access denied to:', '/dashboard'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 217 of 262 SUCCESS (0 secs / 5.118 secs)
+WARN: 'User role is inactive - access denied to:', '/dashboard'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 218 of 262 SUCCESS (0 secs / 5.124 secs)
+[1A[2KLOG: 'Access granted to:', '/dashboard', '- User role:', 'Admin'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 218 of 262 SUCCESS (0 secs / 5.124 secs)
+LOG: 'Access granted to:', '/dashboard', '- User role:', 'Admin'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 219 of 262 SUCCESS (0 secs / 5.128 secs)
+[1A[2KWARN: 'No user role found - access denied to:', '/dashboard'
+Chrome Headless 142.0.0.0 (Linux 0.0.0): Executed 219 of 262 SUCCESS (0 secs / 5.128 secs)
+WARN: 'No user role found - access denied to:', '/dashboard'
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 220 of 262 SUCCESS (0 secs / 5.132 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 221 of 262 SUCCESS (0 secs / 5.138 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 222 of 262 SUCCESS (0 secs / 5.14 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 223 of 262 SUCCESS (0 secs / 5.144 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 224 of 262 SUCCESS (0 secs / 5.146 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 225 of 262 SUCCESS (0 secs / 5.153 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 226 of 262 SUCCESS (0 secs / 5.157 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 227 of 262 SUCCESS (0 secs / 5.166 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 228 of 262 SUCCESS (0 secs / 5.168 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 229 of 262 SUCCESS (0 secs / 5.172 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 230 of 262 SUCCESS (0 secs / 5.174 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 231 of 262 SUCCESS (0 secs / 5.179 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 232 of 262 SUCCESS (0 secs / 5.183 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 233 of 262 SUCCESS (0 secs / 5.194 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 234 of 262 SUCCESS (0 secs / 5.197 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 235 of 262 SUCCESS (0 secs / 5.201 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 236 of 262 SUCCESS (0 secs / 5.207 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 237 of 262 SUCCESS (0 secs / 5.21 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 238 of 262 SUCCESS (0 secs / 5.213 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 239 of 262 SUCCESS (0 secs / 5.218 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 240 of 262 SUCCESS (0 secs / 5.233 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 241 of 262 SUCCESS (0 secs / 5.235 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 242 of 262 SUCCESS (0 secs / 5.237 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 243 of 262 SUCCESS (0 secs / 5.239 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 244 of 262 SUCCESS (0 secs / 5.249 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 245 of 262 SUCCESS (0 secs / 5.251 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 246 of 262 SUCCESS (0 secs / 5.255 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 247 of 262 SUCCESS (0 secs / 5.258 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 248 of 262 SUCCESS (0 secs / 5.264 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 249 of 262 SUCCESS (0 secs / 5.269 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 250 of 262 SUCCESS (0 secs / 5.271 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 251 of 262 SUCCESS (0 secs / 5.274 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 252 of 262 SUCCESS (0 secs / 5.277 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 253 of 262 SUCCESS (0 secs / 5.28 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 254 of 262 SUCCESS (0 secs / 5.282 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 255 of 262 SUCCESS (0 secs / 5.285 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 256 of 262 SUCCESS (0 secs / 5.291 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 257 of 262 SUCCESS (0 secs / 5.294 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 258 of 262 SUCCESS (0 secs / 5.3 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 259 of 262 SUCCESS (0 secs / 5.303 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 260 of 262 SUCCESS (0 secs / 5.313 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 261 of 262 SUCCESS (0 secs / 5.353 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 262 of 262 SUCCESS (0 secs / 5.359 secs)
+[1A[2KChrome Headless 142.0.0.0 (Linux 0.0.0): Executed 262 of 262 SUCCESS (7.16 secs / 5.359 secs)
+TOTAL: 262 SUCCESS
+TOTAL: 262 SUCCESS
