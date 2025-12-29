@@ -1,0 +1,84 @@
+<div class="page">
+  <div class="hero">
+    <div>
+      <p class="eyebrow">Compliance · GDPR</p>
+      <h1>Publish Privacy Policy PDF</h1>
+      <p class="lede">Upload a new policy version as PDF. The system stores history, flags it as current and will request acknowledgements on next login.</p>
+    </div>
+    <a routerLink="/privacy-policy" class="btn ghost">View public policy page</a>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h3>Current version</h3>
+      <ng-container *ngIf="currentPolicy; else emptyState">
+        <div class="current">
+          <div>
+            <p class="label">Version</p>
+            <p class="value">{{ currentPolicy.version }}</p>
+          </div>
+          <div>
+            <p class="label">Published</p>
+            <p class="value">{{ currentPolicy.publishedAt | date:'dd MMM yyyy' }}</p>
+          </div>
+          <div *ngIf="currentPolicy?.hasPdf">
+            <p class="label">Source</p>
+            <div class="file-row">
+              <button class="btn primary small" (click)="downloadPdf()">Download PDF</button>
+            </div>
+          </div>
+          <div *ngIf="!currentPolicy?.hasPdf">
+            <p class="label">Source</p>
+            <p class="value">HTML/Inline content</p>
+          </div>
+        </div>
+      </ng-container>
+      <ng-template #emptyState>
+        <p class="muted">No policy published yet.</p>
+      </ng-template>
+    </div>
+
+    <div class="card">
+      <h3>Upload new PDF</h3>
+      <form (ngSubmit)="submit()" class="form" novalidate>
+        <label>
+          <span>Version *</span>
+          <input type="text" [(ngModel)]="version" name="version" required placeholder="e.g., 1.2.0" />
+        </label>
+
+        <label>
+          <span>Summary (optional)</span>
+          <textarea [(ngModel)]="summary" name="summary" rows="2" placeholder="Short note about what changed"></textarea>
+        </label>
+
+        <div
+          class="dropzone"
+          [class.active]="dragOver"
+          (drop)="onDrop($event)"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+        >
+          <p class="drop-title">Drag & drop PDF here</p>
+          <p class="drop-subtitle">or</p>
+          <button type="button" class="secondary" (click)="fileInput.click()">Choose file</button>
+          <input type="file" #fileInput accept="application/pdf" (change)="onFileSelected($event)" hidden />
+          <p class="hint">Only PDF is allowed. Max 10 MB.</p>
+        </div>
+
+        <div class="selected" *ngIf="fileName">
+          <p class="label">Selected file</p>
+          <p class="value">{{ fileName }}</p>
+          <button type="button" class="link danger" (click)="clearFile()">Remove</button>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="primary" [disabled]="uploading || !version || !file">Publish PDF</button>
+          <span class="status" *ngIf="uploading">Uploading...</span>
+        </div>
+
+        <p class="success" *ngIf="successMessage">{{ successMessage }}</p>
+        <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+      </form>
+    </div>
+  </div>
+</div>

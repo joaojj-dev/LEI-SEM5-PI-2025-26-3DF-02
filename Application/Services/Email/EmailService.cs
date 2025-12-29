@@ -37,15 +37,15 @@ public class EmailService : IEmailService
             // Validação: SMTP deve estar configurado
             if (string.IsNullOrWhiteSpace(smtpHost))
             {
-                _logger.LogError("❌ SMTP configuration is missing. Cannot send email to {Email}", toEmail);
-                _logger.LogError("📋 Email Configuration Status:");
+                _logger.LogError("SMTP configuration is missing. Cannot send email to {Email}", toEmail);
+                _logger.LogError("Email Configuration Status:");
                 _logger.LogError("   SmtpHost: {Host}", string.IsNullOrWhiteSpace(smtpHost) ? "NOT SET" : smtpHost);
                 _logger.LogError("   SmtpUser: {User}", string.IsNullOrWhiteSpace(smtpUser) ? "NOT SET" : "***configured***");
                 _logger.LogError("   FromEmail: {From}", string.IsNullOrWhiteSpace(fromEmail) ? "NOT SET" : fromEmail);
                 return false;
             }
 
-            _logger.LogInformation("📧 Preparing to send activation email to {Email}", toEmail);
+            _logger.LogInformation("Preparing to send activation email to {Email}", toEmail);
             _logger.LogDebug("   SMTP Server: {SmtpHost}:{SmtpPort}", smtpHost, smtpPort);
             _logger.LogDebug("   From: {FromEmail} ({FromName})", fromEmail, fromName);
             _logger.LogDebug("   Authentication: {Auth}", string.IsNullOrWhiteSpace(smtpUser) ? "No" : "Yes");
@@ -80,15 +80,67 @@ public class EmailService : IEmailService
 
                 await smtpClient.SendMailAsync(mailMessage);
 
-                _logger.LogInformation("✅ Activation email sent successfully to {Email}", toEmail);
+                _logger.LogInformation("Activation email sent successfully to {Email}", toEmail);
             }
 
             return true;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "❌ Failed to send activation email to {Email}. Error: {ErrorMessage}", toEmail, ex.Message);
+            _logger.LogError(ex, "Failed to send activation email to {Email}. Error: {ErrorMessage}", toEmail, ex.Message);
             // Return false instead of throwing - don't block user creation if email fails
+            return false;
+        }
+    }
+
+    public async Task<bool> SendDataRightsAcknowledgementAsync(string toEmail, string requestType, string? contactName, string? details)
+    {
+        try
+        {
+            var smtpHost = _configuration["Email:SmtpHost"];
+            var smtpPort = int.Parse(_configuration["Email:SmtpPort"] ?? "587");
+            var smtpUser = _configuration["Email:SmtpUser"];
+            var smtpPassword = _configuration["Email:SmtpPassword"];
+            var fromEmail = _configuration["Email:FromEmail"];
+            var fromName = _configuration["Email:FromName"] ?? "Absantee System";
+
+            if (string.IsNullOrWhiteSpace(smtpHost))
+            {
+                _logger.LogError("SMTP configuration is missing. Cannot send data-rights ack to {Email}", toEmail);
+                return false;
+            }
+
+            var smtpClient = new SmtpClient(smtpHost, smtpPort);
+            if (!string.IsNullOrWhiteSpace(smtpUser) && !string.IsNullOrWhiteSpace(smtpPassword))
+            {
+                smtpClient.EnableSsl = true;
+                smtpClient.Credentials = new NetworkCredential(smtpUser, smtpPassword);
+            }
+            else
+            {
+                smtpClient.EnableSsl = false;
+                smtpClient.UseDefaultCredentials = false;
+            }
+
+            using (smtpClient)
+            {
+                var mailMessage = new MailMessage
+                {
+                    From = new MailAddress(fromEmail, fromName),
+                    Subject = "We received your data rights request",
+                    Body = BuildDataRightsAckHtml(contactName, requestType, details),
+                    IsBodyHtml = true
+                };
+                mailMessage.To.Add(toEmail);
+                await smtpClient.SendMailAsync(mailMessage);
+                _logger.LogInformation("Data rights acknowledgement email sent to {Email}", toEmail);
+            }
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to send data rights ack email to {Email}: {Error}", toEmail, ex.Message);
             return false;
         }
     }
@@ -148,5 +200,46 @@ public class EmailService : IEmailService
 </body>
 </html>";
     }
-}
 
+    private string BuildDataRightsAckHtml(string? contactName, string requestType, string? details)
+    {
+        var safeName = string.IsNullOrWhiteSpace(contactName) ? "there" : contactName;
+        var safeDetails = string.IsNullOrWhiteSpace(details) ? "No additional details were provided." : details;
+        var safeRequestId = Guid.NewGuid().ToString("N").Substring(0, 10); // short ref for convenience
+        return $@"
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='UTF-8'>
+    <style>
+        body {{ font-family: Arial, sans-serif; line-height: 1.6; color: #111827; background: #f7f9fc; }}
+        .container {{ max-width: 640px; margin: 0 auto; padding: 20px; }}
+        .card {{ background: #ffffff; border: 1px solid #e5e7eb; padding: 22px; border-radius: 12px; box-shadow: 0 10px 30px rgba(15,23,42,0.08); }}
+        .badge {{ display: inline-block; padding: 6px 12px; background: #eef2ff; color: #312e81; border-radius: 999px; font-weight: 700; }}
+        .meta {{ color: #6b7280; font-size: 14px; margin: 4px 0 0; }}
+        h2 {{ margin-top: 0; color: #111827; }}
+        a.button {{ display: inline-block; margin-top: 12px; padding: 10px 16px; background: linear-gradient(120deg,#4c6fff,#7c3aed); color: #fff; text-decoration: none; border-radius: 10px; font-weight: 700; }}
+        .footer {{ color: #6b7280; font-size: 12px; text-align: center; margin-top: 12px; }}
+    </style>
+</head>
+<body>
+    <div class='container'>
+        <h2>We received your data rights request</h2>
+        <div class='card'>
+            <p>Hi {safeName},</p>
+            <p>We have logged your GDPR data rights request and will process it promptly.</p>
+            <p class='badge'>Type: {requestType}</p>
+            <p><strong>Reference:</strong> {safeRequestId}</p>
+            <p><strong>Details:</strong><br/>{safeDetails}</p>
+            <p><strong>Next steps & SLA:</strong> We typically respond within 30 days and may ask for identity verification if needed.</p>
+            <p>If you have questions, contact us at <a href='mailto:support@absantee.example'>support@absantee.example</a>.</p>
+            <p class='meta'>Current Privacy Policy: available in the app footer.</p>
+        </div>
+        <div class='footer'>
+            This is an automated acknowledgement from the Absantee system. If you did not submit this request, please ignore this email.
+        </div>
+    </div>
+</body>
+</html>";
+    }
+}

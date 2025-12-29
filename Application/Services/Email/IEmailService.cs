@@ -14,5 +14,10 @@ public interface IEmailService
     /// <param name="activationLink">Complete activation link URL</param>
     /// <returns>True if email sent successfully</returns>
     Task<bool> SendActivationEmailAsync(string toEmail, string userName, string activationLink);
+
+    /// <summary>
+    /// Send acknowledgement email for a data rights request (GDPR).
+    /// </summary>
+    Task<bool> SendDataRightsAcknowledgementAsync(string toEmail, string requestType, string? contactName, string? details);
 }
 

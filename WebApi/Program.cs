@@ -311,6 +311,15 @@ builder.Services.AddScoped<Domain.IRepository.IActivationTokenRepository, DataMo
 builder.Services.AddScoped<Application.Services.EmailService.IEmailService, Application.Services.EmailService.EmailService>();
 
 // ===============================
+// 🔹 Privacy & GDPR
+// ===============================
+builder.Services.AddScoped<Domain.IRepository.IPrivacyPolicyRepository, DataModel.Repository.PrivacyPolicyRepository>();
+builder.Services.AddScoped<Domain.IRepository.IPolicyAcknowledgementRepository, DataModel.Repository.PolicyAcknowledgementRepository>();
+builder.Services.AddScoped<Domain.IRepository.IDataRightsRequestRepository, DataModel.Repository.DataRightsRequestRepository>();
+builder.Services.AddScoped<Application.Services.Privacy.IPrivacyPolicyService, Application.Services.Privacy.PrivacyPolicyService>();
+builder.Services.AddScoped<Application.Services.Privacy.IDataRightsService, Application.Services.Privacy.DataRightsService>();
+
+// ===============================
 // 🔹 HttpClient for OAuth token exchange
 // ===============================
 builder.Services.AddHttpClient();

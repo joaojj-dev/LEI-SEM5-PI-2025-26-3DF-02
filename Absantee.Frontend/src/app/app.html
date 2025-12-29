@@ -10,6 +10,18 @@
   </div>
 </main>
 
+<div class="policy-modal-backdrop" *ngIf="showPolicyModal && pendingPolicy">
+  <div class="policy-modal">
+    <p class="modal-eyebrow">Privacy Policy Update</p>
+    <h3>New version {{ pendingPolicy?.version }}</h3>
+    <p class="modal-meta">Published {{ pendingPolicy?.publishedAt | date:'dd MMM yyyy' }}</p>
+    <p class="modal-body">Please review and acknowledge the latest Privacy Policy to continue using the app.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" (click)="viewPolicyPage()">View policy</button>
+      <button type="button" class="btn primary" (click)="acceptPolicy()">Acknowledge</button>
+    </div>
+  </div>
+</div>
 
 
 <footer class="site-footer">
@@ -99,5 +111,4 @@
     </div>
   </div>
 </footer>
-
 

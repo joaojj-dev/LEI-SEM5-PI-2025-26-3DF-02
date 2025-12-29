@@ -1,0 +1,80 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Compliance</p>
+      <h1>Privacy Policy</h1>
+      <p class="subtitle">Stay informed about how we collect, process, and protect personal data.</p>
+    </div>
+  </div>
+
+  <div *ngIf="currentPolicy; else emptyState" class="card">
+    <div class="policy-meta">
+      <div>
+        <p class="label">Version</p>
+        <p class="value">{{ currentPolicy.version }}</p>
+      </div>
+      <div>
+        <p class="label">Published</p>
+        <p class="value">{{ currentPolicy.publishedAt | date:'dd MMM yyyy' }}</p>
+      </div>
+      <div *ngIf="currentPolicy.pdfFileName">
+        <p class="label">File</p>
+        <div class="file-row">
+          <button class="btn primary small" (click)="downloadPdf()">Download PDF</button>
+        </div>
+      </div>
+    </div>
+    <article class="policy-content" *ngIf="currentPolicy.content" [innerHTML]="currentPolicy.content"></article>
+  </div>
+  <ng-template #emptyState>
+    <div class="card muted">No published privacy policy yet.</div>
+  </ng-template>
+
+  <div class="two-col">
+    <div class="card">
+      <h3>Non-user data subjects</h3>
+      <p class="body">
+        If you are not a registered system user (e.g., vessel crew) and wish to exercise GDPR rights (access,
+        rectification, deletion), submit your request below. Every request is logged and acknowledged.
+      </p>
+      <form (ngSubmit)="submitNonUserRequest()" class="form">
+        <label>
+          Email *
+          <input [(ngModel)]="nonUserForm.contactEmail" name="email" type="email" required placeholder="you@example.com" />
+        </label>
+        <label>
+          Name
+          <input [(ngModel)]="nonUserForm.contactName" name="name" placeholder="Your name (optional)" />
+        </label>
+        <label>
+          Type
+          <select [(ngModel)]="nonUserForm.requestType" name="type">
+            <option [ngValue]="'Access'">Access</option>
+            <option [ngValue]="'Rectification'">Rectification</option>
+            <option [ngValue]="'Deletion'">Deletion</option>
+          </select>
+        </label>
+        <label>
+          Details
+          <textarea [(ngModel)]="nonUserForm.additionalDetails" name="details" rows="3" placeholder="Add context to help us act faster"></textarea>
+        </label>
+        <button type="submit" class="btn secondary">Submit request</button>
+        <p class="success" *ngIf="nonUserMessage">{{ nonUserMessage }}</p>
+      </form>
+    </div>
+
+    <div class="card" *ngIf="history.length">
+      <h3>Archived Versions</h3>
+      <div class="archive-select">
+        <select [(ngModel)]="selectedVersion" (ngModelChange)="onSelectVersion($event)">
+          <option *ngFor="let item of history" [ngValue]="item.version">v{{ item.version }}</option>
+        </select>
+      </div>
+      <div *ngIf="selectedHistory" class="history-card">
+        <span class="badge">v{{ selectedHistory.version }}</span>
+        <span class="value">Published {{ selectedHistory.publishedAt | date:'dd MMM yyyy' }}</span>
+        <button class="btn primary small" (click)="downloadPdf()">Download PDF</button>
+      </div>
+    </div>
+  </div>
+</section>
