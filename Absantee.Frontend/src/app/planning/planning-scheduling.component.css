@@ -737,7 +737,7 @@
 .crane-count-badge.multi-crane-badge {
   background-color: #fff3e0;
   color: #f57c00;
-  border: 2px solid #ffb74d;
+  border: none;
 }
 
 .multi-icon {

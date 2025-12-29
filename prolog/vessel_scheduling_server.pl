@@ -740,10 +740,11 @@ try_multi_crane_allocation(
     FirstStaff,
     OptimalAllocation
 ) :-
+    max_list([ArrivalTime, DockState.available_from, FirstCrane.available_from, FirstStaff.available_from], EarliestStart),
     % Find second crane and staff
     (   find_additional_crane_and_staff(
             ResourceState,
-            ArrivalTime,
+            EarliestStart,
             FirstCrane.id,
             FirstStaff.id,
             SecondCrane,
@@ -1226,7 +1227,8 @@ genetic_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Params, Response) 
         (   BestWarnings = [] -> Status = "Success", Message = "Genetic scheduling completed successfully", Feasible = true
         ;   Status = "Warning", Message = "Genetic scheduling completed with warnings", Feasible = true
         ),
-        (Strategy = "multi_crane" -> MultiNeeded = true ; MultiNeeded = false),
+        (MultiOps > 0 -> ActualStrategy = "multi_crane" ; ActualStrategy = Strategy),
+        (MultiOps > 0 -> MultiNeeded = true ; MultiNeeded = false),
         Response = _{
             status: Status,
             message: Message,
@@ -1234,7 +1236,7 @@ genetic_schedule(Vessels, Docks, Cranes, Staff, StorageAreas, Params, Response) 
             warnings: UniqueWarnings,
             total_delay_minutes: BestDelay,
             schedule: BestSchedule,
-            strategy_used: Strategy,
+            strategy_used: ActualStrategy,
             multi_crane_needed: MultiNeeded,
             computation_time_seconds: ComputationTime,
             metrics: _{
