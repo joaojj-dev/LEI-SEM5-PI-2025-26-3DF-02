@@ -210,7 +210,7 @@ jobs:
         run: |
           mkdir -p /home/github/deploy/absantee/nginx
           if [ -d /home/github/deploy/absantee/nginx/nginx.conf ]; then
-            rmdir /home/github/deploy/absantee/nginx/nginx.conf
+            rm -rf /home/github/deploy/absantee/nginx/nginx.conf
           fi
           cp nginx/nginx.conf /home/github/deploy/absantee/nginx/nginx.conf
 
