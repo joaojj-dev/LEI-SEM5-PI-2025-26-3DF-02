@@ -37,6 +37,36 @@ public class PrivacyPolicyController : ControllerBase
         return Ok(history);
     }
 
+    [HttpPost("{id}/archive")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> Archive(long id)
+    {
+        try
+        {
+            await _service.ArchiveAsync(id);
+            return Ok(new { message = "Archived" });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    [HttpDelete("{id}")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> Delete(long id)
+    {
+        try
+        {
+            await _service.DeleteAsync(id);
+            return NoContent();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
     public class PublishPolicyRequest
     {
         public string Version { get; set; } = string.Empty;
@@ -93,6 +123,15 @@ public class PrivacyPolicyController : ControllerBase
     public async Task<IActionResult> GetCurrentPdf()
     {
         var pdf = await _service.GetCurrentPdfAsync();
+        if (pdf == null) return NotFound();
+        return File(pdf.Value.content, pdf.Value.contentType, pdf.Value.fileName);
+    }
+
+    [HttpGet("{id}/pdf")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<IActionResult> GetPdfById(long id)
+    {
+        var pdf = await _service.GetPdfByIdAsync(id);
         if (pdf == null) return NotFound();
         return File(pdf.Value.content, pdf.Value.contentType, pdf.Value.fileName);
     }

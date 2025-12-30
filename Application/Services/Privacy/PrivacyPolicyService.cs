@@ -77,6 +77,37 @@ public class PrivacyPolicyService : IPrivacyPolicyService
         return (current.PdfData, ct, name);
     }
 
+    public async Task<(byte[] content, string contentType, string fileName)?> GetPdfByIdAsync(long id)
+    {
+        var policy = await _policyRepository.GetByIdAsync(id);
+        if (policy == null || policy.PdfData == null || policy.PdfData.Length == 0)
+            return null;
+
+        var ct = string.IsNullOrWhiteSpace(policy.PdfContentType) ? "application/pdf" : policy.PdfContentType;
+        var name = string.IsNullOrWhiteSpace(policy.PdfFileName) ? $"privacy-policy-{policy.Version}.pdf" : policy.PdfFileName;
+        return (policy.PdfData, ct, name);
+    }
+
+    public async Task ArchiveAsync(long id)
+    {
+        var policy = await _policyRepository.GetByIdAsync(id);
+        if (policy == null) throw new InvalidOperationException("Policy not found");
+        if (policy.IsCurrent) throw new InvalidOperationException("Cannot archive the current policy");
+
+        await _policyRepository.ArchiveAsync(id);
+        await _policyRepository.SaveChangesAsync();
+    }
+
+    public async Task DeleteAsync(long id)
+    {
+        var policy = await _policyRepository.GetByIdAsync(id);
+        if (policy == null) throw new InvalidOperationException("Policy not found");
+        if (policy.IsCurrent) throw new InvalidOperationException("Cannot delete the current policy");
+
+        await _policyRepository.DeleteAsync(id);
+        await _policyRepository.SaveChangesAsync();
+    }
+
     private static PrivacyPolicyDTO ToDto(PrivacyPolicy policy)
     {
         return new PrivacyPolicyDTO

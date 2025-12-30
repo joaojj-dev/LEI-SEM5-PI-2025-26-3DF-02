@@ -46,8 +46,9 @@ export class PrivacyPolicyService {
     return this.http.post<void>(`${this.base}/${policyId}/acknowledge`, {});
   }
 
-  downloadPdf(): Observable<Blob> {
-    return this.http.get(`${this.base}/current/pdf`, { responseType: 'blob' });
+  downloadPdf(id?: number): Observable<Blob> {
+    const url = id ? `${this.base}/${id}/pdf` : `${this.base}/current/pdf`;
+    return this.http.get(url, { responseType: 'blob' });
   }
 
   publishPdf(version: string, summary: string | undefined, file: File): Observable<PrivacyPolicy> {
@@ -58,5 +59,13 @@ export class PrivacyPolicyService {
     }
     formData.append('file', file);
     return this.http.post<PrivacyPolicy>(`${this.base}/pdf`, formData);
+  }
+
+  archive(id: number): Observable<void> {
+    return this.http.post<void>(`${this.base}/${id}/archive`, {});
+  }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/${id}`);
   }
 }

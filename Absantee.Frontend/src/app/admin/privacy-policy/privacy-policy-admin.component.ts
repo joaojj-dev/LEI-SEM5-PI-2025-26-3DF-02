@@ -3,16 +3,20 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { PrivacyPolicy, PrivacyPolicyService } from '../../services/privacy-policy.service';
+import { SafeUrlPipe } from '../../pipes/safe-url.pipe';
 
 @Component({
   selector: 'app-privacy-policy-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, SafeUrlPipe],
   templateUrl: './privacy-policy-admin.component.html',
   styleUrls: ['./privacy-policy-admin.component.css']
 })
 export class PrivacyPolicyAdminComponent implements OnInit {
   currentPolicy?: PrivacyPolicy | null;
+  history: PrivacyPolicy[] = [];
+  previewPolicy?: PrivacyPolicy | null;
+  previewPdfUrl?: string | null;
   version = '';
   summary = '';
   file: File | null = null;
@@ -26,12 +30,20 @@ export class PrivacyPolicyAdminComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadCurrent();
+    this.loadHistory();
   }
 
   loadCurrent(): void {
     this.policyService.getCurrent().subscribe({
       next: policy => this.currentPolicy = policy,
       error: () => this.currentPolicy = null
+    });
+  }
+
+  loadHistory(): void {
+    this.policyService.getHistory().subscribe({
+      next: list => this.history = list,
+      error: () => this.history = []
     });
   }
 
@@ -76,14 +88,64 @@ export class PrivacyPolicyAdminComponent implements OnInit {
     this.fileName = '';
   }
 
-  downloadPdf(): void {
-    this.policyService.downloadPdf().subscribe(blob => {
+  preview(policy: PrivacyPolicy): void {
+    if (policy.hasPdf && policy.id) {
+      this.policyService.downloadPdf(policy.id).subscribe(blob => {
+        if (this.previewPdfUrl) {
+          URL.revokeObjectURL(this.previewPdfUrl);
+        }
+        this.previewPdfUrl = URL.createObjectURL(blob);
+        this.previewPolicy = policy;
+      });
+    } else {
+      this.previewPolicy = policy;
+      this.previewPdfUrl = null;
+    }
+  }
+
+  closePreview(): void {
+    this.previewPolicy = null;
+    if (this.previewPdfUrl) {
+      URL.revokeObjectURL(this.previewPdfUrl);
+      this.previewPdfUrl = null;
+    }
+  }
+
+  downloadPdf(policyId?: number): void {
+    this.policyService.downloadPdf(policyId).subscribe(blob => {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = 'privacy-policy.pdf';
       a.click();
       window.URL.revokeObjectURL(url);
+    });
+  }
+
+  archive(item: PrivacyPolicy): void {
+    if (!item.id) return;
+    this.policyService.archive(item.id).subscribe({
+      next: () => this.loadHistory(),
+      error: err => {
+        console.error('Failed to archive policy', err);
+        this.errorMessage = err?.error?.message || err.message || 'Failed to archive policy';
+      }
+    });
+  }
+
+  remove(item: PrivacyPolicy): void {
+    if (!item.id) return;
+    this.policyService.delete(item.id).subscribe({
+      next: () => {
+        this.loadHistory();
+        if (this.currentPolicy?.id === item.id) {
+          this.currentPolicy = null;
+        }
+      },
+      error: err => {
+        console.error('Failed to delete policy', err);
+        this.errorMessage = err?.error?.message || err.message || 'Failed to delete policy';
+      }
     });
   }
 
@@ -104,6 +166,7 @@ export class PrivacyPolicyAdminComponent implements OnInit {
         this.summary = '';
         this.clearFile();
         this.currentPolicy = policy;
+        this.loadHistory();
       },
       error: err => {
         this.uploading = false;

@@ -10,6 +10,31 @@
 
   <div class="cards">
     <div class="card">
+      <h3>History</h3>
+      <div class="history-list" *ngIf="history.length; else noHistory">
+        <div class="history-item" *ngFor="let item of history">
+          <div>
+            <p class="label">Version</p>
+            <p class="value">v{{ item.version }}</p>
+          </div>
+          <div>
+            <p class="label">Published</p>
+            <p class="value">{{ item.publishedAt | date:'dd MMM yyyy' }}</p>
+          </div>
+          <div class="history-actions">
+            <button class="btn ghost small" (click)="preview(item)" [disabled]="!item.hasPdf && !item.content">Preview</button>
+            <button class="btn primary small" *ngIf="item.hasPdf" (click)="downloadPdf(item.id)">Download PDF</button>
+            <button class="btn danger small" (click)="archive(item)" [disabled]="item.isCurrent">Archive</button>
+            <button class="btn danger small" (click)="remove(item)" [disabled]="item.isCurrent">Delete</button>
+          </div>
+        </div>
+      </div>
+      <ng-template #noHistory>
+        <p class="muted">No history available.</p>
+      </ng-template>
+    </div>
+
+    <div class="card">
       <h3>Current version</h3>
       <ng-container *ngIf="currentPolicy; else emptyState">
         <div class="current">
@@ -21,13 +46,13 @@
             <p class="label">Published</p>
             <p class="value">{{ currentPolicy.publishedAt | date:'dd MMM yyyy' }}</p>
           </div>
-          <div *ngIf="currentPolicy?.hasPdf">
+          <div *ngIf="currentPolicy.hasPdf">
             <p class="label">Source</p>
             <div class="file-row">
               <button class="btn primary small" (click)="downloadPdf()">Download PDF</button>
             </div>
           </div>
-          <div *ngIf="!currentPolicy?.hasPdf">
+          <div *ngIf="!currentPolicy.hasPdf">
             <p class="label">Source</p>
             <p class="value">HTML/Inline content</p>
           </div>
@@ -50,6 +75,11 @@
           <span>Summary (optional)</span>
           <textarea [(ngModel)]="summary" name="summary" rows="2" placeholder="Short note about what changed"></textarea>
         </label>
+
+        <div class="hint-block">
+          <p class="label">Reminder</p>
+          <p class="value small">Ensure the content covers GDPR articles 13/14, DPO contact, legal bases, retention per category, and non-user data sources.</p>
+        </div>
 
         <div
           class="dropzone"
@@ -79,6 +109,25 @@
         <p class="success" *ngIf="successMessage">{{ successMessage }}</p>
         <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
       </form>
+    </div>
+  </div>
+
+  <div class="policy-modal-backdrop" *ngIf="previewPolicy">
+    <div class="policy-modal large">
+      <p class="modal-eyebrow">Policy Preview</p>
+      <h3>Version {{ previewPolicy.version }}</h3>
+      <p class="modal-meta">Published {{ previewPolicy.publishedAt | date:'dd MMM yyyy' }}</p>
+      <div class="modal-body scrollable">
+        <ng-container *ngIf="previewPdfUrl; else htmlPreview">
+          <iframe [src]="previewPdfUrl | safeUrl" title="Policy PDF" class="pdf-frame"></iframe>
+        </ng-container>
+        <ng-template #htmlPreview>
+          <div [innerHTML]="previewPolicy.content"></div>
+        </ng-template>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn primary" (click)="closePreview()">Close</button>
+      </div>
     </div>
   </div>
 </div>

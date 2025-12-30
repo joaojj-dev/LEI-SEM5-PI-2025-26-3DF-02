@@ -9,6 +9,7 @@ import { UserService } from './services/user.service';
 import { MenuService } from './services/menu.service';
 import {LoadingComponent} from './components/loading.component';
 import { PrivacyPolicyService, PrivacyPolicy } from './services/privacy-policy.service';
+import { SafeUrlPipe } from './pipes/safe-url.pipe';
 
 /**
  * US 3.1.3: Main App Component
@@ -18,7 +19,7 @@ import { PrivacyPolicyService, PrivacyPolicy } from './services/privacy-policy.s
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgFor, NgSwitch, NgSwitchCase, NgSwitchDefault, NgIf, DatePipe, MenuBar, LoadingComponent, TranslateModule], //imports: [RouterOutlet, MenuBar, ThreeEnvironment],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgFor, NgSwitch, NgSwitchCase, NgSwitchDefault, NgIf, DatePipe, SafeUrlPipe, MenuBar, LoadingComponent, TranslateModule], //imports: [RouterOutlet, MenuBar, ThreeEnvironment],
   templateUrl: './app.html',
   styleUrls: ['./app.css']
 })
@@ -42,6 +43,8 @@ export class AppComponent implements OnInit {
   quickLinks: Array<{ route: string; labelKey: string }> = [];
   pendingPolicy?: PrivacyPolicy;
   showPolicyModal = false;
+  previewPdfUrl: string | null = null;
+  showPolicyPreview = false;
 
   constructor(
     private router: Router,
@@ -226,15 +229,22 @@ export class AppComponent implements OnInit {
   viewPolicyPage(): void {
     if (this.pendingPolicy?.hasPdf) {
       this.privacyPolicyService.downloadPdf().subscribe(blob => {
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'privacy-policy.pdf';
-        a.click();
-        window.URL.revokeObjectURL(url);
+        if (this.previewPdfUrl) {
+          window.URL.revokeObjectURL(this.previewPdfUrl);
+        }
+        this.previewPdfUrl = window.URL.createObjectURL(blob);
+        this.showPolicyPreview = true;
       });
-    } else {
-      this.router.navigate(['/privacy-policy']);
+      return;
+    }
+    this.router.navigate(['/privacy-policy']);
+  }
+
+  closePolicyPreview(): void {
+    this.showPolicyPreview = false;
+    if (this.previewPdfUrl) {
+      window.URL.revokeObjectURL(this.previewPdfUrl);
+      this.previewPdfUrl = null;
     }
   }
 }

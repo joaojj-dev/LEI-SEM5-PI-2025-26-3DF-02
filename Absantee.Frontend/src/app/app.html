@@ -13,12 +13,26 @@
 <div class="policy-modal-backdrop" *ngIf="showPolicyModal && pendingPolicy">
   <div class="policy-modal">
     <p class="modal-eyebrow">Privacy Policy Update</p>
-    <h3>New version {{ pendingPolicy?.version }}</h3>
-    <p class="modal-meta">Published {{ pendingPolicy?.publishedAt | date:'dd MMM yyyy' }}</p>
+    <h3>New version {{ pendingPolicy.version }}</h3>
+    <p class="modal-meta">Published {{ pendingPolicy.publishedAt | date:'dd MMM yyyy' }}</p>
     <p class="modal-body">Please review and acknowledge the latest Privacy Policy to continue using the app.</p>
     <div class="modal-actions">
       <button type="button" class="btn ghost" (click)="viewPolicyPage()">View policy</button>
       <button type="button" class="btn primary" (click)="acceptPolicy()">Acknowledge</button>
+    </div>
+  </div>
+</div>
+
+<div class="policy-modal-backdrop" *ngIf="showPolicyPreview && previewPdfUrl && pendingPolicy as policy">
+  <div class="policy-modal large">
+    <p class="modal-eyebrow">Privacy Policy</p>
+    <h3>Version {{ policy.version }}</h3>
+    <p class="modal-meta">Published {{ policy.publishedAt | date:'dd MMM yyyy' }}</p>
+    <div class="modal-body scrollable">
+      <iframe [src]="previewPdfUrl | safeUrl" title="Privacy Policy PDF" class="pdf-frame"></iframe>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn primary" (click)="closePolicyPreview()">Close</button>
     </div>
   </div>
 </div>
@@ -111,4 +125,3 @@
     </div>
   </div>
 </footer>
-

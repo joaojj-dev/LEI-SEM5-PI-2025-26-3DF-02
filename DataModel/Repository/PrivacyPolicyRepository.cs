@@ -52,6 +52,24 @@ public class PrivacyPolicyRepository : IPrivacyPolicyRepository
         }
     }
 
+    public async Task ArchiveAsync(long id)
+    {
+        var policy = await _context.PrivacyPolicies.FirstOrDefaultAsync(p => p.Id == id);
+        if (policy != null)
+        {
+            policy.IsCurrent = false;
+        }
+    }
+
+    public async Task DeleteAsync(long id)
+    {
+        var policy = await _context.PrivacyPolicies.FirstOrDefaultAsync(p => p.Id == id);
+        if (policy != null)
+        {
+            _context.PrivacyPolicies.Remove(policy);
+        }
+    }
+
     public async Task SaveChangesAsync()
     {
         await _context.SaveChangesAsync();

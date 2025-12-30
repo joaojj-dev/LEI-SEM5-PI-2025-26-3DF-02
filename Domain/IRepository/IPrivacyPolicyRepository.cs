@@ -9,5 +9,7 @@ public interface IPrivacyPolicyRepository
     Task<IEnumerable<PrivacyPolicy>> GetHistoryAsync();
     Task AddAsync(PrivacyPolicy policy);
     Task ArchiveAllAsync();
+    Task ArchiveAsync(long id);
+    Task DeleteAsync(long id);
     Task SaveChangesAsync();
 }

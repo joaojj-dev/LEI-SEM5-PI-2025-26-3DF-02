@@ -90,6 +90,25 @@ h1 {
   color: #475569;
   margin: 0 0 10px;
 }
+.gdpr-block {
+  background: #f8fbff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.gdpr-list {
+  margin: 8px 0 10px 16px;
+  color: #334155;
+}
+.gdpr-list li {
+  margin-bottom: 6px;
+}
+.gdpr-note {
+  margin: 6px 0 0;
+  color: #475569;
+  font-size: 13px;
+}
 
 .form {
   display: flex;
