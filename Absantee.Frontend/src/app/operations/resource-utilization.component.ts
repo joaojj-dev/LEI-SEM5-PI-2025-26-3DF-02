@@ -15,8 +15,7 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE, MatNativeDateModule } from '@angular/material/core';
-import { Platform } from '@angular/cdk/platform';
+import { MAT_DATE_FORMATS, MAT_DATE_LOCALE, MatNativeDateModule } from '@angular/material/core';
 
 export const DD_MM_YYYY_Format = {
   parse: {
@@ -125,13 +124,6 @@ export class ResourceUtilizationComponent implements OnInit {
     return `${h}h ${m}m`;
   }
 
-  formatDateDisplay(date: Date | null): string {
-    if (!date) return '';
-    const day = date.getDate().toString().padStart(2, '0');
-    const month = (date.getMonth() + 1).toString().padStart(2, '0');
-    const year = date.getFullYear();
-    return `${day}-${month}-${year}`;
-  }
 
   formatDateTime(dt: string): string {
     if (!dt) return '-';
@@ -145,5 +137,15 @@ export class ResourceUtilizationComponent implements OnInit {
   getResourceTypeLabel(type: string): string {
     const labels: any = { crane: 'Crane', dock: 'Dock', staff: 'Staff', storage: 'Storage Area' };
     return labels[type] || type;
+  }
+
+  getResourceIcon(type: string): string {
+    const icons: any = {
+      crane: 'precision_manufacturing',
+      dock: 'directions_boat',
+      staff: 'people',
+      storage: 'warehouse'
+    };
+    return icons[type] || 'info';
   }
 }
