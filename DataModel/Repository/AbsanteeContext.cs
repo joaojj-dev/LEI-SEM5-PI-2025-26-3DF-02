@@ -34,6 +34,9 @@ public class AbsanteeContext : DbContext
 	public virtual DbSet<PhysicalResourceDataModel> PhysicalResources { get; set; } = null!;
 	public virtual DbSet<UserDataModel> Users { get; set; } = null!;
 	public virtual DbSet<ActivationTokenDataModel> ActivationTokens { get; set; } = null!;
+	public virtual DbSet<PrivacyPolicyDataModel> PrivacyPolicies { get; set; } = null!;
+	public virtual DbSet<PolicyAcknowledgementDataModel> PolicyAcknowledgements { get; set; } = null!;
+	public virtual DbSet<DataRightsRequestDataModel> DataRightsRequests { get; set; } = null!;
 	// Incidents handled by OEM API; keep DbSets removed from .NET
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -255,6 +258,62 @@ public class AbsanteeContext : DbContext
 		        .IsRequired(false);
 
 	        // aqui pode mapear outras propriedades da entidade se necessário
+        });
+
+		modelBuilder.Entity<PrivacyPolicyDataModel>(entity =>
+        {
+            entity.ToTable("PrivacyPolicies");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Version).HasMaxLength(50).IsRequired();
+            entity.Property(e => e.Content).IsRequired();
+            entity.Property(e => e.Summary).HasMaxLength(1000);
+            entity.Property(e => e.CreatedBy).HasMaxLength(255);
+            entity.Property(e => e.CreatedAt).IsRequired();
+            entity.Property(e => e.PublishedAt).IsRequired();
+            entity.Property(e => e.IsCurrent).IsRequired();
+            entity.Property(e => e.PdfFileName).HasMaxLength(255);
+            entity.Property(e => e.PdfContentType).HasMaxLength(255);
+            entity.Property(e => e.PdfData).HasColumnType("bytea");
+
+            entity.HasIndex(e => e.IsCurrent);
+            entity.HasIndex(e => e.Version).IsUnique(false);
+        });
+
+        modelBuilder.Entity<PolicyAcknowledgementDataModel>(entity =>
+        {
+            entity.ToTable("PolicyAcknowledgements");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.PolicyId).IsRequired();
+            entity.Property(e => e.UserExternalId).HasMaxLength(255).IsRequired();
+            entity.Property(e => e.UserEmail).HasMaxLength(255);
+            entity.Property(e => e.AcknowledgedAt).IsRequired();
+
+            entity.HasIndex(e => new { e.PolicyId, e.UserExternalId }).IsUnique();
+
+            entity.HasOne(e => e.Policy)
+                .WithMany()
+                .HasForeignKey(e => e.PolicyId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<DataRightsRequestDataModel>(entity =>
+        {
+            entity.ToTable("DataRightsRequests");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.RequestType).IsRequired();
+            entity.Property(e => e.UserExternalId).HasMaxLength(255);
+            entity.Property(e => e.ContactEmail).HasMaxLength(255);
+            entity.Property(e => e.ContactName).HasMaxLength(255);
+            entity.Property(e => e.RequestedFields).HasMaxLength(2000);
+            entity.Property(e => e.AdditionalDetails).HasMaxLength(4000);
+            entity.Property(e => e.Status).HasMaxLength(100).IsRequired();
+            entity.Property(e => e.Channel).HasMaxLength(50).IsRequired();
+            entity.Property(e => e.CreatedAt).IsRequired();
+            entity.Property(e => e.AcknowledgedAt);
+
+            entity.HasIndex(e => e.RequestType);
+            entity.HasIndex(e => e.UserExternalId);
+            entity.HasIndex(e => e.CreatedAt);
         });
 
     }

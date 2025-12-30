@@ -12,6 +12,8 @@ export interface User {
   role: string;
   isActive: boolean;
   permissions: string[];
+  privacyPolicyVersion?: string;
+  requiresPrivacyAcknowledgement?: boolean;
 }
 
 export interface CreateUserDto {

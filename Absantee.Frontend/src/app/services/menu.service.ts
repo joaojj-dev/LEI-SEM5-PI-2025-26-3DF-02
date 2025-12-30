@@ -41,6 +41,11 @@ export class MenuService {
           requiredRole: 'Admin'
         },
         {
+          label: 'Privacy Policy',
+          route: '/dashboard/privacy-policy',
+          requiredRole: 'Admin'
+        },
+        {
           label: 'Vessel Types',
           route: '/dashboard/vessel-types',
           allowedPermissions: ['manage_vessel_types', 'view_all', 'edit_all']

@@ -3,6 +3,7 @@
     using System;
     using Application.DTO;
     using Application.Mappers;
+    using Application.Services.Privacy;
     using Domain.IRepository;
     using Domain.Model;
     using Microsoft.Extensions.Logging;
@@ -16,12 +17,14 @@
         private readonly IUserRepository _userRepository;
         private readonly UserMapper _userMapper;
         private readonly ILogger<UserService> _logger;
+        private readonly IPrivacyPolicyService _privacyPolicyService;
 
-        public UserService(IUserRepository userRepository, UserMapper userMapper, ILogger<UserService> logger)
+        public UserService(IUserRepository userRepository, UserMapper userMapper, ILogger<UserService> logger, IPrivacyPolicyService privacyPolicyService)
         {
             _userRepository = userRepository ?? throw new ArgumentNullException(nameof(userRepository));
             _userMapper = userMapper ?? throw new ArgumentNullException(nameof(userMapper));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            _privacyPolicyService = privacyPolicyService ?? throw new ArgumentNullException(nameof(privacyPolicyService));
         }
 
         /// <summary>
@@ -123,7 +126,17 @@
                 return null;
             }
 
-            return _userMapper.ToRoleDTO(user);
+            var dto = _userMapper.ToRoleDTO(user);
+
+            // Enrich with privacy policy status for notification purposes
+            var policyStatus = await _privacyPolicyService.GetStatusAsync(user.ExternalId, user.Email);
+            if (policyStatus != null)
+            {
+                dto.PrivacyPolicyVersion = policyStatus.CurrentVersion;
+                dto.RequiresPrivacyAcknowledgement = policyStatus.RequiresAcknowledgement;
+            }
+
+            return dto;
         }
 
         /// <summary>
