@@ -206,6 +206,14 @@ jobs:
         run: |
           cp -r keycloak-config /home/github/deploy/absantee/
 
+      - name: Copy nginx config
+        run: |
+          mkdir -p /home/github/deploy/absantee/nginx
+          if [ -d /home/github/deploy/absantee/nginx/nginx.conf ]; then
+            rmdir /home/github/deploy/absantee/nginx/nginx.conf
+          fi
+          cp nginx/nginx.conf /home/github/deploy/absantee/nginx/nginx.conf
+
       - name: Ensure .env file exists with Email configuration
         run: |
           cd /home/github/deploy/absantee
