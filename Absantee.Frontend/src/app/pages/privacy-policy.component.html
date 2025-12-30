@@ -1,0 +1,106 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Compliance</p>
+      <h1>Privacy Policy</h1>
+      <p class="subtitle">Stay informed about how we collect, process, and protect personal data.</p>
+    </div>
+  </div>
+
+  <div *ngIf="currentPolicy; else emptyState" class="card">
+    <div class="policy-meta">
+      <div>
+        <p class="label">Version</p>
+        <p class="value">{{ currentPolicy.version }}</p>
+      </div>
+      <div>
+        <p class="label">Published</p>
+        <p class="value">{{ currentPolicy.publishedAt | date:'dd MMM yyyy' }}</p>
+      </div>
+      <div *ngIf="currentPolicy.pdfFileName">
+        <p class="label">File</p>
+        <div class="file-row">
+          <button class="btn primary small" (click)="downloadPdf()">Download PDF</button>
+        </div>
+      </div>
+    </div>
+    <article class="policy-content" *ngIf="currentPolicy.content" [innerHTML]="currentPolicy.content"></article>
+  </div>
+  <ng-template #emptyState>
+    <div class="card muted">No published privacy policy yet.</div>
+  </ng-template>
+
+  <div class="two-col">
+    <div class="card gdpr-block">
+      <h3>Your GDPR rights</h3>
+      <ul class="gdpr-list">
+        <li><strong>Access & Portability:</strong> request a copy of your data and export it.</li>
+        <li><strong>Rectification:</strong> ask us to correct inaccurate data.</li>
+        <li><strong>Deletion & Restriction:</strong> request deletion or limitation of processing where applicable.</li>
+        <li><strong>Objection:</strong> object to processing based on legitimate interests.</li>
+        <li><strong>Complaint:</strong> contact our DPO or the supervisory authority.</li>
+      </ul>
+      <div class="gdpr-block">
+        <h4>Data sources & legal basis (non‑users)</h4>
+        <p>We may process personal data of non-users (e.g., vessel crew/representatives) from:</p>
+        <ul class="gdpr-list">
+          <li>Shipping agent submissions and port authority records (source).</li>
+          <li>Purpose: port operations, security, compliance.</li>
+          <li>Legal basis: contract execution, legal obligation, legitimate interests.</li>
+          <li>Retention: only for the duration necessary to comply with port/transport regulations and audits.</li>
+        </ul>
+        <p class="gdpr-note">Need to exercise your rights as a non-user? Use the form below or contact us at the email indicated in this policy.</p>
+      </div>
+      <div class="gdpr-block">
+        <h4>Contact & DPO</h4>
+        <p class="gdpr-note">Contact our Data Protection Officer at <strong>portmanagement02@gmail.com</strong>. Supervisory authority: please refer to your local data protection authority.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Non-user data subjects</h3>
+      <p class="body">
+        If you are not a registered system user (e.g., vessel crew) and wish to exercise GDPR rights (access,
+        rectification, deletion), submit your request below. Every request is logged and acknowledged.
+      </p>
+      <form (ngSubmit)="submitNonUserRequest()" class="form">
+        <label>
+          Email *
+          <input [(ngModel)]="nonUserForm.contactEmail" name="email" type="email" required placeholder="you@example.com" />
+        </label>
+        <label>
+          Name
+          <input [(ngModel)]="nonUserForm.contactName" name="name" placeholder="Your name (optional)" />
+        </label>
+        <label>
+          Type
+          <select [(ngModel)]="nonUserForm.requestType" name="type">
+            <option [ngValue]="'Access'">Access</option>
+            <option [ngValue]="'Rectification'">Rectification</option>
+            <option [ngValue]="'Deletion'">Deletion</option>
+          </select>
+        </label>
+        <label>
+          Details
+          <textarea [(ngModel)]="nonUserForm.additionalDetails" name="details" rows="3" placeholder="Add context to help us act faster"></textarea>
+        </label>
+        <button type="submit" class="btn secondary">Submit request</button>
+        <p class="success" *ngIf="nonUserMessage">{{ nonUserMessage }}</p>
+      </form>
+    </div>
+
+    <div class="card" *ngIf="history.length">
+      <h3>Archived Versions</h3>
+      <div class="archive-select">
+        <select [(ngModel)]="selectedVersion" (ngModelChange)="onSelectVersion($event)">
+          <option *ngFor="let item of history" [ngValue]="item.version">v{{ item.version }}</option>
+        </select>
+      </div>
+      <div *ngIf="selectedHistory" class="history-card">
+        <span class="badge">v{{ selectedHistory.version }}</span>
+        <span class="value">Published {{ selectedHistory.publishedAt | date:'dd MMM yyyy' }}</span>
+        <button class="btn primary small" (click)="downloadPdf()">Download PDF</button>
+      </div>
+    </div>
+  </div>
+</section>

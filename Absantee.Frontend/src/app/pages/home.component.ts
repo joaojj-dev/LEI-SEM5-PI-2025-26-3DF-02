@@ -57,8 +57,9 @@ export class HomeComponent implements OnInit {
       list.forEach(item => {
         const hasChildren = item.children && item.children.length > 0;
 
-        // Only include items of dashboard
-        if (item.route && !hasChildren) {
+        // Include any item that has a route (even if it has children) to mirror the dashboard dropdown fully,
+        // but skip the top-level dashboard shell itself.
+        if (item.route && item.route !== '/dashboard') {
           const key = `${item.label}|${item.route}`;
           if (!seen.has(key)) {
             result.push({ label: item.label, route: item.route });

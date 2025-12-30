@@ -1,4 +1,4 @@
-import { NgFor, NgSwitch, NgSwitchCase, NgSwitchDefault } from '@angular/common';
+import { NgFor, NgSwitch, NgSwitchCase, NgSwitchDefault, NgIf, DatePipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -8,6 +8,8 @@ import { AuthorizationService } from './auth/authorization.service';
 import { UserService } from './services/user.service';
 import { MenuService } from './services/menu.service';
 import {LoadingComponent} from './components/loading.component';
+import { PrivacyPolicyService, PrivacyPolicy } from './services/privacy-policy.service';
+import { SafeUrlPipe } from './pipes/safe-url.pipe';
 
 /**
  * US 3.1.3: Main App Component
@@ -17,7 +19,7 @@ import {LoadingComponent} from './components/loading.component';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgFor, NgSwitch, NgSwitchCase, NgSwitchDefault, MenuBar, LoadingComponent, TranslateModule], //imports: [RouterOutlet, MenuBar, ThreeEnvironment],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgFor, NgSwitch, NgSwitchCase, NgSwitchDefault, NgIf, DatePipe, SafeUrlPipe, MenuBar, LoadingComponent, TranslateModule], //imports: [RouterOutlet, MenuBar, ThreeEnvironment],
   templateUrl: './app.html',
   styleUrls: ['./app.css']
 })
@@ -39,6 +41,10 @@ export class AppComponent implements OnInit {
     { href: 'mailto:team@portmanagement.com', labelKey: 'FOOTER.EMAIL_CONTACT', icon: 'mail' as const }
   ];
   quickLinks: Array<{ route: string; labelKey: string }> = [];
+  pendingPolicy?: PrivacyPolicy;
+  showPolicyModal = false;
+  previewPdfUrl: string | null = null;
+  showPolicyPreview = false;
 
   constructor(
     private router: Router,
@@ -46,7 +52,8 @@ export class AppComponent implements OnInit {
     private authzService: AuthorizationService,
     private userService: UserService,
     private menuService: MenuService,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private privacyPolicyService: PrivacyPolicyService
   ) {
     // Subscribe to language changes
     this.translate.onLangChange.subscribe(() => {
@@ -120,6 +127,16 @@ export class AppComponent implements OnInit {
 
         console.log('[US 3.1.3] Menu built with permissions:', userRole.permissions, 'role:', userRole.role);
         this.updateMenu();
+
+        if (userRole.requiresPrivacyAcknowledgement) {
+          this.privacyPolicyService.getCurrent().subscribe(policy => {
+            this.pendingPolicy = policy;
+            this.showPolicyModal = true;
+          });
+        } else {
+          this.pendingPolicy = undefined;
+          this.showPolicyModal = false;
+        }
         },
       error: (error) => {
         console.error('[US 3.1.3] Error loading user role:', error);
@@ -160,8 +177,7 @@ export class AppComponent implements OnInit {
     const buttons = ['Home'];
     const baseQuickLinks = [
       { route: '/', labelKey: 'FOOTER.HOME' },
-      { route: '/planning', labelKey: 'FOOTER.PLANNING' },
-      { route: '/port-3d-view', labelKey: 'FOOTER.PORT_3D_VIEW' }
+      { route: '/privacy-policy', labelKey: 'Privacy Policy' }
     ];
 
     if (this.authService.isAuthenticated()) {
@@ -170,13 +186,13 @@ export class AppComponent implements OnInit {
         buttons.push('User Management');
         this.quickLinks = [
           { route: '/', labelKey: 'FOOTER.HOME' },
-          { route: '/dashboard', labelKey: 'Dashboard' },
-          { route: '/planning', labelKey: 'FOOTER.PLANNING' },
-          { route: '/port-3d-view', labelKey: 'FOOTER.PORT_3D_VIEW' }
+          { route: '/privacy-policy', labelKey: 'Privacy Policy' },
+          { route: '/data-rights', labelKey: 'Data Rights' }
         ];
       } else {
         // Authenticated but no Admin role (e.g., 403) – hide Dashboard link
         this.quickLinks = baseQuickLinks;
+        this.quickLinks.push({ route: '/data-rights', labelKey: 'Data Rights' });
       }
       buttons.push('Logout');
     } else {
@@ -201,4 +217,34 @@ export class AppComponent implements OnInit {
     //new Camera(new THREE.Vector3(0, 0, 0)),
     new AmbientLight()
   ];*/
+
+  acceptPolicy(): void {
+    if (!this.pendingPolicy) return;
+    this.privacyPolicyService.acknowledge(this.pendingPolicy.id).subscribe(() => {
+      this.showPolicyModal = false;
+      this.pendingPolicy = undefined;
+    });
+  }
+
+  viewPolicyPage(): void {
+    if (this.pendingPolicy?.hasPdf) {
+      this.privacyPolicyService.downloadPdf().subscribe(blob => {
+        if (this.previewPdfUrl) {
+          window.URL.revokeObjectURL(this.previewPdfUrl);
+        }
+        this.previewPdfUrl = window.URL.createObjectURL(blob);
+        this.showPolicyPreview = true;
+      });
+      return;
+    }
+    this.router.navigate(['/privacy-policy']);
+  }
+
+  closePolicyPreview(): void {
+    this.showPolicyPreview = false;
+    if (this.previewPdfUrl) {
+      window.URL.revokeObjectURL(this.previewPdfUrl);
+      this.previewPdfUrl = null;
+    }
+  }
 }

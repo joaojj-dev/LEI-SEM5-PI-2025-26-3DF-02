@@ -19,6 +19,17 @@ export const routes: Routes = [
     component: AccessDeniedComponent,
     title: 'Access Denied'
   },
+  {
+    path: 'privacy-policy',
+    loadComponent: () => import('./pages/privacy-policy.component').then(m => m.PrivacyPolicyComponent),
+    title: 'Privacy Policy'
+  },
+  {
+    path: 'data-rights',
+    loadComponent: () => import('./pages/data-rights.component').then(m => m.DataRightsComponent),
+    canActivate: [authGuard],
+    title: 'Data Rights'
+  },
   // US 3.2.6: User activation via secure link + IAM authentication
   {
     path: 'activate',
@@ -92,6 +103,12 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer', 'ShippingAgentRepresentative', 'LogisticsOperator'])],
     loadComponent: () => import('./admin/admin-panel.component').then(m => m.AdminPanelComponent),
     title: 'Dashboard'
+  },
+  {
+    path: 'dashboard/privacy-policy',
+    canActivate: [authGuard, roleGuard(['Admin'])],
+    loadComponent: () => import('./admin/privacy-policy/privacy-policy-admin.component').then(m => m.PrivacyPolicyAdminComponent),
+    title: 'Privacy Policy Admin'
   },
   /* Vessel Types Management */
   {

@@ -1,0 +1,66 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Compliance</p>
+      <h1>Data Rights</h1>
+      <p class="subtitle">Request access, rectification, or deletion of your personal data. Each request is logged and acknowledged.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <p class="eyebrow small">Self-Service</p>
+        <h3>Download my data</h3>
+        <p class="body">Export your profile data in JSON or PDF.</p>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" (click)="download('json')">Download JSON</button>
+        <button class="btn primary" (click)="download('pdf')">Download PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <p class="eyebrow small">Submit</p>
+      <h3>Submit a request</h3>
+      <p class="body">Tell us what you need; we will log and acknowledge your request.</p>
+      <form class="form" (ngSubmit)="submit()">
+        <label>
+          Type
+          <select [(ngModel)]="form.requestType" name="type">
+            <option [ngValue]="'Access'">Access</option>
+            <option [ngValue]="'Rectification'">Rectification</option>
+            <option [ngValue]="'Deletion'">Deletion</option>
+          </select>
+        </label>
+        <label>
+          Fields (optional)
+          <textarea [(ngModel)]="form.requestedFields" name="fields" rows="2" placeholder="e.g., phone number, address"></textarea>
+        </label>
+        <label>
+          Details
+          <textarea [(ngModel)]="form.additionalDetails" name="details" rows="3" placeholder="Describe what you want to change or remove"></textarea>
+        </label>
+        <button type="submit" class="btn secondary" [disabled]="submitting">Submit request</button>
+        <p class="success" *ngIf="message">{{ message }}</p>
+        <p class="error" *ngIf="error">{{ error }}</p>
+      </form>
+    </div>
+
+    <div class="card" *ngIf="requests.length">
+      <p class="eyebrow small">History</p>
+      <h3>My requests</h3>
+      <ul class="history">
+        <li *ngFor="let req of requests">
+          <div class="badge">{{ req.requestType }}</div>
+          <div>
+            <p class="value">{{ req.status }}</p>
+            <p class="meta">Created {{ req.createdAt | date:'medium' }}</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
