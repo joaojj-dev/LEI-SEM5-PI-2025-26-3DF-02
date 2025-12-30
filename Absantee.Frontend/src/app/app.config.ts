@@ -1,10 +1,13 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection, APP_INITIALIZER, importProvidersFrom } from '@angular/core';
+import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZoneChangeDetection, APP_INITIALIZER, importProvidersFrom, LOCALE_ID } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
 import { provideHttpClient, HTTP_INTERCEPTORS, withInterceptorsFromDi } from '@angular/common/http';
 import { provideOAuthClient } from 'angular-oauth2-oidc';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { TranslateModule } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
+import { MAT_DATE_LOCALE, MAT_DATE_FORMATS } from '@angular/material/core';
+import { registerLocaleData } from '@angular/common';
+import localePt from '@angular/common/locales/pt';
 
 import { routes } from './app.routes';
 import { AuthService } from './auth/auth.service';
@@ -12,6 +15,22 @@ import { AuthorizationService } from './auth/authorization.service';
 import { AuthInterceptor } from './auth/auth.interceptor';
 import { LoadingInterceptor } from './interceptors/loading.interceptor';
 import { ErrorInterceptor } from './interceptors/error.interceptor';
+
+// Registrar locale português
+registerLocaleData(localePt, 'pt-PT');
+
+// Formato de data DD/MM/YYYY
+export const PT_DATE_FORMATS = {
+  parse: {
+    dateInput: 'DD/MM/YYYY',
+  },
+  display: {
+    dateInput: 'DD/MM/YYYY',
+    monthYearLabel: 'MMM YYYY',
+    dateA11yLabel: 'DD/MM/YYYY',
+    monthYearA11yLabel: 'MMMM YYYY',
+  },
+};
 
 
 /**
@@ -63,6 +82,11 @@ export const appConfig: ApplicationConfig = {
 
     // US 3.2.1: Provide OAuth client for Keycloak integration
     provideOAuthClient(),
+
+    // LOCALE PT-PT e FORMATO DD/MM/YYYY
+    { provide: LOCALE_ID, useValue: 'pt-PT' },
+    { provide: MAT_DATE_LOCALE, useValue: 'pt-PT' },
+    { provide: MAT_DATE_FORMATS, useValue: PT_DATE_FORMATS },
 
     // Register HTTP Interceptors
     {

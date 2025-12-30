@@ -7,6 +7,7 @@ import operationPlansRouter from './routes/operationPlans.js';
 import vesselVisitRouter from './routes/vesselVisitNotifications.js';
 import vesselVisitExecutionsRouter from './routes/vesselVisitExecutions.js';
 import incidentTypesRouter from './routes/incidentTypes.js';
+import resourceUtilizationRouter from './routes/resourceUtilization.js';
 
 async function bootstrap() {
   await connectDb();
@@ -24,6 +25,7 @@ async function bootstrap() {
   app.use('/api/vessel-visit-notifications', vesselVisitRouter);
   app.use('/api/vessel-visit-executions', vesselVisitExecutionsRouter);
   app.use('/api/incident-types', incidentTypesRouter);
+  app.use('/api/resource-utilization', resourceUtilizationRouter);
 
   app.use((err, _req, res, _next) => {
     console.error(err);

@@ -2,7 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { OperationPlanPayload, OperationPlanResponse, OperationPlanUpdateRequest, UpdateResponse } from '../models/operation-plan';
+import {
+  OperationPlanPayload,
+  OperationPlanResponse,
+  OperationPlanUpdateRequest,
+  UpdateResponse,
+  ResourceUtilizationQuery,
+  ResourceUtilizationData
+} from '../models/operation-plan';
 
 @Injectable({
   providedIn: 'root'
@@ -41,6 +48,16 @@ export class OemService {
 
   regeneratePlansForDate(payload: RegeneratePlansRequest): Observable<RegenerateResponse> {
     return this.http.post<RegenerateResponse>(`${this.baseUrl}/operation-plans/regenerate-for-date`, payload);
+  }
+
+  getResourceUtilization(query: ResourceUtilizationQuery): Observable<ResourceUtilizationData[]> {
+    const params: any = {
+      fromDate: query.fromDate,
+      toDate: query.toDate
+    };
+    if (query.resourceType) params.resourceType = query.resourceType;
+    if (query.resourceId) params.resourceId = query.resourceId;
+    return this.http.get<ResourceUtilizationData[]>(`${this.baseUrl}/resource-utilization`, { params });
   }
 }
 

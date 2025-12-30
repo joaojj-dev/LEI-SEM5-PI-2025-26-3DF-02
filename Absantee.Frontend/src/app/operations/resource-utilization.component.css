@@ -1,0 +1,339 @@
+/* =================================
+   RESOURCE UTILIZATION - CSS LIMPO
+   ================================= */
+
+/* Container */
+.container {
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Card header */
+mat-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 24px;
+  font-weight: 600;
+  color: #333;
+}
+
+mat-card-subtitle {
+  color: #666;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+/* Filter section */
+.filter-section {
+  margin: 20px 0;
+  padding: 25px;
+  background: #f8f9fa;
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.filter-section h3 {
+  color: #333;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+/* Filter row */
+.filter-row {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.filter-row mat-form-field {
+  flex: 1;
+  min-width: 200px;
+  background: white;
+  border-radius: 4px;
+}
+
+/* Action buttons - VERSÃO LIMPA E SIMPLES */
+.action-buttons {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* Help text - Caixa informativa azul */
+.help-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 15px;
+  background-color: #e3f2fd;
+  border-left: 4px solid #2196f3;
+  border-radius: 4px;
+  margin: 20px 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #1565c0;
+}
+
+.help-text .info-icon {
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+  color: #2196f3;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.help-text strong {
+  color: #0d47a1;
+  font-weight: 600;
+}
+
+/* Loading */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px;
+  gap: 20px;
+}
+
+.loading p {
+  color: #666;
+  font-size: 16px;
+}
+
+/* Summary */
+.summary {
+  margin: 30px 0;
+}
+
+.summary h3 {
+  color: #333;
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.summary-cards {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.summary-cards .card {
+  flex: 1;
+  min-width: 220px;
+  padding: 24px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.summary-cards .card:nth-child(2) {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.summary-cards .card:nth-child(3) {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.summary-cards .label {
+  font-size: 15px;
+  opacity: 0.95;
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+
+.summary-cards .value {
+  font-size: 36px;
+  font-weight: bold;
+}
+
+/* Results */
+.results {
+  margin-top: 30px;
+}
+
+.results h3 {
+  color: #333;
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+/* Table */
+.table {
+  width: 100%;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.table th {
+  background: #f5f7fa;
+  font-weight: 600;
+  padding: 16px;
+  color: #333;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.table td {
+  padding: 16px;
+  border-bottom: 1px solid #e8e8e8;
+  color: #555;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.table tr:hover {
+  background-color: #f9fafb;
+}
+
+/* Badge */
+.badge {
+  padding: 6px 14px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #e3f2fd;
+  color: #1976d2;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Expansion panel */
+mat-expansion-panel {
+  margin-bottom: 12px !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.08) !important;
+  border-radius: 8px !important;
+}
+
+mat-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: #333;
+}
+
+mat-panel-description {
+  color: #666;
+  font-size: 14px;
+}
+
+/* Detail table */
+.detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  margin: 20px 0;
+}
+
+.detail-table th {
+  background: #f5f7fa;
+  padding: 14px;
+  text-align: left;
+  border-bottom: 2px solid #ddd;
+  font-weight: 600;
+  color: #333;
+  font-size: 13px;
+}
+
+.detail-table td {
+  padding: 14px;
+  border-bottom: 1px solid #eee;
+  font-size: 13px;
+  color: #555;
+}
+
+.detail-table tr:hover {
+  background: #f9fafb;
+}
+
+/* No data */
+.no-data {
+  text-align: center;
+  padding: 80px 20px;
+  color: #666;
+  background: #f9fafb;
+  border-radius: 8px;
+  margin-top: 20px;
+}
+
+.no-data mat-icon {
+  font-size: 64px;
+  width: 64px;
+  height: 64px;
+  color: #bbb;
+  margin-bottom: 16px;
+}
+
+.no-data p {
+  font-size: 16px;
+  color: #666;
+  margin: 0;
+}
+
+.no-data ul {
+  text-align: left;
+  display: inline-block;
+  margin-top: 12px;
+  color: #777;
+  font-size: 14px;
+}
+
+.no-data code {
+  background: #e0e0e0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-family: monospace;
+}
+
+/* ================================================
+   CORREÇÃO FORÇADA PARA BOTÕES MATERIAL ANGULAR
+   ================================================ */
+
+/* Força o texto dos botões a aparecer completo */
+::ng-deep .action-buttons button {
+  font-size: 14px !important;
+  line-height: 20px !important;
+  padding: 0 16px !important;
+  height: 40px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+::ng-deep .action-buttons button .mat-button-wrapper {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  white-space: nowrap !important;
+}
+
+::ng-deep .action-buttons button mat-icon {
+  margin: 0 !important;
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* Força formato de data DD/MM/YYYY */
+::ng-deep .mat-datepicker-content .mat-calendar {
+  font-family: Roboto, sans-serif !important;
+}
+
+::ng-deep .mat-form-field input {
+  text-align: left !important;
+}
+

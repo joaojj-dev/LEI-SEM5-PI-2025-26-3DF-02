@@ -151,6 +151,15 @@ export class MenuService {
           ]
         },
         {
+          label: 'Resource Utilization',
+          route: '/resource-utilization',
+          allowedPermissions: [
+            'manage_operations',
+            'view_operations',
+            'view_all'
+          ]
+        },
+        {
           label: 'Incidents',
           route: '/incidents',
           allowedPermissions: [
