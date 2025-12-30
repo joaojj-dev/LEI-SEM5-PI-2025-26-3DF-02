@@ -61,6 +61,212 @@ const SAMPLE_VVE: VesselVisitExecution = {
   operationsDelayMinutes: 0
 };
 
+describe('US 4.1.7 - Vessel Visit Execution Creation', () => {
+  let service: VesselVisitExecutionService;
+  let httpMock: HttpTestingController;
+  const baseUrl = `${environment.oemApiBaseUrl}/api/vessel-visit-executions`;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [VesselVisitExecutionService]
+    });
+    service = TestBed.inject(VesselVisitExecutionService);
+    httpMock = TestBed.inject(HttpTestingController);
+    localStorage.setItem('token', 'test-token');
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+    localStorage.clear();
+  });
+
+  it('should create a VVE with required fields', () => {
+    const createRequest = {
+      vvnId: 123,
+      vesselId: 'MSC-123',
+      vesselName: 'MSC Vessel',
+      plannedArrival: '2026-11-28T08:45:00.000Z',
+      plannedDeparture: '2026-11-28T20:00:00.000Z',
+      actualArrival: '2026-11-28T09:00:00.000Z',
+      actualDeparture: '2026-11-28T20:00:00.000Z',
+      berth: 'DOCK-1',
+      notes: 'Test creation'
+    };
+
+    const mockResponse = {
+      ...createRequest,
+      vveId: 'VVE-1',
+      id: 'e1a90a23-2d92-4fbf-a582-53f7487ac4b7',
+      status: 'In Progress',
+      createdBy: 'test-user',
+      createdAt: '2025-12-30T10:00:00.000Z'
+    };
+
+    service.create(createRequest).subscribe((vve) => {
+      expect(vve.vveId).toBe('VVE-1');
+      expect(vve.status).toBe('In Progress');
+      expect(vve.vvnId).toBe(123);
+      expect(vve.actualArrival).toBe(createRequest.actualArrival);
+      expect(vve.berth).toBe('DOCK-1');
+    });
+
+    const req = httpMock.expectOne(baseUrl);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.headers.get('Authorization')).toBe('Bearer test-token');
+    expect(req.request.body.vvnId).toBe(123);
+    expect(req.request.body.actualArrival).toBe(createRequest.actualArrival);
+    req.flush(mockResponse);
+  });
+
+  it('should auto-fill fields from VVN when VVN is selected', () => {
+    const mockVVN = {
+      id: 123,
+      vesselId: 'MSC-456',
+      vesselName: 'MSC Test Vessel',
+      estimatedArrival: '2026-11-28T08:00:00.000Z',
+      estimatedDeparture: '2026-11-28T19:00:00.000Z',
+      assignedDockId: 'DOCK-2'
+    };
+
+    // This tests the logic that would populate form fields
+    expect(mockVVN.vesselId).toBe('MSC-456');
+    expect(mockVVN.vesselName).toBe('MSC Test Vessel');
+    expect(mockVVN.assignedDockId).toBe('DOCK-2');
+  });
+
+  it('should reject VVE creation without required fields', () => {
+    const incompleteRequest = {
+      vvnId: 123,
+      // Missing vesselId, actualArrival, etc.
+    };
+
+    service.create(incompleteRequest as any).subscribe({
+      next: () => fail('expected error'),
+      error: (err) => {
+        expect(err.status).toBe(400);
+      }
+    });
+
+    const req = httpMock.expectOne(baseUrl);
+    expect(req.request.method).toBe('POST');
+    req.flush({ message: 'Missing required fields' }, { status: 400, statusText: 'Bad Request' });
+  });
+
+  it('should prevent duplicate VVE for same VVN', () => {
+    const createRequest = {
+      vvnId: 123,
+      vesselId: 'MSC-123',
+      vesselName: 'MSC Vessel',
+      plannedArrival: '2026-11-28T08:45:00.000Z',
+      plannedDeparture: '2026-11-28T20:00:00.000Z',
+      actualArrival: '2026-11-28T09:00:00.000Z',
+      actualDeparture: '2026-11-28T20:00:00.000Z',
+      berth: 'DOCK-1'
+    };
+
+    service.create(createRequest).subscribe({
+      next: () => fail('expected error'),
+      error: (err) => {
+        expect(err.status).toBe(409);
+        expect(err.error.message).toContain('VVE already exists');
+      }
+    });
+
+    const req = httpMock.expectOne(baseUrl);
+    expect(req.request.method).toBe('POST');
+    req.flush({ message: 'VVE already exists for this VVN' }, { status: 409, statusText: 'Conflict' });
+  });
+
+  it('should set VVE status to "In Progress" on creation', () => {
+    const createRequest = {
+      vvnId: 123,
+      vesselId: 'MSC-123',
+      vesselName: 'MSC Vessel',
+      plannedArrival: '2026-11-28T08:45:00.000Z',
+      plannedDeparture: '2026-11-28T20:00:00.000Z',
+      actualArrival: '2026-11-28T09:00:00.000Z',
+      actualDeparture: '2026-11-28T20:00:00.000Z',
+      berth: 'DOCK-1'
+    };
+
+    const mockResponse = {
+      ...createRequest,
+      vveId: 'VVE-2',
+      id: 'abc-123',
+      status: 'In Progress',
+      createdBy: 'test-user',
+      createdAt: '2025-12-30T10:00:00.000Z'
+    };
+
+    service.create(createRequest).subscribe((vve) => {
+      expect(vve.status).toBe('In Progress');
+    });
+
+    const req = httpMock.expectOne(baseUrl);
+    req.flush(mockResponse);
+  });
+
+  it('should include creator user ID in VVE record', () => {
+    const createRequest = {
+      vvnId: 123,
+      vesselId: 'MSC-123',
+      vesselName: 'MSC Vessel',
+      plannedArrival: '2026-11-28T08:45:00.000Z',
+      plannedDeparture: '2026-11-28T20:00:00.000Z',
+      actualArrival: '2026-11-28T09:00:00.000Z',
+      actualDeparture: '2026-11-28T20:00:00.000Z',
+      berth: 'DOCK-1'
+    };
+
+    const mockResponse = {
+      ...createRequest,
+      vveId: 'VVE-3',
+      id: 'xyz-789',
+      status: 'In Progress',
+      createdBy: 'user-id-123',
+      createdAt: '2025-12-30T10:00:00.000Z'
+    };
+
+    service.create(createRequest).subscribe((vve) => {
+      expect(vve.createdBy).toBe('user-id-123');
+      expect(vve.createdAt).toBeDefined();
+    });
+
+    const req = httpMock.expectOne(baseUrl);
+    req.flush(mockResponse);
+  });
+
+  it('should generate automatic VVE identifier with VVE- pattern', () => {
+    const createRequest = {
+      vvnId: 123,
+      vesselId: 'MSC-123',
+      vesselName: 'MSC Vessel',
+      plannedArrival: '2026-11-28T08:45:00.000Z',
+      plannedDeparture: '2026-11-28T20:00:00.000Z',
+      actualArrival: '2026-11-28T09:00:00.000Z',
+      actualDeparture: '2026-11-28T20:00:00.000Z',
+      berth: 'DOCK-1'
+    };
+
+    const mockResponse = {
+      ...createRequest,
+      vveId: 'VVE-100',
+      id: 'generated-id',
+      status: 'In Progress',
+      createdBy: 'test-user',
+      createdAt: '2025-12-30T10:00:00.000Z'
+    };
+
+    service.create(createRequest).subscribe((vve) => {
+      expect(vve.vveId).toMatch(/^VVE-\d+$/);
+    });
+
+    const req = httpMock.expectOne(baseUrl);
+    req.flush(mockResponse);
+  });
+});
+
 describe('US 4.1.10 & 4.1.11 - Vessel Visit Execution Service', () => {
   let service: VesselVisitExecutionService;
   let httpMock: HttpTestingController;

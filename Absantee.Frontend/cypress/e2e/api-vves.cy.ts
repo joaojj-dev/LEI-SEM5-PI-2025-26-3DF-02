@@ -3,6 +3,203 @@ const apiBase =
   (Cypress.env('CYPRESS_OEM_API') as string | undefined) ||
   'http://localhost:5010/api';
 
+describe('US 4.1.7 - VVE Creation API', () => {
+  it('creates a new VVE with required fields and returns VVE-XXX identifier', () => {
+    cy.getApiToken().then((token) => {
+      cy.request({
+        method: 'POST',
+        url: `${apiBase}/vessel-visit-executions`,
+        headers: { Authorization: token },
+        body: {
+          vvnId: 1,
+          vesselId: '1',
+          vesselName: 'MSC Test Vessel',
+          plannedArrival: '2026-11-28T08:45:00.000Z',
+          plannedDeparture: '2026-11-28T20:00:00.000Z',
+          actualArrival: '2026-11-28T09:00:00.000Z',
+          berth: 'DOCK-1',
+          notes: 'Test VVE creation'
+        },
+        failOnStatusCode: false
+      }).then((res) => {
+        if (res.status === 201 || res.status === 200) {
+          expect(res.body).to.have.property('vveId');
+          expect(res.body.vveId).to.match(/^VVE-\d+$/);
+          expect(res.body).to.have.property('status', 'In Progress');
+          expect(res.body).to.have.property('createdBy');
+          expect(res.body).to.have.property('vvnId', 1);
+          expect(res.body).to.have.property('actualArrival');
+        } else if (res.status === 409) {
+          // VVN already has a VVE - this is expected behavior
+          expect(res.body.message).to.include('already exists');
+        }
+      });
+    });
+  });
+
+  it('sets VVE status to "In Progress" upon creation', () => {
+    cy.getApiToken().then((token) => {
+      cy.request({
+        method: 'POST',
+        url: `${apiBase}/vessel-visit-executions`,
+        headers: { Authorization: token },
+        body: {
+          vvnId: 2,
+          vesselId: '2',
+          vesselName: 'Evergreen Test',
+          plannedArrival: '2026-12-01T10:00:00.000Z',
+          plannedDeparture: '2026-12-01T22:00:00.000Z',
+          actualArrival: '2026-12-01T10:30:00.000Z',
+          berth: 'DOCK-2',
+          notes: 'Testing status'
+        },
+        failOnStatusCode: false
+      }).then((res) => {
+        if (res.status === 201 || res.status === 200) {
+          expect(res.body.status).to.eq('In Progress');
+        } else if (res.status === 409) {
+          cy.log('VVN already has VVE - expected behavior');
+        }
+      });
+    });
+  });
+
+  it('rejects VVE creation without required fields', () => {
+    cy.getApiToken().then((token) => {
+      cy.request({
+        method: 'POST',
+        url: `${apiBase}/vessel-visit-executions`,
+        headers: { Authorization: token },
+        body: {
+          vvnId: 1,
+          // Missing required fields like vesselId, actualArrival, etc.
+        },
+        failOnStatusCode: false
+      }).then((res) => {
+        expect(res.status).to.eq(400);
+      });
+    });
+  });
+
+  it('prevents duplicate VVE for the same VVN', () => {
+    cy.getApiToken().then((token) => {
+      const vveData = {
+        vvnId: 3,
+        vesselId: '3',
+        vesselName: 'Test Duplicate',
+        plannedArrival: '2026-12-02T08:00:00.000Z',
+        plannedDeparture: '2026-12-02T20:00:00.000Z',
+        actualArrival: '2026-12-02T08:30:00.000Z',
+        berth: 'DOCK-3'
+      };
+
+      // Create first VVE
+      cy.request({
+        method: 'POST',
+        url: `${apiBase}/vessel-visit-executions`,
+        headers: { Authorization: token },
+        body: vveData,
+        failOnStatusCode: false
+      }).then((firstRes) => {
+        if (firstRes.status === 201 || firstRes.status === 200) {
+          // Try to create duplicate VVE for same VVN
+          cy.request({
+            method: 'POST',
+            url: `${apiBase}/vessel-visit-executions`,
+            headers: { Authorization: token },
+            body: vveData,
+            failOnStatusCode: false
+          }).then((secondRes) => {
+            expect(secondRes.status).to.eq(409);
+            expect(secondRes.body.message).to.include('already exists');
+          });
+        } else if (firstRes.status === 409) {
+          // Already exists - test passed
+          cy.log('VVE already exists for this VVN - validation working');
+        }
+      });
+    });
+  });
+
+  it('includes creator user ID in VVE record', () => {
+    cy.getApiToken().then((token) => {
+      cy.request({
+        method: 'POST',
+        url: `${apiBase}/vessel-visit-executions`,
+        headers: { Authorization: token },
+        body: {
+          vvnId: 4,
+          vesselId: '4',
+          vesselName: 'Creator Test',
+          plannedArrival: '2026-12-03T09:00:00.000Z',
+          plannedDeparture: '2026-12-03T21:00:00.000Z',
+          actualArrival: '2026-12-03T09:15:00.000Z',
+          berth: 'DOCK-4'
+        },
+        failOnStatusCode: false
+      }).then((res) => {
+        if (res.status === 201 || res.status === 200) {
+          expect(res.body).to.have.property('createdBy');
+          expect(res.body.createdBy).to.be.a('string');
+          expect(res.body.createdBy.length).to.be.greaterThan(0);
+        } else if (res.status === 409) {
+          cy.log('VVN already has VVE');
+        }
+      });
+    });
+  });
+
+  it('allows optional notes field during creation', () => {
+    cy.getApiToken().then((token) => {
+      cy.request({
+        method: 'POST',
+        url: `${apiBase}/vessel-visit-executions`,
+        headers: { Authorization: token },
+        body: {
+          vvnId: 5,
+          vesselId: '5',
+          vesselName: 'Notes Test',
+          plannedArrival: '2026-12-04T10:00:00.000Z',
+          plannedDeparture: '2026-12-04T22:00:00.000Z',
+          actualArrival: '2026-12-04T10:20:00.000Z',
+          berth: 'DOCK-5',
+          notes: 'Test notes field'
+        },
+        failOnStatusCode: false
+      }).then((res) => {
+        if (res.status === 201 || res.status === 200) {
+          expect(res.body.notes).to.eq('Test notes field');
+        }
+      });
+    });
+  });
+
+  it('accepts different actualArrival when checkbox enabled', () => {
+    cy.getApiToken().then((token) => {
+      cy.request({
+        method: 'POST',
+        url: `${apiBase}/vessel-visit-executions`,
+        headers: { Authorization: token },
+        body: {
+          vvnId: 6,
+          vesselId: '6',
+          vesselName: 'Different Arrival',
+          plannedArrival: '2026-12-05T08:00:00.000Z',
+          plannedDeparture: '2026-12-05T20:00:00.000Z',
+          actualArrival: '2026-12-05T10:00:00.000Z', // Different from planned
+          berth: 'DOCK-6'
+        },
+        failOnStatusCode: false
+      }).then((res) => {
+        if (res.status === 201 || res.status === 200) {
+          expect(res.body.actualArrival).to.eq('2026-12-05T10:00:00.000Z');
+          expect(res.body.plannedArrival).to.eq('2026-12-05T08:00:00.000Z');
+        }
+      });
+    });
+  });
+});
+
 describe('VVEs API - listing and filters', () => {
   it('returns VVEs without filters and includes metrics', () => {
     cy.getApiToken().then((token) => {

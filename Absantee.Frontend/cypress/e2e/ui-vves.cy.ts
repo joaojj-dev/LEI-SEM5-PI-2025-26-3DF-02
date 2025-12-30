@@ -44,6 +44,68 @@ const vves = [
   }
 ];
 
+const mockVVNs = [
+  {
+    id: 3,
+    vesselId: '3',
+    vesselName: 'Maersk Line',
+    estimatedArrival: '2026-12-01T08:00:00.000Z',
+    estimatedDeparture: '2026-12-01T20:00:00.000Z',
+    assignedDockId: 'DOCK-3',
+    status: 'Approved'
+  },
+  {
+    id: 4,
+    vesselId: '4',
+    vesselName: 'CMA CGM',
+    estimatedArrival: '2026-12-02T09:00:00.000Z',
+    estimatedDeparture: '2026-12-02T21:00:00.000Z',
+    assignedDockId: 'DOCK-4',
+    status: 'Approved'
+  }
+];
+
+describe('US 4.1.7 - VVE Creation UI', () => {
+  beforeEach(() => {
+    cy.loginAs('LogisticsOperator');
+    cy.intercept('GET', `${apiBase}/vessel-visit-executions*`, []).as('getVves');
+    cy.intercept('GET', '**/api/VesselVisitNotification/approved', [
+      {
+        id: 3,
+        vesselId: 'VSL-003',
+        vesselName: 'Maersk Line',
+        berth: 'DOCK-3',
+        expectedArrival: '2025-12-30T08:00:00Z',
+        expectedDeparture: '2025-12-30T20:00:00Z'
+      },
+      {
+        id: 4,
+        vesselId: 'VSL-004',
+        vesselName: 'CMA CGM',
+        berth: 'DOCK-4',
+        expectedArrival: '2025-12-31T09:00:00Z',
+        expectedDeparture: '2025-12-31T21:00:00Z'
+      }
+    ]).as('getApprovedVVNs');
+    cy.visit('/dashboard/vessel-visit-executions');
+    cy.wait('@getVves');
+  });
+
+  it('shows Create VVE button and opens form', () => {
+    cy.contains('Vessel Visit Executions', { timeout: 8000 }).should('exist');
+    cy.get('button.create-toggle').contains('Create New VVE').click();
+    cy.get('.vve-inline-form').should('be.visible');
+    cy.get('select#vvnSelect').should('exist');
+  });
+
+  it('shows notes field as optional', () => {
+    cy.get('button.create-toggle').contains('Create New VVE').click();
+
+    cy.get('textarea[formControlName="notes"]').should('exist');
+    cy.get('label').contains('Notes').should('not.contain', '*');
+  });
+});
+
 describe('UI - Vessel Visit Executions (US 4.1.10 & 4.1.11)', () => {
   beforeEach(() => {
     cy.loginAs('LogisticsOperator');
@@ -83,3 +145,6 @@ describe('UI - Vessel Visit Executions (US 4.1.10 & 4.1.11)', () => {
     cy.contains('No vessel visit executions yet.').should('be.visible');
   });
 });
+
+export {};
+
