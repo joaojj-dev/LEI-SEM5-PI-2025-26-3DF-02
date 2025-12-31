@@ -57,3 +57,32 @@ export interface UpdateResponse {
   warnings: ValidationWarning[];
   plan: OperationPlanResponse;
 }
+
+export interface ResourceUtilizationQuery {
+  fromDate: string;
+  toDate: string;
+  resourceType?: 'crane' | 'dock' | 'staff' | 'storage';
+  resourceId?: string;
+}
+
+export interface ResourceOperationDetail {
+  operationId: string;
+  planId: string;
+  planName: string;
+  vesselName: string;
+  operationType: string;
+  startTime: string;
+  endTime: string;
+  durationMinutes: number;
+}
+
+export interface ResourceUtilizationData {
+  resourceType: string;
+  resourceId: string;
+  resourceName: string;
+  totalAllocatedMinutes: number;
+  totalAllocatedHours: number;
+  numberOfOperations: number;
+  operations: ResourceOperationDetail[];
+}
+

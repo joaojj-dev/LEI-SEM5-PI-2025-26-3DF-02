@@ -1,0 +1,1118 @@
+
+[90m====================================================================================================[39m
+
+[0m  ([4m[1mRun Starting[22m[24m)[0m
+
+[90m  ┌[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┐[39m
+[90m  │[39m [90mCypress:[39m        13.17.0                                                                        [90m│[39m
+[90m  │[39m [90mBrowser:[39m        Chromium 143 [90m(headless)[39m                                                        [90m│[39m
+[90m  │[39m [90mNode Version:[39m   [0mv20.19.6 [90m(/home/jonnymilhomens/actions-runner/_work/_tool/node/20.19.6/x6[0m      [90m│[39m
+[90m  │[39m                 [0m4/bin/node)[39m[0m                                                                    [90m│[39m
+[90m  │[39m [90mSpecs:[39m          [0m10 found (activate.cy.ts, api-incident-types.cy.ts, api-vves.cy.ts, feedback.c[0m [90m│[39m
+[90m  │[39m                 [0my.ts, info-overlay-3d.cy.ts, organization.cy.ts, rbac-auth.cy.ts, ui-incident-[0m [90m│[39m
+[90m  │[39m                 [0mtypes.cy.ts, ui-vves.cy.ts, user-management.cy.ts)[0m                             [90m│[39m
+[90m  │[39m [90mSearched:[39m       [0mcypress/e2e/**/*.cy.ts[0m                                                         [90m│[39m
+[90m  └[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┘[39m
+
+
+[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m
+                                                                                                    
+  Running:  [90mactivate.cy.ts[39m                                                                 [90m(1 of 10)[39m
+
+[0m[0m
+[0m  Activation Flow (US 3.2.6)[0m
+  [32m  ✓[0m[90m completes activation when authenticated[0m[90m (7140ms)[0m
+  [32m  ✓[0m[90m shows expired link error[0m[90m (2285ms)[0m
+  [32m  ✓[0m[90m shows identity mismatch error (403)[0m[90m (2712ms)[0m
+
+
+[92m [0m[32m 3 passing[0m[90m (13s)[0m
+
+
+[32m  ([4m[1mResults[22m[24m)[39m
+
+[90m  ┌[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┐[39m
+[90m  │[39m [90mTests:[39m        [32m3[39m                                                                                [90m│[39m
+[90m  │[39m [90mPassing:[39m      [32m3[39m                                                                                [90m│[39m
+[90m  │[39m [90mFailing:[39m      [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mPending:[39m      [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mSkipped:[39m      [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mScreenshots:[39m  [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mVideo:[39m        [32mfalse[39m                                                                            [90m│[39m
+[90m  │[39m [90mDuration:[39m     [32m12 seconds[39m                                                                       [90m│[39m
+[90m  │[39m [90mSpec Ran:[39m     [32m[32mactivate.cy.ts[32m[39m                                                                   [90m│[39m
+[90m  └[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┘[39m
+
+
+[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m
+                                                                                                    
+  Running:  [90mapi-incident-types.cy.ts[39m                                                       [90m(2 of 10)[39m
+
+[0m[0m
+[0m  Incident Types API (by code)[0m
+  [31m  1) "before all" hook for "creates an incident type"[0m
+
+[0m  Incident Types API - hierarchy and validation[0m
+  [31m  2) "before all" hook for "creates parent and child, filters by parent"[0m
+
+
+[92m [0m[32m 0 passing[0m[90m (1s)[0m
+[31m  2 failing[0m
+
+[0m  1) Incident Types API (by code)
+       "before all" hook for "creates an incident type":
+[0m[31m     Error: Missing API token and Keycloak env vars (CYPRESS_KC_URL, CYPRESS_KC_REALM, CYPRESS_KC_CLIENT, CYPRESS_KC_USER, CYPRESS_KC_PASS).
+
+Because this error occurred during a `before all` hook we are skipping the remaining tests in the current suite: `Incident Types API (by code)`[0m[90m
+      at Context.eval (webpack://absantee.frontend/./cypress/support/commands.ts:39:0)
+[0m
+[0m  2) Incident Types API - hierarchy and validation
+       "before all" hook for "creates parent and child, filters by parent":
+[0m[31m     Error: Missing API token and Keycloak env vars (CYPRESS_KC_URL, CYPRESS_KC_REALM, CYPRESS_KC_CLIENT, CYPRESS_KC_USER, CYPRESS_KC_PASS).
+
+Because this error occurred during a `before all` hook we are skipping the remaining tests in the current suite: `Incident Types API - hierar...`[0m[90m
+      at Context.eval (webpack://absantee.frontend/./cypress/support/commands.ts:39:0)
+[0m
+
+
+
+[31m  ([4m[1mResults[22m[24m)[39m
+
+[90m  ┌[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┐[39m
+[90m  │[39m [90mTests:[39m        [31m10[39m                                                                               [90m│[39m
+[90m  │[39m [90mPassing:[39m      [31m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mFailing:[39m      [31m2[39m                                                                                [90m│[39m
+[90m  │[39m [90mPending:[39m      [31m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mSkipped:[39m      [31m8[39m                                                                                [90m│[39m
+[90m  │[39m [90mScreenshots:[39m  [31m2[39m                                                                                [90m│[39m
+[90m  │[39m [90mVideo:[39m        [31mfalse[39m                                                                            [90m│[39m
+[90m  │[39m [90mDuration:[39m     [31m1 second[39m                                                                         [90m│[39m
+[90m  │[39m [90mSpec Ran:[39m     [31m[31mapi-incident-types.cy.ts[31m[39m                                                         [90m│[39m
+[90m  └[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┘[39m
+
+
+[33m  ([4m[1mScreenshots[22m[24m)[39m
+
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/api-incident-types.cy.ts/I[0m               
+[90m [39m    [0mncident Types API (by code) -- creates an incident type -- before all hook (fail[0m               
+[90m [39m    [0med).png[0m                                                                                        
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/api-incident-types.cy.ts/I[0m               
+[90m [39m    [0mncident Types API - hierarchy and validation -- creates parent and child, filter[0m               
+[90m [39m    [0ms by parent -- before all hook (failed).png[0m                                                    
+
+
+[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m
+                                                                                                    
+  Running:  [90mapi-vves.cy.ts[39m                                                                 [90m(3 of 10)[39m
+
+[0m[0m
+[0m  US 4.1.7 - VVE Creation API[0m
+  [31m  1) creates a new VVE with required fields and returns VVE-XXX identifier[0m
+  [31m  2) sets VVE status to "In Progress" upon creation[0m
+  [31m  3) rejects VVE creation without required fields[0m
+  [31m  4) prevents duplicate VVE for the same VVN[0m
+  [31m  5) includes creator user ID in VVE record[0m
+  [31m  6) allows optional notes field during creation[0m
+  [31m  7) accepts different actualArrival when checkbox enabled[0m
+
+[0m  VVEs API - listing and filters[0m
+  [31m  8) returns VVEs without filters and includes metrics[0m
+  [31m  9) returns VVEs with metrics (status filter)[0m
+  [31m  10) accepts date range and vessel filters and constrains results[0m
+
+[0m  US 4.1.8 - VVE Update with Actual Berth Time and Dock[0m
+  [31m  11) "before all" hook for "updates VVE with actual berth time and dock ID"[0m
+
+[0m  US 4.1.9 - VVE Update with Executed Operations[0m
+  [31m  12) "before all" hook for "updates VVE with executed operations from planned operations"[0m
+
+
+[92m [0m[32m 0 passing[0m[90m (8s)[0m
+[31m  12 failing[0m
+
+[0m  1) US 4.1.7 - VVE Creation API
+       creates a new VVE with required fields and returns VVE-XXX identifier:
+[0m[31m     Error: Missing API token and Keycloak env vars (CYPRESS_KC_URL, CYPRESS_KC_REALM, CYPRESS_KC_CLIENT, CYPRESS_KC_USER, CYPRESS_KC_PASS).[0m[90m
+      at Context.eval (webpack://absantee.frontend/./cypress/support/commands.ts:39:0)
+[0m
+[0m  2) US 4.1.7 - VVE Creation API
+       sets VVE status to "In Progress" upon creation:
+[0m[31m     Error: Missing API token and Keycloak env vars (CYPRESS_KC_URL, CYPRESS_KC_REALM, CYPRESS_KC_CLIENT, CYPRESS_KC_USER, CYPRESS_KC_PASS).[0m[90m
+      at Context.eval (webpack://absantee.frontend/./cypress/support/commands.ts:39:0)
+[0m
+[0m  3) US 4.1.7 - VVE Creation API
+       rejects VVE creation without required fields:
+[0m[31m     Error: Missing API token and Keycloak env vars (CYPRESS_KC_URL, CYPRESS_KC_REALM, CYPRESS_KC_CLIENT, CYPRESS_KC_USER, CYPRESS_KC_PASS).[0m[90m
+      at Context.eval (webpack://absantee.frontend/./cypress/support/commands.ts:39:0)
+[0m
+[0m  4) US 4.1.7 - VVE Creation API
+       prevents duplicate VVE for the same VVN:
+[0m[31m     Error: Missing API token and Keycloak env vars (CYPRESS_KC_URL, CYPRESS_KC_REALM, CYPRESS_KC_CLIENT, CYPRESS_KC_USER, CYPRESS_KC_PASS).[0m[90m
+      at Context.eval (webpack://absantee.frontend/./cypress/support/commands.ts:39:0)
+[0m
+[0m  5) US 4.1.7 - VVE Creation API
+       includes creator user ID in VVE record:
+[0m[31m     Error: Missing API token and Keycloak env vars (CYPRESS_KC_URL, CYPRESS_KC_REALM, CYPRESS_KC_CLIENT, CYPRESS_KC_USER, CYPRESS_KC_PASS).[0m[90m
+      at Context.eval (webpack://absantee.frontend/./cypress/support/commands.ts:39:0)
+[0m
+[0m  6) US 4.1.7 - VVE Creation API
+       allows optional notes field during creation:
+[0m[31m     Error: Missing API token and Keycloak env vars (CYPRESS_KC_URL, CYPRESS_KC_REALM, CYPRESS_KC_CLIENT, CYPRESS_KC_USER, CYPRESS_KC_PASS).[0m[90m
+      at Context.eval (webpack://absantee.frontend/./cypress/support/commands.ts:39:0)
+[0m
+[0m  7) US 4.1.7 - VVE Creation API
+       accepts different actualArrival when checkbox enabled:
+[0m[31m     Error: Missing API token and Keycloak env vars (CYPRESS_KC_URL, CYPRESS_KC_REALM, CYPRESS_KC_CLIENT, CYPRESS_KC_USER, CYPRESS_KC_PASS).[0m[90m
+      at Context.eval (webpack://absantee.frontend/./cypress/support/commands.ts:39:0)
+[0m
+[0m  8) VVEs API - listing and filters
+       returns VVEs without filters and includes metrics:
+[0m[31m     Error: Missing API token and Keycloak env vars (CYPRESS_KC_URL, CYPRESS_KC_REALM, CYPRESS_KC_CLIENT, CYPRESS_KC_USER, CYPRESS_KC_PASS).[0m[90m
+      at Context.eval (webpack://absantee.frontend/./cypress/support/commands.ts:39:0)
+[0m
+[0m  9) VVEs API - listing and filters
+       returns VVEs with metrics (status filter):
+[0m[31m     Error: Missing API token and Keycloak env vars (CYPRESS_KC_URL, CYPRESS_KC_REALM, CYPRESS_KC_CLIENT, CYPRESS_KC_USER, CYPRESS_KC_PASS).[0m[90m
+      at Context.eval (webpack://absantee.frontend/./cypress/support/commands.ts:39:0)
+[0m
+[0m  10) VVEs API - listing and filters
+       accepts date range and vessel filters and constrains results:
+[0m[31m     Error: Missing API token and Keycloak env vars (CYPRESS_KC_URL, CYPRESS_KC_REALM, CYPRESS_KC_CLIENT, CYPRESS_KC_USER, CYPRESS_KC_PASS).[0m[90m
+      at Context.eval (webpack://absantee.frontend/./cypress/support/commands.ts:39:0)
+[0m
+[0m  11) US 4.1.8 - VVE Update with Actual Berth Time and Dock
+       "before all" hook for "updates VVE with actual berth time and dock ID":
+[0m[31m     Error: Missing API token and Keycloak env vars (CYPRESS_KC_URL, CYPRESS_KC_REALM, CYPRESS_KC_CLIENT, CYPRESS_KC_USER, CYPRESS_KC_PASS).
+
+Because this error occurred during a `before all` hook we are skipping the remaining tests in the current suite: `US 4.1.8 - VVE Update with ...`[0m[90m
+      at Context.eval (webpack://absantee.frontend/./cypress/support/commands.ts:39:0)
+[0m
+[0m  12) US 4.1.9 - VVE Update with Executed Operations
+       "before all" hook for "updates VVE with executed operations from planned operations":
+[0m[31m     Error: Missing API token and Keycloak env vars (CYPRESS_KC_URL, CYPRESS_KC_REALM, CYPRESS_KC_CLIENT, CYPRESS_KC_USER, CYPRESS_KC_PASS).
+
+Because this error occurred during a `before all` hook we are skipping the remaining tests in the current suite: `US 4.1.9 - VVE Update with ...`[0m[90m
+      at Context.eval (webpack://absantee.frontend/./cypress/support/commands.ts:39:0)
+[0m
+
+
+
+[31m  ([4m[1mResults[22m[24m)[39m
+
+[90m  ┌[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┐[39m
+[90m  │[39m [90mTests:[39m        [31m23[39m                                                                               [90m│[39m
+[90m  │[39m [90mPassing:[39m      [31m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mFailing:[39m      [31m12[39m                                                                               [90m│[39m
+[90m  │[39m [90mPending:[39m      [31m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mSkipped:[39m      [31m11[39m                                                                               [90m│[39m
+[90m  │[39m [90mScreenshots:[39m  [31m12[39m                                                                               [90m│[39m
+[90m  │[39m [90mVideo:[39m        [31mfalse[39m                                                                            [90m│[39m
+[90m  │[39m [90mDuration:[39m     [31m8 seconds[39m                                                                        [90m│[39m
+[90m  │[39m [90mSpec Ran:[39m     [31m[31mapi-vves.cy.ts[31m[39m                                                                   [90m│[39m
+[90m  └[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┘[39m
+
+
+[33m  ([4m[1mScreenshots[22m[24m)[39m
+
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/api-vves.cy.ts/US 4.1.7 - [0m               
+[90m [39m    [0mVVE Creation API -- creates a new VVE with required fields and returns VVE-XXX i[0m               
+[90m [39m    [0mdentifier (failed).png[0m                                                                         
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/api-vves.cy.ts/US 4.1.7 - [0m               
+[90m [39m    [0mVVE Creation API -- sets VVE status to In Progress upon creation (failed).png[0m                  
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/api-vves.cy.ts/US 4.1.7 - [0m               
+[90m [39m    [0mVVE Creation API -- rejects VVE creation without required fields (failed).png[0m                  
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/api-vves.cy.ts/US 4.1.7 - [0m               
+[90m [39m    [0mVVE Creation API -- prevents duplicate VVE for the same VVN (failed).png[0m                       
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/api-vves.cy.ts/US 4.1.7 - [0m               
+[90m [39m    [0mVVE Creation API -- includes creator user ID in VVE record (failed).png[0m                        
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/api-vves.cy.ts/US 4.1.7 - [0m               
+[90m [39m    [0mVVE Creation API -- allows optional notes field during creation (failed).png[0m                   
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/api-vves.cy.ts/US 4.1.7 - [0m               
+[90m [39m    [0mVVE Creation API -- accepts different actualArrival when checkbox enabled (faile[0m               
+[90m [39m    [0md).png[0m                                                                                         
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/api-vves.cy.ts/VVEs API - [0m               
+[90m [39m    [0mlisting and filters -- returns VVEs without filters and includes metrics (failed[0m               
+[90m [39m    [0m).png[0m                                                                                          
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/api-vves.cy.ts/VVEs API - [0m               
+[90m [39m    [0mlisting and filters -- returns VVEs with metrics (status filter) (failed).png[0m                  
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/api-vves.cy.ts/VVEs API - [0m               
+[90m [39m    [0mlisting and filters -- accepts date range and vessel filters and constrains resu[0m               
+[90m [39m    [0mlts (failed).png[0m                                                                               
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/api-vves.cy.ts/US 4.1.8 - [0m               
+[90m [39m    [0mVVE Update with Actual Berth Time and Dock -- updates VVE with actual berth time[0m               
+[90m [39m    [0m and dock ID -- before all hook (failed).png[0m                                                   
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/api-vves.cy.ts/US 4.1.9 - [0m               
+[90m [39m    [0mVVE Update with Executed Operations -- updates VVE with executed operations from[0m               
+[90m [39m    [0m planned operations -- before all hook (failed).png[0m                                            
+
+
+[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m
+                                                                                                    
+  Running:  [90mfeedback.cy.ts[39m                                                                 [90m(4 of 10)[39m
+
+[0m[0m
+[0m  Feedback UI (US 3.1.4)[0m
+  [32m  ✓[0m[90m shows validation errors on empty snackbar-test page[0m[90m (2967ms)[0m
+  [32m  ✓[0m[90m shows success toast after successful action[0m[90m (1916ms)[0m
+
+
+[92m [0m[32m 2 passing[0m[90m (5s)[0m
+
+
+[32m  ([4m[1mResults[22m[24m)[39m
+
+[90m  ┌[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┐[39m
+[90m  │[39m [90mTests:[39m        [32m2[39m                                                                                [90m│[39m
+[90m  │[39m [90mPassing:[39m      [32m2[39m                                                                                [90m│[39m
+[90m  │[39m [90mFailing:[39m      [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mPending:[39m      [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mSkipped:[39m      [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mScreenshots:[39m  [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mVideo:[39m        [32mfalse[39m                                                                            [90m│[39m
+[90m  │[39m [90mDuration:[39m     [32m5 seconds[39m                                                                        [90m│[39m
+[90m  │[39m [90mSpec Ran:[39m     [32m[32mfeedback.cy.ts[32m[39m                                                                   [90m│[39m
+[90m  └[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┘[39m
+
+
+[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m
+                                                                                                    
+  Running:  [90minfo-overlay-3d.cy.ts[39m                                                          [90m(5 of 10)[39m
+
+[0m[0m
+[0m  US 4.2.3 - Information Overlay Toggle[0m
+[0m    Overlay Toggle Functionality[0m
+    [31m  1) "before each" hook for "should show instruction to press "i" when an object is selected"[0m
+
+
+[92m [0m[32m 0 passing[0m[90m (22s)[0m
+[31m  1 failing[0m
+
+[0m  1) US 4.2.3 - Information Overlay Toggle
+       Overlay Toggle Functionality
+         "before each" hook for "should show instruction to press "i" when an object is selected":
+[0m[31m     AssertionError: Timed out retrying after 15000ms: Expected to find element: `[data-cy="engine-wrapper"]`, but never found it.
+
+Because this error occurred during a `before each` hook we are skipping the remaining tests in the current suite: `US 4.2.3 - Information Over...`[0m[90m
+      at visitPort3D (webpack://absantee.frontend/./cypress/e2e/info-overlay-3d.cy.ts:42:63)
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/info-overlay-3d.cy.ts:47:0)
+[0m
+
+
+
+[31m  ([4m[1mResults[22m[24m)[39m
+
+[90m  ┌[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┐[39m
+[90m  │[39m [90mTests:[39m        [31m18[39m                                                                               [90m│[39m
+[90m  │[39m [90mPassing:[39m      [31m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mFailing:[39m      [31m1[39m                                                                                [90m│[39m
+[90m  │[39m [90mPending:[39m      [31m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mSkipped:[39m      [31m17[39m                                                                               [90m│[39m
+[90m  │[39m [90mScreenshots:[39m  [31m1[39m                                                                                [90m│[39m
+[90m  │[39m [90mVideo:[39m        [31mfalse[39m                                                                            [90m│[39m
+[90m  │[39m [90mDuration:[39m     [31m22 seconds[39m                                                                       [90m│[39m
+[90m  │[39m [90mSpec Ran:[39m     [31m[31minfo-overlay-3d.cy.ts[31m[39m                                                            [90m│[39m
+[90m  └[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┘[39m
+
+
+[33m  ([4m[1mScreenshots[22m[24m)[39m
+
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/info-overlay-3d.cy.ts/US 4[0m               
+[90m [39m    [0m.2.3 - Information Overlay Toggle -- should show instruction to press i when an [0m               
+[90m [39m    [0mobject is selected -- before each hook (failed).png[0m                                            
+
+
+[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m
+                                                                                                    
+  Running:  [90morganization.cy.ts[39m                                                             [90m(6 of 10)[39m
+
+[0m[0m
+[0m  Organization Management Component[0m
+[0m    Organization List[0m
+    [32m  ✓[0m[90m displays all organizations from the API[0m[90m (6799ms)[0m
+    [32m  ✓[0m[90m displays organization details correctly[0m[90m (3413ms)[0m
+    [32m  ✓[0m[90m displays error message when API fails to load organizations[0m[90m (2765ms)[0m
+    [32m  ✓[0m[90m displays loading indicator while fetching organizations[0m[90m (4228ms)[0m
+[0m    Organization Form - Create[0m
+    [32m  ✓[0m[90m displays empty form for creating new organization[0m[90m (2986ms)[0m
+    [32m  ✓[0m[90m creates a new organization with valid data[0m[90m (6703ms)[0m
+    [32m  ✓[0m[90m allows adding multiple representatives[0m[90m (6186ms)[0m
+    [32m  ✓[0m[90m allows removing representatives[0m[90m (3282ms)[0m
+    [32m  ✓[0m[90m cancels creation and returns to list[0m[90m (3959ms)[0m
+[0m    Organization Form - Edit[0m
+    [32m  ✓[0m[90m loads existing organization data for editing[0m[90m (2960ms)[0m
+    [32m  ✓[0m[90m updates organization with modified data[0m[90m (4977ms)[0m
+    [32m  ✓[0m[90m cancels editing and returns to list[0m[90m (4345ms)[0m
+    [32m  ✓[0m[90m preserves existing representatives when editing[0m[90m (3009ms)[0m
+    [32m  ✓[0m[90m allows editing representative information[0m[90m (4523ms)[0m
+
+
+[92m [0m[32m 14 passing[0m[90m (1m)[0m
+
+
+[32m  ([4m[1mResults[22m[24m)[39m
+
+[90m  ┌[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┐[39m
+[90m  │[39m [90mTests:[39m        [32m14[39m                                                                               [90m│[39m
+[90m  │[39m [90mPassing:[39m      [32m14[39m                                                                               [90m│[39m
+[90m  │[39m [90mFailing:[39m      [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mPending:[39m      [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mSkipped:[39m      [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mScreenshots:[39m  [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mVideo:[39m        [32mfalse[39m                                                                            [90m│[39m
+[90m  │[39m [90mDuration:[39m     [32m1 minute, 3 seconds[39m                                                              [90m│[39m
+[90m  │[39m [90mSpec Ran:[39m     [32m[32morganization.cy.ts[32m[39m                                                               [90m│[39m
+[90m  └[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┘[39m
+
+
+[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m
+                                                                                                    
+  Running:  [90mrbac-auth.cy.ts[39m                                                                [90m(7 of 10)[39m
+
+[0m[0m
+[0m  RBAC & Auth (US 3.1.3 / 3.2.1 / 3.2.2)[0m
+  [32m  ✓[0m[90m should allow Admin to access dashboard routes[0m[90m (4819ms)[0m
+  [32m  ✓[0m[90m should redirect non-admin to access denied when accessing dashboard[0m[90m (2388ms)[0m
+  [32m  ✓[0m[90m should hide dashboard menu item when user lacks permission/role[0m[90m (2579ms)[0m
+  [32m  ✓[0m[90m should handle 403 (no role) gracefully (no forced logout)[0m[90m (1506ms)[0m
+  [32m  ✓[0m[90m should display dashboard links for Admin on home[0m[90m (2773ms)[0m
+  [32m  ✓[0m[90m should redirect unauthenticated user hitting dashboard to login flow[0m[90m (1394ms)[0m
+  [32m  ✓[0m[90m should redirect non-admin away from planning route[0m[90m (2346ms)[0m
+  [32m  ✓[0m[90m should keep dashboard accessible for Admin after page reload[0m[90m (3844ms)[0m
+
+[0m  US 3.2.4: Role-Based Access Control[0m
+[0m    Multiple Role Access to Dashboard[0m
+    [32m  ✓[0m[90m should allow PortAuthorityOfficer to access dashboard[0m[90m (1820ms)[0m
+    [32m  ✓[0m[90m should allow ShippingAgentRepresentative to access dashboard[0m[90m (1826ms)[0m
+    [32m  ✓[0m[90m should allow LogisticsOperator to access dashboard[0m[90m (2260ms)[0m
+    [32m  ✓[0m[90m should allow Viewer to access dashboard[0m[90m (1677ms)[0m
+[0m    Direct URL Access Prevention[0m
+    [32m  ✓[0m[90m should prevent direct access to user management for non-Admin[0m[90m (2521ms)[0m
+    [32m  ✓[0m[90m should prevent direct access to vessel-types creation for Viewer[0m[90m (1998ms)[0m
+    [32m  ✓[0m[90m should prevent direct access to staff for PortAuthorityOfficer[0m[90m (2201ms)[0m
+    [32m  ✓[0m[90m should prevent direct access to representatives for Viewer[0m[90m (2790ms)[0m
+    [32m  ✓[0m[90m should allow Admin direct access to all protected routes[0m[90m (4557ms)[0m
+    [32m  ✓[0m[90m should allow PortAuthorityOfficer to access vessel-types[0m[90m (1684ms)[0m
+    [32m  ✓[0m[90m should allow LogisticsOperator to access staff and physical-resources[0m[90m (2783ms)[0m
+[0m    Access Denied Page[0m
+    [32m  ✓[0m[90m should display Access Denied page for unauthorized access[0m[90m (2291ms)[0m
+    [32m  ✓[0m[90m should show attempted URL in query parameters[0m[90m (2055ms)[0m
+    [32m  ✓[0m[90m should show required roles in query parameters[0m[90m (2513ms)[0m
+    [32m  ✓[0m[90m should provide navigation back from Access Denied page[0m[90m (2381ms)[0m
+    [32m  ✓[0m[90m should redirect inactive users to access denied[0m[90m (2246ms)[0m
+[0m    Backend API RBAC Enforcement (Simulated)[0m
+    [32m  ✓[0m[90m should simulate 403 Forbidden for unauthorized API requests[0m[90m (2252ms)[0m
+    [32m  ✓[0m[90m should simulate 403 for vessel type creation by unauthorized role[0m[90m (1285ms)[0m
+    [32m  ✓[0m[90m should simulate 403 for staff operations by unauthorized role[0m[90m (1081ms)[0m
+    [32m  ✓[0m[90m should allow Admin to perform all API operations[0m[90m (1919ms)[0m
+[0m    Planning Route Access Control[0m
+    [32m  ✓[0m[90m should allow Admin to access planning route[0m[90m (1801ms)[0m
+    [32m  ✓[0m[90m should allow LogisticsOperator to access planning route[0m[90m (1580ms)[0m
+    [32m  ✓[0m[90m should deny PortAuthorityOfficer access to planning[0m[33m (11699ms)[0m
+    [32m  ✓[0m[90m should deny Viewer access to planning[0m[90m (2107ms)[0m
+    [32m  ✓[0m[90m should deny ShippingAgentRepresentative access to planning[0m[90m (1891ms)[0m
+[0m    Port 3D View Access Control[0m
+    [32m  ✓[0m[90m should allow only Admin to access port-3d-view[0m[90m (1716ms)[0m
+    [32m  ✓[0m[90m should deny LogisticsOperator access to port-3d-view[0m[90m (1902ms)[0m
+    [32m  ✓[0m[90m should deny PortAuthorityOfficer access to port-3d-view[0m[90m (2524ms)[0m
+    [32m  ✓[0m[90m should allow Viewer access to port-3d-view[0m[90m (1641ms)[0m
+[0m    Role-Specific Route Access Matrix[0m
+    [32m  ✓[0m[90m should allow Admin access to /dashboard/users[0m[90m (1436ms)[0m
+    [32m  ✓[0m[90m should deny PortAuthorityOfficer access to /dashboard/users[0m[90m (2214ms)[0m
+    [32m  ✓[0m[90m should deny LogisticsOperator access to /dashboard/users[0m[90m (2307ms)[0m
+    [32m  ✓[0m[90m should deny Viewer access to /dashboard/users[0m[90m (2191ms)[0m
+    [32m  ✓[0m[90m should allow Admin access to /dashboard/vessel-types[0m[90m (2273ms)[0m
+    [32m  ✓[0m[90m should allow PortAuthorityOfficer access to /dashboard/vessel-types[0m[90m (1605ms)[0m
+    [32m  ✓[0m[90m should deny LogisticsOperator access to /dashboard/vessel-types[0m[90m (2087ms)[0m
+    [32m  ✓[0m[90m should deny Viewer access to /dashboard/vessel-types[0m[90m (2140ms)[0m
+    [32m  ✓[0m[90m should allow Admin access to /dashboard/staff[0m[90m (1915ms)[0m
+    [32m  ✓[0m[90m should deny PortAuthorityOfficer access to /dashboard/staff[0m[90m (2108ms)[0m
+    [32m  ✓[0m[90m should allow LogisticsOperator access to /dashboard/staff[0m[90m (1445ms)[0m
+    [32m  ✓[0m[90m should deny Viewer access to /dashboard/staff[0m[90m (2346ms)[0m
+    [32m  ✓[0m[90m should allow Admin access to /dashboard/vessels[0m[90m (1694ms)[0m
+    [32m  ✓[0m[90m should allow PortAuthorityOfficer access to /dashboard/vessels[0m[90m (1718ms)[0m
+    [32m  ✓[0m[90m should allow ShippingAgentRepresentative access to /dashboard/vessels[0m[90m (1498ms)[0m
+    [32m  ✓[0m[90m should allow LogisticsOperator access to /dashboard/vessels[0m[90m (1728ms)[0m
+    [32m  ✓[0m[90m should deny Viewer access to /dashboard/vessels[0m[90m (2552ms)[0m
+[0m    Edge Cases and Error Handling[0m
+    [32m  ✓[0m[90m should handle missing role gracefully[0m[90m (2420ms)[0m
+    [32m  ✓[0m[90m should handle empty permissions array[0m[90m (1653ms)[0m
+    [32m  ✓[0m[90m should handle unknown role[0m[90m (1909ms)[0m
+    [32m  ✓[0m[90m should maintain role state across navigation[0m[90m (3886ms)[0m
+[0m    Session Persistence[0m
+    [32m  ✓[0m[90m should maintain access after page reload[0m[90m (2218ms)[0m
+    [32m  ✓[0m[90m should maintain LogisticsOperator access after reload[0m[90m (2240ms)[0m
+    [32m  ✓[0m[90m should maintain PortAuthorityOfficer access after reload[0m[90m (2479ms)[0m
+
+
+[92m [0m[32m 61 passing[0m[90m (3m)[0m
+
+
+[32m  ([4m[1mResults[22m[24m)[39m
+
+[90m  ┌[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┐[39m
+[90m  │[39m [90mTests:[39m        [32m61[39m                                                                               [90m│[39m
+[90m  │[39m [90mPassing:[39m      [32m61[39m                                                                               [90m│[39m
+[90m  │[39m [90mFailing:[39m      [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mPending:[39m      [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mSkipped:[39m      [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mScreenshots:[39m  [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mVideo:[39m        [32mfalse[39m                                                                            [90m│[39m
+[90m  │[39m [90mDuration:[39m     [32m2 minutes, 46 seconds[39m                                                            [90m│[39m
+[90m  │[39m [90mSpec Ran:[39m     [32m[32mrbac-auth.cy.ts[32m[39m                                                                  [90m│[39m
+[90m  └[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┘[39m
+
+
+[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m
+                                                                                                    
+  Running:  [90mui-incident-types.cy.ts[39m                                                        [90m(8 of 10)[39m
+
+[0m[0m
+[0m  UI - Incident Types (US 4.1.12)[0m
+  [31m  1) "before each" hook for "renders hierarchy, filters by severity/parent/search, and shows badges"[0m
+
+
+[92m [0m[32m 0 passing[0m[90m (10s)[0m
+[31m  1 failing[0m
+
+[0m  1) UI - Incident Types (US 4.1.12)
+       "before each" hook for "renders hierarchy, filters by severity/parent/search, and shows badges":
+[0m[31m     CypressError: Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getIncidentTypes`. No request ever occurred.
+
+https://on.cypress.io/wait
+
+Because this error occurred during a `before each` hook we are skipping the remaining tests in the current suite: `UI - Incident Types (US 4.1...`[0m[90m
+      at cypressErr (http://localhost:4200/__cypress/runner/cypress_runner.js:76065:18)
+      at Object.errByPath (http://localhost:4200/__cypress/runner/cypress_runner.js:76119:10)
+      at checkForXhr (http://localhost:4200/__cypress/runner/cypress_runner.js:135342:84)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:135368:28)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise.attempt.Promise.try (http://localhost:4200/__cypress/runner/cypress_runner.js:4338:29)
+      at whenStable (http://localhost:4200/__cypress/runner/cypress_runner.js:143744:68)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:143685:14)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise._settlePromiseFromHandler (http://localhost:4200/__cypress/runner/cypress_runner.js:1542:31)
+      at Promise._settlePromise (http://localhost:4200/__cypress/runner/cypress_runner.js:1599:18)
+      at Promise._settlePromise0 (http://localhost:4200/__cypress/runner/cypress_runner.js:1644:10)
+      at Promise._settlePromises (http://localhost:4200/__cypress/runner/cypress_runner.js:1724:18)
+      at Promise._fulfill (http://localhost:4200/__cypress/runner/cypress_runner.js:1668:18)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:5473:46)
+  From Your Spec Code:
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/ui-incident-types.cy.ts:28:0)
+[0m
+
+
+
+[31m  ([4m[1mResults[22m[24m)[39m
+
+[90m  ┌[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┐[39m
+[90m  │[39m [90mTests:[39m        [31m2[39m                                                                                [90m│[39m
+[90m  │[39m [90mPassing:[39m      [31m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mFailing:[39m      [31m1[39m                                                                                [90m│[39m
+[90m  │[39m [90mPending:[39m      [31m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mSkipped:[39m      [31m1[39m                                                                                [90m│[39m
+[90m  │[39m [90mScreenshots:[39m  [31m1[39m                                                                                [90m│[39m
+[90m  │[39m [90mVideo:[39m        [31mfalse[39m                                                                            [90m│[39m
+[90m  │[39m [90mDuration:[39m     [31m9 seconds[39m                                                                        [90m│[39m
+[90m  │[39m [90mSpec Ran:[39m     [31m[31mui-incident-types.cy.ts[31m[39m                                                          [90m│[39m
+[90m  └[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┘[39m
+
+
+[33m  ([4m[1mScreenshots[22m[24m)[39m
+
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/ui-incident-types.cy.ts/UI[0m               
+[90m [39m    [0m - Incident Types (US 4.1.12) -- renders hierarchy, filters by severityparentsea[0m               
+[90m [39m    [0mrch, and shows badges -- before each hook (failed).png[0m                                         
+
+
+[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m
+                                                                                                    
+  Running:  [90mui-vves.cy.ts[39m                                                                  [90m(9 of 10)[39m
+
+[0m[0m
+[0m  US 4.1.7 - VVE Creation UI[0m
+  [31m  1) "before each" hook for "shows Create VVE button and opens form"[0m
+
+[0m  UI - Vessel Visit Executions (US 4.1.10 & 4.1.11)[0m
+  [31m  2) "before each" hook for "applies filters and renders metrics/table"[0m
+
+[0m  UI - VVE Edit Form (US 4.1.8 - Berth Time and Dock)[0m
+  [31m  3) opens edit form and pre-fills VVE data[0m
+  [31m  4) shows actual berth time and unberth time fields[0m
+  [31m  5) enables dock edit when checkbox is checked[0m
+  [31m  6) shows warning when dock is changed[0m
+  [31m  7) validates berth time is between arrival and departure[0m
+  [31m  8) validates unberth time is after berth time[0m
+  [31m  9) successfully submits updated berth times and dock[0m
+
+[0m  UI - VVE Edit Form (US 4.1.9 - Executed Operations)[0m
+  [31m  10) displays operations table from Operation Plan[0m
+  [31m  11) shows operation fields: Crane ID, Staff ID, Start Time, End Time, Type[0m
+  [31m  12) allows updating operation status via dropdown[0m
+  [31m  13) allows modifying start and end times[0m
+  [31m  14) shows last modification timestamp with user[0m
+  [31m  15) successfully submits executed operations updates[0m
+  [31m  16) displays operation type text in dark color for visibility[0m
+  [31m  17) shows Crane ID and Staff ID in full without truncation[0m
+
+
+[92m [0m[32m 0 passing[0m[90m (2m)[0m
+[31m  17 failing[0m
+
+[0m  1) US 4.1.7 - VVE Creation UI
+       "before each" hook for "shows Create VVE button and opens form":
+[0m[31m     CypressError: Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getVves`. No request ever occurred.
+
+https://on.cypress.io/wait
+
+Because this error occurred during a `before each` hook we are skipping the remaining tests in the current suite: `US 4.1.7 - VVE Creation UI`[0m[90m
+      at cypressErr (http://localhost:4200/__cypress/runner/cypress_runner.js:76065:18)
+      at Object.errByPath (http://localhost:4200/__cypress/runner/cypress_runner.js:76119:10)
+      at checkForXhr (http://localhost:4200/__cypress/runner/cypress_runner.js:135342:84)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:135368:28)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise.attempt.Promise.try (http://localhost:4200/__cypress/runner/cypress_runner.js:4338:29)
+      at whenStable (http://localhost:4200/__cypress/runner/cypress_runner.js:143744:68)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:143685:14)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise._settlePromiseFromHandler (http://localhost:4200/__cypress/runner/cypress_runner.js:1542:31)
+      at Promise._settlePromise (http://localhost:4200/__cypress/runner/cypress_runner.js:1599:18)
+      at Promise._settlePromise0 (http://localhost:4200/__cypress/runner/cypress_runner.js:1644:10)
+      at Promise._settlePromises (http://localhost:4200/__cypress/runner/cypress_runner.js:1724:18)
+      at Promise._fulfill (http://localhost:4200/__cypress/runner/cypress_runner.js:1668:18)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:5473:46)
+  From Your Spec Code:
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/ui-vves.cy.ts:87:0)
+[0m
+[0m  2) UI - Vessel Visit Executions (US 4.1.10 & 4.1.11)
+       "before each" hook for "applies filters and renders metrics/table":
+[0m[31m     CypressError: Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getVves`. No request ever occurred.
+
+https://on.cypress.io/wait
+
+Because this error occurred during a `before each` hook we are skipping the remaining tests in the current suite: `UI - Vessel Visit Execution...`[0m[90m
+      at cypressErr (http://localhost:4200/__cypress/runner/cypress_runner.js:76065:18)
+      at Object.errByPath (http://localhost:4200/__cypress/runner/cypress_runner.js:76119:10)
+      at checkForXhr (http://localhost:4200/__cypress/runner/cypress_runner.js:135342:84)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:135368:28)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise.attempt.Promise.try (http://localhost:4200/__cypress/runner/cypress_runner.js:4338:29)
+      at whenStable (http://localhost:4200/__cypress/runner/cypress_runner.js:143744:68)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:143685:14)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise._settlePromiseFromHandler (http://localhost:4200/__cypress/runner/cypress_runner.js:1542:31)
+      at Promise._settlePromise (http://localhost:4200/__cypress/runner/cypress_runner.js:1599:18)
+      at Promise._settlePromise0 (http://localhost:4200/__cypress/runner/cypress_runner.js:1644:10)
+      at Promise._settlePromises (http://localhost:4200/__cypress/runner/cypress_runner.js:1724:18)
+      at Promise._fulfill (http://localhost:4200/__cypress/runner/cypress_runner.js:1668:18)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:5473:46)
+  From Your Spec Code:
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/ui-vves.cy.ts:108:0)
+[0m
+[0m  3) UI - VVE Edit Form (US 4.1.8 - Berth Time and Dock)
+       opens edit form and pre-fills VVE data:
+[0m[31m     CypressError: Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getVve`. No request ever occurred.
+
+https://on.cypress.io/wait[0m[90m
+      at cypressErr (http://localhost:4200/__cypress/runner/cypress_runner.js:76065:18)
+      at Object.errByPath (http://localhost:4200/__cypress/runner/cypress_runner.js:76119:10)
+      at checkForXhr (http://localhost:4200/__cypress/runner/cypress_runner.js:135342:84)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:135368:28)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise.attempt.Promise.try (http://localhost:4200/__cypress/runner/cypress_runner.js:4338:29)
+      at whenStable (http://localhost:4200/__cypress/runner/cypress_runner.js:143744:68)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:143685:14)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise._settlePromiseFromHandler (http://localhost:4200/__cypress/runner/cypress_runner.js:1542:31)
+      at Promise._settlePromise (http://localhost:4200/__cypress/runner/cypress_runner.js:1599:18)
+      at Promise._settlePromise0 (http://localhost:4200/__cypress/runner/cypress_runner.js:1644:10)
+      at Promise._settlePromises (http://localhost:4200/__cypress/runner/cypress_runner.js:1724:18)
+      at Promise._fulfill (http://localhost:4200/__cypress/runner/cypress_runner.js:1668:18)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:5473:46)
+  From Your Spec Code:
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/ui-vves.cy.ts:183:0)
+[0m
+[0m  4) UI - VVE Edit Form (US 4.1.8 - Berth Time and Dock)
+       shows actual berth time and unberth time fields:
+[0m[31m     CypressError: Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getVve`. No request ever occurred.
+
+https://on.cypress.io/wait[0m[90m
+      at cypressErr (http://localhost:4200/__cypress/runner/cypress_runner.js:76065:18)
+      at Object.errByPath (http://localhost:4200/__cypress/runner/cypress_runner.js:76119:10)
+      at checkForXhr (http://localhost:4200/__cypress/runner/cypress_runner.js:135342:84)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:135368:28)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise.attempt.Promise.try (http://localhost:4200/__cypress/runner/cypress_runner.js:4338:29)
+      at whenStable (http://localhost:4200/__cypress/runner/cypress_runner.js:143744:68)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:143685:14)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise._settlePromiseFromHandler (http://localhost:4200/__cypress/runner/cypress_runner.js:1542:31)
+      at Promise._settlePromise (http://localhost:4200/__cypress/runner/cypress_runner.js:1599:18)
+      at Promise._settlePromise0 (http://localhost:4200/__cypress/runner/cypress_runner.js:1644:10)
+      at Promise._settlePromises (http://localhost:4200/__cypress/runner/cypress_runner.js:1724:18)
+      at Promise._fulfill (http://localhost:4200/__cypress/runner/cypress_runner.js:1668:18)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:5473:46)
+  From Your Spec Code:
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/ui-vves.cy.ts:193:0)
+[0m
+[0m  5) UI - VVE Edit Form (US 4.1.8 - Berth Time and Dock)
+       enables dock edit when checkbox is checked:
+[0m[31m     CypressError: Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getVve`. No request ever occurred.
+
+https://on.cypress.io/wait[0m[90m
+      at cypressErr (http://localhost:4200/__cypress/runner/cypress_runner.js:76065:18)
+      at Object.errByPath (http://localhost:4200/__cypress/runner/cypress_runner.js:76119:10)
+      at checkForXhr (http://localhost:4200/__cypress/runner/cypress_runner.js:135342:84)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:135368:28)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise.attempt.Promise.try (http://localhost:4200/__cypress/runner/cypress_runner.js:4338:29)
+      at whenStable (http://localhost:4200/__cypress/runner/cypress_runner.js:143744:68)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:143685:14)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise._settlePromiseFromHandler (http://localhost:4200/__cypress/runner/cypress_runner.js:1542:31)
+      at Promise._settlePromise (http://localhost:4200/__cypress/runner/cypress_runner.js:1599:18)
+      at Promise._settlePromise0 (http://localhost:4200/__cypress/runner/cypress_runner.js:1644:10)
+      at Promise._settlePromises (http://localhost:4200/__cypress/runner/cypress_runner.js:1724:18)
+      at Promise._fulfill (http://localhost:4200/__cypress/runner/cypress_runner.js:1668:18)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:5473:46)
+  From Your Spec Code:
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/ui-vves.cy.ts:200:0)
+[0m
+[0m  6) UI - VVE Edit Form (US 4.1.8 - Berth Time and Dock)
+       shows warning when dock is changed:
+[0m[31m     CypressError: Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getVve`. No request ever occurred.
+
+https://on.cypress.io/wait[0m[90m
+      at cypressErr (http://localhost:4200/__cypress/runner/cypress_runner.js:76065:18)
+      at Object.errByPath (http://localhost:4200/__cypress/runner/cypress_runner.js:76119:10)
+      at checkForXhr (http://localhost:4200/__cypress/runner/cypress_runner.js:135342:84)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:135368:28)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise.attempt.Promise.try (http://localhost:4200/__cypress/runner/cypress_runner.js:4338:29)
+      at whenStable (http://localhost:4200/__cypress/runner/cypress_runner.js:143744:68)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:143685:14)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise._settlePromiseFromHandler (http://localhost:4200/__cypress/runner/cypress_runner.js:1542:31)
+      at Promise._settlePromise (http://localhost:4200/__cypress/runner/cypress_runner.js:1599:18)
+      at Promise._settlePromise0 (http://localhost:4200/__cypress/runner/cypress_runner.js:1644:10)
+      at Promise._settlePromises (http://localhost:4200/__cypress/runner/cypress_runner.js:1724:18)
+      at Promise._fulfill (http://localhost:4200/__cypress/runner/cypress_runner.js:1668:18)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:5473:46)
+  From Your Spec Code:
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/ui-vves.cy.ts:211:0)
+[0m
+[0m  7) UI - VVE Edit Form (US 4.1.8 - Berth Time and Dock)
+       validates berth time is between arrival and departure:
+[0m[31m     CypressError: Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getVve`. No request ever occurred.
+
+https://on.cypress.io/wait[0m[90m
+      at cypressErr (http://localhost:4200/__cypress/runner/cypress_runner.js:76065:18)
+      at Object.errByPath (http://localhost:4200/__cypress/runner/cypress_runner.js:76119:10)
+      at checkForXhr (http://localhost:4200/__cypress/runner/cypress_runner.js:135342:84)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:135368:28)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise.attempt.Promise.try (http://localhost:4200/__cypress/runner/cypress_runner.js:4338:29)
+      at whenStable (http://localhost:4200/__cypress/runner/cypress_runner.js:143744:68)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:143685:14)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise._settlePromiseFromHandler (http://localhost:4200/__cypress/runner/cypress_runner.js:1542:31)
+      at Promise._settlePromise (http://localhost:4200/__cypress/runner/cypress_runner.js:1599:18)
+      at Promise._settlePromise0 (http://localhost:4200/__cypress/runner/cypress_runner.js:1644:10)
+      at Promise._settlePromises (http://localhost:4200/__cypress/runner/cypress_runner.js:1724:18)
+      at Promise._fulfill (http://localhost:4200/__cypress/runner/cypress_runner.js:1668:18)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:5473:46)
+  From Your Spec Code:
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/ui-vves.cy.ts:228:0)
+[0m
+[0m  8) UI - VVE Edit Form (US 4.1.8 - Berth Time and Dock)
+       validates unberth time is after berth time:
+[0m[31m     CypressError: Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getVve`. No request ever occurred.
+
+https://on.cypress.io/wait[0m[90m
+      at cypressErr (http://localhost:4200/__cypress/runner/cypress_runner.js:76065:18)
+      at Object.errByPath (http://localhost:4200/__cypress/runner/cypress_runner.js:76119:10)
+      at checkForXhr (http://localhost:4200/__cypress/runner/cypress_runner.js:135342:84)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:135368:28)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise.attempt.Promise.try (http://localhost:4200/__cypress/runner/cypress_runner.js:4338:29)
+      at whenStable (http://localhost:4200/__cypress/runner/cypress_runner.js:143744:68)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:143685:14)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise._settlePromiseFromHandler (http://localhost:4200/__cypress/runner/cypress_runner.js:1542:31)
+      at Promise._settlePromise (http://localhost:4200/__cypress/runner/cypress_runner.js:1599:18)
+      at Promise._settlePromise0 (http://localhost:4200/__cypress/runner/cypress_runner.js:1644:10)
+      at Promise._settlePromises (http://localhost:4200/__cypress/runner/cypress_runner.js:1724:18)
+      at Promise._fulfill (http://localhost:4200/__cypress/runner/cypress_runner.js:1668:18)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:5473:46)
+  From Your Spec Code:
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/ui-vves.cy.ts:241:0)
+[0m
+[0m  9) UI - VVE Edit Form (US 4.1.8 - Berth Time and Dock)
+       successfully submits updated berth times and dock:
+[0m[31m     CypressError: Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getVve`. No request ever occurred.
+
+https://on.cypress.io/wait[0m[90m
+      at cypressErr (http://localhost:4200/__cypress/runner/cypress_runner.js:76065:18)
+      at Object.errByPath (http://localhost:4200/__cypress/runner/cypress_runner.js:76119:10)
+      at checkForXhr (http://localhost:4200/__cypress/runner/cypress_runner.js:135342:84)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:135368:28)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise.attempt.Promise.try (http://localhost:4200/__cypress/runner/cypress_runner.js:4338:29)
+      at whenStable (http://localhost:4200/__cypress/runner/cypress_runner.js:143744:68)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:143685:14)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise._settlePromiseFromHandler (http://localhost:4200/__cypress/runner/cypress_runner.js:1542:31)
+      at Promise._settlePromise (http://localhost:4200/__cypress/runner/cypress_runner.js:1599:18)
+      at Promise._settlePromise0 (http://localhost:4200/__cypress/runner/cypress_runner.js:1644:10)
+      at Promise._settlePromises (http://localhost:4200/__cypress/runner/cypress_runner.js:1724:18)
+      at Promise._fulfill (http://localhost:4200/__cypress/runner/cypress_runner.js:1668:18)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:5473:46)
+  From Your Spec Code:
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/ui-vves.cy.ts:257:0)
+[0m
+[0m  10) UI - VVE Edit Form (US 4.1.9 - Executed Operations)
+       displays operations table from Operation Plan:
+[0m[31m     CypressError: Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getVve`. No request ever occurred.
+
+https://on.cypress.io/wait[0m[90m
+      at cypressErr (http://localhost:4200/__cypress/runner/cypress_runner.js:76065:18)
+      at Object.errByPath (http://localhost:4200/__cypress/runner/cypress_runner.js:76119:10)
+      at checkForXhr (http://localhost:4200/__cypress/runner/cypress_runner.js:135342:84)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:135368:28)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise.attempt.Promise.try (http://localhost:4200/__cypress/runner/cypress_runner.js:4338:29)
+      at whenStable (http://localhost:4200/__cypress/runner/cypress_runner.js:143744:68)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:143685:14)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise._settlePromiseFromHandler (http://localhost:4200/__cypress/runner/cypress_runner.js:1542:31)
+      at Promise._settlePromise (http://localhost:4200/__cypress/runner/cypress_runner.js:1599:18)
+      at Promise._settlePromise0 (http://localhost:4200/__cypress/runner/cypress_runner.js:1644:10)
+      at Promise._settlePromises (http://localhost:4200/__cypress/runner/cypress_runner.js:1724:18)
+      at Promise._fulfill (http://localhost:4200/__cypress/runner/cypress_runner.js:1668:18)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:5473:46)
+  From Your Spec Code:
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/ui-vves.cy.ts:345:0)
+[0m
+[0m  11) UI - VVE Edit Form (US 4.1.9 - Executed Operations)
+       shows operation fields: Crane ID, Staff ID, Start Time, End Time, Type:
+[0m[31m     CypressError: Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getVve`. No request ever occurred.
+
+https://on.cypress.io/wait[0m[90m
+      at cypressErr (http://localhost:4200/__cypress/runner/cypress_runner.js:76065:18)
+      at Object.errByPath (http://localhost:4200/__cypress/runner/cypress_runner.js:76119:10)
+      at checkForXhr (http://localhost:4200/__cypress/runner/cypress_runner.js:135342:84)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:135368:28)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise.attempt.Promise.try (http://localhost:4200/__cypress/runner/cypress_runner.js:4338:29)
+      at whenStable (http://localhost:4200/__cypress/runner/cypress_runner.js:143744:68)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:143685:14)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise._settlePromiseFromHandler (http://localhost:4200/__cypress/runner/cypress_runner.js:1542:31)
+      at Promise._settlePromise (http://localhost:4200/__cypress/runner/cypress_runner.js:1599:18)
+      at Promise._settlePromise0 (http://localhost:4200/__cypress/runner/cypress_runner.js:1644:10)
+      at Promise._settlePromises (http://localhost:4200/__cypress/runner/cypress_runner.js:1724:18)
+      at Promise._fulfill (http://localhost:4200/__cypress/runner/cypress_runner.js:1668:18)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:5473:46)
+  From Your Spec Code:
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/ui-vves.cy.ts:356:0)
+[0m
+[0m  12) UI - VVE Edit Form (US 4.1.9 - Executed Operations)
+       allows updating operation status via dropdown:
+[0m[31m     CypressError: Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getVve`. No request ever occurred.
+
+https://on.cypress.io/wait[0m[90m
+      at cypressErr (http://localhost:4200/__cypress/runner/cypress_runner.js:76065:18)
+      at Object.errByPath (http://localhost:4200/__cypress/runner/cypress_runner.js:76119:10)
+      at checkForXhr (http://localhost:4200/__cypress/runner/cypress_runner.js:135342:84)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:135368:28)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise.attempt.Promise.try (http://localhost:4200/__cypress/runner/cypress_runner.js:4338:29)
+      at whenStable (http://localhost:4200/__cypress/runner/cypress_runner.js:143744:68)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:143685:14)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise._settlePromiseFromHandler (http://localhost:4200/__cypress/runner/cypress_runner.js:1542:31)
+      at Promise._settlePromise (http://localhost:4200/__cypress/runner/cypress_runner.js:1599:18)
+      at Promise._settlePromise0 (http://localhost:4200/__cypress/runner/cypress_runner.js:1644:10)
+      at Promise._settlePromises (http://localhost:4200/__cypress/runner/cypress_runner.js:1724:18)
+      at Promise._fulfill (http://localhost:4200/__cypress/runner/cypress_runner.js:1668:18)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:5473:46)
+  From Your Spec Code:
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/ui-vves.cy.ts:367:0)
+[0m
+[0m  13) UI - VVE Edit Form (US 4.1.9 - Executed Operations)
+       allows modifying start and end times:
+[0m[31m     CypressError: Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getVve`. No request ever occurred.
+
+https://on.cypress.io/wait[0m[90m
+      at cypressErr (http://localhost:4200/__cypress/runner/cypress_runner.js:76065:18)
+      at Object.errByPath (http://localhost:4200/__cypress/runner/cypress_runner.js:76119:10)
+      at checkForXhr (http://localhost:4200/__cypress/runner/cypress_runner.js:135342:84)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:135368:28)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise.attempt.Promise.try (http://localhost:4200/__cypress/runner/cypress_runner.js:4338:29)
+      at whenStable (http://localhost:4200/__cypress/runner/cypress_runner.js:143744:68)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:143685:14)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise._settlePromiseFromHandler (http://localhost:4200/__cypress/runner/cypress_runner.js:1542:31)
+      at Promise._settlePromise (http://localhost:4200/__cypress/runner/cypress_runner.js:1599:18)
+      at Promise._settlePromise0 (http://localhost:4200/__cypress/runner/cypress_runner.js:1644:10)
+      at Promise._settlePromises (http://localhost:4200/__cypress/runner/cypress_runner.js:1724:18)
+      at Promise._fulfill (http://localhost:4200/__cypress/runner/cypress_runner.js:1668:18)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:5473:46)
+  From Your Spec Code:
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/ui-vves.cy.ts:384:0)
+[0m
+[0m  14) UI - VVE Edit Form (US 4.1.9 - Executed Operations)
+       shows last modification timestamp with user:
+[0m[31m     CypressError: Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getVveModified`. No request ever occurred.
+
+https://on.cypress.io/wait[0m[90m
+      at cypressErr (http://localhost:4200/__cypress/runner/cypress_runner.js:76065:18)
+      at Object.errByPath (http://localhost:4200/__cypress/runner/cypress_runner.js:76119:10)
+      at checkForXhr (http://localhost:4200/__cypress/runner/cypress_runner.js:135342:84)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:135368:28)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise.attempt.Promise.try (http://localhost:4200/__cypress/runner/cypress_runner.js:4338:29)
+      at whenStable (http://localhost:4200/__cypress/runner/cypress_runner.js:143744:68)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:143685:14)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise._settlePromiseFromHandler (http://localhost:4200/__cypress/runner/cypress_runner.js:1542:31)
+      at Promise._settlePromise (http://localhost:4200/__cypress/runner/cypress_runner.js:1599:18)
+      at Promise._settlePromise0 (http://localhost:4200/__cypress/runner/cypress_runner.js:1644:10)
+      at Promise._settlePromises (http://localhost:4200/__cypress/runner/cypress_runner.js:1724:18)
+      at Promise._fulfill (http://localhost:4200/__cypress/runner/cypress_runner.js:1668:18)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:5473:46)
+  From Your Spec Code:
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/ui-vves.cy.ts:398:0)
+[0m
+[0m  15) UI - VVE Edit Form (US 4.1.9 - Executed Operations)
+       successfully submits executed operations updates:
+[0m[31m     CypressError: Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getVve`. No request ever occurred.
+
+https://on.cypress.io/wait[0m[90m
+      at cypressErr (http://localhost:4200/__cypress/runner/cypress_runner.js:76065:18)
+      at Object.errByPath (http://localhost:4200/__cypress/runner/cypress_runner.js:76119:10)
+      at checkForXhr (http://localhost:4200/__cypress/runner/cypress_runner.js:135342:84)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:135368:28)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise.attempt.Promise.try (http://localhost:4200/__cypress/runner/cypress_runner.js:4338:29)
+      at whenStable (http://localhost:4200/__cypress/runner/cypress_runner.js:143744:68)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:143685:14)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise._settlePromiseFromHandler (http://localhost:4200/__cypress/runner/cypress_runner.js:1542:31)
+      at Promise._settlePromise (http://localhost:4200/__cypress/runner/cypress_runner.js:1599:18)
+      at Promise._settlePromise0 (http://localhost:4200/__cypress/runner/cypress_runner.js:1644:10)
+      at Promise._settlePromises (http://localhost:4200/__cypress/runner/cypress_runner.js:1724:18)
+      at Promise._fulfill (http://localhost:4200/__cypress/runner/cypress_runner.js:1668:18)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:5473:46)
+  From Your Spec Code:
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/ui-vves.cy.ts:411:0)
+[0m
+[0m  16) UI - VVE Edit Form (US 4.1.9 - Executed Operations)
+       displays operation type text in dark color for visibility:
+[0m[31m     CypressError: Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getVve`. No request ever occurred.
+
+https://on.cypress.io/wait[0m[90m
+      at cypressErr (http://localhost:4200/__cypress/runner/cypress_runner.js:76065:18)
+      at Object.errByPath (http://localhost:4200/__cypress/runner/cypress_runner.js:76119:10)
+      at checkForXhr (http://localhost:4200/__cypress/runner/cypress_runner.js:135342:84)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:135368:28)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise.attempt.Promise.try (http://localhost:4200/__cypress/runner/cypress_runner.js:4338:29)
+      at whenStable (http://localhost:4200/__cypress/runner/cypress_runner.js:143744:68)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:143685:14)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise._settlePromiseFromHandler (http://localhost:4200/__cypress/runner/cypress_runner.js:1542:31)
+      at Promise._settlePromise (http://localhost:4200/__cypress/runner/cypress_runner.js:1599:18)
+      at Promise._settlePromise0 (http://localhost:4200/__cypress/runner/cypress_runner.js:1644:10)
+      at Promise._settlePromises (http://localhost:4200/__cypress/runner/cypress_runner.js:1724:18)
+      at Promise._fulfill (http://localhost:4200/__cypress/runner/cypress_runner.js:1668:18)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:5473:46)
+  From Your Spec Code:
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/ui-vves.cy.ts:432:0)
+[0m
+[0m  17) UI - VVE Edit Form (US 4.1.9 - Executed Operations)
+       shows Crane ID and Staff ID in full without truncation:
+[0m[31m     CypressError: Timed out retrying after 5000ms: `cy.wait()` timed out waiting `5000ms` for the 1st request to the route: `getVve`. No request ever occurred.
+
+https://on.cypress.io/wait[0m[90m
+      at cypressErr (http://localhost:4200/__cypress/runner/cypress_runner.js:76065:18)
+      at Object.errByPath (http://localhost:4200/__cypress/runner/cypress_runner.js:76119:10)
+      at checkForXhr (http://localhost:4200/__cypress/runner/cypress_runner.js:135342:84)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:135368:28)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise.attempt.Promise.try (http://localhost:4200/__cypress/runner/cypress_runner.js:4338:29)
+      at whenStable (http://localhost:4200/__cypress/runner/cypress_runner.js:143744:68)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:143685:14)
+      at tryCatcher (http://localhost:4200/__cypress/runner/cypress_runner.js:1830:23)
+      at Promise._settlePromiseFromHandler (http://localhost:4200/__cypress/runner/cypress_runner.js:1542:31)
+      at Promise._settlePromise (http://localhost:4200/__cypress/runner/cypress_runner.js:1599:18)
+      at Promise._settlePromise0 (http://localhost:4200/__cypress/runner/cypress_runner.js:1644:10)
+      at Promise._settlePromises (http://localhost:4200/__cypress/runner/cypress_runner.js:1724:18)
+      at Promise._fulfill (http://localhost:4200/__cypress/runner/cypress_runner.js:1668:18)
+      at <unknown> (http://localhost:4200/__cypress/runner/cypress_runner.js:5473:46)
+  From Your Spec Code:
+      at Context.eval (webpack://absantee.frontend/./cypress/e2e/ui-vves.cy.ts:444:0)
+[0m
+
+
+
+[31m  ([4m[1mResults[22m[24m)[39m
+
+[90m  ┌[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┐[39m
+[90m  │[39m [90mTests:[39m        [31m20[39m                                                                               [90m│[39m
+[90m  │[39m [90mPassing:[39m      [31m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mFailing:[39m      [31m17[39m                                                                               [90m│[39m
+[90m  │[39m [90mPending:[39m      [31m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mSkipped:[39m      [31m3[39m                                                                                [90m│[39m
+[90m  │[39m [90mScreenshots:[39m  [31m17[39m                                                                               [90m│[39m
+[90m  │[39m [90mVideo:[39m        [31mfalse[39m                                                                            [90m│[39m
+[90m  │[39m [90mDuration:[39m     [31m2 minutes, 24 seconds[39m                                                            [90m│[39m
+[90m  │[39m [90mSpec Ran:[39m     [31m[31mui-vves.cy.ts[31m[39m                                                                    [90m│[39m
+[90m  └[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┘[39m
+
+
+[33m  ([4m[1mScreenshots[22m[24m)[39m
+
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/ui-vves.cy.ts/US 4.1.7 - V[0m               
+[90m [39m    [0mVE Creation UI -- shows Create VVE button and opens form -- before each hook (fa[0m               
+[90m [39m    [0miled).png[0m                                                                                      
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/ui-vves.cy.ts/UI - Vessel [0m               
+[90m [39m    [0mVisit Executions (US 4.1.10 & 4.1.11) -- applies filters and renders metricstabl[0m               
+[90m [39m    [0me -- before each hook (failed).png[0m                                                             
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/ui-vves.cy.ts/UI - VVE Edi[0m               
+[90m [39m    [0mt Form (US 4.1.8 - Berth Time and Dock) -- opens edit form and pre-fills VVE dat[0m               
+[90m [39m    [0ma (failed).png[0m                                                                                 
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/ui-vves.cy.ts/UI - VVE Edi[0m               
+[90m [39m    [0mt Form (US 4.1.8 - Berth Time and Dock) -- shows actual berth time and unberth t[0m               
+[90m [39m    [0mime fields (failed).png[0m                                                                        
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/ui-vves.cy.ts/UI - VVE Edi[0m               
+[90m [39m    [0mt Form (US 4.1.8 - Berth Time and Dock) -- enables dock edit when checkbox is ch[0m               
+[90m [39m    [0mecked (failed).png[0m                                                                             
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/ui-vves.cy.ts/UI - VVE Edi[0m               
+[90m [39m    [0mt Form (US 4.1.8 - Berth Time and Dock) -- shows warning when dock is changed (f[0m               
+[90m [39m    [0mailed).png[0m                                                                                     
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/ui-vves.cy.ts/UI - VVE Edi[0m               
+[90m [39m    [0mt Form (US 4.1.8 - Berth Time and Dock) -- validates berth time is between arriv[0m               
+[90m [39m    [0mal and departure (failed).png[0m                                                                  
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/ui-vves.cy.ts/UI - VVE Edi[0m               
+[90m [39m    [0mt Form (US 4.1.8 - Berth Time and Dock) -- validates unberth time is after berth[0m               
+[90m [39m    [0m time (failed).png[0m                                                                             
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/ui-vves.cy.ts/UI - VVE Edi[0m               
+[90m [39m    [0mt Form (US 4.1.8 - Berth Time and Dock) -- successfully submits updated berth ti[0m               
+[90m [39m    [0mmes and dock (failed).png[0m                                                                      
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/ui-vves.cy.ts/UI - VVE Edi[0m               
+[90m [39m    [0mt Form (US 4.1.9 - Executed Operations) -- displays operations table from Operat[0m               
+[90m [39m    [0mion Plan (failed).png[0m                                                                          
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/ui-vves.cy.ts/UI - VVE Edi[0m               
+[90m [39m    [0mt Form (US 4.1.9 - Executed Operations) -- shows operation fields Crane ID, Staf[0m               
+[90m [39m    [0mf ID, Start Time, End Time, Type (failed).png[0m                                                  
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/ui-vves.cy.ts/UI - VVE Edi[0m               
+[90m [39m    [0mt Form (US 4.1.9 - Executed Operations) -- allows updating operation status via [0m               
+[90m [39m    [0mdropdown (failed).png[0m                                                                          
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/ui-vves.cy.ts/UI - VVE Edi[0m               
+[90m [39m    [0mt Form (US 4.1.9 - Executed Operations) -- allows modifying start and end times [0m               
+[90m [39m    [0m(failed).png[0m                                                                                   
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/ui-vves.cy.ts/UI - VVE Edi[0m               
+[90m [39m    [0mt Form (US 4.1.9 - Executed Operations) -- shows last modification timestamp wit[0m               
+[90m [39m    [0mh user (failed).png[0m                                                                            
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/ui-vves.cy.ts/UI - VVE Edi[0m               
+[90m [39m    [0mt Form (US 4.1.9 - Executed Operations) -- successfully submits executed operati[0m               
+[90m [39m    [0mons updates (failed).png[0m                                                                       
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/ui-vves.cy.ts/UI - VVE Edi[0m               
+[90m [39m    [0mt Form (US 4.1.9 - Executed Operations) -- displays operation type text in dark [0m               
+[90m [39m    [0mcolor for visibility (failed).png[0m                                                              
+[90m [39m -  [0m/home/jonnymilhomens/actions-runner/_work/LEI-SEM5-PI-2025-26-3DF-02/LEI-SEM5-PI[0m     [90m[90m(1280x633)[90m[39m
+[90m [39m    [0m-2025-26-3DF-02/Absantee.Frontend/cypress/screenshots/ui-vves.cy.ts/UI - VVE Edi[0m               
+[90m [39m    [0mt Form (US 4.1.9 - Executed Operations) -- shows Crane ID and Staff ID in full w[0m               
+[90m [39m    [0mithout truncation (failed).png[0m                                                                 
+
+
+[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m
+                                                                                                    
+  Running:  [90muser-management.cy.ts[39m                                                         [90m(10 of 10)[39m
+
+[0m[0m
+[0m  User Management Component[0m
+  [32m  ✓[0m[90m lists all users returned by the API[0m[90m (5844ms)[0m
+  [32m  ✓[0m[90m filters users by search input[0m[90m (3171ms)[0m
+
+
+[92m [0m[32m 2 passing[0m[90m (10s)[0m
+
+
+[32m  ([4m[1mResults[22m[24m)[39m
+
+[90m  ┌[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┐[39m
+[90m  │[39m [90mTests:[39m        [32m2[39m                                                                                [90m│[39m
+[90m  │[39m [90mPassing:[39m      [32m2[39m                                                                                [90m│[39m
+[90m  │[39m [90mFailing:[39m      [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mPending:[39m      [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mSkipped:[39m      [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mScreenshots:[39m  [32m0[39m                                                                                [90m│[39m
+[90m  │[39m [90mVideo:[39m        [32mfalse[39m                                                                            [90m│[39m
+[90m  │[39m [90mDuration:[39m     [32m9 seconds[39m                                                                        [90m│[39m
+[90m  │[39m [90mSpec Ran:[39m     [32m[32muser-management.cy.ts[32m[39m                                                            [90m│[39m
+[90m  └[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┘[39m
+
+
+[90m====================================================================================================[39m
+
+[0m  ([4m[1mRun Finished[22m[24m)[0m
+
+
+[90m   [39m    [90mSpec[39m                                              [90mTests[39m  [90mPassing[39m  [90mFailing[39m  [90mPending[39m  [90mSkipped[39m [90m [39m
+[90m  ┌[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┐[39m
+[90m  │[39m [32m✔[39m  [0mactivate.cy.ts[0m                           [90m00:12[39m        [0m3[0m        [32m3[39m        [90m-[39m        [90m-[39m        [90m-[39m [90m│[39m
+[90m  ├[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┤[39m
+[90m  │[39m [31m✖[39m  [0mapi-incident-types.cy.ts[0m                 [90m00:01[39m       [0m10[0m        [90m-[39m        [31m2[39m        [90m-[39m        [34m8[39m [90m│[39m
+[90m  ├[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┤[39m
+[90m  │[39m [31m✖[39m  [0mapi-vves.cy.ts[0m                           [90m00:08[39m       [0m23[0m        [90m-[39m       [31m12[39m        [90m-[39m       [34m11[39m [90m│[39m
+[90m  ├[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┤[39m
+[90m  │[39m [32m✔[39m  [0mfeedback.cy.ts[0m                           [90m00:05[39m        [0m2[0m        [32m2[39m        [90m-[39m        [90m-[39m        [90m-[39m [90m│[39m
+[90m  ├[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┤[39m
+[90m  │[39m [31m✖[39m  [0minfo-overlay-3d.cy.ts[0m                    [90m00:22[39m       [0m18[0m        [90m-[39m        [31m1[39m        [90m-[39m       [34m17[39m [90m│[39m
+[90m  ├[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┤[39m
+[90m  │[39m [32m✔[39m  [0morganization.cy.ts[0m                       [90m01:03[39m       [0m14[0m       [32m14[39m        [90m-[39m        [90m-[39m        [90m-[39m [90m│[39m
+[90m  ├[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┤[39m
+[90m  │[39m [32m✔[39m  [0mrbac-auth.cy.ts[0m                          [90m02:46[39m       [0m61[0m       [32m61[39m        [90m-[39m        [90m-[39m        [90m-[39m [90m│[39m
+[90m  ├[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┤[39m
+[90m  │[39m [31m✖[39m  [0mui-incident-types.cy.ts[0m                  [90m00:09[39m        [0m2[0m        [90m-[39m        [31m1[39m        [90m-[39m        [34m1[39m [90m│[39m
+[90m  ├[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┤[39m
+[90m  │[39m [31m✖[39m  [0mui-vves.cy.ts[0m                            [90m02:24[39m       [0m20[0m        [90m-[39m       [31m17[39m        [90m-[39m        [34m3[39m [90m│[39m
+[90m  ├[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┤[39m
+[90m  │[39m [32m✔[39m  [0muser-management.cy.ts[0m                    [90m00:09[39m        [0m2[0m        [32m2[39m        [90m-[39m        [90m-[39m        [90m-[39m [90m│[39m
+[90m  └[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m─[39m[90m┘[39m
+[90m   [39m [31m✖[39m  [31m5 of 10 failed (50%)[39m                     [90m07:24[39m      [0m155[0m       [32m82[39m       [31m33[39m        [90m-[39m       [34m40[39m [90m [39m
+

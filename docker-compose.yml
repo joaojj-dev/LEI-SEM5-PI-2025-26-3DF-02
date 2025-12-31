@@ -132,12 +132,25 @@ services:
         KEYCLOAK_URL: ${KEYCLOAK_URL:-http://localhost:8080}
         PLANNING_API_URL: ${PLANNING_API_URL:-http://planning-api:80}
         OEM_API_URL: ${OEM_API_URL:-http://oem-api:80}
-    container_name: absantee-frontend
-    ports:
-      - "4200:80"
+    expose:
+      - "80"
     depends_on:
       - backend
       - keycloak
+    networks:
+      - absantee-network
+    restart: unless-stopped
+
+  # SPA Load Balancer (Nginx)
+  spa-lb:
+    image: nginx:alpine
+    container_name: absantee-spa-lb
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - frontend
+    ports:
+      - "4200:80"
     networks:
       - absantee-network
     restart: unless-stopped

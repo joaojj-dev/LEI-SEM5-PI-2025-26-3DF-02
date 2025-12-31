@@ -120,3 +120,43 @@ body {
   pointer-events: auto !important;
 }
 
+/* ================================================
+   CORREÇÃO GLOBAL: Resource Utilization Buttons
+   ================================================ */
+
+/* Força botões Material MDC a mostrar texto completo */
+.action-buttons button,
+.action-buttons .mdc-button,
+.action-buttons .mat-mdc-button,
+.action-buttons .mat-mdc-raised-button {
+  min-width: 180px !important;
+  height: 40px !important;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+}
+
+/* Força o label interno do botão MDC */
+.action-buttons .mdc-button__label,
+.action-buttons .mat-mdc-button-touch-target,
+button[mat-raised-button] .mdc-button__label {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  white-space: nowrap !important;
+  width: 100% !important;
+  justify-content: center !important;
+}
+
+/* Ícones dentro dos botões */
+.action-buttons mat-icon {
+  margin-right: 8px !important;
+  margin-left: 0 !important;
+}
+
+/* Sobrescrever qualquer padding/margin do ripple */
+.action-buttons .mat-mdc-button-persistent-ripple,
+.action-buttons .mat-ripple {
+  display: none !important;
+}
+
+
