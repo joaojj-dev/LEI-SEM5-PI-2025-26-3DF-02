@@ -10,6 +10,7 @@ public class PrivacyPolicyDTO
     public DateTime CreatedAt { get; set; }
     public DateTime PublishedAt { get; set; }
     public bool IsCurrent { get; set; }
+    public bool IsArchived { get; set; }
     public bool HasPdf { get; set; }
     public string? PdfFileName { get; set; }
 }

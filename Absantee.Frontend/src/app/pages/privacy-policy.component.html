@@ -20,6 +20,7 @@
       <div *ngIf="currentPolicy.pdfFileName">
         <p class="label">File</p>
         <div class="file-row">
+          <button class="btn ghost small" (click)="preview(currentPolicy)" *ngIf="currentPolicy.hasPdf">Preview</button>
           <button class="btn primary small" (click)="downloadPdf()">Download PDF</button>
         </div>
       </div>
@@ -41,19 +42,27 @@
         <li><strong>Complaint:</strong> contact our DPO or the supervisory authority.</li>
       </ul>
       <div class="gdpr-block">
-        <h4>Data sources & legal basis (non‑users)</h4>
-        <p>We may process personal data of non-users (e.g., vessel crew/representatives) from:</p>
+        <h4>What we collect & why</h4>
         <ul class="gdpr-list">
-          <li>Shipping agent submissions and port authority records (source).</li>
-          <li>Purpose: port operations, security, compliance.</li>
-          <li>Legal basis: contract execution, legal obligation, legitimate interests.</li>
-          <li>Retention: only for the duration necessary to comply with port/transport regulations and audits.</li>
+          <li><strong>Users:</strong> account data (name, email), operational data for scheduling and execution.</li>
+          <li><strong>Non-users (e.g., vessel crew):</strong> identity and contact data from shipping agents and port authorities.</li>
+          <li><strong>Purposes:</strong> port operations, safety/security, legal compliance, auditability.</li>
+          <li><strong>Legal bases:</strong> contract execution, legal obligation, and legitimate interests (operations/security).</li>
+          <li><strong>Retention:</strong> kept only for regulatory/audit windows; then deleted or anonymised.</li>
         </ul>
-        <p class="gdpr-note">Need to exercise your rights as a non-user? Use the form below or contact us at the email indicated in this policy.</p>
+        <p class="gdpr-note">Need to exercise your rights as a non-user? Use the form below or email our DPO with your identity and request type.</p>
       </div>
       <div class="gdpr-block">
         <h4>Contact & DPO</h4>
-        <p class="gdpr-note">Contact our Data Protection Officer at <strong>portmanagement02@gmail.com</strong>. Supervisory authority: please refer to your local data protection authority.</p>
+        <p class="gdpr-note">Data Protection Officer: <strong>portmanagement02@gmail.com</strong>. You may also contact your supervisory authority.</p>
+      </div>
+      <div class="gdpr-block">
+        <h4>How to exercise your rights (non-users)</h4>
+        <ol class="gdpr-list">
+          <li>Send an email to the DPO with your full name, role (e.g., staff/agent), and the vessel/operation context.</li>
+          <li>State the request type (access, rectification, deletion) and the data elements involved.</li>
+          <li>We log every request and reply with acknowledgement; additional verification may be requested to protect your data.</li>
+        </ol>
       </div>
     </div>
 
@@ -93,14 +102,48 @@
       <h3>Archived Versions</h3>
       <div class="archive-select">
         <select [(ngModel)]="selectedVersion" (ngModelChange)="onSelectVersion($event)">
+          <option [ngValue]="'ALL'">All versions</option>
           <option *ngFor="let item of history" [ngValue]="item.version">v{{ item.version }}</option>
         </select>
       </div>
-      <div *ngIf="selectedHistory" class="history-card">
-        <span class="badge">v{{ selectedHistory.version }}</span>
-        <span class="value">Published {{ selectedHistory.publishedAt | date:'dd MMM yyyy' }}</span>
-        <button class="btn primary small" (click)="downloadPdf()">Download PDF</button>
-      </div>
+      <ng-container *ngIf="selectedVersion === 'ALL'; else oneVersion">
+        <div class="history-card" *ngFor="let item of history">
+          <div class="history-row">
+            <span class="badge">v{{ item.version }}</span>
+            <span class="value">Published {{ item.publishedAt | date:'dd MMM yyyy' }}</span>
+          </div>
+          <div class="file-row">
+            <button class="btn ghost small" (click)="preview(item)" *ngIf="item.hasPdf">Preview</button>
+            <button class="btn primary small" (click)="downloadPdf(item.id)">Download PDF</button>
+          </div>
+        </div>
+      </ng-container>
+      <ng-template #oneVersion>
+        <div *ngIf="selectedHistory" class="history-card">
+          <div class="history-row">
+            <span class="badge">v{{ selectedHistory.version }}</span>
+            <span class="value">Published {{ selectedHistory.publishedAt | date:'dd MMM yyyy' }}</span>
+          </div>
+          <div class="file-row">
+            <button class="btn ghost small" (click)="preview(selectedHistory)" *ngIf="selectedHistory.hasPdf">Preview</button>
+            <button class="btn primary small" (click)="downloadPdf(selectedHistory.id)">Download PDF</button>
+          </div>
+        </div>
+      </ng-template>
     </div>
   </div>
 </section>
+
+<div class="policy-preview-backdrop" *ngIf="previewPolicy && previewUrl">
+  <div class="policy-preview-modal">
+    <p class="modal-eyebrow">Policy Preview</p>
+    <h3>Version {{ previewPolicy.version }}</h3>
+    <p class="modal-meta">Published {{ previewPolicy.publishedAt | date:'dd MMM yyyy' }}</p>
+    <div class="preview-body">
+      <iframe [src]="previewUrl | safeUrl" class="pdf-frame" title="Privacy Policy PDF"></iframe>
+    </div>
+    <div class="modal-actions">
+      <button class="btn primary small" (click)="closePreview()">Close</button>
+    </div>
+  </div>
+</div>

@@ -15,6 +15,7 @@ public class PrivacyPolicyDataModel
     public DateTime CreatedAt { get; set; }
     public DateTime PublishedAt { get; set; }
     public bool IsCurrent { get; set; }
+    public bool IsArchived { get; set; }
     public string? PdfFileName { get; set; }
     public string? PdfContentType { get; set; }
     public byte[]? PdfData { get; set; }
@@ -31,6 +32,7 @@ public class PrivacyPolicyDataModel
         CreatedAt = policy.CreatedAt;
         PublishedAt = policy.PublishedAt;
         IsCurrent = policy.IsCurrent;
+        IsArchived = policy.IsArchived;
         PdfFileName = policy.PdfFileName;
         PdfContentType = policy.PdfContentType;
         PdfData = policy.PdfData;
@@ -41,7 +43,8 @@ public class PrivacyPolicyDataModel
         var policy = new PrivacyPolicy(Version, Content, Summary, CreatedBy, PublishedAt, PdfFileName, PdfContentType, PdfData);
         typeof(PrivacyPolicy).GetProperty(nameof(PrivacyPolicy.Id))?.SetValue(policy, Id);
         typeof(PrivacyPolicy).GetProperty(nameof(PrivacyPolicy.CreatedAt))?.SetValue(policy, CreatedAt);
-        if (!IsCurrent) policy.Archive();
+        typeof(PrivacyPolicy).GetProperty(nameof(PrivacyPolicy.IsCurrent))?.SetValue(policy, IsCurrent);
+        typeof(PrivacyPolicy).GetProperty(nameof(PrivacyPolicy.IsArchived))?.SetValue(policy, IsArchived);
         return policy;
     }
 }

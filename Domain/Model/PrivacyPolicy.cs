@@ -16,6 +16,7 @@ public class PrivacyPolicy
     public DateTime CreatedAt { get; private set; }
     public DateTime PublishedAt { get; private set; }
     public bool IsCurrent { get; private set; }
+    public bool IsArchived { get; private set; }
 
     private PrivacyPolicy() { }
 
@@ -41,6 +42,7 @@ public class PrivacyPolicy
         CreatedAt = DateTime.UtcNow;
         PublishedAt = publishedAt ?? DateTime.UtcNow;
         IsCurrent = true;
+        IsArchived = false;
         PdfFileName = pdfFileName;
         PdfContentType = pdfContentType;
         PdfData = pdfData;
@@ -49,10 +51,12 @@ public class PrivacyPolicy
     public void MarkAsCurrent()
     {
         IsCurrent = true;
+        IsArchived = false;
     }
 
     public void Archive()
     {
         IsCurrent = false;
+        IsArchived = true;
     }
 }

@@ -5,7 +5,7 @@ namespace Application.Services.Privacy;
 public interface IPrivacyPolicyService
 {
     Task<PrivacyPolicyDTO?> GetCurrentAsync();
-    Task<IEnumerable<PrivacyPolicyDTO>> GetHistoryAsync();
+    Task<IEnumerable<PrivacyPolicyDTO>> GetHistoryAsync(bool includeArchived = false);
     Task<PrivacyPolicyDTO> PublishAsync(
         string version,
         string content,

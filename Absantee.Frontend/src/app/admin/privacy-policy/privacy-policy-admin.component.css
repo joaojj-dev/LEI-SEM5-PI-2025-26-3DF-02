@@ -217,6 +217,36 @@ textarea {
   gap: 12px;
 }
 
+.check-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f8fbff;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 8px 24px rgba(76, 111, 255, 0.08);
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #0f172a;
+  width: 100%;
+}
+
+.check-row input[type="checkbox"] {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.check-row span {
+  flex: 1;
+  text-align: left;
+}
+
 .actions {
   display: flex;
   align-items: center;

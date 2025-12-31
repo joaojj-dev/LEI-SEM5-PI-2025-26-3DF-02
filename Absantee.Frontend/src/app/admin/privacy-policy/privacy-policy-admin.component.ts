@@ -20,6 +20,7 @@ export class PrivacyPolicyAdminComponent implements OnInit {
   version = '';
   summary = '';
   file: File | null = null;
+  complianceConfirmed = false;
   fileName = '';
   dragOver = false;
   uploading = false;
@@ -41,7 +42,7 @@ export class PrivacyPolicyAdminComponent implements OnInit {
   }
 
   loadHistory(): void {
-    this.policyService.getHistory().subscribe({
+    this.policyService.getHistory(true).subscribe({
       next: list => this.history = list,
       error: () => this.history = []
     });
@@ -123,7 +124,7 @@ export class PrivacyPolicyAdminComponent implements OnInit {
   }
 
   archive(item: PrivacyPolicy): void {
-    if (!item.id) return;
+    if (!item.id || item.isCurrent || item.isArchived) return;
     this.policyService.archive(item.id).subscribe({
       next: () => this.loadHistory(),
       error: err => {
@@ -134,7 +135,7 @@ export class PrivacyPolicyAdminComponent implements OnInit {
   }
 
   remove(item: PrivacyPolicy): void {
-    if (!item.id) return;
+    if (!item.id || item.isCurrent) return;
     this.policyService.delete(item.id).subscribe({
       next: () => {
         this.loadHistory();
@@ -156,6 +157,10 @@ export class PrivacyPolicyAdminComponent implements OnInit {
       this.errorMessage = 'Version and PDF file are required.';
       return;
     }
+    if (!this.complianceConfirmed) {
+      this.errorMessage = 'Please confirm the GDPR checklist before publishing.';
+      return;
+    }
 
     this.uploading = true;
     this.policyService.publishPdf(this.version.trim(), this.summary.trim() || undefined, this.file).subscribe({
@@ -165,6 +170,7 @@ export class PrivacyPolicyAdminComponent implements OnInit {
         this.version = '';
         this.summary = '';
         this.clearFile();
+        this.complianceConfirmed = false;
         this.currentPolicy = policy;
         this.loadHistory();
       },

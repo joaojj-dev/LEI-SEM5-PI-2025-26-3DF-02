@@ -6,7 +6,7 @@ public interface IPrivacyPolicyRepository
 {
     Task<PrivacyPolicy?> GetCurrentAsync();
     Task<PrivacyPolicy?> GetByIdAsync(long id);
-    Task<IEnumerable<PrivacyPolicy>> GetHistoryAsync();
+    Task<IEnumerable<PrivacyPolicy>> GetHistoryAsync(bool includeArchived = false);
     Task AddAsync(PrivacyPolicy policy);
     Task ArchiveAllAsync();
     Task ArchiveAsync(long id);

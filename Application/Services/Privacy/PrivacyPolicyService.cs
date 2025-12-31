@@ -23,9 +23,9 @@ public class PrivacyPolicyService : IPrivacyPolicyService
         return current == null ? null : ToDto(current);
     }
 
-    public async Task<IEnumerable<PrivacyPolicyDTO>> GetHistoryAsync()
+    public async Task<IEnumerable<PrivacyPolicyDTO>> GetHistoryAsync(bool includeArchived = false)
     {
-        var history = await _policyRepository.GetHistoryAsync();
+        var history = await _policyRepository.GetHistoryAsync(includeArchived);
         return history.Select(ToDto);
     }
 
@@ -120,6 +120,7 @@ public class PrivacyPolicyService : IPrivacyPolicyService
             CreatedAt = policy.CreatedAt,
             PublishedAt = policy.PublishedAt,
             IsCurrent = policy.IsCurrent,
+            IsArchived = policy.IsArchived,
             HasPdf = policy.PdfData != null && policy.PdfData.Length > 0,
             PdfFileName = policy.PdfFileName
         };

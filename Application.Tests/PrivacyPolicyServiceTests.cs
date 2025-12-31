@@ -67,4 +67,32 @@ public class PrivacyPolicyServiceTests
         repo.Verify(r => r.DeleteAsync(1), Times.Once);
         repo.Verify(r => r.SaveChangesAsync(), Times.Once);
     }
+
+    [Fact]
+    public async Task GetHistory_ShouldRequestNonArchived_ByDefault()
+    {
+        var repo = new Mock<IPrivacyPolicyRepository>();
+        var ackRepo = new Mock<IPolicyAcknowledgementRepository>();
+        repo.Setup(r => r.GetHistoryAsync(false)).ReturnsAsync(Enumerable.Empty<PrivacyPolicy>());
+
+        var svc = new PrivacyPolicyService(repo.Object, ackRepo.Object);
+        var result = await svc.GetHistoryAsync();
+
+        Assert.NotNull(result);
+        repo.Verify(r => r.GetHistoryAsync(false), Times.Once);
+    }
+
+    [Fact]
+    public async Task GetHistory_ShouldIncludeArchived_WhenRequested()
+    {
+        var repo = new Mock<IPrivacyPolicyRepository>();
+        var ackRepo = new Mock<IPolicyAcknowledgementRepository>();
+        repo.Setup(r => r.GetHistoryAsync(true)).ReturnsAsync(Enumerable.Empty<PrivacyPolicy>());
+
+        var svc = new PrivacyPolicyService(repo.Object, ackRepo.Object);
+        var result = await svc.GetHistoryAsync(true);
+
+        Assert.NotNull(result);
+        repo.Verify(r => r.GetHistoryAsync(true), Times.Once);
+    }
 }

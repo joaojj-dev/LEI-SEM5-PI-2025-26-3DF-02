@@ -12,6 +12,7 @@ export interface PrivacyPolicy {
   createdAt: string;
   publishedAt: string;
   isCurrent: boolean;
+   isArchived?: boolean;
   hasPdf?: boolean;
   pdfFileName?: string;
 }
@@ -34,8 +35,9 @@ export class PrivacyPolicyService {
     return this.http.get<PrivacyPolicy>(`${this.base}/current`);
   }
 
-  getHistory(): Observable<PrivacyPolicy[]> {
-    return this.http.get<PrivacyPolicy[]>(`${this.base}/history`);
+  getHistory(includeArchived = false): Observable<PrivacyPolicy[]> {
+    const url = includeArchived ? `${this.base}/history/admin` : `${this.base}/history`;
+    return this.http.get<PrivacyPolicy[]>(url);
   }
 
   getStatus(): Observable<PrivacyPolicyStatus> {

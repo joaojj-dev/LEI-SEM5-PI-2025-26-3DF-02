@@ -33,7 +33,15 @@ public class PrivacyPolicyController : ControllerBase
     [AllowAnonymous]
     public async Task<ActionResult<IEnumerable<PrivacyPolicyDTO>>> GetHistory()
     {
-        var history = await _service.GetHistoryAsync();
+        var history = await _service.GetHistoryAsync(false);
+        return Ok(history);
+    }
+
+    [HttpGet("history/admin")]
+    [Authorize(Policy = "AdminOnly")]
+    public async Task<ActionResult<IEnumerable<PrivacyPolicyDTO>>> GetAdminHistory()
+    {
+        var history = await _service.GetHistoryAsync(true);
         return Ok(history);
     }
 

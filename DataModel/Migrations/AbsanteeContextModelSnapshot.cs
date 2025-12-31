@@ -352,6 +352,9 @@ namespace DataModel.Migrations
                     b.Property<bool>("IsCurrent")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("PdfContentType")
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");

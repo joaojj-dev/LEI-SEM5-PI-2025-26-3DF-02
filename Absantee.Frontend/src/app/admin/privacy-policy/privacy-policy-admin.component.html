@@ -16,6 +16,7 @@
           <div>
             <p class="label">Version</p>
             <p class="value">v{{ item.version }}</p>
+            <p class="badge muted" *ngIf="item.isArchived">Archived</p>
           </div>
           <div>
             <p class="label">Published</p>
@@ -24,7 +25,7 @@
           <div class="history-actions">
             <button class="btn ghost small" (click)="preview(item)" [disabled]="!item.hasPdf && !item.content">Preview</button>
             <button class="btn primary small" *ngIf="item.hasPdf" (click)="downloadPdf(item.id)">Download PDF</button>
-            <button class="btn danger small" (click)="archive(item)" [disabled]="item.isCurrent">Archive</button>
+            <button class="btn danger small" (click)="archive(item)" [disabled]="item.isCurrent || item.isArchived">Archive</button>
             <button class="btn danger small" (click)="remove(item)" [disabled]="item.isCurrent">Delete</button>
           </div>
         </div>
@@ -101,8 +102,13 @@
           <button type="button" class="link danger" (click)="clearFile()">Remove</button>
         </div>
 
+        <div class="check-card">
+          <input type="checkbox" [(ngModel)]="complianceConfirmed" name="complianceConfirmed" />
+          <span>I confirm this PDF includes: legal bases, purposes, retention per category, DPO contact, and non-user data sources.</span>
+        </div>
+
         <div class="actions">
-          <button type="submit" class="primary" [disabled]="uploading || !version || !file">Publish PDF</button>
+          <button type="submit" class="primary" [disabled]="uploading || !version || !file || !complianceConfirmed">Publish PDF</button>
           <span class="status" *ngIf="uploading">Uploading...</span>
         </div>
 

@@ -3,11 +3,12 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PrivacyPolicy, PrivacyPolicyService } from '../services/privacy-policy.service';
 import { DataRightsService, DataRightsRequestType } from '../services/data-rights.service';
+import { SafeUrlPipe } from '../pipes/safe-url.pipe';
 
 @Component({
   standalone: true,
   selector: 'app-privacy-policy',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, SafeUrlPipe],
   templateUrl: './privacy-policy.component.html',
   styleUrls: ['./privacy-policy.component.css']
 })
@@ -17,6 +18,8 @@ export class PrivacyPolicyComponent implements OnInit {
   nonUserMessage = '';
   selectedHistory?: PrivacyPolicy | null;
   selectedVersion?: string;
+  previewPolicy?: PrivacyPolicy | null;
+  previewUrl: string | null = null;
   nonUserForm: { contactEmail: string; contactName?: string; requestType: DataRightsRequestType; additionalDetails?: string } = {
     contactEmail: '',
     contactName: '',
@@ -30,10 +33,8 @@ export class PrivacyPolicyComponent implements OnInit {
     this.privacyPolicyService.getCurrent().subscribe(policy => this.currentPolicy = policy);
     this.privacyPolicyService.getHistory().subscribe(list => {
       this.history = list;
-      if (this.history.length) {
-        this.selectedHistory = this.history[0];
-        this.selectedVersion = this.history[0].version;
-      }
+      this.selectedHistory = null;
+      this.selectedVersion = 'ALL';
     });
   }
 
@@ -55,8 +56,8 @@ export class PrivacyPolicyComponent implements OnInit {
     });
   }
 
-  downloadPdf(): void {
-    this.privacyPolicyService.downloadPdf().subscribe(blob => {
+  downloadPdf(policyId?: number): void {
+    this.privacyPolicyService.downloadPdf(policyId).subscribe(blob => {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -67,6 +68,30 @@ export class PrivacyPolicyComponent implements OnInit {
   }
 
   onSelectVersion(version: string): void {
+    if (version === 'ALL') {
+      this.selectedHistory = null;
+      this.selectedVersion = 'ALL';
+      return;
+    }
     this.selectedHistory = this.history.find(h => h.version === version) || null;
+  }
+
+  preview(policy: PrivacyPolicy): void {
+    if (!policy.hasPdf || !policy.id) return;
+    this.privacyPolicyService.downloadPdf(policy.id).subscribe(blob => {
+      if (this.previewUrl) {
+        URL.revokeObjectURL(this.previewUrl);
+      }
+      this.previewUrl = URL.createObjectURL(blob);
+      this.previewPolicy = policy;
+    });
+  }
+
+  closePreview(): void {
+    if (this.previewUrl) {
+      URL.revokeObjectURL(this.previewUrl);
+    }
+    this.previewUrl = null;
+    this.previewPolicy = null;
   }
 }

@@ -271,11 +271,13 @@ public class AbsanteeContext : DbContext
             entity.Property(e => e.CreatedAt).IsRequired();
             entity.Property(e => e.PublishedAt).IsRequired();
             entity.Property(e => e.IsCurrent).IsRequired();
+            entity.Property(e => e.IsArchived).IsRequired();
             entity.Property(e => e.PdfFileName).HasMaxLength(255);
             entity.Property(e => e.PdfContentType).HasMaxLength(255);
             entity.Property(e => e.PdfData).HasColumnType("bytea");
 
             entity.HasIndex(e => e.IsCurrent);
+            entity.HasIndex(e => e.IsArchived);
             entity.HasIndex(e => e.Version).IsUnique(false);
         });
 

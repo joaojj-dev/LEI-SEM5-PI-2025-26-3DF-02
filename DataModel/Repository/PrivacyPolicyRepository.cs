@@ -29,9 +29,10 @@ public class PrivacyPolicyRepository : IPrivacyPolicyRepository
         return policy?.ToDomain();
     }
 
-    public async Task<IEnumerable<PrivacyPolicy>> GetHistoryAsync()
+    public async Task<IEnumerable<PrivacyPolicy>> GetHistoryAsync(bool includeArchived = false)
     {
         var list = await _context.PrivacyPolicies
+            .Where(p => includeArchived || !p.IsArchived)
             .OrderByDescending(p => p.PublishedAt)
             .ToListAsync();
         return list.Select(p => p.ToDomain());
@@ -58,6 +59,7 @@ public class PrivacyPolicyRepository : IPrivacyPolicyRepository
         if (policy != null)
         {
             policy.IsCurrent = false;
+            policy.IsArchived = true;
         }
     }
 

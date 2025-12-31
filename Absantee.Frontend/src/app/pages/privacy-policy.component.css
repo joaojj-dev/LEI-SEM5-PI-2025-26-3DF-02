@@ -49,6 +49,35 @@ h1 {
   text-align: center;
 }
 
+.policy-preview-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 11, 31, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2500;
+  backdrop-filter: blur(4px);
+}
+
+.policy-preview-modal {
+  background: linear-gradient(145deg, #0c1024, #0f1a3a);
+  color: #f7f7fb;
+  padding: 20px;
+  border-radius: 16px;
+  width: min(820px, 96vw);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(124, 112, 255, 0.25);
+  border: 1px solid rgba(124, 112, 255, 0.35);
+}
+
+.preview-body {
+  margin: 12px 0 16px;
+  background: #0c1024;
+  border-radius: 12px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
 .policy-meta {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -100,6 +129,7 @@ h1 {
 .gdpr-list {
   margin: 8px 0 10px 16px;
   color: #334155;
+  padding-left: 18px;
 }
 .gdpr-list li {
   margin-bottom: 6px;
@@ -197,6 +227,40 @@ textarea {
 .success {
   margin: 4px 0 0;
   color: #15803d;
+}
+
+.file-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.modal-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  color: #7be1ff;
+  margin: 0 0 6px;
+  font-size: 12px;
+}
+
+.modal-meta {
+  margin: 0 0 10px;
+  color: #c7d2fe;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.pdf-frame {
+  width: 100%;
+  height: 70vh;
+  border: none;
+  border-radius: 10px;
+  background: #0c1024;
 }
 
 .history-list {
