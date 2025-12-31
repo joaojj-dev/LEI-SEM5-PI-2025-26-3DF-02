@@ -103,7 +103,8 @@ export const routes: Routes = [
     path: 'dashboard',
     canActivate: [authGuard, privacyAckGuard, roleGuard(['Admin', 'PortAuthorityOfficer', 'ShippingAgentRepresentative', 'LogisticsOperator'])],
     loadComponent: () => import('./admin/admin-panel.component').then(m => m.AdminPanelComponent),
-    title: 'Dashboard'
+    title: 'Dashboard',
+    pathMatch: 'full'
   },
   {
     path: 'dashboard/privacy-policy',
@@ -128,6 +129,31 @@ export const routes: Routes = [
     path: 'dashboard/vessel-types/:id/edit',
     loadComponent: () => import('./admin/vessel-type/vessel-type-form.component').then(m => m.VesselTypeFormComponent),
     canActivate: [authGuard, privacyAckGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
+    title: 'Edit Vessel Type'
+  },
+  /* Complementary Task Categories Management */
+  {
+    path: 'dashboard/complementary-task-categories/new',
+    loadComponent: () => import('./admin/complementary-task-category/complementary-task-category-form.component').then(m => m.ComplementaryTaskCategoryFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
+    title: 'New Complementary Task Category'
+  },
+  {
+    path: 'dashboard/complementary-task-categories/edit/:id',
+    loadComponent: () => import('./admin/complementary-task-category/complementary-task-category-form.component').then(m => m.ComplementaryTaskCategoryFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
+    title: 'Edit Complementary Task Category'
+  },
+  {
+    path: 'dashboard/complementary-task-categories',
+    loadComponent: () => import('./admin/complementary-task-category/complementary-task-category-list.component').then(m => m.ComplementaryTaskCategoryListComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
+    title: 'Complementary Task Categories'
+  },
+  {
+    path: 'dashboard/vessel-types/edit/:id',
+    loadComponent: () => import('./admin/vessel-type/vessel-type-form.component').then(m => m.VesselTypeFormComponent),
+    canActivate: [authGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
     title: 'Edit Vessel Type'
   },
   /* Vessels Management */

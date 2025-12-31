@@ -1,0 +1,47 @@
+<div class="ctc-form-container">
+  <h2>{{ isEditMode ? 'Edit' : 'Create' }} Complementary Task Category</h2>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label for="code">Code</label>
+      <input id="code" type="text" formControlName="code" placeholder="e.g. CTC001">
+      <div *ngIf="form.get('code')?.touched && form.get('code')?.errors?.['required']" class="error-message">
+        Code is required.
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="name">Name</label>
+      <input id="name" type="text" formControlName="name" placeholder="e.g. Security Check">
+      <div *ngIf="form.get('name')?.touched && form.get('name')?.errors?.['required']" class="error-message">
+        Name is required.
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" formControlName="description" rows="3" placeholder="Brief description of the task"></textarea>
+      <div *ngIf="form.get('description')?.touched && form.get('description')?.errors?.['required']" class="error-message">
+        Description is required.
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="defaultDuration">Default Duration (minutes)</label>
+      <input id="defaultDuration" type="number" formControlName="defaultDuration" placeholder="e.g. 60">
+      <div *ngIf="form.get('defaultDuration')?.touched && form.get('defaultDuration')?.errors?.['min']" class="error-message">
+        Duration cannot be negative.
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="submit-btn" type="submit" [disabled]="form.invalid">
+        {{ isEditMode ? 'Update' : 'Create' }}
+      </button>
+      <a routerLink="/dashboard/complementary-task-categories" class="cancel-link">
+        Cancel
+      </a>
+    </div>
+  </form>
+</div>
+

@@ -51,6 +51,11 @@ export class MenuService {
           allowedPermissions: ['manage_vessel_types', 'view_all', 'edit_all']
         },
         {
+          label: 'Complementary Task Categories',
+          route: '/dashboard/complementary-task-categories',
+          allowedRoles: ['Admin', 'PortAuthorityOfficer']
+        },
+        {
           label: 'Vessels',
           route: '/dashboard/vessels',
           allowedPermissions: ['view_vessels', 'edit_vessels', 'manage_vessels', 'view_all']

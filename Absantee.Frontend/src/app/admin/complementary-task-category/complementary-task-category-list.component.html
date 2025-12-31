@@ -1,0 +1,51 @@
+<div class="ctc-page">
+  <div class="ctc-list-panel">
+    <div class="ctc-header">
+      <h2>Complementary Task Categories</h2>
+      <div class="controls">
+        <a routerLink="/dashboard/complementary-task-categories/new" class="create-btn">
+          Add New Category
+        </a>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th class="text-center">Duration (min)</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let category of categories">
+            <td>{{ category.code }}</td>
+            <td>{{ category.name }}</td>
+            <td>{{ category.description }}</td>
+            <td class="text-center">{{ category.defaultDuration || '-' }}</td>
+            <td class="text-center">
+              <div class="action-buttons" style="justify-content: center;">
+                <a [routerLink]="['/dashboard/complementary-task-categories/edit', category.id]"
+                   class="icon-btn edit-btn" title="Edit">
+                   <img src="/edit.png" alt="Edit">
+                </a>
+                <button (click)="deleteCategory(category.id)"
+                        class="icon-btn delete-btn" title="Delete">
+                   <img src="/trash.png" alt="Delete">
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="categories.length === 0" class="empty">
+      No categories found.
+    </div>
+  </div>
+</div>
+
