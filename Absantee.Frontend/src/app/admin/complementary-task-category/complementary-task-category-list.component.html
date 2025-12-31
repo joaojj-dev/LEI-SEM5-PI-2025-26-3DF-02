@@ -3,6 +3,7 @@
     <div class="ctc-header">
       <h2>Complementary Task Categories</h2>
       <div class="controls">
+        <input type="text" [(ngModel)]="searchTerm" (input)="onSearch()" placeholder="Search categories..." class="search-input">
         <a routerLink="/dashboard/complementary-task-categories/new" class="create-btn">
           Add New Category
         </a>
@@ -13,15 +14,23 @@
       <table>
         <thead>
           <tr>
-            <th>Code</th>
-            <th>Name</th>
-            <th>Description</th>
-            <th class="text-center">Duration (min)</th>
+            <th (click)="onSort('code')" class="sortable">
+              Code <span *ngIf="sortColumn === 'code'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th (click)="onSort('name')" class="sortable">
+              Name <span *ngIf="sortColumn === 'name'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th (click)="onSort('description')" class="sortable">
+              Description <span *ngIf="sortColumn === 'description'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th (click)="onSort('defaultDuration')" class="text-center sortable">
+              Duration (min) <span *ngIf="sortColumn === 'defaultDuration'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
+            </th>
             <th class="text-center">Actions</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let category of categories">
+          <tr *ngFor="let category of filteredCategories">
             <td>{{ category.code }}</td>
             <td>{{ category.name }}</td>
             <td>{{ category.description }}</td>
@@ -43,7 +52,7 @@
       </table>
     </div>
 
-    <div *ngIf="categories.length === 0" class="empty">
+    <div *ngIf="filteredCategories.length === 0" class="empty">
       No categories found.
     </div>
   </div>

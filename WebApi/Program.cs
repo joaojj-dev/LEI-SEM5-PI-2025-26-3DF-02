@@ -293,6 +293,17 @@ builder.Services.AddTransient<Application.Mappers.PhysicalResourceMapper>();
 builder.Services.AddScoped<IPhysicalResourceService, PhysicalResourceService>();
 
 // ===============================
+// 🔹 UnitOfWork
+// ===============================
+builder.Services.AddScoped<UnitOfWork.IUnitOfWork, UnitOfWork.UnitOfWork>();
+
+// ===============================
+// 🔹 ComplementaryTaskCategory Services
+// ===============================
+builder.Services.AddScoped<Domain.IRepository.IComplementaryTaskCategoryRepository, DataModel.Repository.ComplementaryTaskCategoryRepository>();
+builder.Services.AddScoped<Application.Services.ComplementaryTaskCategory.IComplementaryTaskCategoryService, Application.Services.ComplementaryTaskCategory.ComplementaryTaskCategoryService>();
+
+// ===============================
 // 🔹 User Services
 // ===============================
 builder.Services.AddScoped<Application.Services.User.IUserService, Application.Services.User.UserService>();

@@ -74,6 +74,36 @@ h2 {
   background: #15803d;
 }
 
+.search-input {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  min-width: 250px;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+th.sortable {
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+
+th.sortable:hover {
+  background-color: #f3f4f6;
+}
+
+th.sortable span {
+  font-size: 0.8em;
+  margin-left: 4px;
+  color: #6b7280;
+}
+
 .ctc-side-panel {
   width: 320px;
   background: #f8fafc;
@@ -415,4 +445,3 @@ button[disabled] {
   .controls input { width: 100%; }
   .controls .create-btn { width: 100%; text-align: center; }
 }
-
