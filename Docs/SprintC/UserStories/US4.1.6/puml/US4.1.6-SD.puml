@@ -1,0 +1,40 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - Query Resource Allocation Time (Level 2)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":ResourceAllocationComponent" as UI
+participant "Resource Service\n(Frontend)" as FrontSvc
+participant "Backend API\nResource Allocation" as Backend
+
+activate LOG
+
+LOG -> UI : selects resource and period,\nrequests allocation query
+activate UI
+
+UI -> FrontSvc : request resource allocation data\n(resourceId, resourceType, startDate, endDate)
+activate FrontSvc
+
+FrontSvc -> Backend : GET /resource-allocation/query\n?resourceId=X&type=Y&from=A&to=B
+activate Backend
+Backend -> Backend : validate resource and period
+Backend -> Backend : aggregate Operation Plan data\nby resource and period
+Backend -> Backend : calculate total allocated time\nand count operations
+Backend --> FrontSvc : resource allocation summary\n(total time, operation count)
+deactivate Backend
+
+FrontSvc --> UI : resource allocation data
+deactivate FrontSvc
+
+UI --> LOG : displays summary table with\ntotal allocated time and operations
+deactivate UI
+
+deactivate LOG
+
+@enduml
+

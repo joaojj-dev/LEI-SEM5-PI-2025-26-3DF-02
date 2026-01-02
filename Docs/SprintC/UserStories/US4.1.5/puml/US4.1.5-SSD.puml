@@ -1,0 +1,37 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - Identify VVNs Without Operation Plan (Level 1)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":System" as System
+activate LOG
+
+    LOG -> System : requests VVNs without Operation Plan
+    activate System
+
+    System -> System : retrieve VVNs missing Operation Plans
+    System --> LOG : shows VVNs without plans\n in "Missing Plans" section
+    deactivate System
+
+    LOG -> System : selects day and triggers regeneration\nof all Operation Plans for that day\nusing selected algorithm
+    activate System
+
+    System -> System : validate selection
+    System --> LOG : warns that regeneration will\noverwrite existing plans
+    deactivate System
+
+    LOG -> System : confirms regeneration
+    activate System
+
+    System -> System : regenerate all Operation Plans\nfor selected day using algorithm
+    System -> System : record metadata (date, author, algorithm)
+    System --> LOG : confirms plans generated successfully\nand displays updated VVNs
+    deactivate System
+
+deactivate LOG
+@enduml
+

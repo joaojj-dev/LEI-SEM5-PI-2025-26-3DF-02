@@ -1,0 +1,181 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - Identify VVNs Without Operation Plan (Level 3)
+
+package "Angular Frontend (Implementation)" {
+
+  class MissingPlansComponent <<component>> {
+    +renders VVNs without plans
+    +displays regeneration controls
+  }
+
+  class VVNService <<service>> {
+    +fetch VVNs without Operation Plan
+    +trigger plan regeneration
+    +confirm regeneration
+  }
+
+  class VesselVisitNotification <<model>> {
+    +vvnId
+    +vesselId
+    +vesselName
+    +expectedArrival
+    +expectedDeparture
+    +status
+    +hasOperationPlan
+  }
+
+  class RegenerationRequest <<valueObject>> {
+    +selectedDay
+    +algorithm
+    +author
+    +timestamp
+  }
+
+  class RegenerationResult <<valueObject>> {
+    +success
+    +plansGenerated
+    +plansOverwritten
+    +metadata: RegenerationMetadata
+    +warnings: string[]
+  }
+
+  class RegenerationMetadata <<valueObject>> {
+    +creationDate
+    +author
+    +algorithmUsed
+    +dayProcessed
+  }
+
+  class SchedulingAlgorithm <<enum>> {
+    +FCFS
+    +PRIORITY_BASED
+    +OPTIMIZED
+  }
+
+  MissingPlansComponent --> VVNService : uses
+  MissingPlansComponent --> VesselVisitNotification : displays
+  MissingPlansComponent ..> RegenerationRequest : builds
+  MissingPlansComponent ..> RegenerationResult : handles
+  VVNService ..> VesselVisitNotification : returns
+  VVNService ..> RegenerationResult : returns
+  RegenerationResult "1" *-- "1" RegenerationMetadata : contains
+  RegenerationRequest ..> SchedulingAlgorithm : uses
+}
+
+package "Backend API (.NET/C#)" {
+
+  class VVNController <<controller>> {
+    +GetVVNsWithoutOperationPlan()
+  }
+
+  class OperationPlanController <<controller>> {
+    +RegeneratePlansForDay(request)
+    +ConfirmRegeneratePlansForDay(request)
+  }
+
+  class VVNService <<service>> {
+    +getVVNsWithoutOperationPlan()
+  }
+
+  class OperationPlanGenerationService <<service>> {
+    +regeneratePlansForDay(day, algorithm, author)
+    +validateRegenerationRequest(day)
+    +getExistingPlansForDay(day)
+    +recordRegenerationMetadata(metadata)
+  }
+
+  class SchedulingService <<service>> {
+    +generatePlanForVVN(vvn, algorithm)
+    +executeFCFS(vvns)
+    +executePriorityBased(vvns)
+    +executeOptimized(vvns)
+  }
+
+  class VVNRepository <<repository>> {
+    +findWithoutOperationPlan()
+    +findByDay(day)
+  }
+
+  class OperationPlanRepository <<repository>> {
+    +findByDay(day)
+    +deleteByDay(day)
+    +saveAll(plans)
+  }
+
+  class RegenerationMetadataRepository <<repository>> {
+    +save(metadata)
+  }
+
+  class VVNEntity <<entity>> {
+    +id
+    +vvnId
+    +vesselId
+    +vesselName
+    +expectedArrival
+    +expectedDeparture
+    +hasOperationPlan
+  }
+
+  class OperationPlanEntity <<entity>> {
+    +id
+    +vvnId
+    +craneAssignment
+    +timing
+    +staffAssignments
+    +generationMetadataId
+  }
+
+  class RegenerationMetadataEntity <<entity>> {
+    +id
+    +creationDate
+    +author
+    +algorithmUsed
+    +dayProcessed
+    +plansGenerated
+    +plansOverwritten
+  }
+
+  VVNService --> VVNController : calls REST API
+  OperationPlanGenerationService --> OperationPlanController : calls REST API
+
+  VVNController --> VVNService : delegates
+  OperationPlanController --> OperationPlanGenerationService : delegates
+  OperationPlanGenerationService --> SchedulingService : uses
+  VVNService --> VVNRepository : uses
+  OperationPlanGenerationService --> VVNRepository : uses
+  OperationPlanGenerationService --> OperationPlanRepository : uses
+  OperationPlanGenerationService --> RegenerationMetadataRepository : uses
+  VVNRepository ..> VVNEntity : returns
+  OperationPlanRepository ..> OperationPlanEntity : returns
+  RegenerationMetadataRepository ..> RegenerationMetadataEntity : persists
+}
+
+package "Domain Model" {
+  class VVNDomain <<domain>> {
+    +vvnId
+    +vesselId
+    +expectedArrival
+    +hasOperationPlan
+  }
+
+  class OperationPlanDomain <<domain>> {
+    +vvnId
+    +craneAssignment
+    +timing
+    +validate()
+  }
+
+  class RegenerationMetadataDomain <<domain>> {
+    +creationDate
+    +author
+    +algorithmUsed
+  }
+
+  OperationPlanDomain ..> RegenerationMetadataDomain : has metadata
+}
+
+@enduml
+

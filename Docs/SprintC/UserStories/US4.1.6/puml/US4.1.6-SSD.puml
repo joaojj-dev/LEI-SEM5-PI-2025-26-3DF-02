@@ -1,0 +1,24 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - Query Resource Allocation Time (Level 1)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":System" as System
+activate LOG
+
+    LOG -> System : requests resource allocation query\nfor specific resource and period
+    activate System
+
+    System -> System : validate resource and period
+    System -> System : aggregate Operation Plan data\nby resource and period
+    System -> System : calculate total allocated time\nand count operations
+    System --> LOG : shows resource allocation summary\n(total time, number of operations)\nin summary table
+    deactivate System
+
+deactivate LOG
+@enduml
+

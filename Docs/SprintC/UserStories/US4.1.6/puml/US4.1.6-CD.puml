@@ -1,0 +1,148 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - Query Resource Allocation Time (Level 3)
+
+package "Angular Frontend (Implementation)" {
+
+  class ResourceAllocationComponent <<component>> {
+    +renders resource selection
+    +displays allocation summary
+  }
+
+  class ResourceService <<service>> {
+    +fetch resource allocation data
+    +get available resources
+  }
+
+  class ResourceAllocationQuery <<valueObject>> {
+    +resourceId
+    +resourceType
+    +startDate
+    +endDate
+  }
+
+  class ResourceAllocationSummary <<valueObject>> {
+    +resourceId
+    +resourceName
+    +resourceType
+    +period: Period
+    +totalAllocatedTimeMinutes
+    +operationCount
+    +utilizationPercentage
+    +operations: OperationAllocation[]
+  }
+
+  class OperationAllocation <<valueObject>> {
+    +operationId
+    +vvnId
+    +vesselName
+    +startTime
+    +endTime
+    +durationMinutes
+  }
+
+  class Period <<valueObject>> {
+    +startDate
+    +endDate
+  }
+
+  class ResourceType <<enum>> {
+    +CRANE
+    +DOCK
+    +STAFF
+  }
+
+  ResourceAllocationComponent --> ResourceService : uses
+  ResourceAllocationComponent ..> ResourceAllocationQuery : builds
+  ResourceAllocationComponent --> ResourceAllocationSummary : displays
+  ResourceService ..> ResourceAllocationSummary : returns
+  ResourceAllocationSummary "1" *-- "1" Period : contains
+  ResourceAllocationSummary "1" *-- "*" OperationAllocation : contains
+  ResourceAllocationQuery ..> ResourceType : uses
+  ResourceAllocationSummary ..> ResourceType : has
+}
+
+package "Backend API (.NET/C#)" {
+
+  class ResourceAllocationController <<controller>> {
+    +QueryResourceAllocation(query)
+    +GetAvailableResources(type)
+  }
+
+  class ResourceAllocationService <<service>> {
+    +queryResourceAllocation(query)
+    +aggregateOperationPlans(resourceId, period)
+    +calculateTotalTime(operations)
+    +calculateUtilization(allocatedTime, period)
+  }
+
+  class OperationPlanRepository <<repository>> {
+    +findByResourceAndPeriod(resourceId, type, startDate, endDate)
+    +findSavedPlans()
+  }
+
+  class ResourceRepository <<repository>> {
+    +findById(resourceId)
+    +findByType(resourceType)
+  }
+
+  class OperationPlanEntity <<entity>> {
+    +id
+    +vvnId
+    +resourceId
+    +resourceType
+    +startTime
+    +endTime
+    +status
+  }
+
+  class ResourceEntity <<entity>> {
+    +id
+    +resourceId
+    +resourceName
+    +resourceType
+    +capacity
+  }
+
+  class ResourceAllocationDto <<dto>> {
+    +resourceId
+    +resourceName
+    +resourceType
+    +totalAllocatedTimeMinutes
+    +operationCount
+    +utilizationPercentage
+    +operations
+  }
+
+  ResourceService --> ResourceAllocationController : calls REST API
+
+  ResourceAllocationController --> ResourceAllocationService : delegates
+  ResourceAllocationService --> OperationPlanRepository : uses
+  ResourceAllocationService --> ResourceRepository : uses
+  OperationPlanRepository ..> OperationPlanEntity : returns
+  ResourceRepository ..> ResourceEntity : returns
+  ResourceAllocationController ..> ResourceAllocationDto : returns
+}
+
+package "Domain Model" {
+  class ResourceAllocationDomain <<domain>> {
+    +resourceId
+    +totalAllocatedTime
+    +operationCount
+    +calculateUtilization()
+  }
+
+  class OperationPlanDomain <<domain>> {
+    +resourceId
+    +startTime
+    +endTime
+    +getDuration()
+  }
+
+  ResourceAllocationDomain "1" o-- "*" OperationPlanDomain : aggregates
+}
+
+@enduml
+

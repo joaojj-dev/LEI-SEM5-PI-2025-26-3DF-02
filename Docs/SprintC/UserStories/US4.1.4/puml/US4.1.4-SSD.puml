@@ -1,0 +1,45 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - Manually Update Operation Plan of a VVN (Level 1)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":System" as System
+activate LOG
+
+    LOG -> System : requests to edit Operation Plan of VVN
+    activate System
+
+    System -> System : retrieve current Operation Plan details
+    System --> LOG : shows current plan\n(crane assignment, start/end time, staff)
+    deactivate System
+
+    LOG -> System : submits updated plan fields\n(crane, timing, staff) and reason for change
+    activate System
+
+    System -> System : validate changes
+    System -> System : check resource availability\nand inconsistencies with related VVNs
+
+    alt no inconsistencies detected
+        System -> System : update Operation Plan
+        System -> System : log change (date, author, reason)
+        System --> LOG : confirms update successful
+    else inconsistencies detected
+        System --> LOG : alerts about possible inconsistencies\n(cranes/staff conflicts, related VVNs)
+        deactivate System
+
+        LOG -> System : confirms or revises changes
+        activate System
+        System -> System : update Operation Plan
+        System -> System : log change (date, author, reason)
+        System --> LOG : confirms update successful
+    end
+
+    deactivate System
+
+deactivate LOG
+@enduml
+
