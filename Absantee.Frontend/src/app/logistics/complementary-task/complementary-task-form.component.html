@@ -1,0 +1,62 @@
+<div class="form-container">
+  <h2>{{ isEditMode ? 'Edit Complementary Task' : 'New Complementary Task' }}</h2>
+
+  <form [formGroup]="taskForm" (ngSubmit)="onSubmit()">
+
+    <!-- Category -->
+    <div class="field">
+      <label for="categoryId">Category*</label>
+      <select id="categoryId" formControlName="categoryId">
+        <option value="">Select a Category</option>
+        <option *ngFor="let category of categories" [ngValue]="category.id">
+          {{ category.name }} ({{ category.code }})
+        </option>
+      </select>
+      <div *ngIf="taskForm.get('categoryId')?.invalid && taskForm.get('categoryId')?.touched" class="field-error">
+        Category is required.
+      </div>
+    </div>
+
+    <!-- Vessel Visit ID -->
+    <div class="field">
+      <label for="vesselVisitId">Vessel Visit ID*</label>
+      <input type="number" id="vesselVisitId" formControlName="vesselVisitId">
+      <div *ngIf="taskForm.get('vesselVisitId')?.invalid && taskForm.get('vesselVisitId')?.touched" class="field-error">
+        Valid Vessel Visit ID is required.
+      </div>
+    </div>
+
+    <!-- Responsible Team -->
+    <div class="field">
+      <label for="responsibleTeam">Responsible Team*</label>
+      <input type="text" id="responsibleTeam" formControlName="responsibleTeam">
+      <div *ngIf="taskForm.get('responsibleTeam')?.invalid && taskForm.get('responsibleTeam')?.touched" class="field-error">
+        Responsible Team is required.
+      </div>
+    </div>
+
+    <!-- Start Time -->
+    <div class="field">
+      <label for="startTime">Start Time*</label>
+      <input type="datetime-local" id="startTime" formControlName="startTime">
+      <div *ngIf="taskForm.get('startTime')?.invalid && taskForm.get('startTime')?.touched" class="field-error">
+        Start Time is required.
+      </div>
+    </div>
+
+    <!-- Is Suspending -->
+    <div class="checkbox-wrapper">
+      <input type="checkbox" id="isSuspending" formControlName="isSuspending">
+      <label for="isSuspending">Suspends Cargo Operations?</label>
+    </div>
+
+    <!-- Buttons -->
+    <div class="form-actions">
+      <button type="button" class="btn-cancel" routerLink="/logistics/complementary-tasks">Cancel</button>
+      <button type="submit" class="btn-save" [disabled]="taskForm.invalid || isLoading">
+        {{ isLoading ? 'Saving...' : 'Save Task' }}
+      </button>
+    </div>
+  </form>
+</div>
+

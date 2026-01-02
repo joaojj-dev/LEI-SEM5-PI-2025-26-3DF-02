@@ -303,6 +303,12 @@ builder.Services.AddScoped<UnitOfWork.IUnitOfWork, UnitOfWork.UnitOfWork>();
 builder.Services.AddScoped<Domain.IRepository.IComplementaryTaskCategoryRepository, DataModel.Repository.ComplementaryTaskCategoryRepository>();
 builder.Services.AddScoped<Application.Services.ComplementaryTaskCategory.IComplementaryTaskCategoryService, Application.Services.ComplementaryTaskCategory.ComplementaryTaskCategoryService>();
 
+// 🔹 ComplementaryTask Services
+// ===============================
+builder.Services.AddScoped<Domain.IRepository.IComplementaryTaskRepository, DataModel.Repository.ComplementaryTaskRepository>();
+builder.Services.AddScoped<Application.Services.ComplementaryTask.IComplementaryTaskService, Application.Services.ComplementaryTask.ComplementaryTaskService>();
+
+
 // ===============================
 // 🔹 User Services
 // ===============================

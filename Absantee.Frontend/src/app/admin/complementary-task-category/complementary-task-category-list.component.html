@@ -1,59 +1,61 @@
-<div class="ctc-page">
-  <div class="ctc-list-panel">
-    <div class="ctc-header">
-      <h2>Complementary Task Categories</h2>
-      <div class="controls">
-        <input type="text" [(ngModel)]="searchTerm" (input)="onSearch()" placeholder="Search categories..." class="search-input">
-        <a routerLink="/dashboard/complementary-task-categories/new" class="create-btn">
-          Add New Category
-        </a>
+<div class="rep-page">
+  <div class="main-content">
+    <div class="rep-list-panel">
+      <div class="header">
+        <h2>Complementary Task Categories</h2>
+        <div class="controls">
+          <input type="text" [(ngModel)]="searchTerm" (input)="onSearch()" placeholder="Search categories...">
+          <a routerLink="/dashboard/complementary-task-categories/new" class="create-toggle">
+            Add New Category
+          </a>
+        </div>
       </div>
-    </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th (click)="onSort('code')" class="sortable">
-              Code <span *ngIf="sortColumn === 'code'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
-            </th>
-            <th (click)="onSort('name')" class="sortable">
-              Name <span *ngIf="sortColumn === 'name'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
-            </th>
-            <th (click)="onSort('description')" class="sortable">
-              Description <span *ngIf="sortColumn === 'description'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
-            </th>
-            <th (click)="onSort('defaultDuration')" class="text-center sortable">
-              Duration (min) <span *ngIf="sortColumn === 'defaultDuration'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
-            </th>
-            <th class="text-center">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let category of filteredCategories">
-            <td>{{ category.code }}</td>
-            <td>{{ category.name }}</td>
-            <td>{{ category.description }}</td>
-            <td class="text-center">{{ category.defaultDuration || '-' }}</td>
-            <td class="text-center">
-              <div class="action-buttons" style="justify-content: center;">
-                <a [routerLink]="['/dashboard/complementary-task-categories/edit', category.id]"
-                   class="icon-btn edit-btn" title="Edit">
-                   <img src="/edit.png" alt="Edit">
-                </a>
-                <button (click)="deleteCategory(category.id)"
-                        class="icon-btn delete-btn" title="Delete">
-                   <img src="/trash.png" alt="Delete">
-                </button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th (click)="onSort('code')" class="sortable">
+                Code <span *ngIf="sortColumn === 'code'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
+              </th>
+              <th (click)="onSort('name')" class="sortable">
+                Name <span *ngIf="sortColumn === 'name'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
+              </th>
+              <th (click)="onSort('description')" class="sortable">
+                Description <span *ngIf="sortColumn === 'description'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
+              </th>
+              <th (click)="onSort('defaultDuration')" class="text-center sortable">
+                Duration (min) <span *ngIf="sortColumn === 'defaultDuration'">{{ sortDirection === 'asc' ? '▲' : '▼' }}</span>
+              </th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let category of filteredCategories">
+              <td>{{ category.code }}</td>
+              <td>{{ category.name }}</td>
+              <td>{{ category.description }}</td>
+              <td class="text-center">{{ category.defaultDuration || '-' }}</td>
+              <td class="text-center">
+                <div class="action-buttons" style="justify-content: center;">
+                  <a [routerLink]="['/dashboard/complementary-task-categories/edit', category.id]"
+                     class="icon-btn edit-btn" title="Edit">
+                     <img src="/edit.png" alt="Edit">
+                  </a>
+                  <button (click)="deleteCategory(category.id)"
+                          class="icon-btn delete-btn" title="Delete">
+                     <img src="/trash.png" alt="Delete">
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-    <div *ngIf="filteredCategories.length === 0" class="empty">
-      No categories found.
+      <div *ngIf="filteredCategories.length === 0" class="empty">
+        No categories found.
+      </div>
     </div>
   </div>
 </div>

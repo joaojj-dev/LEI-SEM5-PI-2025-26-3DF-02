@@ -399,6 +399,26 @@ export const routes: Routes = [
     title: 'Edit Incident'
   },
 
+  // Complementary Tasks
+  {
+    path: 'logistics/complementary-tasks',
+    loadComponent: () => import('./logistics/complementary-task/complementary-task-list.component').then(m => m.ComplementaryTaskListComponent),
+    canActivate: [authGuard, privacyAckGuard, roleGuard(['Admin', 'LogisticsOperator'])],
+    title: 'Complementary Tasks'
+  },
+  {
+    path: 'logistics/complementary-tasks/new',
+    loadComponent: () => import('./logistics/complementary-task/complementary-task-form.component').then(m => m.ComplementaryTaskFormComponent),
+    canActivate: [authGuard, privacyAckGuard, roleGuard(['Admin', 'LogisticsOperator'])],
+    title: 'New Complementary Task'
+  },
+  {
+    path: 'logistics/complementary-tasks/edit/:id',
+    loadComponent: () => import('./logistics/complementary-task/complementary-task-form.component').then(m => m.ComplementaryTaskFormComponent),
+    canActivate: [authGuard, privacyAckGuard, roleGuard(['Admin', 'LogisticsOperator'])],
+    title: 'Edit Complementary Task'
+  },
+
   // Fallback route
   {
     path: '**',
