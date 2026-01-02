@@ -1,11 +1,11 @@
+const apiBase =
+  (Cypress.env('OEM_API') as string | undefined) ||
+  (Cypress.env('CYPRESS_OEM_API') as string | undefined) ||
+  'http://localhost:5010/api';
+
 describe('US 4.1.4 - Update Operation Plan API', () => {
   // ⚠️ IMPORTANT: These tests are currently SKIPPED because the backend Operation Plans API
   // is not yet implemented. Once the backend endpoints are ready, remove .skip to enable tests.
-
-  const apiBase =
-    (Cypress.env('OEM_API') as string | undefined) ||
-    (Cypress.env('CYPRESS_OEM_API') as string | undefined) ||
-    'http://localhost:5010/api';
 
   const vvnId: number = 123;
 
@@ -122,3 +122,6 @@ describe('US 4.1.4 - Update Operation Plan API', () => {
   });
 });
 
+
+
+export {};
