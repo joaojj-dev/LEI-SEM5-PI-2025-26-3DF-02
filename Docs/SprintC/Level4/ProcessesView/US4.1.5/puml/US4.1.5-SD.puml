@@ -1,0 +1,205 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - Identify VVNs Without Operation Plan (Level 4)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":MissingPlansComponent" as MissingComp
+participant "vvnService:\nVVNService" as VvnSvc
+participant "http:\nHttpClient" as Http
+participant "Backend API\nVVNController" as VvnBackend
+participant "VVNService\n(Backend)" as VvnDomainSvc
+participant "VVNRepository" as VvnRepo
+participant "Backend API\nOperationPlanController" as OpPlanBackend
+participant "OperationPlanGenerationService" as GenSvc
+participant "OperationPlanRepository" as OpPlanRepo
+participant "SchedulingService" as SchedSvc
+participant "RegenerationMetadataRepository" as MetaRepo
+
+activate LOG
+
+LOG -> MissingComp : requests to view VVNs without Operation Plan
+activate MissingComp
+
+MissingComp -> VvnSvc : getVVNsWithoutOperationPlan()
+activate VvnSvc
+
+VvnSvc -> Http : send GET request
+activate Http
+
+Http -> VvnBackend : GET /vvns/without-operation-plan
+activate VvnBackend
+
+VvnBackend -> VvnDomainSvc : GetVVNsWithoutOperationPlanAsync()
+activate VvnDomainSvc
+
+VvnDomainSvc -> VvnRepo : FindWithoutOperationPlanAsync()
+activate VvnRepo
+VvnRepo -> VvnRepo : query VVNs where HasOperationPlan == false
+VvnRepo --> VvnDomainSvc : List<VVNEntity>
+deactivate VvnRepo
+
+VvnDomainSvc --> VvnBackend : List<VVNEntity>
+deactivate VvnDomainSvc
+
+VvnBackend --> Http : VVN DTOs (200 OK)
+deactivate VvnBackend
+
+Http --> VvnSvc : VVN DTOs
+deactivate Http
+
+VvnSvc --> MissingComp : VesselVisitNotifications
+deactivate VvnSvc
+
+MissingComp --> LOG : displays VVNs in\n"Missing Plans" section
+deactivate MissingComp
+
+LOG -> MissingComp : selects day and algorithm,\ntriggers regeneration
+activate MissingComp
+
+MissingComp -> MissingComp : selectDay(day)
+MissingComp -> MissingComp : selectAlgorithm(algorithm)
+MissingComp -> MissingComp : build RegenerationRequest
+
+MissingComp -> VvnSvc : regeneratePlansForDay(request)
+activate VvnSvc
+
+VvnSvc -> Http : send POST request
+activate Http
+
+Http -> OpPlanBackend : POST /operation-plans/regenerate
+activate OpPlanBackend
+
+OpPlanBackend -> GenSvc : ValidateRegenerationRequestAsync(day)
+activate GenSvc
+
+GenSvc -> OpPlanRepo : FindByDayAsync(day)
+activate OpPlanRepo
+OpPlanRepo -> OpPlanRepo : query plans for selected day
+OpPlanRepo --> GenSvc : List<OperationPlanEntity>
+deactivate OpPlanRepo
+
+GenSvc -> VvnRepo : FindByDayAsync(day)
+activate VvnRepo
+VvnRepo -> VvnRepo : query VVNs for selected day
+VvnRepo --> GenSvc : List<VVNEntity>
+deactivate VvnRepo
+
+GenSvc -> GenSvc : build RegenerationWarningDto\n(existingPlansCount, vvnsToProcess)
+
+GenSvc --> OpPlanBackend : RegenerationWarningDto
+deactivate GenSvc
+
+OpPlanBackend --> Http : RegenerationWarning (200 OK)
+deactivate OpPlanBackend
+
+Http --> VvnSvc : RegenerationWarning
+deactivate Http
+
+VvnSvc --> MissingComp : RegenerationWarning
+deactivate VvnSvc
+
+MissingComp -> MissingComp : show warning dialog
+
+MissingComp --> LOG : displays warning dialog\n(will overwrite X existing plans)
+deactivate MissingComp
+
+LOG -> MissingComp : confirms regeneration
+activate MissingComp
+
+MissingComp -> MissingComp : set force = true in request
+
+MissingComp -> VvnSvc : confirmRegeneratePlansForDay(request)
+activate VvnSvc
+
+VvnSvc -> Http : send POST request with confirmation
+activate Http
+
+Http -> OpPlanBackend : POST /operation-plans/regenerate/confirm
+activate OpPlanBackend
+
+OpPlanBackend -> GenSvc : RegeneratePlansForDayAsync(day, algorithm, author)
+activate GenSvc
+
+GenSvc -> VvnRepo : FindByDayAsync(day)
+activate VvnRepo
+VvnRepo -> VvnRepo : query VVNs for selected day
+VvnRepo --> GenSvc : List<VVNEntity>
+deactivate VvnRepo
+
+GenSvc -> OpPlanRepo : DeleteByDayAsync(day)
+activate OpPlanRepo
+OpPlanRepo -> OpPlanRepo : delete existing plans for day
+OpPlanRepo --> GenSvc : deleted count
+deactivate OpPlanRepo
+
+GenSvc -> SchedSvc : GeneratePlansForVVNs(vvns, algorithm)
+activate SchedSvc
+
+alt algorithm == FCFS
+    SchedSvc -> SchedSvc : ExecuteFCFS(vvns)
+    SchedSvc -> SchedSvc : sort VVNs by arrival time
+    SchedSvc -> SchedSvc : allocate resources sequentially
+else algorithm == PRIORITY_BASED
+    SchedSvc -> SchedSvc : ExecutePriorityBased(vvns)
+    SchedSvc -> SchedSvc : sort VVNs by priority
+    SchedSvc -> SchedSvc : allocate resources by priority
+else algorithm == OPTIMIZED
+    SchedSvc -> SchedSvc : ExecuteOptimized(vvns)
+    SchedSvc -> SchedSvc : optimize resource allocation
+    SchedSvc -> SchedSvc : minimize turnaround time
+end
+
+SchedSvc -> SchedSvc : AllocateResources(plan)
+SchedSvc -> SchedSvc : ValidatePlan(plan)
+
+SchedSvc --> GenSvc : List<OperationPlanEntity>
+deactivate SchedSvc
+
+GenSvc -> OpPlanRepo : SaveAllAsync(plans)
+activate OpPlanRepo
+OpPlanRepo -> OpPlanRepo : persist all plans to database
+OpPlanRepo --> GenSvc : saved plans
+deactivate OpPlanRepo
+
+GenSvc -> OpPlanRepo : UpdateVVNPlanStatus(vvnId, true)
+activate OpPlanRepo
+OpPlanRepo -> OpPlanRepo : update VVN hasOperationPlan flag
+OpPlanRepo --> GenSvc : updated
+deactivate OpPlanRepo
+
+GenSvc -> GenSvc : build RegenerationMetadataEntity\n(author, algorithm, day, counts, executionTime)
+
+GenSvc -> MetaRepo : SaveAsync(metadata)
+activate MetaRepo
+MetaRepo -> MetaRepo : persist regeneration metadata
+MetaRepo --> GenSvc : RegenerationMetadataEntity
+deactivate MetaRepo
+
+GenSvc -> GenSvc : build RegenerationResultDto
+
+GenSvc --> OpPlanBackend : RegenerationResultDto
+deactivate GenSvc
+
+OpPlanBackend --> Http : RegenerationResult (200 OK)
+deactivate OpPlanBackend
+
+Http --> VvnSvc : RegenerationResult
+deactivate Http
+
+VvnSvc --> MissingComp : RegenerationResult
+deactivate VvnSvc
+
+MissingComp -> MissingComp : refreshVVNList()
+
+MissingComp --> LOG : displays success message\n(X plans generated, Y overwritten)\nand refreshed VVN list
+deactivate MissingComp
+
+deactivate LOG
+
+@enduml
+

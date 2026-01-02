@@ -1,0 +1,277 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - Identify VVNs Without Operation Plan (Level 4)
+
+package "Angular Frontend (Implementation)" {
+
+  class MissingPlansComponent <<component>> {
+    .. state ..
+    -vvnsWithoutPlans: VesselVisitNotification[]
+    -filteredVVNs: VesselVisitNotification[]
+    -selectedDay: Date
+    -selectedAlgorithm: SchedulingAlgorithm
+    -showRegenerationDialog: boolean
+    -showWarningDialog: boolean
+    -regenerationInProgress: boolean
+    .. behaviour ..
+    +loadVVNsWithoutPlans(): void
+    +filterByDay(day: Date): void
+    +selectDay(day: Date): void
+    +selectAlgorithm(algorithm: SchedulingAlgorithm): void
+    +triggerRegeneration(): void
+    +confirmRegeneration(): void
+    +cancelRegeneration(): void
+    +refreshVVNList(): void
+  }
+
+  class VVNService <<service>> {
+    -apiUrl: string
+    +getVVNsWithoutOperationPlan(): Observable<VesselVisitNotification[]>
+    +getVVNsByDay(day: Date): Observable<VesselVisitNotification[]>
+    +regeneratePlansForDay(request: RegenerationRequest): Observable<RegenerationWarning>
+    +confirmRegeneratePlansForDay(request: RegenerationRequest): Observable<RegenerationResult>
+  }
+
+  class VesselVisitNotification <<model>> {
+    +id: string
+    +vvnId: string
+    +vesselId: string
+    +vesselName: string
+    +expectedArrival: Date
+    +expectedDeparture: Date
+    +berth: string
+    +status: string
+    +hasOperationPlan: boolean
+    +priority: number
+  }
+
+  class RegenerationRequest <<valueObject>> {
+    +selectedDay: Date
+    +algorithm: SchedulingAlgorithm
+    +author: string
+    +timestamp: Date
+    +force: boolean
+  }
+
+  class RegenerationWarning <<valueObject>> {
+    +day: Date
+    +existingPlansCount: number
+    +vvnsToProcess: number
+    +warningMessage: string
+    +canProceed: boolean
+  }
+
+  class RegenerationResult <<valueObject>> {
+    +success: boolean
+    +plansGenerated: number
+    +plansOverwritten: number
+    +metadata: RegenerationMetadata
+    +warnings: string[]
+    +errors: string[]
+  }
+
+  class RegenerationMetadata <<valueObject>> {
+    +creationDate: Date
+    +author: string
+    +algorithmUsed: SchedulingAlgorithm
+    +dayProcessed: Date
+    +executionTimeMs: number
+  }
+
+  class SchedulingAlgorithm <<enum>> {
+    +FCFS
+    +PRIORITY_BASED
+    +OPTIMIZED
+  }
+
+  MissingPlansComponent --> VVNService : uses
+  MissingPlansComponent --> VesselVisitNotification : displays
+  MissingPlansComponent ..> RegenerationRequest : builds
+  MissingPlansComponent ..> RegenerationWarning : handles
+  MissingPlansComponent ..> RegenerationResult : handles
+  VVNService ..> VesselVisitNotification : returns
+  VVNService ..> RegenerationWarning : returns
+  VVNService ..> RegenerationResult : returns
+  RegenerationResult "1" *-- "1" RegenerationMetadata : contains
+  RegenerationRequest ..> SchedulingAlgorithm : uses
+  RegenerationMetadata ..> SchedulingAlgorithm : uses
+}
+
+package "Backend API (.NET/C#)" {
+
+  class VVNController <<controller>> {
+    -vvnService: IVVNService
+    +GetVVNsWithoutOperationPlan(): Task<IActionResult>
+    +GetVVNsByDay(day: DateTime): Task<IActionResult>
+  }
+
+  class OperationPlanController <<controller>> {
+    -generationService: IOperationPlanGenerationService
+    +RegeneratePlansForDay(request: RegenerationRequestDto): Task<IActionResult>
+    +ConfirmRegeneratePlansForDay(request: RegenerationRequestDto): Task<IActionResult>
+  }
+
+  class VVNService <<service>> {
+    -repository: IVVNRepository
+    +GetVVNsWithoutOperationPlanAsync(): Task<List<VVNEntity>>
+    +GetVVNsByDayAsync(day: DateTime): Task<List<VVNEntity>>
+    +CountVVNsWithoutPlans(): Task<int>
+  }
+
+  class OperationPlanGenerationService <<service>> {
+    -vvnRepo: IVVNRepository
+    -opPlanRepo: IOperationPlanRepository
+    -schedulingService: ISchedulingService
+    -metadataRepo: IRegenerationMetadataRepository
+    +RegeneratePlansForDayAsync(day: DateTime, algorithm: SchedulingAlgorithm, author: string): Task<RegenerationResultDto>
+    +ValidateRegenerationRequestAsync(day: DateTime): Task<RegenerationWarningDto>
+    +GetExistingPlansForDayAsync(day: DateTime): Task<List<OperationPlanEntity>>
+    +DeleteExistingPlansForDayAsync(day: DateTime): Task<int>
+    +RecordRegenerationMetadataAsync(metadata: RegenerationMetadataEntity): Task<RegenerationMetadataEntity>
+  }
+
+  class SchedulingService <<service>> {
+    -craneRepo: ICraneRepository
+    -staffRepo: IStaffRepository
+    +GeneratePlansForVVNs(vvns: List<VVNEntity>, algorithm: SchedulingAlgorithm): Task<List<OperationPlanEntity>>
+    +ExecuteFCFS(vvns: List<VVNEntity>): Task<List<OperationPlanEntity>>
+    +ExecutePriorityBased(vvns: List<VVNEntity>): Task<List<OperationPlanEntity>>
+    +ExecuteOptimized(vvns: List<VVNEntity>): Task<List<OperationPlanEntity>>
+    -AllocateResources(plan: OperationPlanEntity): Task<void>
+    -ValidatePlan(plan: OperationPlanEntity): Task<bool>
+  }
+
+  class VVNRepository <<repository>> {
+    -dbContext: ApplicationDbContext
+    +FindWithoutOperationPlanAsync(): Task<List<VVNEntity>>
+    +FindByDayAsync(day: DateTime): Task<List<VVNEntity>>
+    +FindByIdAsync(id: int): Task<VVNEntity>
+  }
+
+  class OperationPlanRepository <<repository>> {
+    -dbContext: ApplicationDbContext
+    +FindByDayAsync(day: DateTime): Task<List<OperationPlanEntity>>
+    +DeleteByDayAsync(day: DateTime): Task<int>
+    +SaveAllAsync(plans: List<OperationPlanEntity>): Task<List<OperationPlanEntity>>
+    +UpdateVVNPlanStatus(vvnId: string, hasPlans: bool): Task<void>
+  }
+
+  class RegenerationMetadataRepository <<repository>> {
+    -dbContext: ApplicationDbContext
+    +SaveAsync(metadata: RegenerationMetadataEntity): Task<RegenerationMetadataEntity>
+    +FindByDayAsync(day: DateTime): Task<List<RegenerationMetadataEntity>>
+  }
+
+  class VVNEntity <<entity>> {
+    +Id: int
+    +VvnId: string
+    +VesselId: string
+    +VesselName: string
+    +ExpectedArrival: DateTime
+    +ExpectedDeparture: DateTime
+    +Berth: string
+    +Status: string
+    +HasOperationPlan: bool
+    +Priority: int
+    +CreatedAt: DateTime
+  }
+
+  class OperationPlanEntity <<entity>> {
+    +Id: int
+    +VvnId: string
+    +CraneAssignment: string
+    +StartTime: DateTime
+    +EndTime: DateTime
+    +StaffAssignments: string
+    +GenerationMetadataId: int
+    +Status: string
+    +CreatedAt: DateTime
+    +CreatedBy: string
+  }
+
+  class RegenerationMetadataEntity <<entity>> {
+    +Id: int
+    +CreationDate: DateTime
+    +Author: string
+    +AlgorithmUsed: string
+    +DayProcessed: DateTime
+    +PlansGenerated: int
+    +PlansOverwritten: int
+    +ExecutionTimeMs: long
+  }
+
+  class RegenerationRequestDto <<dto>> {
+    +SelectedDay: DateTime
+    +Algorithm: string
+    +Author: string
+    +Timestamp: DateTime
+    +Force: bool
+  }
+
+  class RegenerationWarningDto <<dto>> {
+    +Day: DateTime
+    +ExistingPlansCount: int
+    +VvnsToProcess: int
+    +WarningMessage: string
+    +CanProceed: bool
+  }
+
+  class RegenerationResultDto <<dto>> {
+    +Success: bool
+    +PlansGenerated: int
+    +PlansOverwritten: int
+    +Metadata: RegenerationMetadataDto
+    +Warnings: List<string>
+    +Errors: List<string>
+  }
+
+  VVNService --> VVNController : calls REST API
+  OperationPlanGenerationService --> OperationPlanController : calls REST API
+
+  VVNController --> VVNService : delegates
+  OperationPlanController --> OperationPlanGenerationService : delegates
+  OperationPlanGenerationService --> VVNRepository : uses
+  OperationPlanGenerationService --> OperationPlanRepository : uses
+  OperationPlanGenerationService --> SchedulingService : uses
+  OperationPlanGenerationService --> RegenerationMetadataRepository : uses
+  VVNService --> VVNRepository : uses
+  VVNRepository ..> VVNEntity : returns
+  OperationPlanRepository ..> OperationPlanEntity : returns
+  RegenerationMetadataRepository ..> RegenerationMetadataEntity : persists
+  OperationPlanEntity ..> RegenerationMetadataEntity : references
+}
+
+package "Domain Model" {
+  class VVNDomain <<domain>> {
+    +VvnId: string
+    +VesselId: string
+    +ExpectedArrival: DateTime
+    +HasOperationPlan: bool
+    +Priority: int
+    +Validate(): ValidationResult
+  }
+
+  class OperationPlanDomain <<domain>> {
+    +VvnId: string
+    +CraneAssignment: string
+    +Timing: TimeSlot
+    +StaffAssignments: List<StaffAssignment>
+    +Validate(): ValidationResult
+    +ApplyAlgorithm(algorithm): void
+  }
+
+  class RegenerationMetadataDomain <<domain>> {
+    +CreationDate: DateTime
+    +Author: string
+    +AlgorithmUsed: SchedulingAlgorithm
+    +DayProcessed: DateTime
+    +PlansGenerated: int
+  }
+
+  OperationPlanDomain ..> RegenerationMetadataDomain : has metadata
+}
+
+@enduml
+

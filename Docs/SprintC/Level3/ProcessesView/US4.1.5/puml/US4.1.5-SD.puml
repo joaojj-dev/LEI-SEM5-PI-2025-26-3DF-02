@@ -1,0 +1,146 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Identify VVNs Without Operation Plan (Level 3)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":MissingPlansComponent" as UI
+participant ":VVNService\n(Frontend)" as FrontSvc
+participant ":VVNController" as VVNCtrl
+participant ":VVNService\n(Backend)" as VVNSvc
+participant ":VVNRepository" as VVNRepo
+participant ":OperationPlanController" as OpPlanCtrl
+participant ":OperationPlanGenerationService" as GenSvc
+participant ":SchedulingService" as SchedSvc
+participant ":OperationPlanRepository" as OpPlanRepo
+participant ":RegenerationMetadataRepository" as MetaRepo
+
+activate LOG
+
+LOG -> UI : requests to view VVNs without Operation Plan
+activate UI
+
+UI -> FrontSvc : getVVNsWithoutOperationPlan()
+activate FrontSvc
+
+FrontSvc -> VVNCtrl : GET /vvns/without-operation-plan
+activate VVNCtrl
+
+VVNCtrl -> VVNSvc : getVVNsWithoutOperationPlan()
+activate VVNSvc
+
+VVNSvc -> VVNRepo : findWithoutOperationPlan()
+activate VVNRepo
+VVNRepo --> VVNSvc : list of VVNs
+deactivate VVNRepo
+
+VVNSvc --> VVNCtrl : list of VVNs
+deactivate VVNSvc
+
+VVNCtrl --> FrontSvc : VVN DTOs
+deactivate VVNCtrl
+
+FrontSvc --> UI : VVNs without plans
+deactivate FrontSvc
+
+UI --> LOG : displays VVNs in\n"Missing Plans" section
+deactivate UI
+
+LOG -> UI : selects day and algorithm,\ntriggers regeneration
+activate UI
+
+UI -> UI : build RegenerationRequest
+
+UI -> FrontSvc : regeneratePlansForDay(day, algorithm)
+activate FrontSvc
+
+FrontSvc -> OpPlanCtrl : POST /operation-plans/regenerate
+activate OpPlanCtrl
+
+OpPlanCtrl -> GenSvc : validateRegenerationRequest(day)
+activate GenSvc
+
+GenSvc -> OpPlanRepo : findByDay(day)
+activate OpPlanRepo
+OpPlanRepo --> GenSvc : existing plans
+deactivate OpPlanRepo
+
+GenSvc --> OpPlanCtrl : validation result with warning
+deactivate GenSvc
+
+OpPlanCtrl --> FrontSvc : warning - will overwrite existing plans
+deactivate OpPlanCtrl
+
+FrontSvc --> UI : regeneration warning
+deactivate FrontSvc
+
+UI --> LOG : displays warning dialog
+deactivate UI
+
+LOG -> UI : confirms regeneration
+activate UI
+
+UI -> FrontSvc : confirmRegeneratePlansForDay(day, algorithm, author)
+activate FrontSvc
+
+FrontSvc -> OpPlanCtrl : POST /operation-plans/regenerate/confirm
+activate OpPlanCtrl
+
+OpPlanCtrl -> GenSvc : regeneratePlansForDay(day, algorithm, author)
+activate GenSvc
+
+GenSvc -> VVNRepo : findByDay(day)
+activate VVNRepo
+VVNRepo --> GenSvc : VVNs for day
+deactivate VVNRepo
+
+GenSvc -> OpPlanRepo : deleteByDay(day)
+activate OpPlanRepo
+OpPlanRepo --> GenSvc : plans deleted
+deactivate OpPlanRepo
+
+GenSvc -> SchedSvc : generatePlanForVVN(vvn, algorithm)
+activate SchedSvc
+
+alt algorithm == FCFS
+    SchedSvc -> SchedSvc : executeFCFS(vvns)
+else algorithm == PRIORITY_BASED
+    SchedSvc -> SchedSvc : executePriorityBased(vvns)
+else algorithm == OPTIMIZED
+    SchedSvc -> SchedSvc : executeOptimized(vvns)
+end
+
+SchedSvc --> GenSvc : generated plans
+deactivate SchedSvc
+
+GenSvc -> OpPlanRepo : saveAll(plans)
+activate OpPlanRepo
+OpPlanRepo --> GenSvc : saved plans
+deactivate OpPlanRepo
+
+GenSvc -> GenSvc : build RegenerationMetadata
+
+GenSvc -> MetaRepo : save(metadata)
+activate MetaRepo
+MetaRepo --> GenSvc : saved metadata
+deactivate MetaRepo
+
+GenSvc --> OpPlanCtrl : regeneration result
+deactivate GenSvc
+
+OpPlanCtrl --> FrontSvc : regeneration success
+deactivate OpPlanCtrl
+
+FrontSvc --> UI : operation result
+deactivate FrontSvc
+
+UI --> LOG : displays success message\nand refreshed VVN list
+deactivate UI
+
+deactivate LOG
+
+@enduml
+

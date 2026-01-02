@@ -1,0 +1,75 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - Identify VVNs Without Operation Plan (Level 2)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":MissingPlansComponent" as UI
+participant "VVN Service\n(Frontend)" as FrontSvc
+participant "Backend API\nVessel Visit Notifications" as Backend
+
+activate LOG
+
+LOG -> UI : requests to view VVNs without Operation Plan
+activate UI
+
+UI -> FrontSvc : request VVNs without plans
+activate FrontSvc
+
+FrontSvc -> Backend : GET /vvns/without-operation-plan
+activate Backend
+Backend -> Backend : query VVNs missing Operation Plans
+Backend --> FrontSvc : list of VVNs without plans
+deactivate Backend
+
+FrontSvc --> UI : VVNs without plans
+deactivate FrontSvc
+
+UI --> LOG : displays VVNs in\n"Missing Plans" section
+deactivate UI
+
+LOG -> UI : selects day and algorithm,\ntriggers regeneration
+activate UI
+
+UI -> FrontSvc : trigger plan regeneration\nfor selected day and algorithm
+activate FrontSvc
+
+FrontSvc -> Backend : POST /operation-plans/regenerate\n(day, algorithm)
+activate Backend
+Backend -> Backend : validate request
+Backend --> FrontSvc : warning - will overwrite existing plans
+deactivate Backend
+
+FrontSvc --> UI : regeneration warning
+deactivate FrontSvc
+
+UI --> LOG : displays warning dialog
+deactivate UI
+
+LOG -> UI : confirms regeneration
+activate UI
+
+UI -> FrontSvc : confirm regeneration request
+activate FrontSvc
+
+FrontSvc -> Backend : POST /operation-plans/regenerate/confirm\n(day, algorithm, author)
+activate Backend
+Backend -> Backend : regenerate all Operation Plans\nfor selected day
+Backend -> Backend : record metadata\n(date, author, algorithm)
+Backend --> FrontSvc : regeneration success with plan count
+deactivate Backend
+
+FrontSvc --> UI : operation result
+deactivate FrontSvc
+
+UI --> LOG : displays success message\nand refreshed VVN list
+deactivate UI
+
+deactivate LOG
+
+@enduml
+
