@@ -1,0 +1,162 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Manually Update Operation Plan of a VVN (Level 3)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":OperationPlanComponent" as UI
+participant ":OperationPlanService\n(Frontend)" as FrontSvc
+participant ":OperationPlanController" as Controller
+participant ":OperationPlanService\n(Backend)" as BackendSvc
+participant ":OperationPlanRepository" as Repo
+participant ":ResourceAvailabilityService" as ResourceSvc
+participant ":VVNRelationshipService" as VVNSvc
+participant ":ChangeLogRepository" as LogRepo
+
+activate LOG
+
+LOG -> UI : requests to edit Operation Plan of VVN
+activate UI
+
+UI -> FrontSvc : getOperationPlan(vvnId)
+activate FrontSvc
+
+FrontSvc -> Controller : GET /operation-plans/{vvnId}
+activate Controller
+
+Controller -> BackendSvc : getOperationPlan(vvnId)
+activate BackendSvc
+
+BackendSvc -> Repo : findByVvnId(vvnId)
+activate Repo
+Repo --> BackendSvc : OperationPlanEntity
+deactivate Repo
+
+BackendSvc --> Controller : OperationPlan
+deactivate BackendSvc
+
+Controller --> FrontSvc : OperationPlan DTO
+deactivate Controller
+
+FrontSvc --> UI : OperationPlan
+deactivate FrontSvc
+
+UI --> LOG : displays editable form with\ncurrent plan details
+deactivate UI
+
+LOG -> UI : submits updated fields\n(crane, timing, staff) and reason
+activate UI
+
+UI -> UI : build UpdateOperationPlanRequest
+
+UI -> FrontSvc : updateOperationPlan(vvnId, request)
+activate FrontSvc
+
+FrontSvc -> Controller : PUT /operation-plans/{vvnId}
+activate Controller
+
+Controller -> BackendSvc : updateOperationPlan(vvnId, request)
+activate BackendSvc
+
+BackendSvc -> BackendSvc : validateChanges(plan, updates)
+
+BackendSvc -> ResourceSvc : checkCraneAvailability(craneId, timeSlot)
+activate ResourceSvc
+ResourceSvc --> BackendSvc : availability status
+deactivate ResourceSvc
+
+BackendSvc -> ResourceSvc : checkStaffAvailability(staffIds, timeSlot)
+activate ResourceSvc
+ResourceSvc --> BackendSvc : availability status
+deactivate ResourceSvc
+
+BackendSvc -> VVNSvc : findRelatedVVNs(vvnId)
+activate VVNSvc
+VVNSvc --> BackendSvc : related VVNs
+deactivate VVNSvc
+
+BackendSvc -> VVNSvc : detectConflicts(vvnId, updates)
+activate VVNSvc
+VVNSvc --> BackendSvc : conflicts list
+deactivate VVNSvc
+
+BackendSvc -> BackendSvc : detectInconsistencies(plan)
+
+alt no inconsistencies detected
+    BackendSvc -> Repo : update(operationPlan)
+    activate Repo
+    Repo --> BackendSvc : updated entity
+    deactivate Repo
+
+    BackendSvc -> LogRepo : save(changeLog)
+    activate LogRepo
+    LogRepo --> BackendSvc : log saved
+    deactivate LogRepo
+
+    BackendSvc --> Controller : success result
+    deactivate BackendSvc
+
+    Controller --> FrontSvc : 200 OK
+    deactivate Controller
+
+    FrontSvc --> UI : success
+    deactivate FrontSvc
+
+    UI --> LOG : displays success message
+    deactivate UI
+
+else inconsistencies detected
+    BackendSvc --> Controller : ValidationResult with inconsistencies
+    deactivate BackendSvc
+
+    Controller --> FrontSvc : 409 Conflict (ValidationResult)
+    deactivate Controller
+
+    FrontSvc --> UI : validation errors
+    deactivate FrontSvc
+
+    UI --> LOG : displays alert with\ninconsistency details
+    deactivate UI
+
+    LOG -> UI : confirms changes despite warnings
+    activate UI
+
+    UI -> FrontSvc : updateOperationPlan(vvnId, request, force=true)
+    activate FrontSvc
+
+    FrontSvc -> Controller : PUT /operation-plans/{vvnId}?force=true
+    activate Controller
+
+    Controller -> BackendSvc : updateOperationPlan(vvnId, request, force)
+    activate BackendSvc
+
+    BackendSvc -> Repo : update(operationPlan)
+    activate Repo
+    Repo --> BackendSvc : updated entity
+    deactivate Repo
+
+    BackendSvc -> LogRepo : save(changeLog)
+    activate LogRepo
+    LogRepo --> BackendSvc : log saved
+    deactivate LogRepo
+
+    BackendSvc --> Controller : success result
+    deactivate BackendSvc
+
+    Controller --> FrontSvc : 200 OK
+    deactivate Controller
+
+    FrontSvc --> UI : success
+    deactivate FrontSvc
+
+    UI --> LOG : displays success message
+    deactivate UI
+end
+
+deactivate LOG
+
+@enduml
+

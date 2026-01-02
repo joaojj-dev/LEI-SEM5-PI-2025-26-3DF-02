@@ -1,0 +1,265 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - Manually Update Operation Plan of a VVN (Level 4)
+
+package "Angular Frontend (Implementation)" {
+
+  class OperationPlanComponent <<component>> {
+    .. state ..
+    -operationPlan: OperationPlan
+    -vvnId: string
+    -editMode: boolean
+    -validationErrors: ValidationResult
+    -showInconsistencyAlert: boolean
+    -updateRequest: UpdateOperationPlanRequest
+    .. behaviour ..
+    +loadOperationPlan(vvnId: string): void
+    +enableEditMode(): void
+    +updateField(field: string, value: any): void
+    +submitUpdate(reason: string): void
+    +handleValidationErrors(errors: ValidationResult): void
+    +confirmUpdateDespiteWarnings(): void
+    +cancelEdit(): void
+  }
+
+  class OperationPlanService <<service>> {
+    -apiUrl: string
+    +getOperationPlan(vvnId: string): Observable<OperationPlan>
+    +updateOperationPlan(vvnId: string, request: UpdateOperationPlanRequest): Observable<OperationPlan>
+    +updateOperationPlanForced(vvnId: string, request: UpdateOperationPlanRequest): Observable<OperationPlan>
+    +validateChanges(plan: OperationPlan, updates: any): Observable<ValidationResult>
+  }
+
+  class OperationPlan <<model>> {
+    +id: string
+    +vvnId: string
+    +vesselName: string
+    +craneAssignment: string
+    +startTime: Date
+    +endTime: Date
+    +staffAssignments: StaffAssignment[]
+    +operations: PlannedOperation[]
+    +status: string
+    +version: number
+    +lastModified: Date
+    +lastModifiedBy: string
+  }
+
+  class PlannedOperation <<model>> {
+    +id: string
+    +operationId: string
+    +operationType: string
+    +resourceId: string
+    +scheduledStartTime: Date
+    +scheduledEndTime: Date
+    +assignedStaff: string[]
+    +status: string
+  }
+
+  class StaffAssignment <<valueObject>> {
+    +staffId: string
+    +staffName: string
+    +role: string
+    +assignedFrom: Date
+    +assignedTo: Date
+  }
+
+  class UpdateOperationPlanRequest <<valueObject>> {
+    +vvnId: string
+    +craneAssignment: string
+    +startTime: Date
+    +endTime: Date
+    +staffAssignments: StaffAssignment[]
+    +operationUpdates: PlannedOperation[]
+    +reasonForChange: string
+    +author: string
+    +timestamp: Date
+  }
+
+  class ValidationResult <<valueObject>> {
+    +isValid: boolean
+    +inconsistencies: Inconsistency[]
+    +warnings: string[]
+    +canProceedWithForce: boolean
+  }
+
+  class Inconsistency <<valueObject>> {
+    +type: string
+    +severity: string
+    +description: string
+    +affectedResources: string[]
+    +relatedVVNs: string[]
+    +suggestedAction: string
+  }
+
+  OperationPlanComponent --> OperationPlanService : uses
+  OperationPlanComponent --> OperationPlan : displays/edits
+  OperationPlanComponent ..> UpdateOperationPlanRequest : builds
+  OperationPlanComponent ..> ValidationResult : handles
+  OperationPlanService ..> OperationPlan : returns
+  OperationPlanService ..> ValidationResult : returns
+  OperationPlan "1" *-- "*" PlannedOperation : contains
+  OperationPlan "1" *-- "*" StaffAssignment : contains
+  ValidationResult "1" *-- "*" Inconsistency : contains
+}
+
+package "Backend API (.NET/C#)" {
+
+  class OperationPlanController <<controller>> {
+    -operationPlanService: IOperationPlanService
+    +GetOperationPlan(vvnId: string): Task<IActionResult>
+    +UpdateOperationPlan(vvnId: string, request: UpdateOperationPlanDto): Task<IActionResult>
+    +ValidateUpdate(vvnId: string, request: UpdateOperationPlanDto): Task<IActionResult>
+  }
+
+  class OperationPlanService <<service>> {
+    -repository: IOperationPlanRepository
+    -resourceService: IResourceAvailabilityService
+    -vvnService: IVVNRelationshipService
+    -changeLogRepo: IChangeLogRepository
+    +GetOperationPlanAsync(vvnId: string): Task<OperationPlanEntity>
+    +UpdateOperationPlanAsync(vvnId: string, request: UpdateOperationPlanDto, force: bool): Task<OperationPlanEntity>
+    +ValidateChangesAsync(plan: OperationPlanEntity, updates: UpdateOperationPlanDto): Task<ValidationResultDto>
+    -CheckResourceAvailability(plan: OperationPlanEntity): Task<List<Inconsistency>>
+    -DetectVVNConflicts(vvnId: string, updates: UpdateOperationPlanDto): Task<List<Inconsistency>>
+    -LogChange(change: ChangeLogEntity): Task<void>
+  }
+
+  class OperationPlanRepository <<repository>> {
+    -dbContext: ApplicationDbContext
+    +FindByVvnIdAsync(vvnId: string): Task<OperationPlanEntity>
+    +UpdateAsync(plan: OperationPlanEntity): Task<OperationPlanEntity>
+    +SaveChangesAsync(): Task<int>
+  }
+
+  class ResourceAvailabilityService <<service>> {
+    -craneRepo: ICraneRepository
+    -staffRepo: IStaffRepository
+    +CheckCraneAvailabilityAsync(craneId: string, timeSlot: TimeSlot): Task<AvailabilityStatus>
+    +CheckStaffAvailabilityAsync(staffIds: List<string>, timeSlot: TimeSlot): Task<List<StaffAvailability>>
+    +GetConflictingAssignments(resourceId: string, timeSlot: TimeSlot): Task<List<Assignment>>
+  }
+
+  class VVNRelationshipService <<service>> {
+    -vvnRepo: IVVNRepository
+    +FindRelatedVVNsAsync(vvnId: string): Task<List<VVN>>
+    +DetectConflictsAsync(vvnId: string, updates: UpdateOperationPlanDto): Task<List<Conflict>>
+    +GetResourceUsageByVVN(vvnId: string, timeRange: TimeRange): Task<ResourceUsage>
+  }
+
+  class ChangeLogRepository <<repository>> {
+    -dbContext: ApplicationDbContext
+    +SaveAsync(changeLog: ChangeLogEntity): Task<ChangeLogEntity>
+    +FindByVvnIdAsync(vvnId: string): Task<List<ChangeLogEntity>>
+  }
+
+  class OperationPlanEntity <<entity>> {
+    +Id: int
+    +VvnId: string
+    +CraneAssignment: string
+    +StartTime: DateTime
+    +EndTime: DateTime
+    +StaffAssignments: List<StaffAssignmentEntity>
+    +Operations: List<PlannedOperationEntity>
+    +Status: string
+    +Version: int
+    +LastModified: DateTime
+    +LastModifiedBy: string
+  }
+
+  class PlannedOperationEntity <<entity>> {
+    +Id: int
+    +OperationPlanId: int
+    +OperationId: string
+    +OperationType: string
+    +ResourceId: string
+    +ScheduledStartTime: DateTime
+    +ScheduledEndTime: DateTime
+    +AssignedStaff: string
+    +Status: string
+  }
+
+  class StaffAssignmentEntity <<entity>> {
+    +Id: int
+    +OperationPlanId: int
+    +StaffId: string
+    +StaffName: string
+    +Role: string
+    +AssignedFrom: DateTime
+    +AssignedTo: DateTime
+  }
+
+  class ChangeLogEntity <<entity>> {
+    +Id: int
+    +VvnId: string
+    +Timestamp: DateTime
+    +Author: string
+    +ChangedFields: string
+    +ReasonForChange: string
+    +PreviousValues: string
+    +NewValues: string
+  }
+
+  class UpdateOperationPlanDto <<dto>> {
+    +VvnId: string
+    +CraneAssignment: string
+    +StartTime: DateTime
+    +EndTime: DateTime
+    +StaffAssignments: List<StaffAssignmentDto>
+    +OperationUpdates: List<PlannedOperationDto>
+    +ReasonForChange: string
+    +Author: string
+  }
+
+  class ValidationResultDto <<dto>> {
+    +IsValid: bool
+    +Inconsistencies: List<InconsistencyDto>
+    +Warnings: List<string>
+    +CanProceedWithForce: bool
+  }
+
+  OperationPlanService --> OperationPlanController : calls REST API
+
+  OperationPlanController --> OperationPlanService : delegates
+  OperationPlanService --> OperationPlanRepository : uses
+  OperationPlanService --> ResourceAvailabilityService : uses
+  OperationPlanService --> VVNRelationshipService : uses
+  OperationPlanService --> ChangeLogRepository : logs to
+  OperationPlanRepository ..> OperationPlanEntity : returns
+  ChangeLogRepository ..> ChangeLogEntity : persists
+  OperationPlanEntity "1" *-- "*" PlannedOperationEntity
+  OperationPlanEntity "1" *-- "*" StaffAssignmentEntity
+}
+
+package "Domain Model" {
+  class OperationPlanDomain <<domain>> {
+    +VvnId: string
+    +CraneAssignment: string
+    +Timing: TimeSlot
+    +StaffAssignments: List<StaffAssignment>
+    +Validate(): ValidationResult
+    +ApplyUpdates(updates): void
+  }
+
+  class PlannedOperationDomain <<domain>> {
+    +OperationId: string
+    +ResourceId: string
+    +ScheduledTime: TimeSlot
+    +AssignedStaff: List<string>
+  }
+
+  class ResourceConflict <<domain>> {
+    +ResourceId: string
+    +ConflictingVVNs: List<string>
+    +TimeOverlap: TimeSlot
+    +Severity: string
+  }
+
+  OperationPlanDomain "1" *-- "*" PlannedOperationDomain
+  OperationPlanDomain ..> ResourceConflict : detects
+}
+
+@enduml
+

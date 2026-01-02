@@ -1,0 +1,196 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - Manually Update Operation Plan of a VVN (Level 4)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":OperationPlanComponent" as OpPlanComp
+participant "opPlanService:\nOperationPlanService" as OpPlanSvc
+participant "http:\nHttpClient" as Http
+participant "Backend API\nOperationPlanController" as OpPlanBackend
+participant "OperationPlanService\n(Backend)" as OpPlanDomainSvc
+participant "OperationPlanRepository" as OpPlanRepo
+participant "ResourceAvailabilityService" as ResourceSvc
+participant "VVNRelationshipService" as VVNSvc
+participant "ChangeLogRepository" as LogRepo
+
+activate LOG
+
+LOG -> OpPlanComp : requests to edit Operation Plan of VVN
+activate OpPlanComp
+
+OpPlanComp -> OpPlanSvc : getOperationPlan(vvnId)
+activate OpPlanSvc
+
+OpPlanSvc -> Http : send GET request for plan
+activate Http
+
+Http -> OpPlanBackend : GET /operation-plans/{vvnId}
+activate OpPlanBackend
+
+OpPlanBackend -> OpPlanDomainSvc : GetOperationPlanAsync(vvnId)
+activate OpPlanDomainSvc
+
+OpPlanDomainSvc -> OpPlanRepo : FindByVvnIdAsync(vvnId)
+activate OpPlanRepo
+
+OpPlanRepo --> OpPlanDomainSvc : OperationPlanEntity
+deactivate OpPlanRepo
+
+OpPlanDomainSvc --> OpPlanBackend : OperationPlanEntity
+deactivate OpPlanDomainSvc
+
+OpPlanBackend --> Http : OperationPlan DTO (200 OK)
+deactivate OpPlanBackend
+
+Http --> OpPlanSvc : OperationPlan DTO
+deactivate Http
+
+OpPlanSvc --> OpPlanComp : OperationPlan
+deactivate OpPlanSvc
+
+OpPlanComp --> LOG : displays editable form with\ncurrent plan details
+deactivate OpPlanComp
+
+LOG -> OpPlanComp : submits updated fields\n(crane, timing, staff) and reason
+activate OpPlanComp
+
+OpPlanComp -> OpPlanComp : build UpdateOperationPlanRequest
+
+OpPlanComp -> OpPlanSvc : updateOperationPlan(vvnId, request)
+activate OpPlanSvc
+
+OpPlanSvc -> Http : send PUT request with updates
+activate Http
+
+Http -> OpPlanBackend : PUT /operation-plans/{vvnId}
+activate OpPlanBackend
+
+OpPlanBackend -> OpPlanDomainSvc : UpdateOperationPlanAsync(vvnId, request, force=false)
+activate OpPlanDomainSvc
+
+OpPlanDomainSvc -> OpPlanDomainSvc : ValidateChangesAsync(plan, updates)
+
+OpPlanDomainSvc -> ResourceSvc : CheckCraneAvailabilityAsync(craneId, timeSlot)
+activate ResourceSvc
+ResourceSvc -> ResourceSvc : query crane assignments
+ResourceSvc --> OpPlanDomainSvc : AvailabilityStatus
+deactivate ResourceSvc
+
+OpPlanDomainSvc -> ResourceSvc : CheckStaffAvailabilityAsync(staffIds, timeSlot)
+activate ResourceSvc
+ResourceSvc -> ResourceSvc : query staff assignments
+ResourceSvc --> OpPlanDomainSvc : List<StaffAvailability>
+deactivate ResourceSvc
+
+OpPlanDomainSvc -> VVNSvc : FindRelatedVVNsAsync(vvnId)
+activate VVNSvc
+VVNSvc -> VVNSvc : query related VVNs
+VVNSvc --> OpPlanDomainSvc : List<VVN>
+deactivate VVNSvc
+
+OpPlanDomainSvc -> VVNSvc : DetectConflictsAsync(vvnId, updates)
+activate VVNSvc
+VVNSvc -> VVNSvc : check resource conflicts with other VVNs
+VVNSvc --> OpPlanDomainSvc : List<Conflict>
+deactivate VVNSvc
+
+OpPlanDomainSvc -> OpPlanDomainSvc : DetectInconsistencies()
+
+alt no inconsistencies detected
+    OpPlanDomainSvc -> OpPlanRepo : UpdateAsync(operationPlan)
+    activate OpPlanRepo
+    OpPlanRepo -> OpPlanRepo : save entity to database
+    OpPlanRepo --> OpPlanDomainSvc : updated OperationPlanEntity
+    deactivate OpPlanRepo
+
+    OpPlanDomainSvc -> LogRepo : SaveAsync(changeLog)
+    activate LogRepo
+    LogRepo -> LogRepo : persist change log
+    LogRepo --> OpPlanDomainSvc : ChangeLogEntity
+    deactivate LogRepo
+
+    OpPlanDomainSvc --> OpPlanBackend : updated OperationPlanEntity
+    deactivate OpPlanDomainSvc
+
+    OpPlanBackend --> Http : OperationPlan DTO (200 OK)
+    deactivate OpPlanBackend
+
+    Http --> OpPlanSvc : OperationPlan DTO
+    deactivate Http
+
+    OpPlanSvc --> OpPlanComp : OperationPlan
+    deactivate OpPlanSvc
+
+    OpPlanComp --> LOG : displays success message with updated plan
+    deactivate OpPlanComp
+
+else inconsistencies detected
+    OpPlanDomainSvc --> OpPlanBackend : ValidationResultDto with inconsistencies
+    deactivate OpPlanDomainSvc
+
+    OpPlanBackend --> Http : ValidationResult (409 Conflict)
+    deactivate OpPlanBackend
+
+    Http --> OpPlanSvc : ValidationResult with errors
+    deactivate Http
+
+    OpPlanSvc --> OpPlanComp : ValidationResult
+    deactivate OpPlanSvc
+
+    OpPlanComp -> OpPlanComp : handleValidationErrors(errors)
+
+    OpPlanComp --> LOG : displays alert with\ninconsistency details and options
+    deactivate OpPlanComp
+
+    LOG -> OpPlanComp : confirms changes despite warnings
+    activate OpPlanComp
+
+    OpPlanComp -> OpPlanSvc : updateOperationPlanForced(vvnId, request)
+    activate OpPlanSvc
+
+    OpPlanSvc -> Http : send PUT request with force=true
+    activate Http
+
+    Http -> OpPlanBackend : PUT /operation-plans/{vvnId}?force=true
+    activate OpPlanBackend
+
+    OpPlanBackend -> OpPlanDomainSvc : UpdateOperationPlanAsync(vvnId, request, force=true)
+    activate OpPlanDomainSvc
+
+    OpPlanDomainSvc -> OpPlanRepo : UpdateAsync(operationPlan)
+    activate OpPlanRepo
+    OpPlanRepo -> OpPlanRepo : save entity to database
+    OpPlanRepo --> OpPlanDomainSvc : updated OperationPlanEntity
+    deactivate OpPlanRepo
+
+    OpPlanDomainSvc -> LogRepo : SaveAsync(changeLog with force flag)
+    activate LogRepo
+    LogRepo -> LogRepo : persist change log
+    LogRepo --> OpPlanDomainSvc : ChangeLogEntity
+    deactivate LogRepo
+
+    OpPlanDomainSvc --> OpPlanBackend : updated OperationPlanEntity
+    deactivate OpPlanDomainSvc
+
+    OpPlanBackend --> Http : OperationPlan DTO (200 OK)
+    deactivate OpPlanBackend
+
+    Http --> OpPlanSvc : OperationPlan DTO
+    deactivate Http
+
+    OpPlanSvc --> OpPlanComp : OperationPlan
+    deactivate OpPlanSvc
+
+    OpPlanComp --> LOG : displays success message with updated plan
+    deactivate OpPlanComp
+end
+
+deactivate LOG
+
+@enduml
+

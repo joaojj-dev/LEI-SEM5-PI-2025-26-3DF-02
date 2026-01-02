@@ -1,0 +1,165 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - Manually Update Operation Plan of a VVN (Level 3)
+
+package "Angular Frontend (Implementation)" {
+
+  class OperationPlanComponent <<component>> {
+    +renders Operation Plan form
+    +displays validation alerts
+  }
+
+  class OperationPlanService <<service>> {
+    +fetch Operation Plan by VVN
+    +update Operation Plan
+    +validate changes
+  }
+
+  class OperationPlan <<model>> {
+    +vvnId
+    +craneAssignment
+    +startTime
+    +endTime
+    +staffAssignments
+    +status
+    +operations: PlannedOperation[]
+  }
+
+  class PlannedOperation <<model>> {
+    +operationId
+    +operationType
+    +resourceId
+    +scheduledStartTime
+    +scheduledEndTime
+    +assignedStaff
+  }
+
+  class UpdateOperationPlanRequest <<valueObject>> {
+    +vvnId
+    +updatedFields
+    +reasonForChange
+    +author
+    +timestamp
+  }
+
+  class ValidationResult <<valueObject>> {
+    +isValid
+    +inconsistencies: Inconsistency[]
+    +warnings: string[]
+  }
+
+  class Inconsistency <<valueObject>> {
+    +type
+    +description
+    +affectedResources
+    +relatedVVNs
+  }
+
+  OperationPlanComponent --> OperationPlanService : uses
+  OperationPlanComponent --> OperationPlan : displays/edits
+  OperationPlanComponent ..> UpdateOperationPlanRequest : builds
+  OperationPlanComponent ..> ValidationResult : handles
+  OperationPlanService ..> OperationPlan : returns
+  OperationPlanService ..> ValidationResult : returns
+  OperationPlan "1" *-- "*" PlannedOperation : contains
+  ValidationResult "1" *-- "*" Inconsistency : contains
+}
+
+package "Backend API (.NET/C#)" {
+
+  class OperationPlanController <<controller>> {
+    +GetOperationPlan(vvnId)
+    +UpdateOperationPlan(vvnId, request)
+  }
+
+  class OperationPlanService <<service>> {
+    +getOperationPlan(vvnId)
+    +updateOperationPlan(vvnId, request)
+    +validateChanges(plan, updates)
+    +checkResourceAvailability(plan)
+    +detectInconsistencies(plan)
+    +logChange(change)
+  }
+
+  class OperationPlanRepository <<repository>> {
+    +findByVvnId(vvnId)
+    +update(plan)
+  }
+
+  class ResourceAvailabilityService <<service>> {
+    +checkCraneAvailability(craneId, timeSlot)
+    +checkStaffAvailability(staffIds, timeSlot)
+  }
+
+  class VVNRelationshipService <<service>> {
+    +findRelatedVVNs(vvnId)
+    +detectConflicts(vvnId, updates)
+  }
+
+  class ChangeLogRepository <<repository>> {
+    +save(changeLog)
+  }
+
+  class OperationPlanEntity <<entity>> {
+    +id
+    +vvnId
+    +craneAssignment
+    +startTime
+    +endTime
+    +staffAssignments
+    +operations
+    +version
+  }
+
+  class ChangeLog <<entity>> {
+    +id
+    +vvnId
+    +timestamp
+    +author
+    +changedFields
+    +reasonForChange
+    +previousValues
+    +newValues
+  }
+
+  OperationPlanService --> OperationPlanController : calls REST API
+
+  OperationPlanController --> OperationPlanService : delegates
+  OperationPlanService --> OperationPlanRepository : uses
+  OperationPlanService --> ResourceAvailabilityService : uses
+  OperationPlanService --> VVNRelationshipService : uses
+  OperationPlanService --> ChangeLogRepository : logs to
+  OperationPlanRepository ..> OperationPlanEntity : returns
+  ChangeLogRepository ..> ChangeLog : persists
+}
+
+package "Domain Model" {
+  class OperationPlanDomain <<domain>> {
+    +vvnId
+    +craneAssignment
+    +timing
+    +staffAssignments
+    +validate()
+  }
+
+  class PlannedOperationDomain <<domain>> {
+    +operationId
+    +resourceId
+    +scheduledTime
+    +assignedStaff
+  }
+
+  class ResourceConflict <<domain>> {
+    +resourceId
+    +conflictingVVNs
+    +timeOverlap
+  }
+
+  OperationPlanDomain "1" *-- "*" PlannedOperationDomain
+  OperationPlanDomain ..> ResourceConflict : detects
+}
+
+@enduml
+

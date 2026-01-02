@@ -1,0 +1,85 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - Manually Update Operation Plan of a VVN (Level 2)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":OperationPlanComponent" as UI
+participant "Operation Plan Service\n(Frontend)" as FrontSvc
+participant "Backend API\nOperation Plans" as Backend
+
+activate LOG
+
+LOG -> UI : requests to edit Operation Plan of VVN
+activate UI
+
+UI -> FrontSvc : request current Operation Plan\nfor VVN
+activate FrontSvc
+
+FrontSvc -> Backend : GET /operation-plans/{vvnId}
+activate Backend
+Backend -> Backend : retrieve Operation Plan details
+Backend --> FrontSvc : current plan data\n(crane, timing, staff)
+deactivate Backend
+
+FrontSvc --> UI : current plan data
+deactivate FrontSvc
+
+UI --> LOG : displays editable form with\ncurrent plan details
+deactivate UI
+
+LOG -> UI : submits updated fields\n(crane, timing, staff) and reason
+activate UI
+
+UI -> FrontSvc : update Operation Plan with\nnew values and reason
+activate FrontSvc
+
+FrontSvc -> Backend : PUT /operation-plans/{vvnId}\n(updated fields + reason)
+activate Backend
+
+Backend -> Backend : validate changes
+Backend -> Backend : check resource availability\nand inconsistencies
+
+alt no inconsistencies detected
+    Backend -> Backend : update Operation Plan
+    Backend -> Backend : log change (date, author, reason)
+    Backend --> FrontSvc : success confirmation
+else inconsistencies detected
+    Backend --> FrontSvc : inconsistency alerts\n(conflicts with resources/VVNs)
+    deactivate Backend
+
+    FrontSvc --> UI : inconsistency warnings
+    deactivate FrontSvc
+
+    UI --> LOG : displays alert with\ninconsistency details
+    deactivate UI
+
+    LOG -> UI : confirms or revises changes
+    activate UI
+
+    UI -> FrontSvc : confirm/revise update
+    activate FrontSvc
+
+    FrontSvc -> Backend : PUT /operation-plans/{vvnId}\n(confirmed changes)
+    activate Backend
+    Backend -> Backend : update Operation Plan
+    Backend -> Backend : log change (date, author, reason)
+    Backend --> FrontSvc : success confirmation
+end
+
+deactivate Backend
+
+FrontSvc --> UI : operation result
+deactivate FrontSvc
+
+UI --> LOG : displays success message\nwith updated plan
+deactivate UI
+
+deactivate LOG
+
+@enduml
+
