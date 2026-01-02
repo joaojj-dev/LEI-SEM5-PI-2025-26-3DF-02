@@ -1,0 +1,15 @@
+[33mCypress could not verify that this server is running:[39m
+[33m[39m
+[33m[90m  > [33m[94mhttp://localhost:4200[33m[39m
+[33m[39m
+[33mWe are verifying this server because it has been configured as your [33mbaseUrl[33m.[39m
+[33m[39m
+[33mCypress automatically waits until your server is accessible before running tests.[39m
+[33m[39m
+[33m[90mWe will try connecting to it 3 more times...[33m[39m
+[33m[90mWe will try connecting to it 2 more times...[33m[39m
+[33m[90mWe will try connecting to it 1 more time...[33m[39m
+[33m[90m[33m[39m
+[31mCypress failed to verify that your server is running.[39m
+[31m[39m
+[31mPlease start this server and then run Cypress again.[39m
