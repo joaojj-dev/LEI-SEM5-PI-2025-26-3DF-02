@@ -1,0 +1,8 @@
+[Unit]
+Description=Absantee Backup Retention Service
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/home/fabio/RiderProjects/LEI-SEM5-PI-2025-26-3DF-02/scripts
+ExecStart=/home/fabio/RiderProjects/LEI-SEM5-PI-2025-26-3DF-02/scripts/backup_retention.sh

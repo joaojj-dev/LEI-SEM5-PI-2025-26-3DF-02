@@ -77,9 +77,6 @@ else
     log "Cloud upload skipped (CLOUD_UPLOAD_CMD or CLOUD_DESTINATION not set)."
 fi
 
-# 3. Cleanup Old Local Backups
-log "Cleaning up local backups older than $BACKUP_RETENTION_DAYS days..."
-find "$BACKUP_DIR" -name "${POSTGRES_DB}_*.sql.gz" -mtime +$BACKUP_RETENTION_DAYS -delete
-log "Cleanup complete."
+log "Backup process completed successfully."
 
 exit 0
