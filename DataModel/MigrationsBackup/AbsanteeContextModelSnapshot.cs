@@ -112,72 +112,6 @@ namespace DataModel.Migrations
                     b.ToTable("Colaborators");
                 });
 
-            modelBuilder.Entity("DataModel.Model.ComplementaryTaskCategoryDataModel", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<int?>("DefaultDuration")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("ComplementaryTaskCategories");
-                });
-
-            modelBuilder.Entity("DataModel.Model.ComplementaryTaskDataModel", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("CategoryId")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("EndTime")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("IsSuspending")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("ResponsibleTeam")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("StartTime")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<int>("VesselVisitId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CategoryId");
-
-                    b.HasIndex("VesselVisitId");
-
-                    b.ToTable("ComplementaryTasks");
-                });
-
             modelBuilder.Entity("DataModel.Model.DataRightsRequestDataModel", b =>
                 {
                     b.Property<long>("Id")
@@ -415,22 +349,8 @@ namespace DataModel.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
-                    b.Property<bool>("IsArchived")
-                        .HasColumnType("boolean");
-
                     b.Property<bool>("IsCurrent")
                         .HasColumnType("boolean");
-
-                    b.Property<string>("PdfContentType")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
-
-                    b.Property<byte[]>("PdfData")
-                        .HasColumnType("bytea");
-
-                    b.Property<string>("PdfFileName")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
 
                     b.Property<DateTime>("PublishedAt")
                         .HasColumnType("timestamp with time zone");
@@ -445,8 +365,6 @@ namespace DataModel.Migrations
                         .HasColumnType("character varying(50)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("IsArchived");
 
                     b.HasIndex("IsCurrent");
 
@@ -833,25 +751,6 @@ namespace DataModel.Migrations
                         .IsRequired();
 
                     b.Navigation("Address");
-                });
-
-            modelBuilder.Entity("DataModel.Model.ComplementaryTaskDataModel", b =>
-                {
-                    b.HasOne("DataModel.Model.ComplementaryTaskCategoryDataModel", "Category")
-                        .WithMany()
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("DataModel.Model.VesselVisitNotificationDataModel", "VesselVisit")
-                        .WithMany()
-                        .HasForeignKey("VesselVisitId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Category");
-
-                    b.Navigation("VesselVisit");
                 });
 
             modelBuilder.Entity("DataModel.Model.PolicyAcknowledgementDataModel", b =>

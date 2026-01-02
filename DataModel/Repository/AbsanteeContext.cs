@@ -35,7 +35,6 @@ public class AbsanteeContext : DbContext
 	public virtual DbSet<UserDataModel> Users { get; set; } = null!;
 	public virtual DbSet<ActivationTokenDataModel> ActivationTokens { get; set; } = null!;
 	public virtual DbSet<ComplementaryTaskCategoryDataModel> ComplementaryTaskCategories { get; set; } = null!;
-	public virtual DbSet<ComplementaryTaskDataModel> ComplementaryTasks { get; set; } = null!;
 	public virtual DbSet<PrivacyPolicyDataModel> PrivacyPolicies { get; set; } = null!;
 	public virtual DbSet<PolicyAcknowledgementDataModel> PolicyAcknowledgements { get; set; } = null!;
 	public virtual DbSet<DataRightsRequestDataModel> DataRightsRequests { get; set; } = null!;

@@ -56,11 +56,6 @@ export class MenuService {
           allowedRoles: ['Admin', 'PortAuthorityOfficer']
         },
         {
-          label: 'Complementary Tasks',
-          route: '/logistics/complementary-tasks',
-          allowedRoles: ['Admin', 'LogisticsOperator']
-        },
-        {
           label: 'Vessels',
           route: '/dashboard/vessels',
           allowedPermissions: ['view_vessels', 'edit_vessels', 'manage_vessels', 'view_all']

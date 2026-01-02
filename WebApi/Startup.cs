@@ -113,10 +113,9 @@ namespace WebApi
 			// ===============================
 			services.AddCors(options =>
 			{
-				var allowedOrigins = Configuration["CORS:AllowedOrigins"] ?? "http://localhost:4200";
 				options.AddPolicy("AllowAngularApp", builder =>
 				{
-					builder.WithOrigins(allowedOrigins.Split(','))
+					builder.WithOrigins("http://localhost:4200")
 						   .AllowAnyHeader()
 						   .AllowAnyMethod()
 						   .AllowCredentials();
