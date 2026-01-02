@@ -1,0 +1,69 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Sequence Diagram (SD) - Query Resource Allocation Time (Level 3)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":ResourceAllocationComponent" as UI
+participant ":ResourceService\n(Frontend)" as FrontSvc
+participant ":ResourceAllocationController" as Controller
+participant ":ResourceAllocationService" as AllocSvc
+participant ":OperationPlanRepository" as OpPlanRepo
+participant ":ResourceRepository" as ResourceRepo
+
+activate LOG
+
+LOG -> UI : selects resource and period,\nrequests allocation query
+activate UI
+
+UI -> UI : build ResourceAllocationQuery
+
+UI -> FrontSvc : getResourceAllocation(query)
+activate FrontSvc
+
+FrontSvc -> Controller : GET /resource-allocation/query
+activate Controller
+
+Controller -> AllocSvc : queryResourceAllocation(query)
+activate AllocSvc
+
+AllocSvc -> AllocSvc : validate resource and period
+
+AllocSvc -> ResourceRepo : findById(resourceId)
+activate ResourceRepo
+ResourceRepo --> AllocSvc : ResourceEntity
+deactivate ResourceRepo
+
+AllocSvc -> OpPlanRepo : findByResourceAndPeriod(resourceId, type, startDate, endDate)
+activate OpPlanRepo
+OpPlanRepo -> OpPlanRepo : query saved Operation Plans\nfor resource in period
+OpPlanRepo --> AllocSvc : list of OperationPlanEntity
+deactivate OpPlanRepo
+
+AllocSvc -> AllocSvc : aggregateOperationPlans(operations)
+
+AllocSvc -> AllocSvc : calculateTotalTime(operations)
+
+AllocSvc -> AllocSvc : calculateUtilization(allocatedTime, period)
+
+AllocSvc -> AllocSvc : build ResourceAllocationDto
+
+AllocSvc --> Controller : ResourceAllocationDto
+deactivate AllocSvc
+
+Controller --> FrontSvc : ResourceAllocationDto
+deactivate Controller
+
+FrontSvc --> UI : ResourceAllocationSummary
+deactivate FrontSvc
+
+UI --> LOG : displays summary table with\ntotal time and operation count
+deactivate UI
+
+deactivate LOG
+
+@enduml
+

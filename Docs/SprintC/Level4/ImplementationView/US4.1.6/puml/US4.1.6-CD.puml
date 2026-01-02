@@ -1,0 +1,241 @@
+@startuml
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+title Class Diagram (CD) - Query Resource Allocation Time (Level 4)
+
+package "Angular Frontend (Implementation)" {
+
+  class ResourceAllocationComponent <<component>> {
+    .. state ..
+    -availableResources: Resource[]
+    -selectedResource: Resource
+    -selectedResourceType: ResourceType
+    -startDate: Date
+    -endDate: Date
+    -allocationSummary: ResourceAllocationSummary
+    -showSummaryTable: boolean
+    -loading: boolean
+    .. behaviour ..
+    +loadAvailableResources(type: ResourceType): void
+    +selectResource(resource: Resource): void
+    +selectPeriod(start: Date, end: Date): void
+    +queryResourceAllocation(): void
+    +displaySummaryTable(summary: ResourceAllocationSummary): void
+    +exportToCSV(): void
+    +resetFilters(): void
+  }
+
+  class ResourceService <<service>> {
+    -apiUrl: string
+    +getResourceAllocation(query: ResourceAllocationQuery): Observable<ResourceAllocationSummary>
+    +getAvailableResources(type: ResourceType): Observable<Resource[]>
+    +getResourceById(id: string): Observable<Resource>
+  }
+
+  class Resource <<model>> {
+    +id: string
+    +resourceId: string
+    +resourceName: string
+    +resourceType: ResourceType
+    +capacity: number
+    +status: string
+  }
+
+  class ResourceAllocationQuery <<valueObject>> {
+    +resourceId: string
+    +resourceType: ResourceType
+    +startDate: Date
+    +endDate: Date
+  }
+
+  class ResourceAllocationSummary <<valueObject>> {
+    +resourceId: string
+    +resourceName: string
+    +resourceType: ResourceType
+    +period: Period
+    +totalAllocatedTimeMinutes: number
+    +totalAllocatedTimeHours: number
+    +operationCount: number
+    +utilizationPercentage: number
+    +averageOperationDurationMinutes: number
+    +operations: OperationAllocation[]
+  }
+
+  class OperationAllocation <<valueObject>> {
+    +operationId: string
+    +vvnId: string
+    +vesselName: string
+    +operationType: string
+    +startTime: Date
+    +endTime: Date
+    +durationMinutes: number
+    +status: string
+  }
+
+  class Period <<valueObject>> {
+    +startDate: Date
+    +endDate: Date
+    +getDurationDays(): number
+    +getTotalHours(): number
+  }
+
+  class ResourceType <<enum>> {
+    +CRANE
+    +DOCK
+    +STAFF
+  }
+
+  ResourceAllocationComponent --> ResourceService : uses
+  ResourceAllocationComponent --> Resource : displays list
+  ResourceAllocationComponent ..> ResourceAllocationQuery : builds
+  ResourceAllocationComponent --> ResourceAllocationSummary : displays
+  ResourceService ..> Resource : returns
+  ResourceService ..> ResourceAllocationSummary : returns
+  ResourceAllocationSummary "1" *-- "1" Period : contains
+  ResourceAllocationSummary "1" *-- "*" OperationAllocation : contains
+  ResourceAllocationQuery ..> ResourceType : uses
+  ResourceAllocationSummary ..> ResourceType : has
+  Resource ..> ResourceType : has
+}
+
+package "Backend API (.NET/C#)" {
+
+  class ResourceAllocationController <<controller>> {
+    -allocationService: IResourceAllocationService
+    +QueryResourceAllocation(query: ResourceAllocationQueryDto): Task<IActionResult>
+    +GetAvailableResources(type: string): Task<IActionResult>
+    +GetResourceById(id: string): Task<IActionResult>
+  }
+
+  class ResourceAllocationService <<service>> {
+    -opPlanRepo: IOperationPlanRepository
+    -resourceRepo: IResourceRepository
+    +QueryResourceAllocationAsync(query: ResourceAllocationQueryDto): Task<ResourceAllocationDto>
+    +AggregateOperationPlansAsync(resourceId: string, type: ResourceType, startDate: DateTime, endDate: DateTime): Task<List<OperationPlanEntity>>
+    +CalculateTotalAllocatedTime(operations: List<OperationPlanEntity>): Task<long>
+    +CalculateUtilization(allocatedMinutes: long, period: Period): Task<double>
+    +CalculateAverageDuration(operations: List<OperationPlanEntity>): Task<double>
+    -ValidateQuery(query: ResourceAllocationQueryDto): Task<ValidationResult>
+  }
+
+  class OperationPlanRepository <<repository>> {
+    -dbContext: ApplicationDbContext
+    +FindByResourceAndPeriodAsync(resourceId: string, resourceType: ResourceType, startDate: DateTime, endDate: DateTime): Task<List<OperationPlanEntity>>
+    +FindSavedPlansAsync(): Task<List<OperationPlanEntity>>
+    +CountOperationsByResource(resourceId: string, period: Period): Task<int>
+  }
+
+  class ResourceRepository <<repository>> {
+    -dbContext: ApplicationDbContext
+    +FindByIdAsync(resourceId: string): Task<ResourceEntity>
+    +FindByTypeAsync(resourceType: ResourceType): Task<List<ResourceEntity>>
+    +FindAllAsync(): Task<List<ResourceEntity>>
+  }
+
+  class OperationPlanEntity <<entity>> {
+    +Id: int
+    +VvnId: string
+    +VesselName: string
+    +OperationId: string
+    +OperationType: string
+    +ResourceId: string
+    +ResourceType: string
+    +StartTime: DateTime
+    +EndTime: DateTime
+    +Status: string
+    +CreatedAt: DateTime
+    +UpdatedAt: DateTime
+  }
+
+  class ResourceEntity <<entity>> {
+    +Id: int
+    +ResourceId: string
+    +ResourceName: string
+    +ResourceType: string
+    +Capacity: int
+    +Status: string
+    +CreatedAt: DateTime
+  }
+
+  class ResourceAllocationQueryDto <<dto>> {
+    +ResourceId: string
+    +ResourceType: string
+    +StartDate: DateTime
+    +EndDate: DateTime
+  }
+
+  class ResourceAllocationDto <<dto>> {
+    +ResourceId: string
+    +ResourceName: string
+    +ResourceType: string
+    +Period: PeriodDto
+    +TotalAllocatedTimeMinutes: long
+    +TotalAllocatedTimeHours: double
+    +OperationCount: int
+    +UtilizationPercentage: double
+    +AverageOperationDurationMinutes: double
+    +Operations: List<OperationAllocationDto>
+  }
+
+  class OperationAllocationDto <<dto>> {
+    +OperationId: string
+    +VvnId: string
+    +VesselName: string
+    +OperationType: string
+    +StartTime: DateTime
+    +EndTime: DateTime
+    +DurationMinutes: long
+    +Status: string
+  }
+
+  class PeriodDto <<dto>> {
+    +StartDate: DateTime
+    +EndDate: DateTime
+    +DurationDays: int
+    +TotalHours: double
+  }
+
+  ResourceService --> ResourceAllocationController : calls REST API
+
+  ResourceAllocationController --> ResourceAllocationService : delegates
+  ResourceAllocationService --> OperationPlanRepository : uses
+  ResourceAllocationService --> ResourceRepository : uses
+  OperationPlanRepository ..> OperationPlanEntity : returns
+  ResourceRepository ..> ResourceEntity : returns
+  ResourceAllocationController ..> ResourceAllocationDto : returns
+  ResourceAllocationDto "1" *-- "1" PeriodDto : contains
+  ResourceAllocationDto "1" *-- "*" OperationAllocationDto : contains
+}
+
+package "Domain Model" {
+  class ResourceAllocationDomain <<domain>> {
+    +ResourceId: string
+    +TotalAllocatedTime: TimeSpan
+    +OperationCount: int
+    +UtilizationPercentage: double
+    +CalculateUtilization(period: Period): double
+    +Validate(): ValidationResult
+  }
+
+  class OperationPlanDomain <<domain>> {
+    +ResourceId: string
+    +StartTime: DateTime
+    +EndTime: DateTime
+    +GetDuration(): TimeSpan
+    +OverlapsWith(other: OperationPlanDomain): bool
+  }
+
+  class Period <<valueObject>> {
+    +StartDate: DateTime
+    +EndDate: DateTime
+    +GetTotalHours(): double
+    +Contains(date: DateTime): bool
+  }
+
+  ResourceAllocationDomain "1" o-- "*" OperationPlanDomain : aggregates
+  ResourceAllocationDomain ..> Period : uses
+}
+
+@enduml
+

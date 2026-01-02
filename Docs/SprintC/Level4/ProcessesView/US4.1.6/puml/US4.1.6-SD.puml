@@ -1,0 +1,88 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - Query Resource Allocation Time (Level 4)
+
+autonumber
+
+actor "Logistics Operator" as LOG
+participant ":ResourceAllocationComponent" as AllocComp
+participant "resourceService:\nResourceService" as ResourceSvc
+participant "http:\nHttpClient" as Http
+participant "Backend API\nResourceAllocationController" as AllocBackend
+participant "ResourceAllocationService" as AllocDomainSvc
+participant "ResourceRepository" as ResourceRepo
+participant "OperationPlanRepository" as OpPlanRepo
+
+activate LOG
+
+LOG -> AllocComp : selects resource and period,\nrequests allocation query
+activate AllocComp
+
+AllocComp -> AllocComp : selectResource(resource)
+AllocComp -> AllocComp : selectPeriod(startDate, endDate)
+AllocComp -> AllocComp : build ResourceAllocationQuery
+
+AllocComp -> ResourceSvc : getResourceAllocation(query)
+activate ResourceSvc
+
+ResourceSvc -> Http : send GET request
+activate Http
+
+Http -> AllocBackend : GET /resource-allocation/query\n?resourceId=X&type=Y&from=A&to=B
+activate AllocBackend
+
+AllocBackend -> AllocDomainSvc : QueryResourceAllocationAsync(query)
+activate AllocDomainSvc
+
+AllocDomainSvc -> AllocDomainSvc : ValidateQuery(query)\n- validate resourceId\n- validate period dates\n- validate date range
+
+AllocDomainSvc -> ResourceRepo : FindByIdAsync(resourceId)
+activate ResourceRepo
+ResourceRepo -> ResourceRepo : query resource by ID
+ResourceRepo --> AllocDomainSvc : ResourceEntity
+deactivate ResourceRepo
+
+AllocDomainSvc -> OpPlanRepo : FindByResourceAndPeriodAsync(resourceId, type, startDate, endDate)
+activate OpPlanRepo
+OpPlanRepo -> OpPlanRepo : query Operation Plans WHERE\nResourceId = resourceId AND\nResourceType = type AND\nStartTime >= startDate AND\nEndTime <= endDate AND\nStatus = 'Saved'
+OpPlanRepo --> AllocDomainSvc : List<OperationPlanEntity>
+deactivate OpPlanRepo
+
+AllocDomainSvc -> AllocDomainSvc : AggregateOperationPlansAsync(operations)
+
+AllocDomainSvc -> AllocDomainSvc : CalculateTotalAllocatedTime(operations)\nsum all (EndTime - StartTime)
+
+AllocDomainSvc -> AllocDomainSvc : calculate operationCount\ncount operations
+
+AllocDomainSvc -> AllocDomainSvc : CalculateUtilization(allocatedMinutes, period)\nutilization = (allocatedMinutes / totalPeriodMinutes) * 100
+
+AllocDomainSvc -> AllocDomainSvc : CalculateAverageDuration(operations)\naverage = totalTime / operationCount
+
+AllocDomainSvc -> AllocDomainSvc : build operation details list\nmap OperationPlanEntity to OperationAllocationDto
+
+AllocDomainSvc -> AllocDomainSvc : build ResourceAllocationDto\nwith all calculated metrics
+
+AllocDomainSvc --> AllocBackend : ResourceAllocationDto
+deactivate AllocDomainSvc
+
+AllocBackend --> Http : ResourceAllocationDto (200 OK)
+deactivate AllocBackend
+
+Http --> ResourceSvc : ResourceAllocationDto
+deactivate Http
+
+ResourceSvc --> AllocComp : ResourceAllocationSummary
+deactivate ResourceSvc
+
+AllocComp -> AllocComp : displaySummaryTable(summary)
+
+AllocComp --> LOG : displays summary table with:\n- Resource: [name] ([type])\n- Period: [start] to [end]\n- Total Allocated Time: [X hours/minutes]\n- Number of Operations: [count]\n- Utilization: [percentage]%\n- Average Duration: [minutes]\n- Operations List (table)
+deactivate AllocComp
+
+deactivate LOG
+
+@enduml
+
