@@ -421,5 +421,3 @@ describe('US 4.1.6 - Resource Allocation API Tests', () => {
   });
 });
 
-export {};
-
