@@ -1,4 +1,4 @@
-﻿using System.Text;
+﻿﻿using System.Text;
 using System.Text.Json;
 using Planning.WebApi.Models;
 using System.Text.Json.Serialization;
@@ -337,13 +337,13 @@ public class PlanningService : IPlanningService
             // Fetch all notifications
             var allNotifications = await GetVesselVisitNotificationsForDateAsync(request.TargetDate);
             
-            // Filter for Approved, Accepted, or Pending and assigned to a provisional dock (PreferredDockId > 0)
+            // Filter for Approved, Accepted, Pending or InProgress
             var notifications = allNotifications
                 .Where(n => n.Status != null && 
                             (n.Status.Equals("Approved", StringComparison.OrdinalIgnoreCase) ||
                              n.Status.Equals("Accepted", StringComparison.OrdinalIgnoreCase) ||
-                             n.Status.Equals("Pending", StringComparison.OrdinalIgnoreCase)) &&
-                            n.PreferredDockId > 0)
+                             n.Status.Equals("Pending", StringComparison.OrdinalIgnoreCase) ||
+                             n.Status.Equals("InProgress", StringComparison.OrdinalIgnoreCase)))
                 .ToList();
 
             if (!notifications.Any())
@@ -472,6 +472,40 @@ public class PlanningService : IPlanningService
                 };
             }).ToList();
 
+            var originalSchedule = notifications.Select(n => new ScheduledTaskDetail
+            {
+                NotificationId = n.Id,
+                VesselId = n.VesselId,
+                VesselName = n.VesselName,
+                DockId = n.PreferredDockId,
+                StartTime = n.EstimatedArrival.ToString("o"),
+                EndTime = n.EstimatedDeparture.ToString("o"),
+                OperationType = "Planned",
+                TaskId = 0
+            }).ToList();
+
+            // Log reassignments
+            var officerId = _httpContextAccessor.HttpContext?.User?.Identity?.Name ?? "Unknown Officer";
+            var timestamp = DateTime.UtcNow;
+
+            foreach (var task in schedule)
+            {
+                // We only care about the first task for each vessel to determine dock assignment change
+                // Assuming all tasks for a vessel happen at the same dock in this model
+                var original = notifications.FirstOrDefault(n => n.VesselId == task.VesselId);
+                if (original != null && original.PreferredDockId != task.DockId)
+                {
+                     // Avoid duplicate logs if multiple tasks exist for same vessel
+                     // This is a simplified check; in a real scenario we might track processed vessels
+                     if (schedule.First(t => t.VesselId == task.VesselId) == task)
+                     {
+                        _logger.LogInformation(
+                            "REASSIGNMENT LOG: Timestamp={Timestamp}, OfficerID={OfficerId}, VesselID={VesselId}, OriginalDock={OriginalDock}, UpdatedDock={UpdatedDock}",
+                            timestamp, officerId, task.VesselId, original.PreferredDockId, task.DockId);
+                     }
+                }
+            }
+
             return new PlanningResponse
             {
                 PlanId = Guid.NewGuid().ToString(),
@@ -481,6 +515,7 @@ public class PlanningService : IPlanningService
                 IsFeasible = prologResponse.IsFeasible,
                 TotalDelayMinutes = prologResponse.TotalDelayMinutes,
                 Schedule = schedule,
+                OriginalSchedule = originalSchedule,
                 Warnings = prologResponse.Warnings ?? new List<string>(),
                 Algorithm = "rebalance",
                 ComputationTimeSeconds = prologResponse.ComputationTimeSeconds,

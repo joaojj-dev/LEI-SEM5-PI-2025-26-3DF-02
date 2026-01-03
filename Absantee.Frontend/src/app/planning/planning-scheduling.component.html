@@ -274,6 +274,37 @@
       </ul>
     </div>
 
+    <!-- Rebalancing Comparison -->
+    <div *ngIf="result.originalSchedule && result.originalSchedule.length > 0" class="rebalancing-comparison">
+      <h4>Rebalancing Analysis</h4>
+
+      <div class="comparison-summary">
+        <p><strong>Total Delay:</strong> {{ result.totalDelayMinutes | number:'1.0-0' }} min</p>
+      </div>
+
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Vessel</th>
+            <th>Initial Dock</th>
+            <th>Proposed Dock</th>
+            <th>Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of getRebalancingComparison()">
+            <td>{{ item.vesselName }}</td>
+            <td>{{ item.initialDock > 0 ? 'Dock ' + item.initialDock : 'Unassigned' }}</td>
+            <td>Dock {{ item.proposedDock }}</td>
+            <td>
+              <span *ngIf="item.initialDock !== item.proposedDock" class="changed-badge">CHANGED</span>
+              <span *ngIf="item.initialDock === item.proposedDock" class="unchanged-badge">UNCHANGED</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
     <div *ngIf="result.schedule && result.schedule.length > 0">
       <h4>Schedule Details:</h4>
       <table class="schedule-table">
@@ -323,7 +354,7 @@
     </div>
 
     <div *ngIf="!result.schedule || result.schedule.length === 0">
-      <p class="no-data">No operations scheduled for this date.</p>
+      <p class="no-data">{{ result.message || 'No operations scheduled for this date.' }}</p>
     </div>
   </div>
 </div>

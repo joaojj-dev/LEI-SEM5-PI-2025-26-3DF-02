@@ -15,6 +15,7 @@ export interface PlanningResponse {
   warnings: string[];
   schedule: ScheduledTask[];
   metrics?: PlanningMetrics;
+  originalSchedule?: ScheduledTask[];
 }
 
 export interface ScheduledTask {

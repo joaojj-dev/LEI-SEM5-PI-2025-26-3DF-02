@@ -18,6 +18,7 @@ public class PlanningResponse
     public List<ScheduledTaskDetail> Schedule { get; set; } = new();
     public List<string> Warnings { get; set; } = new();
     public PlanningMetrics? Metrics { get; set; }
+    public List<ScheduledTaskDetail>? OriginalSchedule { get; set; }
 }
 
 public class SelectionMetrics

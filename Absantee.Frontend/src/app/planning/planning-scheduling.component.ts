@@ -161,6 +161,38 @@ export class PlanningSchedulingComponent implements OnInit {
       }
     });
   }
+
+  getRebalancingComparison() {
+    if (!this.result || !this.result.originalSchedule || !this.result.schedule) return [];
+
+    const comparison: { vesselName: string; initialDock: number; proposedDock: number }[] = [];
+    const processedVessels = new Set<number>();
+
+    // Group proposed schedule by vessel to find assigned dock (assuming one dock per vessel for simplicity, or take the first op)
+    const proposedMap = new Map<number, number>();
+    this.result.schedule.forEach(task => {
+      if (!proposedMap.has(task.vesselId)) {
+        proposedMap.set(task.vesselId, task.dockId);
+      }
+    });
+
+    this.result.originalSchedule.forEach(orig => {
+      if (processedVessels.has(orig.vesselId)) return;
+      processedVessels.add(orig.vesselId);
+
+      const proposedDock = proposedMap.get(orig.vesselId);
+
+      if (proposedDock !== undefined) {
+        comparison.push({
+          vesselName: orig.vesselName || `Vessel ${orig.vesselId}`,
+          initialDock: orig.dockId,
+          proposedDock: proposedDock
+        });
+      }
+    });
+
+    return comparison;
+  }
 }
 
 function normalizeMetrics(raw: any) {
