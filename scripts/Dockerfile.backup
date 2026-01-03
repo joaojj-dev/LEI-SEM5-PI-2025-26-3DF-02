@@ -1,0 +1,11 @@
+FROM alpine:latest
+
+RUN apk add --no-cache bash postgresql-client rclone
+
+WORKDIR /app
+
+COPY backup_db.sh .
+RUN chmod +x backup_db.sh
+
+CMD ["./backup_db.sh"]
+
