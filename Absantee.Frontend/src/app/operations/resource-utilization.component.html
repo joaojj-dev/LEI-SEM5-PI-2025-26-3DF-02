@@ -2,7 +2,6 @@
   <mat-card class="main-card">
     <mat-card-header>
       <mat-card-title>
-        <mat-icon>assessment</mat-icon>
         Resource Utilization Report
       </mat-card-title>
       <mat-card-subtitle>Query and analyze total allocation time for port resources (US 4.1.6)</mat-card-subtitle>
@@ -14,7 +13,6 @@
         <h3 class="section-title">Query Parameters</h3>
 
         <div class="info-box">
-          <mat-icon class="info-icon">info</mat-icon>
           <div class="info-content">
             <strong>Important:</strong> Only operation plans with status "Confirmed" are included in the report.
             Use dates when you have saved operation plans. Try a wide date range first (e.g., last 3 months).
@@ -80,14 +78,12 @@
                     (click)="searchUtilization()"
                     [disabled]="loading"
                     class="action-button">
-              <mat-icon>search</mat-icon>
               Search Utilization
             </button>
             <button mat-stroked-button
                     (click)="resetFilters()"
                     [disabled]="loading"
                     class="action-button">
-              <mat-icon>refresh</mat-icon>
               Reset Filters
             </button>
           </div>
@@ -106,7 +102,6 @@
         <div class="summary-cards">
           <div class="summary-card card-purple">
             <div class="card-icon">
-              <mat-icon>inventory_2</mat-icon>
             </div>
             <div class="card-content">
               <div class="card-label">Total Resources</div>
@@ -116,7 +111,6 @@
 
           <div class="summary-card card-pink">
             <div class="card-icon">
-              <mat-icon>assignment</mat-icon>
             </div>
             <div class="card-content">
               <div class="card-label">Total Operations</div>
@@ -126,7 +120,6 @@
 
           <div class="summary-card card-blue">
             <div class="card-icon">
-              <mat-icon>schedule</mat-icon>
             </div>
             <div class="card-content">
               <div class="card-label">Total Allocated Time</div>
@@ -188,7 +181,6 @@
                 </button>
                 <mat-menu #menu="matMenu">
                   <button mat-menu-item disabled>
-                    <mat-icon>info</mat-icon>
                     <span>View operations</span>
                   </button>
                 </mat-menu>
@@ -246,7 +238,6 @@
 
       <!-- No Data State -->
       <div *ngIf="!loading && utilizationData.length === 0" class="no-data-container">
-        <mat-icon class="no-data-icon">inbox</mat-icon>
         <h3>No Resource Utilization Data Found</h3>
         <p class="no-data-message">No resource utilization data was found for the specified period and filters.</p>
 
