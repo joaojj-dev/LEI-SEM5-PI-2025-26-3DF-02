@@ -128,9 +128,6 @@ services:
       - "4200:80"
 
   oem-api:
-    build:
-      context: ./oem-api
-      dockerfile: Dockerfile
     image: joaomilhomens/absantee-oem:${OEM_TAG:-latest}
     container_name: absantee-oem-api
     environment:
@@ -140,7 +137,7 @@ services:
       PLANNING_API_URL: http://planning-api:80/api/planning/compute
       CORS_ALLOWED_ORIGINS: ${FRONTEND_URL}
       KEYCLOAK_ISSUER: http://keycloak:8080/realms/absantee
-      KEYCLOAK_AUDIENCE: absantee-frontend
+      KEYCLOAK_AUDIENCE: absantee-frontend,account
     depends_on:
       oem-mongo:
         condition: service_started
