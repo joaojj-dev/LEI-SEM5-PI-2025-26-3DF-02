@@ -45,8 +45,8 @@ export class Land implements ThreeObject{
 
   loadLand(gltf: any) {
     this.model = gltf.scene;
-    this.model.scale.set(50, 50, 50);
-    this.model.position.y -= 2
+    this.model.scale.set(150, 150, 150);
+    this.model.position.y = -15;
     this.model.receiveShadow = true;
 
     enableShadows(this.model);

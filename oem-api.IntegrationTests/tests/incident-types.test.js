@@ -9,6 +9,7 @@ process.on('unhandledRejection', err => console.error('UnhandledRejection:', err
 process.on('uncaughtException', err => console.error('UncaughtException:', err));
 
 let app;
+let server;
 let request;
 let parentId;
 let db;
@@ -17,35 +18,48 @@ const parentCode = `T-INC-${runId}`;
 const childCode = `T-INC-${runId}-C`;
 
 const apiBase = '/api/incident-types';
-before(async () => {
-  console.log('[IncidentTypes] before hook start');
-  // Use isolated DB name to avoid clashes with other suites
-  process.env.MONGO_URL = process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/oem-test-incidents';
-  process.env.TEST_BYPASS_AUTH = 'true';
-
-  // Connect and clear the test database to avoid touching real data
-  db = await mongoose.connect(process.env.MONGO_URL, { serverSelectionTimeoutMS: 3000 });
-  await db.connection.dropDatabase();
-
-  const { buildTestApp } = await import('./helpers/testApp.js');
-  try {
-    app = await buildTestApp({ mongoUri: process.env.MONGO_URL });
-  } catch (err) {
-    console.error('Failed to build test app (incident types):', err);
-    throw err;
-  }
-  request = supertest(app);
-  console.log('[IncidentTypes] app ready');
-});
-
-after(async () => {
-  if (db) {
-    await db.connection.dropDatabase();
-    await db.disconnect();
-  }
-});
 
 describe('Incident Types API integration (US 4.1.12)', () => {
+  before(async () => {
+    console.log('[IncidentTypes] before hook start');
+    // Use isolated DB name to avoid clashes with other suites
+    // Force the URL for this suite
+    process.env.MONGO_URL = 'mongodb://127.0.0.1:27017/oem-test-incidents';
+    process.env.TEST_BYPASS_AUTH = 'true';
+
+    // Connect and clear the test database to avoid touching real data
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.disconnect();
+    }
+    db = await mongoose.connect(process.env.MONGO_URL, { serverSelectionTimeoutMS: 3000 });
+    await db.connection.dropDatabase();
+
+    const { buildTestApp } = await import('./helpers/testApp.js');
+    try {
+      app = await buildTestApp({ mongoUri: process.env.MONGO_URL });
+      server = app.listen(0);
+    } catch (err) {
+      console.error('Failed to build test app (incident types):', err);
+      throw err;
+    }
+    request = supertest(server);
+    console.log('[IncidentTypes] app ready');
+  });
+
+  after(async () => {
+    if (server) {
+      await new Promise(resolve => server.close(resolve));
+    }
+    if (db) {
+      await db.connection.dropDatabase();
+      await db.disconnect();
+    }
+    // Ensure mongoose is fully disconnected
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.disconnect();
+    }
+  });
+
   it('creates a parent incident type', async () => {
     const res = await request
       .post(apiBase)

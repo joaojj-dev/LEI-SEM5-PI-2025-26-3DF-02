@@ -6,28 +6,23 @@ const issuerList = Array.isArray(config.keycloak.issuers) && config.keycloak.iss
   ? config.keycloak.issuers
   : [(config.keycloak.issuer || '').replace(/\/$/, '')].filter(Boolean);
 
-// Build a JWKS client per issuer
-const jwksClients = issuerList.reduce((map, issuer) => {
-  map[issuer] = jwksRsa({
-    cache: true,
-    cacheMaxEntries: 5,
-    cacheMaxAge: 10 * 60 * 1000,
-    jwksUri: `${issuer}/protocol/openid-connect/certs`
-  });
-  return map;
-}, {});
+// Lazy-load JWKS clients
+const jwksClients = {};
 
-function getSigningKeyForIssuer(issuer, header, callback) {
-  let client = jwksClients[issuer];
-  if (!client) {
-    client = jwksRsa({
+function getClient(issuer) {
+  if (!jwksClients[issuer]) {
+    jwksClients[issuer] = jwksRsa({
       cache: true,
       cacheMaxEntries: 5,
       cacheMaxAge: 10 * 60 * 1000,
       jwksUri: `${issuer}/protocol/openid-connect/certs`
     });
-    jwksClients[issuer] = client;
   }
+  return jwksClients[issuer];
+}
+
+function getSigningKeyForIssuer(issuer, header, callback) {
+  const client = getClient(issuer);
   client.getSigningKey(header.kid, (err, key) => {
     if (err) return callback(err);
     const signingKey = key.getPublicKey();
@@ -106,6 +101,10 @@ export function requireRole(allowedRoles = []) {
   const normalizedAllowed = allowedRoles.map(r => r.toLowerCase());
   return (req, res, next) => {
     const roles = req.user?.roles || [];
+    if (!Array.isArray(roles)) {
+      console.error('DEBUG: roles is not an array:', roles, 'req.user:', req.user);
+      return res.status(500).json({ message: 'Internal Server Error: roles is not an array' });
+    }
     const hasRole = roles.some(r => normalizedAllowed.includes(r));
     if (!hasRole) {
       return res.status(403).json({ message: 'Forbidden: insufficient role' });

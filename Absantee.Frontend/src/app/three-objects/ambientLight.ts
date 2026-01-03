@@ -1,8 +1,6 @@
 import * as THREE from 'three';
 import { ThreeObject } from '../three-environment/threeObject';
 import {ElementRef} from '@angular/core';
-import { ModelLoader } from '../three-environment/model-loader';
-import {enableShadows} from './shadow-helper';
 
 export class AmbientLight implements ThreeObject {
   onFocus: () => void;
@@ -78,8 +76,6 @@ export class AmbientLight implements ThreeObject {
       (this.directionalLight.shadow as THREE.LightShadow).needsUpdate = true;
     };
 
-    ModelLoader.getGLTFLoader().load('/sun/scene.gltf', this.onLoad.bind(this));
-
   }
 
   private updateDirectionalAnchor(anchor: THREE.Vector3) {
@@ -93,21 +89,7 @@ export class AmbientLight implements ThreeObject {
     this.directionalLight.updateMatrixWorld();
   }
 
-  sunModel : THREE.Object3D;
-  sunLoaded : boolean = false;
-
-  onLoad(gltf: any): void {
-    this.sunLoaded = true;
-    this.sunModel = gltf.scene;
-    this.sunModel.scale.set(0.5, 0.5, 0.5);
-    this.sunModel.position.copy(this.sunDirection).multiplyScalar(10);
-    enableShadows(this.sunModel, { cast: false, receive: false });
-    this.directionalLight.add(this.sunModel);
-  }
-
   update(delta: number): void {
-    if (!this.sunLoaded) return;
-    this.sunModel.rotateY(delta * (1 / 60));
   }
 
   keyboardEvent(event: KeyboardEvent): void {

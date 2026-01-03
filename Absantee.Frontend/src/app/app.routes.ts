@@ -399,6 +399,46 @@ export const routes: Routes = [
     title: 'Edit Incident'
   },
 
+  // Complementary Task Categories
+  {
+    path: 'dashboard/complementary-task-categories',
+    loadComponent: () => import('./admin/complementary-task-category/complementary-task-category-list.component').then(m => m.ComplementaryTaskCategoryListComponent),
+    canActivate: [authGuard, privacyAckGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
+    title: 'Complementary Task Categories'
+  },
+  {
+    path: 'dashboard/complementary-task-categories/new',
+    loadComponent: () => import('./admin/complementary-task-category/complementary-task-category-form.component').then(m => m.ComplementaryTaskCategoryFormComponent),
+    canActivate: [authGuard, privacyAckGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
+    title: 'New Complementary Task Category'
+  },
+  {
+    path: 'dashboard/complementary-task-categories/edit/:id',
+    loadComponent: () => import('./admin/complementary-task-category/complementary-task-category-form.component').then(m => m.ComplementaryTaskCategoryFormComponent),
+    canActivate: [authGuard, privacyAckGuard, roleGuard(['Admin', 'PortAuthorityOfficer'])],
+    title: 'Edit Complementary Task Category'
+  },
+
+  // Complementary Tasks
+  {
+    path: 'logistics/complementary-tasks',
+    loadComponent: () => import('./logistics/complementary-task/complementary-task-list.component').then(m => m.ComplementaryTaskListComponent),
+    canActivate: [authGuard, privacyAckGuard, roleGuard(['Admin', 'LogisticsOperator'])],
+    title: 'Complementary Tasks'
+  },
+  {
+    path: 'logistics/complementary-tasks/new',
+    loadComponent: () => import('./logistics/complementary-task/complementary-task-form.component').then(m => m.ComplementaryTaskFormComponent),
+    canActivate: [authGuard, privacyAckGuard, roleGuard(['Admin', 'LogisticsOperator'])],
+    title: 'New Complementary Task'
+  },
+  {
+    path: 'logistics/complementary-tasks/edit/:id',
+    loadComponent: () => import('./logistics/complementary-task/complementary-task-form.component').then(m => m.ComplementaryTaskFormComponent),
+    canActivate: [authGuard, privacyAckGuard, roleGuard(['Admin', 'LogisticsOperator'])],
+    title: 'Edit Complementary Task'
+  },
+
   // Fallback route
   {
     path: '**',

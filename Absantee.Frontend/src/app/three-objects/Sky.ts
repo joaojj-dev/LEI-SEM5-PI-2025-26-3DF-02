@@ -37,10 +37,15 @@ export class Sky implements ThreeObject {
   start(scene: THREE.Scene, canvas: ElementRef<HTMLCanvasElement>): void {
     this.scene = scene;
 
-    const material = new THREE.MeshBasicMaterial();
-    material.side = THREE.DoubleSide;
-    material.color = new THREE.Color(0x87CEEB);
-    const geometry = new THREE.SphereGeometry(300, 100, 100);
+    const loader = new THREE.TextureLoader();
+    const texture = loader.load('/Skybox.png');
+    texture.colorSpace = THREE.SRGBColorSpace;
+
+    const material = new THREE.MeshBasicMaterial({
+      map: texture,
+      side: THREE.BackSide
+    });
+    const geometry = new THREE.SphereGeometry(4000, 100, 100);
 
     this.skybox = new THREE.Mesh(geometry, material);
     this.scene.add(this.skybox);

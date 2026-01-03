@@ -10,36 +10,52 @@ process.on('unhandledRejection', err => console.error('UnhandledRejection:', err
 process.on('uncaughtException', err => console.error('UncaughtException:', err));
 
 let app;
+let server;
 let request;
 let db;
 
 const apiBase = '/api/vessel-visit-executions';
-before(async () => {
-  // Use isolated DB name to avoid clashes with other suites
-  process.env.MONGO_URL = process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/oem-test-vves';
-  process.env.TEST_BYPASS_AUTH = 'true';
-
-  // Connect and clear the test database to avoid touching real data
-  db = await mongoose.connect(process.env.MONGO_URL, { serverSelectionTimeoutMS: 3000 });
-  await db.connection.dropDatabase();
-
-  // Avoid external HTTP in fetchVvnById
-  process.env.VESSEL_VISIT_API_URL = 'http://localhost:0';
-  axios.get = async () => ({ data: null });
-
-  const { buildTestApp } = await import('./helpers/testApp.js');
-  app = await buildTestApp({ mongoUri: process.env.MONGO_URL });
-  request = supertest(app);
-});
-
-after(async () => {
-  if (db) {
-    await db.connection.dropDatabase();
-    await db.disconnect();
-  }
-});
 
 describe('Vessel Visit Executions API integration (US 4.1.7, 4.1.10 & 4.1.11)', () => {
+  before(async () => {
+    console.log('[VesselVisitExecutions] before hook start');
+    // Use isolated DB name to avoid clashes with other suites
+    // Force the URL for this suite
+    process.env.MONGO_URL = 'mongodb://127.0.0.1:27017/oem-test-vves';
+    process.env.TEST_BYPASS_AUTH = 'true';
+
+    // Connect and clear the test database to avoid touching real data
+    // Ensure previous connection is closed if any
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.disconnect();
+    }
+    db = await mongoose.connect(process.env.MONGO_URL, { serverSelectionTimeoutMS: 3000 });
+    await db.connection.dropDatabase();
+
+    // Avoid external HTTP in fetchVvnById
+    process.env.VESSEL_VISIT_API_URL = 'http://localhost:0';
+    axios.get = async () => ({ data: null });
+
+    const { buildTestApp } = await import('./helpers/testApp.js');
+    app = await buildTestApp({ mongoUri: process.env.MONGO_URL });
+    server = app.listen(0);
+    request = supertest(server);
+  });
+
+  after(async () => {
+    if (server) {
+      await new Promise(resolve => server.close(resolve));
+    }
+    if (db) {
+      await db.connection.dropDatabase();
+      await db.disconnect();
+    }
+    // Ensure mongoose is fully disconnected
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.disconnect();
+    }
+  });
+
   describe('US 4.1.7 - Create VVE when vessel arrives', () => {
     it('creates a VVE with all required fields and auto-assigns VVE ID', async () => {
       const res = await request

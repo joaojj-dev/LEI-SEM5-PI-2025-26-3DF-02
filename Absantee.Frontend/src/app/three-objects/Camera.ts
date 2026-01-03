@@ -31,7 +31,7 @@ export class Camera implements ThreeObject {
   mouseState: {locked:boolean, rayCaster: THREE.Raycaster, pitch: number, yaw: number} = {
     locked: false,
     rayCaster: new THREE.Raycaster(),
-    pitch: 0.3,
+    pitch: -0.25,
     yaw: 0.0
   }
 
@@ -51,18 +51,19 @@ export class Camera implements ThreeObject {
     progress: 0
   };
 
-  constants: {cameraSpeed: number, mouseSensitivity: number} = {
+  constants: {cameraSpeed: number, mouseSensitivity: number, defaultCameraDistance: number} = {
     cameraSpeed: 10,
-    mouseSensitivity: 0.002
+    mouseSensitivity: 0.002,
+    defaultCameraDistance: 450.0
   };
 
   variables: {size: {width: number; height: number}, cameraDistance: number} = {
     size: {width: 0, height: 0},
-    cameraDistance: 150.0
+    cameraDistance: 450.0
   };
 
   defaultOverview = {
-    position: new THREE.Vector3(160, 120, 160),
+    position: new THREE.Vector3(400, 300, 400),
     target: new THREE.Vector3(0, 0, 0)
   };
 
@@ -72,6 +73,8 @@ export class Camera implements ThreeObject {
     easing: 'easeInOutCubic' as 'easeInOutCubic' | 'linear',
     selectionAnimationEnabled: true
   };
+
+  private focusedObject: THREE.Object3D | null = null;
 
   constructor(orbit : boolean) {
     this.controls.orbit = orbit;
@@ -87,7 +90,7 @@ export class Camera implements ThreeObject {
       }
     });
 
-    this.camera = new THREE.PerspectiveCamera(75, this.variables.size.width / this.variables.size.height, 0.1, 1000);
+    this.camera = new THREE.PerspectiveCamera(75, this.variables.size.width / this.variables.size.height, 0.1, 10000);
 
     this.pointer = new PointerLockControls(this.camera, canvas.nativeElement.parentElement);
 
@@ -292,6 +295,16 @@ export class Camera implements ThreeObject {
   }
 
   mouseEvent(event: MouseEvent): void {
+    // Safety check: if right mouse button (2) is not held, ensure mouseDown is false
+    // This prevents the camera from getting stuck in "drag" mode if mouseUp was missed
+    if (this.controls.mouseDown && (event.buttons & 2) === 0) {
+      this.controls.mouseDown = false;
+    }
+
+    if (this.controls.orbit && !this.controls.mouseDown) {
+      return;
+    }
+
     this.mouseState.yaw += event.movementX * 0.005;
     this.mouseState.pitch += event.movementY * 0.005;
 
@@ -321,7 +334,8 @@ export class Camera implements ThreeObject {
       pos.y += this.variables.cameraDistance * -1.0 * Math.sin(this.mouseState.pitch);
       pos.z += this.variables.cameraDistance * Math.sin(this.mouseState.yaw) * Math.cos(this.mouseState.pitch);
 
-      this.camera.position.set(pos.x, pos.y, pos.z);
+      const adjustedPos = this.getAdjustedPosition(this.center, pos);
+      this.camera.position.copy(adjustedPos);
 
       this.camera.lookAt(this.center);
     }
@@ -349,6 +363,9 @@ export class Camera implements ThreeObject {
   resetCameraFocus(): void {
     console.log('Resetting camera focus to center');
 
+    this.focusedObject = null;
+    this.variables.cameraDistance = this.constants.defaultCameraDistance;
+
     const targetCenter = new THREE.Vector3(0, 0, 0);
     const targetPos = targetCenter.clone();
 
@@ -366,13 +383,21 @@ export class Camera implements ThreeObject {
     console.log('Total intersections:', intersects.length);
 
     if (intersects.length > 0) {
-      const raw = intersects[0].object;
-      console.log('Raw intersected object:', raw.name, raw.type);
-      console.log('Raw object userData:', raw.userData);
+      // Iterate through intersections to find the first clickable object
+      // This prevents non-clickable objects (like effects or transparent meshes) from blocking selection
+      let selectedObject: THREE.Object3D | null = null;
+      let hitPoint: THREE.Vector3 | null = null;
 
-      const selectedObject = this.findClickableAncestor(raw);
+      for (const intersect of intersects) {
+        const candidate = this.findClickableAncestor(intersect.object);
+        if (candidate) {
+          selectedObject = candidate;
+          hitPoint = intersect.point;
+          break;
+        }
+      }
 
-      if (selectedObject) {
+      if (selectedObject && hitPoint) {
         const ud = selectedObject.userData as { [k: string]: any } | undefined;
         console.log('Found clickable ancestor:', selectedObject.name);
 
@@ -390,25 +415,30 @@ export class Camera implements ThreeObject {
           }
 
           if (this.onObjectSelected) {
-            this.onObjectSelected(selectedObject, intersects[0].point.clone());
+            this.onObjectSelected(selectedObject, hitPoint.clone());
           }
 
-          const targetCenter = intersects[0].point.clone();
+          this.focusedObject = selectedObject;
+
+          const targetCenter = hitPoint.clone();
           const targetPos = targetCenter.clone();
-          const closeDistance = this.variables.cameraDistance * 0.2;
+          const closeDistance = this.constants.defaultCameraDistance * 0.2;
+          this.variables.cameraDistance = closeDistance;
 
           targetPos.x += closeDistance * Math.cos(this.mouseState.yaw) * Math.cos(this.mouseState.pitch);
           targetPos.y += closeDistance * -1.0 * Math.sin(this.mouseState.pitch);
           targetPos.z += closeDistance * Math.sin(this.mouseState.yaw) * Math.cos(this.mouseState.pitch);
 
+          const adjustedTargetPos = this.getAdjustedPosition(targetCenter, targetPos);
+
           this.startTransition(
-            targetPos,
+            adjustedTargetPos,
             targetCenter,
             this.animationConfig.selectionAnimationEnabled
           );
         }
       } else {
-        console.log('No clickable ancestor found for:', raw.name);
+        console.log('No clickable ancestor found in intersections');
       }
     } else {
       console.log('No intersections found');
@@ -452,8 +482,11 @@ export class Camera implements ThreeObject {
   }
 
   resetToDefaultOverview(animated: boolean = true): void {
+    this.focusedObject = null;
     const targetCenter = this.defaultOverview.target.clone();
     const targetPos = this.defaultOverview.position.clone();
+
+    this.variables.cameraDistance = targetPos.distanceTo(targetCenter);
 
     this.startTransition(targetPos, targetCenter, animated);
   }
@@ -484,5 +517,60 @@ export class Camera implements ThreeObject {
     this.animationState.targetCenter.copy(targetCenter);
     this.animationState.progress = 0;
     this.animationState.isAnimating = true;
+  }
+
+  private isDescendant(child: THREE.Object3D, parent: THREE.Object3D): boolean {
+    let curr: THREE.Object3D | null = child;
+    while(curr) {
+      if (curr === parent) return true;
+      curr = curr.parent;
+    }
+    return false;
+  }
+
+  private getAdjustedPosition(target: THREE.Vector3, idealPosition: THREE.Vector3): THREE.Vector3 {
+    if (!this.focusedObject) return idealPosition;
+
+    const direction = new THREE.Vector3().subVectors(idealPosition, target);
+    const fullDistance = direction.length();
+    if (fullDistance < 0.1) return idealPosition;
+
+    direction.normalize();
+
+    // Start ray slightly away from target to avoid hitting the target object itself immediately
+    const startOffset = 5.0;
+
+    // If the camera is already very close, don't try to adjust further
+    if (fullDistance <= startOffset) return idealPosition;
+
+    const startPoint = target.clone().add(direction.clone().multiplyScalar(startOffset));
+
+    // Raycast from offset start point to camera
+    this.mouseState.rayCaster.set(startPoint, direction);
+
+    // We only care about obstacles between startPoint and idealPosition
+    const originalFar = this.mouseState.rayCaster.far;
+    this.mouseState.rayCaster.far = fullDistance - startOffset;
+
+    // Intersect everything
+    const intersects = this.mouseState.rayCaster.intersectObjects(this.scene.children, true);
+
+    // Reset far
+    this.mouseState.rayCaster.far = originalFar;
+
+    for (const intersect of intersects) {
+      // Ignore focused object and its children
+      if (this.isDescendant(intersect.object, this.focusedObject)) continue;
+
+      // If we hit something, it is an obstacle.
+      // intersect.distance is from startPoint.
+      const distFromTarget = startOffset + intersect.distance;
+      const buffer = 2.0;
+      const newDist = Math.max(startOffset, distFromTarget - buffer);
+
+      return target.clone().add(direction.multiplyScalar(newDist));
+    }
+
+    return idealPosition;
   }
 }

@@ -15,11 +15,18 @@ export class Vessel implements ThreeObject{
   private statusIndicator: VesselStatusIndicator | null = null;
   operationalStatus: OperationalStatus = 'waiting';
 
+  private loadedResolve: () => void;
+  public loaded: Promise<void>;
+
   constructor(
     private vesselData: VesselModel,
     private index: number,
     private textureService?: TextureConfigService
-  ) {}
+  ) {
+    this.loaded = new Promise<void>((resolve) => {
+      this.loadedResolve = resolve;
+    });
+  }
 
   cameraUpdater: (camera: THREE.Camera) => void;
   onCameraChanged?: ((camera: THREE.Camera) => void) | undefined;
@@ -30,21 +37,35 @@ export class Vessel implements ThreeObject{
     // Use vesselType.name or type field
     const vesselType = this.vesselData.vesselType?.name?.toLowerCase() || this.vesselData.type?.toLowerCase() || 'cargo';
 
+    // Move vessel farther from center (docks)
+    const dist = Math.sqrt(this.position.x * this.position.x + this.position.z * this.position.z);
+    if (dist > 0) {
+      const offset = 17.5; // Move 17.5 units farther
+      const scale = (dist + offset) / dist;
+      this.position.x *= scale;
+      this.position.z *= scale;
+    }
+
+    const onError = (error: any) => {
+      console.error('Error loading vessel model:', error);
+      this.loadedResolve();
+    };
+
     switch (vesselType) {
       case 'cargo':
       case 'container':
-        ModelLoader.getGLTFLoader().load('cargo_ship/scene.gltf', this.meshLoaded.bind(this));
+        ModelLoader.getGLTFLoader().load('cargo_ship/scene.gltf', this.meshLoaded.bind(this), undefined, onError);
         this.rotation += Math.PI / 2;
-        this.position.y -= 6;
+        this.position.y -= 17;
         break;
       case 'tanker':
-        ModelLoader.getGLTFLoader().load('tanker_ship/scene.gltf', this.meshLoaded.bind(this));
-        this.position.y -= 2;
+        ModelLoader.getGLTFLoader().load('tanker_ship/scene.gltf', this.meshLoaded.bind(this), undefined, onError);
+        this.position.y -= 7;
         break;
       default:
-        ModelLoader.getGLTFLoader().load('cargo_ship/scene.gltf', this.meshLoaded.bind(this));
+        ModelLoader.getGLTFLoader().load('cargo_ship/scene.gltf', this.meshLoaded.bind(this), undefined, onError);
         this.rotation += Math.PI / 2;
-        this.position.y -= 6;
+        this.position.y -= 7;
         break;
     }
   }
@@ -71,11 +92,13 @@ export class Vessel implements ThreeObject{
     this.statusIndicator.setPosition(this.position.x, this.position.y, this.position.z);
     this.statusIndicator.updateStatus(this.operationalStatus);
     this.scene.add(this.statusIndicator.getSprite());
+
+    this.loadedResolve();
   }
 
 
   update(deltaTime: number): void {
-    if (this.mesh && !this.modelLoaded) {
+    if (this.mesh && this.modelLoaded) {
       this.mesh.position.y = this.position.y + Math.sin(Date.now() * 0.001) * 0.2;
     }
   }

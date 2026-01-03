@@ -21,8 +21,7 @@ export class storageArea implements ThreeObject {
     this.mesh = gltf.scene;
     this.mesh.position.set(this.position.x, this.position.y, this.position.z);
     this.mesh.rotateY(this.rotation)
-    this.mesh.position.y -= 0.75;
-    this.mesh.rotateX(Math.PI / 8)
+    // Removed manual offsets and rotations to ensure flat placement
     this.mesh.userData = {
       data: this.areaData,
       type: 'storageArea',

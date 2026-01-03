@@ -7,6 +7,8 @@ import operationPlansRouter from '../../../oem-api/src/routes/operationPlans.js'
 import vesselVisitRouter from '../../../oem-api/src/routes/vesselVisitNotifications.js';
 import vesselVisitExecutionsRouter from '../../../oem-api/src/routes/vesselVisitExecutions.js';
 import incidentTypesRouter from '../../../oem-api/src/routes/incidentTypes.js';
+import complementaryTasksRouter from '../../../oem-api/src/routes/complementaryTasks.js';
+import complementaryTaskCategoriesRouter from '../../../oem-api/src/routes/complementaryTaskCategories.js';
 
 export async function buildTestApp({ mongoUri, issuer } = {}) {
   if (mongoUri) {
@@ -30,6 +32,10 @@ export async function buildTestApp({ mongoUri, issuer } = {}) {
   app.use('/api/vessel-visit-notifications', vesselVisitRouter);
   app.use('/api/vessel-visit-executions', vesselVisitExecutionsRouter);
   app.use('/api/incident-types', incidentTypesRouter);
+
+  console.log('Mounting complementary-tasks routes...');
+  app.use('/api/complementary-tasks', complementaryTasksRouter);
+  app.use('/api/complementary-task-categories', complementaryTaskCategoriesRouter);
 
   return app;
 }

@@ -1,0 +1,89 @@
+<div class="rep-page">
+  <div class="main-content">
+    <div class="rep-list-panel">
+      <div class="header">
+        <h2>Complementary Tasks</h2>
+        <div class="controls">
+          <div class="search-fields">
+            <input type="number" [(ngModel)]="filterVesselVisitId" (keyup.enter)="applyFilters()" placeholder="Vessel Visit ID">
+            <select [(ngModel)]="filterCategoryId" (change)="applyFilters()">
+              <option value="">All Categories</option>
+              <option *ngFor="let cat of categories | keyvalue" [value]="cat.key">{{ cat.value }}</option>
+            </select>
+            <input type="text" [(ngModel)]="filterResponsibleTeam" (keyup.enter)="applyFilters()" placeholder="Responsible Team">
+            <input type="datetime-local" [(ngModel)]="filterStartDate" (change)="applyFilters()" placeholder="Start Date">
+            <input type="datetime-local" [(ngModel)]="filterEndDate" (change)="applyFilters()" placeholder="End Date">
+            <div class="search-actions">
+              <button class="search-btn" (click)="applyFilters()">Search</button>
+              <button class="btn-clear" (click)="clearFilters()">Clear</button>
+            </div>
+          </div>
+          <a class="create-toggle" routerLink="/logistics/complementary-tasks/new">New Task</a>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Vessel Visit</th>
+              <th>Responsible Team</th>
+              <th>Start Time</th>
+              <th>End Time</th>
+              <th>Status</th>
+              <th>Suspending</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let task of filteredTasks" [class.impacting-operations]="task.status === 'Ongoing' && task.isSuspending">
+              <td>{{ getCategoryName(task.categoryId) }}</td>
+              <td>{{ task.vesselVisitId }}</td>
+              <td>{{ task.responsibleTeam }}</td>
+              <td>{{ task.startTime | date:'short' }}</td>
+              <td>{{ task.endTime ? (task.endTime | date:'short') : '-' }}</td>
+              <td>
+                <span class="status-badge" [ngClass]="'status-' + task.status">
+                  {{ task.status }}
+                </span>
+              </td>
+              <td>
+                <span *ngIf="task.isSuspending" style="color: #ef4444; font-weight: bold;">Yes</span>
+                <span *ngIf="!task.isSuspending" style="color: #6b7280;">No</span>
+              </td>
+              <td class="text-center">
+                <div class="action-buttons">
+                  <button *ngIf="task.status === 'Planned'" (click)="startTask(task.id)"
+                          class="btn-action btn-start" title="Start Task">
+                    Start
+                  </button>
+                  <button *ngIf="task.status === 'Ongoing'" (click)="completeTask(task.id)"
+                          class="btn-action btn-complete" title="Complete Task">
+                    Complete
+                  </button>
+                  <button *ngIf="task.status !== 'Completed' && task.status !== 'Cancelled'" (click)="cancelTask(task.id)"
+                          class="btn-action btn-cancel-task" title="Cancel Task">
+                    Cancel
+                  </button>
+                  <a [routerLink]="['/logistics/complementary-tasks/edit', task.id]"
+                     class="icon-btn edit-btn" title="Edit">
+                    <img src="/edit.png" alt="Edit">
+                  </a>
+                  <button (click)="deleteTask(task.id)"
+                          class="icon-btn delete-btn" title="Delete">
+                    <img src="/trash.png" alt="Delete">
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="filteredTasks.length === 0">
+              <td colspan="8" class="empty">No tasks found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+

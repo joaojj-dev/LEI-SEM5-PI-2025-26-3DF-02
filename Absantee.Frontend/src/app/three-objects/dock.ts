@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { ModelLoader } from '../three-environment/model-loader';
 import {enableShadows} from './shadow-helper';
 
 export class Dock {
@@ -12,22 +11,43 @@ export class Dock {
 
   start(scene: THREE.Scene): void {
     this.scene = scene;
-
-    ModelLoader.getGLTFLoader().load( '/dock/scene.gltf', this.dock.bind(this));
+    this.createDockBlock();
   }
 
-  dock(gltf: any): void {
-    const dockModel = gltf.scene;
-    dockModel.position.set(this.position.x, this.position.y, this.position.z);
-    dockModel.rotation.y = this.rotation;
-    this.mesh = gltf.scene;
+  createDockBlock(): void {
+    const length = 70; // Tangential length
+    const width = 80;  // Radial width
+    const height = 4;  // Thickness of the block
+
+    const geometry = new THREE.BoxGeometry(length, height, width);
+
+    const textureLoader = new THREE.TextureLoader();
+    const texture = textureLoader.load('microcement-800-mm-architextures.jpg');
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(2, 2);
+
+    const material = new THREE.MeshStandardMaterial({
+      map: texture,
+      roughness: 0.9,
+      metalness: 0.1
+    });
+
+    this.mesh = new THREE.Mesh(geometry, material);
+
+    this.mesh.position.set(this.position.x, this.position.y, this.position.z);
+    this.mesh.rotation.y = this.rotation;
+
+    // Adjust Y so the top surface is at y=2.0 (above waves)
+    this.mesh.position.y = 2.0 - (height / 2);
+
     this.mesh.userData = {
       data: this.dockData,
       type: 'dock',
       isClickable: true
     }
     enableShadows(this.mesh);
-    this.scene.add(dockModel);
+    this.scene.add(this.mesh);
   }
 
   update(): void {}

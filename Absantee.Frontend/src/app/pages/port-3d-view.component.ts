@@ -30,7 +30,21 @@ import { switchMap, startWith } from 'rxjs/operators';
   selector: 'app-port-3d-view',
   standalone: true,
   imports: [CommonModule, ThreeEnvironment],
-  templateUrl: './port-3d-view.component.html'
+  templateUrl: './port-3d-view.component.html',
+  styles: [`
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #3498db;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+    }
+  `]
 })
 export class Port3DViewComponent implements OnInit, OnDestroy {
   canvasSize = { width: 0, height: 0 };
@@ -156,8 +170,8 @@ export class Port3DViewComponent implements OnInit, OnDestroy {
       this.totalElements = this.docks.length + this.areas.length + this.vessels.length + this.cranes.length;
 
       const enableSpotlight = true; // Always enable per US 4.2.5 regardless of element count
-      const enableSmoothReset = this.totalElements >= 5;
-      const smoothSelectionTransitions = this.totalElements >= 5;
+      const enableSmoothReset = true;
+      const smoothSelectionTransitions = true;
       this.useSmoothReset = enableSmoothReset;
 
       const camera = this.objects[0] as Camera;
@@ -181,7 +195,7 @@ export class Port3DViewComponent implements OnInit, OnDestroy {
         }
 
         this.buildPortScene(this.docks, this.areas, this.vessels, this.cranes);
-        this.loading = false;
+        // Loading state is now handled in buildPortScene after models load
 
         // Cypress E2E helper: preselect first available object to allow overlay/key tests without real picking
         const isCypress = typeof window !== 'undefined' && (window as any).Cypress;
@@ -219,7 +233,7 @@ export class Port3DViewComponent implements OnInit, OnDestroy {
 
     const layout = this.calculateLayout(docks, areas, cranes, vessels);
 
-    this.objects.push(new Floor(2000, 2000));
+    this.objects.push(new Floor(10000, 10000));
 
     docks.forEach((dock, i) => {
       const dockObj = new Dock(dock, i);
@@ -241,6 +255,7 @@ export class Port3DViewComponent implements OnInit, OnDestroy {
     });
 
     // Create vessels from database
+    const vesselPromises: Promise<void>[] = [];
     const vesselPositions = layout.vesselPositions;
     vesselPositions.forEach((position, index) => {
       const vesselModel = vessels[index]; // Use actual vessel data from database
@@ -251,6 +266,7 @@ export class Port3DViewComponent implements OnInit, OnDestroy {
       vessel.rotation = position.rotation!;
       this.objects.push(vessel);
       this.vesselObjects.push(vessel); // US 4.2.4: Store for status updates
+      vesselPromises.push(vessel.loaded);
     });
 
     // Create cranes from database
@@ -266,6 +282,16 @@ export class Port3DViewComponent implements OnInit, OnDestroy {
 
     console.log('[Port3DView] Scene built successfully with distinct textures per object type');
     console.log('[Port3DView] Materials include: color maps, roughness maps, and bump maps');
+
+    // Wait for all vessels to load with timeout
+    const allLoaded = Promise.all(vesselPromises);
+    const timeout = new Promise<void>((resolve) => setTimeout(resolve, 5000)); // 5s timeout
+
+    Promise.race([allLoaded, timeout]).then(() => {
+      console.log('[Port3DView] Loading finished (or timed out). Hiding loading screen.');
+      this.loading = false;
+      this.cdr.detectChanges();
+    });
   }
 
   private calculateLayout(
@@ -285,40 +311,109 @@ export class Port3DViewComponent implements OnInit, OnDestroy {
     const vesselPositions: { x: number; y: number; z: number; rotation?: number }[] = [];
 
     const Docks = docks.length;
+    const separationAngle = 30; // Increased from 15 to 30 degrees
 
     for (let i = 0; i < Docks; i++) {
       dockPositions.push({
-        x: Math.cos(i * Math.PI / 180 * 15) * 82,
+        x: Math.cos(i * Math.PI / 180 * separationAngle) * 220,
         y: 1.3,
-        z: Math.sin(i * Math.PI / 180 * 15) * 82,
-        rotation: Math.PI / 2 - i * Math.PI / 180 * 15,
+        z: Math.sin(i * Math.PI / 180 * separationAngle) * 220,
+        rotation: Math.PI / 2 - i * Math.PI / 180 * separationAngle,
       });
     }
 
+    // Map dock ID to its index and position for easy lookup
+    const dockMap = new Map<string, { index: number, position: any, count: number }>();
+    docks.forEach((dock, index) => {
+      dockMap.set(String(dock.id), { index, position: dockPositions[index], count: 0 });
+    });
+
     for (let i = 0; i < areas.length; i++) {
-      areaPositions.push({
-        x: Math.cos(i * Math.PI / 180 * 15) * 65,
-        y: 4,
-        z: Math.sin(i * Math.PI / 180 * 15) * 65,
-        rotation: Math.PI / 2 - i * Math.PI / 180 * 15,
-      });
+      let placed = false;
+      const area = areas[i];
+
+      if (area.servedDocks && area.servedDocks.length > 0) {
+        // Find the first served dock
+        const dockId = String(area.servedDocks[0]);
+        const dockInfo = dockMap.get(dockId);
+
+        if (dockInfo) {
+          const dockPos = dockInfo.position;
+
+          // Calculate crane position relative to dock center along the dock's length
+          // Crane is at -20 * cos(2 * angle)
+          const angleRad = dockInfo.index * separationAngle * Math.PI / 180;
+          const craneLocalX = -20 * Math.cos(2 * angleRad);
+
+          // Define potential slots (tangential offsets)
+          // Spacing 10 units. Dock length +/- 35.
+          const potentialSlots = [30, 20, 10, 0, -10, -20, -30];
+
+          // Filter slots to avoid crane (keep distance > 8)
+          const validSlots = potentialSlots.filter(slot => Math.abs(slot - craneLocalX) > 8);
+
+          // Pick slot based on count
+          if (dockInfo.count < validSlots.length) {
+            const tangentialOffset = validSlots[dockInfo.count];
+            dockInfo.count++;
+
+            // Rotate the offset
+            const cos = Math.cos(dockPos.rotation);
+            const sin = Math.sin(dockPos.rotation);
+
+            // Tangential is X axis in local space
+            const offsetX = tangentialOffset * cos;
+            const offsetZ = tangentialOffset * sin;
+
+            areaPositions.push({
+              x: dockPos.x + offsetX,
+              y: 2.1, // Slightly above dock top (2.0) to avoid z-fighting
+              z: dockPos.z + offsetZ,
+              rotation: dockPos.rotation,
+            });
+            placed = true;
+          }
+        }
+      }
+
+      if (!placed) {
+        // Fallback: Place in a circle if not assigned to a dock
+        const angleRad = i * separationAngle * Math.PI / 180;
+        const dockRotation = Math.PI / 2 - angleRad;
+        const offset = 20;
+        const tx = -Math.sin(angleRad);
+        const tz = Math.cos(angleRad);
+
+        areaPositions.push({
+          x: Math.cos(angleRad) * 220 + offset * tx,
+          y: 2.0,
+          z: Math.sin(angleRad) * 220 + offset * tz,
+          rotation: dockRotation,
+        });
+      }
     }
 
     for (let i = 0; i < cranes.length; i++) {
+      const angleRad = i * separationAngle * Math.PI / 180;
+      const dockRotation = Math.PI / 2 - angleRad;
+      const offset = 20;
+      const tx = -Math.sin(angleRad);
+      const tz = Math.cos(angleRad);
+
       cranesPositions.push({
-        x: Math.cos(i * Math.PI / 180 * 15 + Math.PI / 180 * 8) * 70,
-        y: 0.5,
-        z: Math.sin(i * Math.PI / 180 * 15 + Math.PI / 180 * 8) * 70,
-        rotation: Math.PI / 2 - i * Math.PI / 180 * 20,
+        x: Math.cos(angleRad) * 220 - offset * tx,
+        y: 2.0,
+        z: Math.sin(angleRad) * 220 - offset * tz,
+        rotation: dockRotation - Math.PI / 2,
       });
     }
 
     for (let i = 0; i < vessels.length; i++) {
       vesselPositions.push({
-        x: Math.cos(i * Math.PI / 180 * 20) * 100,
+        x: Math.cos(i * Math.PI / 180 * separationAngle) * 260,
         y: 0,
-        z: Math.sin(i * Math.PI / 180 * 20) * 100,
-        rotation: Math.PI / 2 - i * Math.PI / 180 * 20,
+        z: Math.sin(i * Math.PI / 180 * separationAngle) * 260,
+        rotation: Math.PI / 2 - i * Math.PI / 180 * separationAngle + Math.PI / 2,
       });
     }
 

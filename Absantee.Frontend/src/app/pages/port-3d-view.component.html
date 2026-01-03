@@ -4,12 +4,14 @@
     Different port elements are rendered with distinct materials and textures for easy identification
   </p>
 
-  <div *ngIf="loading" style="padding: 20px; text-align: center;">
-    <div style="margin-bottom: 10px;">Loading port layout and textures...</div>
-  </div>
+  <div *ngIf="!error">
+    <div *ngIf="loading" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.95); z-index: 2000; display: flex; flex-direction: column; justify-content: center; align-items: center; backdrop-filter: blur(2px);">
+      <div style="font-size: 1.8em; font-weight: bold; color: #2c3e50; margin-bottom: 15px;">Loading Port 3D Visualization...</div>
+      <div style="font-size: 1.1em; color: #7f8c8d; margin-bottom: 25px;">Please wait while we load textures and models</div>
+      <div class="spinner"></div>
+    </div>
 
-  <div *ngIf="error" style="padding: 20px; background: #fee; border: 1px solid #c00; border-radius: 4px;">
-    <h3>Error loading port layout</h3>
+    <div style="margin-bottom: 10px; padding: 10px; background: #f0f0f0; border-radius: 4px; color: #000;">
     <p>{{ error }}</p>
     <button (click)="retryLoad()" style="padding: 8px 16px; cursor: pointer;">Retry</button>
   </div>

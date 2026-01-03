@@ -35,7 +35,7 @@ export class ComplementaryTaskCategoryListComponent implements OnInit {
     });
   }
 
-  deleteCategory(id: number): void {
+  deleteCategory(id: string): void {
     if (confirm('Are you sure you want to delete this category?')) {
       this.service.delete(id).subscribe({
         next: () => {

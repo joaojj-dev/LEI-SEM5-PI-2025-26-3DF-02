@@ -14,7 +14,7 @@ import { ComplementaryTaskCategoryService } from '../../services/complementary-t
 export class ComplementaryTaskCategoryFormComponent implements OnInit {
   form: FormGroup;
   isEditMode = false;
-  id: number | null = null;
+  id: string | null = null;
 
   constructor(
     private fb: FormBuilder,
@@ -31,14 +31,14 @@ export class ComplementaryTaskCategoryFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.id = Number(this.route.snapshot.paramMap.get('id'));
+    this.id = this.route.snapshot.paramMap.get('id');
     if (this.id) {
       this.isEditMode = true;
       this.loadCategory(this.id);
     }
   }
 
-  loadCategory(id: number): void {
+  loadCategory(id: string): void {
     this.service.getById(id).subscribe({
       next: (category) => {
         this.form.patchValue(category);

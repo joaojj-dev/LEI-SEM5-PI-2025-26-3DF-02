@@ -8,6 +8,8 @@ import vesselVisitRouter from './routes/vesselVisitNotifications.js';
 import vesselVisitExecutionsRouter from './routes/vesselVisitExecutions.js';
 import incidentTypesRouter from './routes/incidentTypes.js';
 import resourceUtilizationRouter from './routes/resourceUtilization.js';
+import complementaryTasksRouter from './routes/complementaryTasks.js';
+import complementaryTaskCategoriesRouter from './routes/complementaryTaskCategories.js';
 
 async function bootstrap() {
   await connectDb();
@@ -26,6 +28,8 @@ async function bootstrap() {
   app.use('/api/vessel-visit-executions', vesselVisitExecutionsRouter);
   app.use('/api/incident-types', incidentTypesRouter);
   app.use('/api/resource-utilization', resourceUtilizationRouter);
+  app.use('/api/complementary-tasks', complementaryTasksRouter);
+  app.use('/api/complementary-task-categories', complementaryTaskCategoriesRouter);
 
   app.use((err, _req, res, _next) => {
     console.error(err);

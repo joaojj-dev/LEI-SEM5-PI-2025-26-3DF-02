@@ -8,7 +8,7 @@ import { ComplementaryTaskCategory, CreateComplementaryTaskCategory } from '../m
   providedIn: 'root'
 })
 export class ComplementaryTaskCategoryService {
-  private apiUrl = `${environment.apiUrl}/ComplementaryTaskCategory`;
+  private apiUrl = `${environment.oemApiBaseUrl}/api/complementary-task-categories`;
 
   constructor(private http: HttpClient) { }
 
@@ -16,7 +16,7 @@ export class ComplementaryTaskCategoryService {
     return this.http.get<ComplementaryTaskCategory[]>(this.apiUrl);
   }
 
-  getById(id: number): Observable<ComplementaryTaskCategory> {
+  getById(id: string): Observable<ComplementaryTaskCategory> {
     return this.http.get<ComplementaryTaskCategory>(`${this.apiUrl}/${id}`);
   }
 
@@ -24,12 +24,11 @@ export class ComplementaryTaskCategoryService {
     return this.http.post<ComplementaryTaskCategory>(this.apiUrl, category);
   }
 
-  update(id: number, category: CreateComplementaryTaskCategory): Observable<ComplementaryTaskCategory> {
+  update(id: string, category: CreateComplementaryTaskCategory): Observable<ComplementaryTaskCategory> {
     return this.http.put<ComplementaryTaskCategory>(`${this.apiUrl}/${id}`, category);
   }
 
-  delete(id: number): Observable<void> {
+  delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }
-
