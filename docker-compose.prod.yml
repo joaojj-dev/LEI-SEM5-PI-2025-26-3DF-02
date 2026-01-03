@@ -139,6 +139,8 @@ services:
       VESSEL_VISIT_API_URL: http://backend:80/api/VesselVisitNotification
       PLANNING_API_URL: http://planning-api:80/api/planning/compute
       CORS_ALLOWED_ORIGINS: ${FRONTEND_URL}
+      KEYCLOAK_ISSUER: http://keycloak:8080/realms/absantee
+      KEYCLOAK_AUDIENCE: absantee-frontend
     depends_on:
       oem-mongo:
         condition: service_started
