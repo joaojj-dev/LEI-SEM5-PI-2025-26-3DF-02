@@ -153,7 +153,7 @@ services:
       - "5010:80"
 
   oem-mongo:
-    image: mongo:6
+    image: mongo:4.4
     container_name: absantee-oem-mongo
     volumes:
       - /home/docker-data/oem-mongo:/data/db
