@@ -15,6 +15,8 @@ import { PlanningResponse } from '../models/planning-response';
 export class PlanningSchedulingComponent implements OnInit {
   form!: FormGroup;
   loading = false;
+  confirming = false;
+  confirmSuccess = false;
   error: string | null = null;
   result: PlanningResponse | null = null;
 
@@ -143,6 +145,7 @@ export class PlanningSchedulingComponent implements OnInit {
     this.loading = true;
     this.error = null;
     this.result = null;
+    this.confirmSuccess = false;
 
     const request: PlanningRequest = {
       targetDate: this.form.value.targetDate,
@@ -192,6 +195,43 @@ export class PlanningSchedulingComponent implements OnInit {
     });
 
     return comparison;
+  }
+
+  onConfirmRebalance(): void {
+    if (!this.result || !this.result.planId) return;
+
+    this.confirming = true;
+    this.error = null;
+
+    // Extract assignments from the schedule
+    // We need to map vesselId to notificationId if possible, but the schedule has notificationId
+    const assignments = this.result.schedule.map(task => ({
+      vesselId: task.vesselId,
+      notificationId: task.notificationId,
+      dockId: task.dockId
+    }));
+
+    // Filter unique assignments per notification (since a vessel might have multiple tasks)
+    const uniqueAssignments = Array.from(new Map(assignments.map(item => [item.notificationId, item])).values());
+
+    this.planningService.confirmRebalance(this.result.planId, uniqueAssignments).subscribe({
+      next: () => {
+        this.confirming = false;
+        this.confirmSuccess = true;
+        this.result = null; // Clear result after confirmation or keep it to show success?
+        // Maybe keep it but disable buttons.
+        // For now, let's clear it and show a success message.
+      },
+      error: (err) => {
+        this.confirming = false;
+        this.error = err.error?.message || 'An error occurred while confirming the rebalance.';
+      }
+    });
+  }
+
+  onCancelRebalance(): void {
+    this.result = null;
+    this.confirmSuccess = false;
   }
 }
 

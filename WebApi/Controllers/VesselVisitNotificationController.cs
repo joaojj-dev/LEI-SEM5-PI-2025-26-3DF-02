@@ -236,34 +236,18 @@ public class VesselVisitNotificationController : ControllerBase
         }
     }
 
-    [HttpPatch("{id}/withdraw")]
-    [Authorize(Policy = "ShippingAgentOrAdmin")]
-    public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Withdraw(int id)
+    [HttpPatch("{id}/rebalance-dock")]
+    [Authorize(Policy = "PortAuthorityOrAdmin")]
+    public async Task<ActionResult<VesselVisitNotificationResponseDTO>> RebalanceDock(int id, [FromBody] int newDockId)
     {
         try
         {
-            var result = await _service.WithdrawNotification(id);
+            var dto = new UpdateVesselVisitNotificationDTO { PreferredDockId = newDockId };
+            var result = await _service.UpdateNotification(id, dto);
             return result == null ? NotFound() : Ok(result);
         }
-        catch (InvalidOperationException ex)
+        catch (ArgumentException ex)
         {
-            _logger.LogWarning(ex, "Withdraw failed for {Id}", id);
-            return BadRequest(ex.Message);
-        }
-    }
-
-    [HttpPatch("{id}/resume")]
-    [Authorize(Policy = "ShippingAgentOrAdmin")]
-    public async Task<ActionResult<VesselVisitNotificationResponseDTO>> Resume(int id)
-    {
-        try
-        {
-            var result = await _service.ResumeNotification(id);
-            return result == null ? NotFound() : Ok(result);
-        }
-        catch (InvalidOperationException ex)
-        {
-            _logger.LogWarning(ex, "Resume failed for {Id}", id);
             return BadRequest(ex.Message);
         }
     }

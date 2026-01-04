@@ -1,4 +1,4 @@
-﻿﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Planning.WebApi.Models;
 using Planning.WebApi.Services;
 
@@ -90,6 +90,33 @@ public class PlanningController : ControllerBase
         {
             _logger.LogError(ex, "Error during rebalancing");
             return StatusCode(500, new { Message = "An error occurred during rebalancing", Details = ex.Message });
+        }
+    }
+
+    [HttpPost("rebalance/confirm")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ConfirmRebalance([FromBody] ConfirmRebalanceRequest request)
+    {
+        if (request == null)
+        {
+            return BadRequest(new { Message = "Request body is required" });
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        try
+        {
+            await _planningService.ConfirmRebalanceAsync(request);
+            return Ok(new { Message = "Rebalance confirmed successfully" });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error confirming rebalance");
+            return StatusCode(500, new { Message = "An error occurred while confirming rebalance", Details = ex.Message });
         }
     }
 

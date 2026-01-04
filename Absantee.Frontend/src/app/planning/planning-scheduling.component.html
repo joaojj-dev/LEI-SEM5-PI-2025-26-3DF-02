@@ -127,6 +127,10 @@
     <p>{{ error }}</p>
   </div>
 
+  <div *ngIf="confirmSuccess" class="success-message">
+    <p>Rebalance confirmed successfully!</p>
+  </div>
+
   <div *ngIf="result && !loading">
     <h3>Scheduling Results</h3>
 
@@ -303,6 +307,15 @@
           </tr>
         </tbody>
       </table>
+
+      <div class="rebalance-actions">
+        <button type="button" (click)="onConfirmRebalance()" [disabled]="confirming" class="btn-success">
+          {{ confirming ? 'Confirming...' : 'Approve Rebalance' }}
+        </button>
+        <button type="button" (click)="onCancelRebalance()" [disabled]="confirming" class="btn-danger">
+          Disapprove
+        </button>
+      </div>
     </div>
 
     <div *ngIf="result.schedule && result.schedule.length > 0">

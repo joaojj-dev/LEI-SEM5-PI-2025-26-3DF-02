@@ -21,6 +21,10 @@ export class PlanningService {
     return this.http.post<PlanningResponse>(`${this.baseUrl}/rebalance`, request);
   }
 
+  confirmRebalance(planId: string, assignments: any[]): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/rebalance/confirm`, { planId, assignments });
+  }
+
   getVessels(): Observable<any[]> {
     return this.http.get<any[]>(`${this.baseUrl}/vessels`);
   }

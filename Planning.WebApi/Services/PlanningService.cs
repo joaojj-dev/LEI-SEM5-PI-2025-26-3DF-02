@@ -1,4 +1,4 @@
-﻿﻿using System.Text;
+﻿using System.Text;
 using System.Text.Json;
 using Planning.WebApi.Models;
 using System.Text.Json.Serialization;
@@ -540,6 +540,47 @@ public class PlanningService : IPlanningService
                 Warnings = new List<string> { ex.Message }
             };
         }
+    }
+
+    public async Task ConfirmRebalanceAsync(ConfirmRebalanceRequest request)
+    {
+        if (request == null || request.Assignments == null || !request.Assignments.Any())
+        {
+            throw new ArgumentException("Invalid confirmation request");
+        }
+
+        var url = _configuration["ExternalApis:VesselVisitService"];
+        _logger.LogInformation("Confirming rebalance for PlanId={PlanId} with {Count} assignments", request.PlanId, request.Assignments.Count);
+
+        foreach (var assignment in request.Assignments)
+        {
+            if (assignment.NotificationId <= 0)
+            {
+                _logger.LogWarning("Skipping assignment with invalid NotificationId for VesselId={VesselId}", assignment.VesselId);
+                continue;
+            }
+
+            var updateUrl = $"{url}/{assignment.NotificationId}/rebalance-dock";
+            _logger.LogInformation("Updating dock for NotificationId={NotificationId} to DockId={DockId}", assignment.NotificationId, assignment.DockId);
+
+            var jsonContent = JsonSerializer.Serialize(assignment.DockId);
+            var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+
+            var response = await SendWithAuthAsync(HttpMethod.Patch, updateUrl, content);
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                _logger.LogError("Failed to update dock for NotificationId={NotificationId}. Status={Status}, Error={Error}", 
+                    assignment.NotificationId, response.StatusCode, error);
+                // We might want to throw or continue. For now, let's log and continue but maybe throw at the end if any failed?
+                // Or throw immediately to stop partial updates?
+                // Given it's a rebalance, partial updates might be bad.
+                throw new Exception($"Failed to update dock for NotificationId={assignment.NotificationId}: {error}");
+            }
+        }
+        
+        _logger.LogInformation("Rebalance confirmed successfully for PlanId={PlanId}", request.PlanId);
     }
 
     public async Task<List<VesselVisitNotificationResponseDTO>> GetVesselVisitNotificationsForDateAsync(DateTime targetDate)
