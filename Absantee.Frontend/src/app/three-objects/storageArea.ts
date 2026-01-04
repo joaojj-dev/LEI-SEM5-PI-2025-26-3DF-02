@@ -34,7 +34,7 @@ export class storageArea implements ThreeObject {
         const gridWidth = 2;
         const spacingX = 700;
         const spacingZ = 400;
-        const spacingY = 400;
+        const spacingY = 280;
 
         for(let i=0; i<occupancy; i++) {
           const container = containerProto.clone();
