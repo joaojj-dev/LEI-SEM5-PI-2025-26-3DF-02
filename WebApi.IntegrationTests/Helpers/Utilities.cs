@@ -132,6 +132,23 @@ public static class Utilities
         InitializeDbForTests(db);
     }
 
+    public static string GenerateValidImo()
+    {
+        var baseDigits = Random.Shared.Next(0, 1_000_000).ToString("D6");
+        var checkDigit = ComputeImoCheckDigit(baseDigits);
+        return baseDigits + checkDigit;
+    }
+
+    private static int ComputeImoCheckDigit(string baseDigits)
+    {
+        var sum = 0;
+        for (var i = 0; i < 6; i++)
+        {
+            sum += (7 - i) * (baseDigits[i] - '0');
+        }
+        return sum % 10;
+    }
+
 
     public static List<ColaboratorDataModel> GetSeedingColaboratorsDataModel()
     {

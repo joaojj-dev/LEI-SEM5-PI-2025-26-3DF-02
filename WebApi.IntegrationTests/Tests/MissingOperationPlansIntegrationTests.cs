@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -13,9 +14,6 @@ namespace WebApi.IntegrationTests.Tests;
 /// <summary>
 /// US 4.1.5 - Integration Tests for Identifying VVNs Without Operation Plans
 /// Tests the complete flow of detecting missing plans and regenerating them
-///
-/// ⚠️ IMPORTANT: These tests are SKIPPED because the endpoints are not yet implemented.
-/// To activate these tests, implement the controllers and remove [Fact(Skip = "...")].
 /// </summary>
 public class MissingOperationPlansIntegrationTests
     : IClassFixture<IntegrationTestsWebApplicationFactory<Program>>
@@ -44,16 +42,67 @@ public class MissingOperationPlansIntegrationTests
 
     #region Setup Helpers
 
-    private async Task<int> CreateApprovedVVNAsync(string vesselName, string arrivalDate)
+    private async Task<int> CreateVesselAsync(string vesselName)
     {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AbsanteeContext>();
+
+        var vessel = new VesselDataModel
+        {
+            Name = vesselName,
+            ImoNumber = Utilities.GenerateValidImo(),
+            VesselTypeId = 1,
+            Operator = "Test Operator"
+        };
+
+        db.Vessels.Add(vessel);
+        await db.SaveChangesAsync();
+
+        return vessel.Id;
+    }
+
+    private async Task<int> CreateVvnAsync(string vesselName, string arrivalDate)
+    {
+        var vesselId = await CreateVesselAsync(vesselName);
+        var arrival = DateTime.SpecifyKind(
+            DateTime.Parse(arrivalDate, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal),
+            DateTimeKind.Utc);
+        var departure = arrival.AddHours(12);
+
         var vvn = new
         {
-            vesselId = $"VESSEL-{Guid.NewGuid().ToString().Substring(0, 8)}",
-            vesselName,
-            expectedArrival = arrivalDate,
-            expectedDeparture = DateTime.Parse(arrivalDate).AddHours(12).ToString("o"),
-            berth = "DOCK-1",
-            status = "Approved"
+            vesselId,
+            representativeId = 1,
+            preferredDockId = 1,
+            estimatedArrival = arrival,
+            estimatedDeparture = departure,
+            cargoManifest = new
+            {
+                containersToUnload = new[]
+                {
+                    new
+                    {
+                        containerId = "CSQU3054383",
+                        type = "DRY",
+                        weightKg = 100,
+                        bay = 2,
+                        row = 3,
+                        tier = 1
+                    }
+                },
+                containersToLoad = new[]
+                {
+                    new
+                    {
+                        containerId = "MSCU6639870",
+                        type = "DRY",
+                        weightKg = 100,
+                        bay = 2,
+                        row = 3,
+                        tier = 1
+                    }
+                }
+            }
         };
 
         var response = await _client.PostAsJsonAsync("/api/VesselVisitNotification", vvn);
@@ -61,6 +110,31 @@ public class MissingOperationPlansIntegrationTests
 
         var result = await response.Content.ReadFromJsonAsync<JsonElement>();
         return result.GetProperty("id").GetInt32();
+    }
+
+    private async Task<int> CreateApprovedVVNAsync(string vesselName, string arrivalDate)
+    {
+        var id = await CreateVvnAsync(vesselName, arrivalDate);
+
+        var submitResp = await _client.PatchAsync($"/api/VesselVisitNotification/{id}/submit", null);
+        submitResp.EnsureSuccessStatusCode();
+
+        var approveResp = await _client.PatchAsJsonAsync(
+            $"/api/VesselVisitNotification/{id}/approve",
+            new { officerId = 1 });
+        approveResp.EnsureSuccessStatusCode();
+
+        return id;
+    }
+
+    private async Task<int> CreatePendingVVNAsync(string vesselName, string arrivalDate)
+    {
+        var id = await CreateVvnAsync(vesselName, arrivalDate);
+
+        var submitResp = await _client.PatchAsync($"/api/VesselVisitNotification/{id}/submit", null);
+        submitResp.EnsureSuccessStatusCode();
+
+        return id;
     }
 
     private async Task CreateOperationPlanForVVNAsync(int vvnId)
@@ -81,7 +155,7 @@ public class MissingOperationPlansIntegrationTests
 
     #region AC1: REST API Endpoint Returning VVNs Without Operation Plan
 
-    [Fact(Skip = "API endpoint /api/OperationPlans/missing not yet implemented")]
+    [Fact]
     public async Task GetMissingPlans_ShouldReturn200_WithEmptyList_WhenAllVVNsHavePlans()
     {
         // Arrange
@@ -99,7 +173,7 @@ public class MissingOperationPlansIntegrationTests
         result.GetArrayLength().Should().Be(0);
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetMissingPlans_ShouldReturn200_WithVVNs_WhenSomeMissingPlans()
     {
         // Arrange
@@ -122,7 +196,7 @@ public class MissingOperationPlansIntegrationTests
         result[0].GetProperty("vesselName").GetString().Should().Be("Vessel Without Plan");
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetMissingPlans_ShouldFilterByDate_WhenDateParameterProvided()
     {
         // Arrange
@@ -142,22 +216,13 @@ public class MissingOperationPlansIntegrationTests
         result[0].GetProperty("id").GetInt32().Should().Be(vvn1);
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetMissingPlans_ShouldOnlyReturnApprovedVVNs()
     {
         // Arrange - Create VVN in Pending status
-        var pendingVvn = new
-        {
-            vesselId = "PENDING-001",
-            vesselName = "Pending Vessel",
-            expectedArrival = "2026-12-10T08:00:00Z",
-            expectedDeparture = "2026-12-10T20:00:00Z",
-            berth = "DOCK-1",
-            status = "Pending"
-        };
-        await _client.PostAsJsonAsync("/api/VesselVisitNotification", pendingVvn);
+        await CreatePendingVVNAsync("Pending Vessel", "2026-12-10T08:00:00Z");
 
-        var approvedVvn = await CreateApprovedVVNAsync("Approved Vessel", "2026-12-10T10:00:00Z");
+        await CreateApprovedVVNAsync("Approved Vessel", "2026-12-10T10:00:00Z");
 
         // Act
         var response = await _client.GetAsync("/api/OperationPlans/missing");
@@ -173,7 +238,7 @@ public class MissingOperationPlansIntegrationTests
         }
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetMissingPlans_ShouldReturnOrderedByExpectedArrival()
     {
         // Arrange
@@ -205,7 +270,7 @@ public class MissingOperationPlansIntegrationTests
     // Note: AC2 is primarily frontend functionality
     // These tests verify the API provides the necessary data structure
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetMissingPlans_ShouldIncludeAllRequiredFields_ForUIDisplay()
     {
         // Arrange
@@ -233,7 +298,7 @@ public class MissingOperationPlansIntegrationTests
 
     #region AC3: Trigger Regeneration of Operation Plans for a Day
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task RegeneratePlansForDay_ShouldReturn200_WhenSuccessful()
     {
         // Arrange
@@ -260,7 +325,7 @@ public class MissingOperationPlansIntegrationTests
         result.GetProperty("algorithm").GetString().Should().Be("FCFS");
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task RegeneratePlansForDay_ShouldCreatePlans_ForAllVVNsOnDate()
     {
         // Arrange
@@ -287,7 +352,7 @@ public class MissingOperationPlansIntegrationTests
         missingResult.GetArrayLength().Should().Be(0, "all VVNs on 2026-12-10 should now have plans");
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task RegeneratePlansForDay_ShouldOverwriteExisting_WhenFlagSet()
     {
         // Arrange
@@ -322,7 +387,7 @@ public class MissingOperationPlansIntegrationTests
         // Version should be reset or incremented depending on implementation
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task RegeneratePlansForDay_ShouldSupportDifferentAlgorithms()
     {
         // Arrange
@@ -352,7 +417,7 @@ public class MissingOperationPlansIntegrationTests
         }
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task RegeneratePlansForDay_ShouldReturn400_WhenAlgorithmInvalid()
     {
         // Arrange
@@ -374,7 +439,7 @@ public class MissingOperationPlansIntegrationTests
         body.ToLower().Should().Contain("algorithm");
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task RegeneratePlansForDay_ShouldReturn400_WhenDateInvalid()
     {
         // Arrange
@@ -398,7 +463,7 @@ public class MissingOperationPlansIntegrationTests
 
     #region AC4: Record Metadata for Regenerated Plans
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task RegeneratePlansForDay_ShouldRecordCreationDate()
     {
         // Arrange
@@ -428,7 +493,7 @@ public class MissingOperationPlansIntegrationTests
         creationDate.Should().BeOnOrBefore(afterRegeneration);
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task RegeneratePlansForDay_ShouldRecordAuthor()
     {
         // Arrange
@@ -453,7 +518,7 @@ public class MissingOperationPlansIntegrationTests
         plan.GetProperty("createdBy").GetString().Should().Be("TestOperator123");
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task RegeneratePlansForDay_ShouldRecordAlgorithmUsed()
     {
         // Arrange
@@ -478,7 +543,7 @@ public class MissingOperationPlansIntegrationTests
         plan.GetProperty("algorithm").GetString().Should().Be("Priority");
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task RegeneratePlansForDay_ShouldStoreInRegenerationHistory()
     {
         // Arrange
@@ -514,7 +579,7 @@ public class MissingOperationPlansIntegrationTests
 
     #region AC5: Warning About Overwriting Existing Plans
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task RegeneratePlansForDay_ShouldReturn409_WhenExistingPlansAndNoConfirmation()
     {
         // Arrange
@@ -541,7 +606,7 @@ public class MissingOperationPlansIntegrationTests
         result.GetProperty("message").GetString().Should().Contain("overwrite");
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task RegeneratePlansForDay_ShouldIncludeWarningInResponse()
     {
         // Arrange
@@ -569,7 +634,7 @@ public class MissingOperationPlansIntegrationTests
         warnings[0].GetString().Should().Contain("overwritten");
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task CheckExistingPlans_ShouldReturnCountOfExistingPlans_ForDate()
     {
         // Arrange
@@ -599,7 +664,7 @@ public class MissingOperationPlansIntegrationTests
 
     #region Edge Cases
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetMissingPlans_ShouldReturn200WithEmptyList_WhenNoVVNsExist()
     {
         // Act
@@ -613,7 +678,7 @@ public class MissingOperationPlansIntegrationTests
         result.GetArrayLength().Should().Be(0);
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task RegeneratePlansForDay_ShouldReturn200WithZeroPlans_WhenNoVVNsOnDate()
     {
         // Arrange
@@ -635,15 +700,15 @@ public class MissingOperationPlansIntegrationTests
         result.GetProperty("plansGenerated").GetInt32().Should().Be(0);
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task RegeneratePlansForDay_ShouldHandlePastDates()
     {
         // Arrange
-        var vvnId = await CreateApprovedVVNAsync("Past Vessel", "2026-01-01T08:00:00Z");
+        var pastDate = DateTime.UtcNow.AddDays(-7).ToString("yyyy-MM-dd");
 
         var regenerateRequest = new
         {
-            date = "2026-01-01",
+            date = pastDate,
             algorithm = "FCFS",
             author = "LogisticsOperator"
         };

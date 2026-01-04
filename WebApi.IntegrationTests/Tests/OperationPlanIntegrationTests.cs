@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -13,9 +14,6 @@ namespace WebApi.IntegrationTests.Tests;
 /// <summary>
 /// US 4.1.4 - Integration Tests for Operation Plan Updates
 /// Tests the complete flow of manually updating Operation Plans through the API
-///
-/// ⚠️ IMPORTANT: These tests are SKIPPED because the /api/OperationPlans endpoint is not yet implemented.
-/// To activate these tests, implement the OperationPlansController and remove [Fact(Skip = "...")].
 /// </summary>
 public class OperationPlanIntegrationTests
     : IClassFixture<IntegrationTestsWebApplicationFactory<Program>>
@@ -44,23 +42,82 @@ public class OperationPlanIntegrationTests
 
     #region Setup Helpers
 
+    private async Task<int> CreateVesselAsync(string vesselName)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AbsanteeContext>();
+
+        var vessel = new VesselDataModel
+        {
+            Name = vesselName,
+            ImoNumber = Utilities.GenerateValidImo(),
+            VesselTypeId = 1,
+            Operator = "Test Operator"
+        };
+
+        db.Vessels.Add(vessel);
+        await db.SaveChangesAsync();
+
+        return vessel.Id;
+    }
+
     private async Task<int> CreateTestVVNAsync()
     {
+        var vesselId = await CreateVesselAsync("Test Vessel for OP Update");
+        var arrival = DateTime.SpecifyKind(
+            DateTime.Parse("2026-12-05T10:00:00Z", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal),
+            DateTimeKind.Utc);
+        var departure = arrival.AddHours(12);
+
         var vvn = new
         {
-            vesselId = "TEST-VESSEL-001",
-            vesselName = "Test Vessel for OP Update",
-            expectedArrival = "2026-12-05T10:00:00Z",
-            expectedDeparture = "2026-12-05T22:00:00Z",
-            berth = "DOCK-5",
-            status = "Approved"
+            vesselId,
+            representativeId = 1,
+            preferredDockId = 1,
+            estimatedArrival = arrival,
+            estimatedDeparture = departure,
+            cargoManifest = new
+            {
+                containersToUnload = new[]
+                {
+                    new
+                    {
+                        containerId = "CSQU3054383",
+                        type = "DRY",
+                        weightKg = 100,
+                        bay = 2,
+                        row = 3,
+                        tier = 1
+                    }
+                },
+                containersToLoad = new[]
+                {
+                    new
+                    {
+                        containerId = "MSCU6639870",
+                        type = "DRY",
+                        weightKg = 100,
+                        bay = 2,
+                        row = 3,
+                        tier = 1
+                    }
+                }
+            }
         };
 
         var response = await _client.PostAsJsonAsync("/api/VesselVisitNotification", vvn);
         response.EnsureSuccessStatusCode();
 
         var result = await response.Content.ReadFromJsonAsync<JsonElement>();
-        return result.GetProperty("id").GetInt32();
+        var id = result.GetProperty("id").GetInt32();
+
+        var submitResp = await _client.PatchAsync($"/api/VesselVisitNotification/{id}/submit", null);
+        submitResp.EnsureSuccessStatusCode();
+
+        var approveResp = await _client.PatchAsJsonAsync($"/api/VesselVisitNotification/{id}/approve", new { officerId = 1 });
+        approveResp.EnsureSuccessStatusCode();
+
+        return id;
     }
 
     private async Task<string> CreateTestOperationPlanAsync(int vvnId)
@@ -95,7 +152,7 @@ public class OperationPlanIntegrationTests
 
     #region AC1: REST API Update Endpoints
 
-    [Fact(Skip = "API endpoint /api/OperationPlans not yet implemented")]
+    [Fact]
     public async Task UpdateOperationPlan_ShouldReturn200_WhenUpdatingCraneAssignment()
     {
         // Arrange
@@ -121,7 +178,7 @@ public class OperationPlanIntegrationTests
         result.GetProperty("version").GetInt32().Should().BeGreaterThan(1);
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task UpdateOperationPlan_ShouldReturn200_WhenUpdatingTiming()
     {
         // Arrange
@@ -148,7 +205,7 @@ public class OperationPlanIntegrationTests
         result.GetProperty("endTime").GetString().Should().Contain("19:00");
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task UpdateOperationPlan_ShouldReturn200_WhenUpdatingStaffAssignments()
     {
         // Arrange
@@ -174,7 +231,7 @@ public class OperationPlanIntegrationTests
         staffArray.GetArrayLength().Should().Be(3);
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task UpdateOperationPlan_ShouldReturn400_WhenReasonForChangeIsMissing()
     {
         // Arrange
@@ -197,7 +254,7 @@ public class OperationPlanIntegrationTests
         body.ToLower().Should().Contain("reason");
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task UpdateOperationPlan_ShouldReturn400_WhenAuthorIsMissing()
     {
         // Arrange
@@ -220,7 +277,7 @@ public class OperationPlanIntegrationTests
         body.ToLower().Should().Contain("author");
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task UpdateOperationPlan_ShouldReturn400_WhenEndTimeBeforeStartTime()
     {
         // Arrange
@@ -248,7 +305,7 @@ public class OperationPlanIntegrationTests
 
     #region AC3: Changes Must Be Validated and Logged
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task UpdateOperationPlan_ShouldLogChange_WithAllMetadata()
     {
         // Arrange
@@ -283,7 +340,7 @@ public class OperationPlanIntegrationTests
         lastLog.GetProperty("changedFields").GetArrayLength().Should().BeGreaterThan(0);
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task UpdateOperationPlan_ShouldIncrementVersion_OnEachUpdate()
     {
         // Arrange
@@ -318,7 +375,7 @@ public class OperationPlanIntegrationTests
         version2.Should().Be(version1 + 1);
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetChangeLogs_ShouldReturnAllChanges_InChronologicalOrder()
     {
         // Arrange
@@ -363,7 +420,7 @@ public class OperationPlanIntegrationTests
 
     #region AC4: Alert for Inconsistencies
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task UpdateOperationPlan_ShouldReturn409_WhenResourceConflictDetected()
     {
         // Arrange
@@ -399,7 +456,7 @@ public class OperationPlanIntegrationTests
         firstInconsistency.GetProperty("affectedResources").GetArrayLength().Should().BeGreaterThan(0);
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task UpdateOperationPlan_ShouldReturn409_WithRelatedVVNs_WhenConflict()
     {
         // Arrange
@@ -442,7 +499,7 @@ public class OperationPlanIntegrationTests
         }
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task UpdateOperationPlan_ShouldReturn200_WhenForceUpdateWithConflict()
     {
         // Arrange
@@ -473,7 +530,7 @@ public class OperationPlanIntegrationTests
         result.GetProperty("craneAssignment").GetString().Should().Be("CRANE-01");
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task ValidateChanges_ShouldReturnValidationResult_BeforeUpdate()
     {
         // Arrange
@@ -505,7 +562,7 @@ public class OperationPlanIntegrationTests
 
     #region Edge Cases
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task UpdateOperationPlan_ShouldReturn404_WhenVVNNotFound()
     {
         // Arrange
@@ -524,7 +581,7 @@ public class OperationPlanIntegrationTests
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task UpdateOperationPlan_ShouldReturn404_WhenOperationPlanNotExists()
     {
         // Arrange
@@ -545,7 +602,7 @@ public class OperationPlanIntegrationTests
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task UpdateOperationPlan_ShouldHandleConcurrentUpdates()
     {
         // Arrange

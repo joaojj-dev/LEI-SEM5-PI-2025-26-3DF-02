@@ -21,6 +21,7 @@ using System.Security.Claims;
 using System.Text.Json;
 using System.Linq;
 using WebApi.Authorization;
+using WebApi.Services.OperationPlans;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,17 +30,86 @@ bool HasAnyRole(ClaimsPrincipal? user, params string[] roles)
 {
     if (user == null) return false;
 
+    string NormalizeRole(string? role) => role?
+        .Replace("-", string.Empty)
+        .Replace("_", string.Empty)
+        .ToLowerInvariant() ?? string.Empty;
+
     var normalizedRequired = roles
         .Where(r => !string.IsNullOrWhiteSpace(r))
-        .Select(r => r.Replace("-", string.Empty).Replace("_", string.Empty).ToLowerInvariant())
+        .Select(NormalizeRole)
+        .Where(r => !string.IsNullOrWhiteSpace(r))
         .ToArray();
 
-    var userRoles = user.Claims
+    var rawRoles = new List<string>();
+    rawRoles.AddRange(user.Claims
         .Where(c => c.Type == ClaimTypes.Role || c.Type == "roles")
-        .Select(c => c.Value?
-            .Replace("-", string.Empty)
-            .Replace("_", string.Empty)
-            .ToLowerInvariant())
+        .Select(c => c.Value)
+        .Where(v => !string.IsNullOrWhiteSpace(v)));
+
+    void AddRolesFromRealmAccess(string? claimValue)
+    {
+        if (string.IsNullOrWhiteSpace(claimValue)) return;
+        try
+        {
+            using var doc = JsonDocument.Parse(claimValue);
+            if (doc.RootElement.TryGetProperty("roles", out var rolesElement) &&
+                rolesElement.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var role in rolesElement.EnumerateArray())
+                {
+                    var value = role.GetString();
+                    if (!string.IsNullOrWhiteSpace(value))
+                    {
+                        rawRoles.Add(value);
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Ignore malformed role claims.
+        }
+    }
+
+    void AddRolesFromResourceAccess(string? claimValue)
+    {
+        if (string.IsNullOrWhiteSpace(claimValue)) return;
+        try
+        {
+            using var doc = JsonDocument.Parse(claimValue);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object) return;
+
+            foreach (var client in doc.RootElement.EnumerateObject())
+            {
+                if (client.Value.ValueKind != JsonValueKind.Object) continue;
+                if (!client.Value.TryGetProperty("roles", out var rolesElement) ||
+                    rolesElement.ValueKind != JsonValueKind.Array)
+                {
+                    continue;
+                }
+
+                foreach (var role in rolesElement.EnumerateArray())
+                {
+                    var value = role.GetString();
+                    if (!string.IsNullOrWhiteSpace(value))
+                    {
+                        rawRoles.Add(value);
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Ignore malformed role claims.
+        }
+    }
+
+    AddRolesFromRealmAccess(user.FindFirst("realm_access")?.Value);
+    AddRolesFromResourceAccess(user.FindFirst("resource_access")?.Value);
+
+    var userRoles = rawRoles
+        .Select(NormalizeRole)
         .Where(v => !string.IsNullOrWhiteSpace(v));
 
     return userRoles.Any(userRole =>
@@ -51,6 +121,7 @@ bool HasAnyRole(ClaimsPrincipal? user, params string[] roles)
 builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
 
 builder.Services.AddControllers();
+builder.Services.AddSingleton<OperationPlanStore>();
 
 // Configure DbContext depending on environment
 if (string.Equals(builder.Environment.EnvironmentName, "Testing", StringComparison.OrdinalIgnoreCase))

@@ -11,6 +11,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using WebApi.IntegrationTests.Helpers;
+using WebApi.Services.OperationPlans;
 
 namespace WebApi.IntegrationTests;
 
@@ -25,6 +26,8 @@ public class IntegrationTestsWebApplicationFactory<Program>
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AbsanteeContext>();
         Utilities.ReinitializeDbForTests(db);
+        var store = scope.ServiceProvider.GetService<OperationPlanStore>();
+        store?.Clear();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -84,6 +87,8 @@ public class IntegrationTestsWebApplicationFactory<Program>
             using var scope = services.BuildServiceProvider().CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AbsanteeContext>();
             Utilities.ReinitializeDbForTests(db);
+            var store = scope.ServiceProvider.GetService<OperationPlanStore>();
+            store?.Clear();
         });
 
         builder.UseEnvironment("Testing");

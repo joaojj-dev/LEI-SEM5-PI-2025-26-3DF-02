@@ -26,6 +26,23 @@ public class VesselVisitNotificationRepository : IVesselVisitNotificationReposit
         _dockRepository = dockRepository;
     }
 
+    private async Task<VesselVisitNotification?> TryMapAsync(VesselVisitNotificationDataModel dataModel)
+    {
+        try
+        {
+            return await VesselVisitNotificationMapper.ToDomainAsync(
+                dataModel,
+                _vesselRepository,
+                _representativeRepository,
+                _dockRepository);
+        }
+        catch
+        {
+            // Skip records with inconsistent references or invalid data.
+            return null;
+        }
+    }
+
     public async Task Add(VesselVisitNotification notification)
     {
         var dataModel = VesselVisitNotificationMapper.ToDataModel(notification);
@@ -62,8 +79,7 @@ public class VesselVisitNotificationRepository : IVesselVisitNotificationReposit
     public async Task<VesselVisitNotification?> GetById(VesselVisitNotificationId id)
     {
         var dataModel = await _context.VesselVisitNotifications.FindAsync(id.Value);
-        return dataModel == null ? null : await VesselVisitNotificationMapper.ToDomainAsync(
-            dataModel, _vesselRepository, _representativeRepository, _dockRepository);
+        return dataModel == null ? null : await TryMapAsync(dataModel);
     }
 
     public async Task<IEnumerable<VesselVisitNotification>> GetAll()
@@ -73,8 +89,9 @@ public class VesselVisitNotificationRepository : IVesselVisitNotificationReposit
         foreach (var dm in dataModels)
         {
             // Execute sequentially to avoid concurrent operations on the same DbContext instance
-            result.Add(await VesselVisitNotificationMapper.ToDomainAsync(
-                dm, _vesselRepository, _representativeRepository, _dockRepository));
+            var mapped = await TryMapAsync(dm);
+            if (mapped != null)
+                result.Add(mapped);
         }
         return result;
     }
@@ -87,8 +104,9 @@ public class VesselVisitNotificationRepository : IVesselVisitNotificationReposit
         var result = new List<VesselVisitNotification>(dataModels.Count);
         foreach (var dm in dataModels)
         {
-            result.Add(await VesselVisitNotificationMapper.ToDomainAsync(
-                dm, _vesselRepository, _representativeRepository, _dockRepository));
+            var mapped = await TryMapAsync(dm);
+            if (mapped != null)
+                result.Add(mapped);
         }
         return result;
     }
@@ -101,8 +119,9 @@ public class VesselVisitNotificationRepository : IVesselVisitNotificationReposit
         var result = new List<VesselVisitNotification>(dataModels.Count);
         foreach (var dm in dataModels)
         {
-            result.Add(await VesselVisitNotificationMapper.ToDomainAsync(
-                dm, _vesselRepository, _representativeRepository, _dockRepository));
+            var mapped = await TryMapAsync(dm);
+            if (mapped != null)
+                result.Add(mapped);
         }
         return result;
     }
@@ -115,8 +134,9 @@ public class VesselVisitNotificationRepository : IVesselVisitNotificationReposit
         var result = new List<VesselVisitNotification>(dataModels.Count);
         foreach (var dm in dataModels)
         {
-            result.Add(await VesselVisitNotificationMapper.ToDomainAsync(
-                dm, _vesselRepository, _representativeRepository, _dockRepository));
+            var mapped = await TryMapAsync(dm);
+            if (mapped != null)
+                result.Add(mapped);
         }
         return result;
     }

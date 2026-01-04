@@ -13,9 +13,6 @@ namespace WebApi.IntegrationTests.Tests;
 /// <summary>
 /// US 4.1.6 - Integration Tests for Resource Allocation Query
 /// Tests the complete flow of querying resource allocation time through the API
-///
-/// ⚠️ IMPORTANT: These tests are SKIPPED because the endpoints are not yet implemented.
-/// To activate these tests, implement the controllers and remove [Fact(Skip = "...")].
 /// </summary>
 public class ResourceAllocationIntegrationTests
     : IClassFixture<IntegrationTestsWebApplicationFactory<Program>>
@@ -44,7 +41,7 @@ public class ResourceAllocationIntegrationTests
 
     #region AC1: REST API Aggregating Operation Plan Data
 
-    [Fact(Skip = "API endpoint /api/resources/allocation not yet implemented")]
+    [Fact]
     public async Task GetResourceAllocation_ShouldReturn200_WithCraneData()
     {
         // Arrange
@@ -69,7 +66,7 @@ public class ResourceAllocationIntegrationTests
         result.GetProperty("operationCount").GetInt32().Should().BeGreaterThanOrEqualTo(0);
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetResourceAllocation_ShouldReturn200_WithDockData()
     {
         // Arrange
@@ -92,7 +89,7 @@ public class ResourceAllocationIntegrationTests
         result.GetProperty("resourceId").GetString().Should().Be("DOCK-1");
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetResourceAllocation_ShouldReturn200_WithStaffData()
     {
         // Arrange
@@ -115,7 +112,7 @@ public class ResourceAllocationIntegrationTests
         result.GetProperty("resourceId").GetString().Should().Be("STAFF-001");
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetResourceAllocation_ShouldIncludeTotalAllocatedTime()
     {
         // Arrange
@@ -138,7 +135,7 @@ public class ResourceAllocationIntegrationTests
         totalTime.GetDouble().Should().BeGreaterThanOrEqualTo(0);
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetResourceAllocation_ShouldIncludeOperationCount()
     {
         // Arrange
@@ -161,7 +158,7 @@ public class ResourceAllocationIntegrationTests
         count.GetInt32().Should().BeGreaterThanOrEqualTo(0);
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetResourceAllocation_ShouldFilterByDateRange()
     {
         // Arrange
@@ -184,7 +181,7 @@ public class ResourceAllocationIntegrationTests
         result.GetProperty("period").GetProperty("endDate").GetString().Should().Contain("2026-12-10");
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetResourceAllocation_ShouldOnlyIncludeSavedPlans()
     {
         // Arrange
@@ -208,7 +205,7 @@ public class ResourceAllocationIntegrationTests
         savedOnly.GetBoolean().Should().BeTrue();
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetResourceAllocation_ShouldReturn400_WhenResourceTypeInvalid()
     {
         // Arrange
@@ -228,7 +225,7 @@ public class ResourceAllocationIntegrationTests
         body.ToLower().Should().Contain("resource type");
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetResourceAllocation_ShouldReturn400_WhenDateRangeInvalid()
     {
         // Arrange
@@ -248,7 +245,7 @@ public class ResourceAllocationIntegrationTests
         body.ToLower().Should().Contain("date");
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetResourceAllocation_ShouldReturn404_WhenResourceNotFound()
     {
         // Arrange
@@ -270,7 +267,7 @@ public class ResourceAllocationIntegrationTests
 
     #region AC2: Summary Table Data
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetAllResourcesAllocation_ShouldReturn200_WithSummaryData()
     {
         // Arrange
@@ -299,7 +296,7 @@ public class ResourceAllocationIntegrationTests
         }
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetAllResourcesAllocation_ShouldIncludeUtilizationRate()
     {
         // Arrange
@@ -325,7 +322,7 @@ public class ResourceAllocationIntegrationTests
         }
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetAllResourcesAllocation_ShouldSupportMultipleResourceTypes()
     {
         // Test for cranes
@@ -351,7 +348,7 @@ public class ResourceAllocationIntegrationTests
 
     #region Additional Features
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetResourceAllocation_ShouldIncludeWorkloadDistribution()
     {
         // Arrange
@@ -377,7 +374,7 @@ public class ResourceAllocationIntegrationTests
         }
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetResourceAllocation_ShouldSupportExport()
     {
         // Arrange
@@ -396,7 +393,7 @@ public class ResourceAllocationIntegrationTests
         response.Content.Headers.ContentType?.MediaType.Should().Contain("csv");
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetResourceAllocation_ShouldIncludeBreakdownByVVN()
     {
         // Arrange
@@ -424,7 +421,7 @@ public class ResourceAllocationIntegrationTests
 
     #region Edge Cases
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetResourceAllocation_ShouldReturnZero_WhenNoOperations()
     {
         // Arrange
@@ -447,7 +444,7 @@ public class ResourceAllocationIntegrationTests
         result.GetProperty("operationCount").GetInt32().Should().Be(0);
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetResourceAllocation_ShouldHandleLargeDataSets()
     {
         // Arrange - Large date range
@@ -466,7 +463,7 @@ public class ResourceAllocationIntegrationTests
         // Should complete in reasonable time (performance test)
     }
 
-    [Fact(Skip = "API endpoint not yet implemented")]
+    [Fact]
     public async Task GetResourceAllocation_ShouldHandleSameDayRange()
     {
         // Arrange
