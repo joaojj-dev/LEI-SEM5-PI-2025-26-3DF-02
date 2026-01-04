@@ -63,7 +63,7 @@ jobs:
             echo "Timed out waiting for $name."
             return 1
           }
-          wait_for "Keycloak" "http://localhost:8080/health/ready" 60
+          wait_for "Keycloak" "http://localhost:8080/realms/absantee/.well-known/openid-configuration" 90
           wait_for "OEM API" "http://localhost:5010/health" 60
           wait_for "Frontend" "http://localhost:4200" 120
 
