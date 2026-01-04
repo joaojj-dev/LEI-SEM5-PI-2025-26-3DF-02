@@ -33,16 +33,11 @@ jobs:
           cache: 'npm'
           cache-dependency-path: Absantee.Frontend/package-lock.json
 
-      - name: Ensure keycloak hostname resolves on runner
-        run: |
-          if ! grep -qE '(^|\\s)keycloak(\\s|$)' /etc/hosts; then
-            echo "127.0.0.1 keycloak" | sudo tee -a /etc/hosts
-          fi
-
       - name: Start containers (postgres, keycloak, backend, planning-api, prolog, oem-api, oem-mongo, frontend, spa-lb)
         env:
-          KEYCLOAK_URL: http://keycloak:8080
-          KEYCLOAK_ADMIN_URL: http://keycloak:8080
+          KEYCLOAK_URL: http://localhost:8080
+          KEYCLOAK_ADMIN_URL: http://localhost:8080
+          KEYCLOAK_ISSUER: http://keycloak:8080/realms/absantee,http://localhost:8080/realms/absantee
           API_URL: http://localhost:5005
           OEM_API_URL: http://localhost:5010
           PLANNING_API_URL: http://localhost:5003
@@ -129,7 +124,7 @@ jobs:
         working-directory: Absantee.Frontend
         env:
           CYPRESS_baseUrl: http://localhost:4200
-          CYPRESS_KC_URL: http://keycloak:8080
+          CYPRESS_KC_URL: http://localhost:8080
         run: |
           RESULTS_DIR="${{ github.workspace }}/test-results/${{ github.run_id }}/Frontend"
           mkdir -p "$RESULTS_DIR"
