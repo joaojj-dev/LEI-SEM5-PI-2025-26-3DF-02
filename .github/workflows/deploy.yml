@@ -35,6 +35,7 @@ jobs:
 
       - name: Start containers (postgres, keycloak, backend, planning-api, prolog, oem-api, oem-mongo, frontend, spa-lb)
         env:
+          ASPNETCORE_ENVIRONMENT: Development
           KEYCLOAK_URL: http://localhost:8080
           KEYCLOAK_ADMIN_URL: http://localhost:8080
           KEYCLOAK_ISSUER: http://keycloak:8080/realms/absantee,http://localhost:8080/realms/absantee
