@@ -141,7 +141,7 @@ Cypress.Commands.add('getApiToken', () => {
   const password =
     (Cypress.env('CYPRESS_KC_PASS') as string | undefined) ||
     (Cypress.env('KC_PASS') as string | undefined) ||
-    'admin';
+    'ChangeMe123!';
 
   if (!kcUrl || !clientId || !username || !password) {
     throw new Error(
