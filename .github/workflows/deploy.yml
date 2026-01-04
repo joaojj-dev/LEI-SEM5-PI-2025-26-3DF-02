@@ -33,9 +33,9 @@ jobs:
           cache: 'npm'
           cache-dependency-path: Absantee.Frontend/package-lock.json
 
-      - name: Start containers (postgres, keycloak, backend, frontend, spa-lb)
+      - name: Start containers (postgres, keycloak, backend, planning-api, prolog, oem-api, oem-mongo, frontend, spa-lb)
         run: |
-          docker compose up -d postgres keycloak backend frontend spa-lb
+          docker compose up -d postgres keycloak backend planning-api prolog oem-mongo oem-api frontend spa-lb
 
       - name: Seed integration DB from dump (if available)
         run: |
