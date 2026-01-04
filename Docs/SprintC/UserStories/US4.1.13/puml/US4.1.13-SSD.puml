@@ -1,0 +1,30 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - Manage Operational Incidents
+
+autonumber
+
+actor "Logistics Operator" as LO
+participant ":System" as System
+activate LO
+
+    LO -> System : chooses to record/update/delete\n an Operational Incident
+    activate System
+
+    alt Create or Update
+      System -> System : validate incident details\n (type, severity, timestamps, affected VVEs)
+      System -> System : persist incident record
+      System --> LO : shows updated incident list\n with active incidents highlighted
+
+    else Delete
+      System -> System : validate incident status
+      System -> System : remove incident record
+      System --> LO : shows updated incident list
+    end
+    deactivate System
+
+deactivate LO
+@enduml
+

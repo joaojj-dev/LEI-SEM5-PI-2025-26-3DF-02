@@ -1,0 +1,68 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - Manage Complementary Task Categories
+
+autonumber
+
+actor "Port Operations Supervisor" as POS
+participant ":CategoryList/Form" as UI
+participant "categoryService:\nCategoryService" as FrontSvc
+participant "http:\nHttpClient" as Http
+participant "Backend API\nCategoryController" as Api
+participant "CategoryService" as DomainSvc
+participant "CategoryRepository" as Repo
+
+activate POS
+
+POS -> UI : selects create/edit/delete category
+activate UI
+alt Create or Update
+  UI --> POS : asks for category details
+  deactivate UI
+  POS -> UI : provides category data
+  activate UI
+
+  UI -> FrontSvc : submit category data
+  activate FrontSvc
+
+  FrontSvc -> Http : send category payload (with auth)
+  activate Http
+
+  Http -> Api : forward category request
+  activate Api
+
+  Api -> DomainSvc : create/update category
+  activate DomainSvc
+
+  DomainSvc -> Repo : check unique code
+  activate Repo
+  Repo --> DomainSvc : result
+  deactivate Repo
+
+  DomainSvc -> DomainSvc : validate required fields
+  DomainSvc -> Repo : persist changes
+  activate Repo
+
+  Repo --> DomainSvc : saved/updated entity
+  deactivate Repo
+  DomainSvc --> Api : success
+  deactivate DomainSvc
+
+  Api --> Http : 200 OK (Category DTO)
+  deactivate Api
+
+  Http --> FrontSvc : response
+  deactivate Http
+
+  FrontSvc --> UI : success
+  deactivate FrontSvc
+
+  UI --> POS : displays updated category list
+  deactivate UI
+end
+deactivate POS
+@enduml
+

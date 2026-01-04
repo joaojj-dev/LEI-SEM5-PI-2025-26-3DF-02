@@ -1,0 +1,69 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - Manage Complementary Tasks
+
+autonumber
+
+actor "Logistics Operator" as LO
+participant ":TaskList/Form" as UI
+participant "taskService:\nTaskService" as FrontSvc
+participant "http:\nHttpClient" as Http
+participant "Backend API\nTaskController" as Api
+participant "TaskService" as DomainSvc
+participant "TaskRepository" as Repo
+participant "VesselVisitRepository" as VveRepo
+
+activate LO
+
+LO -> UI : selects create/edit/delete task
+activate UI
+alt Create or Update
+  UI --> LO : asks for task details (category, VVE, etc.)
+  deactivate UI
+  LO -> UI : provides task data
+  activate UI
+
+  UI -> FrontSvc : submit task data
+  activate FrontSvc
+
+  FrontSvc -> Http : send task payload (with auth)
+  activate Http
+
+  Http -> Api : forward task request
+  activate Api
+
+  Api -> DomainSvc : create/update task
+  activate DomainSvc
+
+  DomainSvc -> VveRepo : validate VVE exists
+  activate VveRepo
+  VveRepo --> DomainSvc : VVE exists
+  deactivate VveRepo
+
+  DomainSvc -> DomainSvc : validate required fields\n timestamps and category
+  DomainSvc -> Repo : persist changes
+  activate Repo
+
+  Repo --> DomainSvc : saved/updated entity
+  deactivate Repo
+  DomainSvc --> Api : success
+  deactivate DomainSvc
+
+  Api --> Http : 200 OK (Task DTO)
+  deactivate Api
+
+  Http --> FrontSvc : response
+  deactivate Http
+
+  FrontSvc --> UI : success
+  deactivate FrontSvc
+
+  UI --> LO : displays updated task list
+  deactivate UI
+end
+deactivate LO
+@enduml
+

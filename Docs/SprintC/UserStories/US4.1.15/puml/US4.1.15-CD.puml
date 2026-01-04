@@ -1,0 +1,62 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Class Diagram (CD) - Manage Complementary Tasks
+
+class TaskController {
+    + Create(CreateTaskDTO dto) : ActionResult<TaskDTO>
+    + Update(int id, UpdateTaskDTO dto) : ActionResult<TaskDTO>
+    + Delete(int id) : ActionResult
+    + GetAll() : ActionResult<IEnumerable<TaskDTO>>
+    + GetById(int id) : ActionResult<TaskDTO>
+}
+
+class TaskService {
+    + CreateTask(CreateTaskDTO dto) : Task<TaskDTO>
+    + UpdateTask(int id, UpdateTaskDTO dto) : Task<TaskDTO>
+    + DeleteTask(int id) : Task<bool>
+    + GetAll() : Task<IEnumerable<TaskDTO>>
+    + GetById(int id) : Task<TaskDTO>
+}
+
+interface ITaskRepository {
+    + Add(ComplementaryTask task) : Task<ComplementaryTask>
+    + Update(ComplementaryTask task) : Task<ComplementaryTask>
+    + Delete(ComplementaryTask task) : Task
+    + GetById(TaskId id) : Task<ComplementaryTask>
+    + GetAll() : Task<IEnumerable<ComplementaryTask>>
+}
+
+class ComplementaryTask {
+    - Id : TaskId
+    - CategoryCode : string
+    - ResponsibleTeam : string
+    - StartTime : DateTime
+    - EndTime : DateTime?
+    - Status : TaskStatus
+    - VveId : VesselVisitId
+    + UpdateDetails(...)
+    + MarkAsCompleted(DateTime endTime)
+}
+
+class ComplementaryTaskCategory {
+    - Code : string
+    - Name : string
+}
+
+enum TaskStatus {
+    Planned
+    InProgress
+    Completed
+    Cancelled
+}
+
+TaskController --> TaskService
+TaskService --> ITaskRepository
+ITaskRepository ..> ComplementaryTask
+ComplementaryTask --> ComplementaryTaskCategory
+ComplementaryTask --> TaskStatus
+
+@enduml
+

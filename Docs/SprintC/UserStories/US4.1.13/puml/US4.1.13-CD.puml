@@ -1,0 +1,62 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Class Diagram (CD) - Manage Operational Incidents
+
+class IncidentController {
+    + Create(CreateIncidentDTO dto) : ActionResult<IncidentDTO>
+    + Update(int id, UpdateIncidentDTO dto) : ActionResult<IncidentDTO>
+    + Delete(int id) : ActionResult
+    + GetAll() : ActionResult<IEnumerable<IncidentDTO>>
+    + GetById(int id) : ActionResult<IncidentDTO>
+}
+
+class IncidentService {
+    + CreateIncident(CreateIncidentDTO dto) : Task<IncidentDTO>
+    + UpdateIncident(int id, UpdateIncidentDTO dto) : Task<IncidentDTO>
+    + DeleteIncident(int id) : Task<bool>
+    + GetAll() : Task<IEnumerable<IncidentDTO>>
+    + GetById(int id) : Task<IncidentDTO>
+}
+
+interface IIncidentRepository {
+    + Add(Incident incident) : Task<Incident>
+    + Update(Incident incident) : Task<Incident>
+    + Delete(Incident incident) : Task
+    + GetById(IncidentId id) : Task<Incident>
+    + GetAll() : Task<IEnumerable<Incident>>
+}
+
+class Incident {
+    - Id : IncidentId
+    - TypeId : IncidentTypeId
+    - Description : string
+    - Severity : SeverityLevel
+    - StartTime : DateTime
+    - EndTime : DateTime?
+    - ResponsibleUser : UserId
+    - AffectedVVEs : List<VesselVisitId>
+    + UpdateDetails(...)
+    + MarkAsResolved(DateTime endTime)
+}
+
+class IncidentType {
+    - Code : string
+    - Name : string
+}
+
+enum SeverityLevel {
+    Minor
+    Major
+    Critical
+}
+
+IncidentController --> IncidentService
+IncidentService --> IIncidentRepository
+IIncidentRepository ..> Incident
+Incident --> IncidentType
+Incident --> SeverityLevel
+
+@enduml
+

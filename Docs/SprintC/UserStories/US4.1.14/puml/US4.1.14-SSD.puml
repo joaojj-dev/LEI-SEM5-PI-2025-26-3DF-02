@@ -1,0 +1,30 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - Manage Complementary Task Categories
+
+autonumber
+
+actor "Port Operations Supervisor" as POS
+participant ":System" as System
+activate POS
+
+    POS -> System : chooses to create/update/delete\n a Complementary Task Category
+    activate System
+
+    alt Create or Update
+      System -> System : validate category details\n (unique code, name, description)
+      System -> System : persist category
+      System --> POS : shows updated category list
+
+    else Delete
+      System -> System : validate no tasks use this category
+      System -> System : remove category
+      System --> POS : shows updated category list
+    end
+    deactivate System
+
+deactivate POS
+@enduml
+

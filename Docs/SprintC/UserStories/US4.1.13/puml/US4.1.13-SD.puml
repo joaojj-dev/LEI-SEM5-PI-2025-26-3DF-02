@@ -1,0 +1,69 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+title Sequence Diagram (SD) - Manage Operational Incidents
+
+autonumber
+
+actor "Logistics Operator" as LO
+participant ":IncidentList/Form" as UI
+participant "incidentService:\nIncidentService" as FrontSvc
+participant "http:\nHttpClient" as Http
+participant "Backend API\nIncidentController" as Api
+participant "IncidentService" as DomainSvc
+participant "IncidentRepository" as Repo
+participant "VesselVisitRepository" as VveRepo
+
+activate LO
+
+LO -> UI : selects create/edit/delete incident
+activate UI
+alt Create or Update
+  UI --> LO : asks for incident details (type, severity, VVEs, etc.)
+  deactivate UI
+  LO -> UI : provides incident data
+  activate UI
+
+  UI -> FrontSvc : submit incident data
+  activate FrontSvc
+
+  FrontSvc -> Http : send incident payload (with auth)
+  activate Http
+
+  Http -> Api : forward incident request
+  activate Api
+
+  Api -> DomainSvc : create/update incident
+  activate DomainSvc
+
+  DomainSvc -> VveRepo : validate affected VVEs
+  activate VveRepo
+  VveRepo --> DomainSvc : VVEs exist
+  deactivate VveRepo
+
+  DomainSvc -> DomainSvc : validate required fields\n timestamps and severity
+  DomainSvc -> Repo : persist changes
+  activate Repo
+
+  Repo --> DomainSvc : saved/updated entity
+  deactivate Repo
+  DomainSvc --> Api : success
+  deactivate DomainSvc
+
+  Api --> Http : 200 OK (Incident DTO)
+  deactivate Api
+
+  Http --> FrontSvc : response
+  deactivate Http
+
+  FrontSvc --> UI : success
+  deactivate FrontSvc
+
+  UI --> LO : displays updated incident list
+  deactivate UI
+end
+deactivate LO
+@enduml
+

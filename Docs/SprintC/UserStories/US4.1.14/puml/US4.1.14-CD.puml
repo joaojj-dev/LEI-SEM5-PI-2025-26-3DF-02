@@ -1,0 +1,44 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title Class Diagram (CD) - Manage Complementary Task Categories
+
+class CategoryController {
+    + Create(CreateCategoryDTO dto) : ActionResult<CategoryDTO>
+    + Update(string code, UpdateCategoryDTO dto) : ActionResult<CategoryDTO>
+    + Delete(string code) : ActionResult
+    + GetAll() : ActionResult<IEnumerable<CategoryDTO>>
+    + GetByCode(string code) : ActionResult<CategoryDTO>
+}
+
+class CategoryService {
+    + CreateCategory(CreateCategoryDTO dto) : Task<CategoryDTO>
+    + UpdateCategory(string code, UpdateCategoryDTO dto) : Task<CategoryDTO>
+    + DeleteCategory(string code) : Task<bool>
+    + GetAll() : Task<IEnumerable<CategoryDTO>>
+    + GetByCode(string code) : Task<CategoryDTO>
+}
+
+interface ICategoryRepository {
+    + Add(ComplementaryTaskCategory category) : Task<ComplementaryTaskCategory>
+    + Update(ComplementaryTaskCategory category) : Task<ComplementaryTaskCategory>
+    + Delete(ComplementaryTaskCategory category) : Task
+    + GetByCode(string code) : Task<ComplementaryTaskCategory>
+    + GetAll() : Task<IEnumerable<ComplementaryTaskCategory>>
+}
+
+class ComplementaryTaskCategory {
+    - Code : string
+    - Name : string
+    - Description : string
+    - DefaultDuration : TimeSpan?
+    + UpdateDetails(...)
+}
+
+CategoryController --> CategoryService
+CategoryService --> ICategoryRepository
+ICategoryRepository ..> ComplementaryTaskCategory
+
+@enduml
+

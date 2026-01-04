@@ -1,0 +1,30 @@
+@startuml
+skinparam monochrome true
+skinparam packageStyle rectangle
+skinparam shadowing false
+title System Sequence Diagram (SSD) - Manage Complementary Tasks
+
+autonumber
+
+actor "Logistics Operator" as LO
+participant ":System" as System
+activate LO
+
+    LO -> System : chooses to record/update/delete\n a Complementary Task
+    activate System
+
+    alt Create or Update
+      System -> System : validate task details\n (category, VVE, timestamps, responsible)
+      System -> System : persist task record
+      System --> LO : shows updated task list\n with active tasks highlighted
+
+    else Delete
+      System -> System : validate task status
+      System -> System : remove task record
+      System --> LO : shows updated task list
+    end
+    deactivate System
+
+deactivate LO
+@enduml
+
