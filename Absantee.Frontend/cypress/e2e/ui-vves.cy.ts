@@ -1,8 +1,3 @@
-const apiBase =
-  (Cypress.env('OEM_API') as string | undefined) ||
-  (Cypress.env('CYPRESS_OEM_API') as string | undefined) ||
-  'http://localhost:5010/api';
-
 const vves = [
   {
     id: 'vve-1',
@@ -51,7 +46,7 @@ const mockVVNs = [
     vesselName: 'Maersk Line',
     estimatedArrival: '2026-12-01T08:00:00.000Z',
     estimatedDeparture: '2026-12-01T20:00:00.000Z',
-    assignedDockId: 'DOCK-3',
+    preferredDockId: 3,
     status: 'Approved'
   },
   {
@@ -60,7 +55,7 @@ const mockVVNs = [
     vesselName: 'CMA CGM',
     estimatedArrival: '2026-12-02T09:00:00.000Z',
     estimatedDeparture: '2026-12-02T21:00:00.000Z',
-    assignedDockId: 'DOCK-4',
+    preferredDockId: 4,
     status: 'Approved'
   }
 ];
@@ -68,25 +63,8 @@ const mockVVNs = [
 describe('US 4.1.7 - VVE Creation UI', () => {
   beforeEach(() => {
     cy.loginAs('LogisticsOperator');
-    cy.intercept('GET', `${apiBase}/vessel-visit-executions*`, []).as('getVves');
-    cy.intercept('GET', '**/api/VesselVisitNotification/approved', [
-      {
-        id: 3,
-        vesselId: 'VSL-003',
-        vesselName: 'Maersk Line',
-        berth: 'DOCK-3',
-        expectedArrival: '2025-12-30T08:00:00Z',
-        expectedDeparture: '2025-12-30T20:00:00Z'
-      },
-      {
-        id: 4,
-        vesselId: 'VSL-004',
-        vesselName: 'CMA CGM',
-        berth: 'DOCK-4',
-        expectedArrival: '2025-12-31T09:00:00Z',
-        expectedDeparture: '2025-12-31T21:00:00Z'
-      }
-    ]).as('getApprovedVVNs');
+    cy.intercept('GET', '**/api/vessel-visit-executions*', []).as('getVves');
+    cy.intercept('GET', '**/api/VesselVisitNotification*', mockVVNs).as('getVVNs');
     cy.visit('/dashboard/vessel-visit-executions');
     cy.wait('@getVves');
   });
@@ -109,7 +87,7 @@ describe('US 4.1.7 - VVE Creation UI', () => {
 describe('UI - Vessel Visit Executions (US 4.1.10 & 4.1.11)', () => {
   beforeEach(() => {
     cy.loginAs('LogisticsOperator');
-    cy.intercept('GET', `${apiBase}/vessel-visit-executions*`, (req) => {
+    cy.intercept('GET', '**/api/vessel-visit-executions*', (req) => {
       req.reply(vves);
     }).as('getVves');
     cy.visit('/dashboard/vessel-visit-executions');
@@ -122,7 +100,7 @@ describe('UI - Vessel Visit Executions (US 4.1.10 & 4.1.11)', () => {
     cy.get('.list-table tbody tr').should('have.length', 2);
 
     // Set filters and click Apply; assert query params hit API
-    cy.intercept('GET', `${apiBase}/vessel-visit-executions*`).as('filterCall');
+    cy.intercept('GET', '**/api/vessel-visit-executions*').as('filterCall');
     cy.get('input[placeholder="Vessel"]').clear().type('msc');
     cy.get('.actions select').first().select('Completed');
     cy.get('button.search-btn').click();
@@ -139,7 +117,7 @@ describe('UI - Vessel Visit Executions (US 4.1.10 & 4.1.11)', () => {
   });
 
   it('shows empty state when no results', () => {
-    cy.intercept('GET', `${apiBase}/vessel-visit-executions*`, []).as('empty');
+    cy.intercept('GET', '**/api/vessel-visit-executions*', []).as('empty');
     cy.get('button.search-btn').click();
     cy.wait('@empty');
     cy.contains('No vessel visit executions yet.').should('be.visible');
@@ -189,13 +167,13 @@ describe('UI - VVE Edit Form (US 4.1.8 - Berth Time and Dock)', () => {
 
   beforeEach(() => {
     cy.loginAs('LogisticsOperator');
-    cy.intercept('GET', `${apiBase}/vessel-visit-executions/${testVve.id}`, testVve).as('getVve');
+    cy.intercept('GET', `**/api/vessel-visit-executions/${testVve.id}`, testVve).as('getVve');
     cy.intercept('GET', '**/api/VesselVisitNotification/1', testVvn).as('getVvn');
-    cy.intercept('GET', `${apiBase.replace('/vessel-visit-executions', '')}/operation-plans`, []).as('getOperationPlans');
+    cy.intercept('GET', '**/api/operation-plans*', []).as('getOperationPlans');
   });
 
   it('opens edit form and pre-fills VVE data', () => {
-    cy.visit(`/dashboard/vessel-visit-executions/edit/${testVve.id}`);
+    cy.visit(`/admin/vessel-visit-execution/edit/${testVve.id}`);
     cy.wait('@getVve');
     cy.wait('@getVvn', { timeout: 10000 });
 
@@ -203,11 +181,12 @@ describe('UI - VVE Edit Form (US 4.1.8 - Berth Time and Dock)', () => {
     cy.get('.vve-edit-form', { timeout: 10000 }).should('be.visible');
     cy.get('input#berth', { timeout: 5000 }).should('exist');
     // VVN display might vary, just check it exists
-    cy.contains('Test Edit Vessel', { timeout: 5000 }).should('exist');
+    cy.get('.form-row', { timeout: 5000 }).eq(1).find('input.form-control')
+      .should('have.value', 'Test Edit Vessel');
   });
 
   it('shows actual berth time and unberth time fields', () => {
-    cy.visit(`/dashboard/vessel-visit-executions/edit/${testVve.id}`);
+    cy.visit(`/admin/vessel-visit-execution/edit/${testVve.id}`);
     cy.wait('@getVve');
     cy.wait('@getVvn', { timeout: 10000 });
 
@@ -216,25 +195,25 @@ describe('UI - VVE Edit Form (US 4.1.8 - Berth Time and Dock)', () => {
   });
 
   it('enables dock edit when checkbox is checked', () => {
-    cy.visit(`/dashboard/vessel-visit-executions/edit/${testVve.id}`);
+    cy.visit(`/admin/vessel-visit-execution/edit/${testVve.id}`);
     cy.wait('@getVve');
     cy.wait('@getVvn', { timeout: 10000 });
 
     cy.get('input#berth', { timeout: 5000 }).should('be.disabled');
-    cy.get('input#enableBerthEdit[type="checkbox"]', { timeout: 5000 }).check({ force: true });
+    cy.get('input#enableBerth[type="checkbox"]', { timeout: 5000 }).check({ force: true });
     cy.get('input#berth').should('not.be.disabled');
   });
 
   it('shows warning when dock is changed', () => {
-    cy.intercept('PUT', `${apiBase}/vessel-visit-executions/${testVve.id}`, {
+    cy.intercept('PUT', `**/api/vessel-visit-executions/${testVve.id}`, {
       statusCode: 200
     }).as('updateVve');
 
-    cy.visit(`/dashboard/vessel-visit-executions/edit/${testVve.id}`);
+    cy.visit(`/admin/vessel-visit-execution/edit/${testVve.id}`);
     cy.wait('@getVve');
     cy.wait('@getVvn', { timeout: 10000 });
 
-    cy.get('input#enableBerthEdit[type="checkbox"]', { timeout: 5000 }).check({ force: true });
+    cy.get('input#enableBerth[type="checkbox"]', { timeout: 5000 }).check({ force: true });
     cy.get('input#berth').should('not.be.disabled').clear().type('2');
     cy.get('input#actualBerthTime').clear().type('2026-12-15T09:00');
     cy.get('input#actualUnberthTime').clear().type('2026-12-15T19:00');
@@ -250,7 +229,7 @@ describe('UI - VVE Edit Form (US 4.1.8 - Berth Time and Dock)', () => {
   });
 
   it('validates berth time is between arrival and departure', () => {
-    cy.visit(`/dashboard/vessel-visit-executions/edit/${testVve.id}`);
+    cy.visit(`/admin/vessel-visit-execution/edit/${testVve.id}`);
     cy.wait('@getVve');
     cy.wait('@getVvn', { timeout: 10000 });
 
@@ -266,7 +245,7 @@ describe('UI - VVE Edit Form (US 4.1.8 - Berth Time and Dock)', () => {
   });
 
   it('validates unberth time is after berth time', () => {
-    cy.visit(`/dashboard/vessel-visit-executions/edit/${testVve.id}`);
+    cy.visit(`/admin/vessel-visit-execution/edit/${testVve.id}`);
     cy.wait('@getVve');
     cy.wait('@getVvn', { timeout: 10000 });
 
@@ -282,11 +261,11 @@ describe('UI - VVE Edit Form (US 4.1.8 - Berth Time and Dock)', () => {
   });
 
   it('successfully submits updated berth times and dock', () => {
-    cy.intercept('PUT', `${apiBase}/vessel-visit-executions/${testVve.id}`, {
+    cy.intercept('PUT', `**/api/vessel-visit-executions/${testVve.id}`, {
       statusCode: 200
     }).as('updateVve');
 
-    cy.visit(`/dashboard/vessel-visit-executions/edit/${testVve.id}`);
+    cy.visit(`/admin/vessel-visit-execution/edit/${testVve.id}`);
     cy.wait('@getVve');
     cy.wait('@getVvn', { timeout: 10000 });
 
@@ -375,13 +354,13 @@ describe('UI - VVE Edit Form (US 4.1.9 - Executed Operations)', () => {
 
   beforeEach(() => {
     cy.loginAs('LogisticsOperator');
-    cy.intercept('GET', `${apiBase}/vessel-visit-executions/${testVve.id}`, testVve).as('getVve');
+    cy.intercept('GET', `**/api/vessel-visit-executions/${testVve.id}`, testVve).as('getVve');
     cy.intercept('GET', '**/api/VesselVisitNotification/2', testVvn).as('getVvn');
-    cy.intercept('GET', `${apiBase.replace('/vessel-visit-executions', '')}/operation-plans`, testOperationPlans).as('getOperationPlans');
+    cy.intercept('GET', '**/api/operation-plans*', testOperationPlans).as('getOperationPlans');
   });
 
   it('displays operations table from Operation Plan', () => {
-    cy.visit(`/dashboard/vessel-visit-executions/edit/${testVve.id}`);
+    cy.visit(`/admin/vessel-visit-execution/edit/${testVve.id}`);
     cy.wait('@getVve');
     cy.wait('@getVvn', { timeout: 10000 });
     cy.wait('@getOperationPlans', { timeout: 10000 });
@@ -394,7 +373,7 @@ describe('UI - VVE Edit Form (US 4.1.9 - Executed Operations)', () => {
   });
 
   it('shows operation fields: Crane ID, Staff ID, Start Time, End Time, Type', () => {
-    cy.visit(`/dashboard/vessel-visit-executions/edit/${testVve.id}`);
+    cy.visit(`/admin/vessel-visit-execution/edit/${testVve.id}`);
     cy.wait('@getVve');
     cy.wait('@getVvn', { timeout: 10000 });
     cy.wait('@getOperationPlans', { timeout: 10000 });
@@ -407,7 +386,7 @@ describe('UI - VVE Edit Form (US 4.1.9 - Executed Operations)', () => {
   });
 
   it('allows updating operation status via dropdown', () => {
-    cy.visit(`/dashboard/vessel-visit-executions/edit/${testVve.id}`);
+    cy.visit(`/admin/vessel-visit-execution/edit/${testVve.id}`);
     cy.wait('@getVve');
     cy.wait('@getVvn', { timeout: 10000 });
     cy.wait('@getOperationPlans', { timeout: 10000 });
@@ -426,7 +405,7 @@ describe('UI - VVE Edit Form (US 4.1.9 - Executed Operations)', () => {
   });
 
   it('allows modifying start and end times', () => {
-    cy.visit(`/dashboard/vessel-visit-executions/edit/${testVve.id}`);
+    cy.visit(`/admin/vessel-visit-execution/edit/${testVve.id}`);
     cy.wait('@getVve');
     cy.wait('@getVvn', { timeout: 10000 });
     cy.wait('@getOperationPlans', { timeout: 10000 });
@@ -442,9 +421,9 @@ describe('UI - VVE Edit Form (US 4.1.9 - Executed Operations)', () => {
       lastModifiedBy: 'Admin User'
     };
 
-    cy.intercept('GET', `${apiBase}/vessel-visit-executions/${testVve.id}`, testVveWithModification).as('getVveModified');
+    cy.intercept('GET', `**/api/vessel-visit-executions/${testVve.id}`, testVveWithModification).as('getVveModified');
 
-    cy.visit(`/dashboard/vessel-visit-executions/edit/${testVve.id}`);
+    cy.visit(`/admin/vessel-visit-execution/edit/${testVve.id}`);
     cy.wait('@getVveModified');
     cy.wait('@getVvn', { timeout: 10000 });
 
@@ -456,11 +435,11 @@ describe('UI - VVE Edit Form (US 4.1.9 - Executed Operations)', () => {
   });
 
   it('successfully submits executed operations updates', () => {
-    cy.intercept('PUT', `${apiBase}/vessel-visit-executions/${testVve.id}`, {
+    cy.intercept('PUT', `**/api/vessel-visit-executions/${testVve.id}`, {
       statusCode: 200
     }).as('updateVve');
 
-    cy.visit(`/dashboard/vessel-visit-executions/edit/${testVve.id}`);
+    cy.visit(`/admin/vessel-visit-execution/edit/${testVve.id}`);
     cy.wait('@getVve');
     cy.wait('@getVvn', { timeout: 10000 });
     cy.wait('@getOperationPlans', { timeout: 10000 });
@@ -486,7 +465,7 @@ describe('UI - VVE Edit Form (US 4.1.9 - Executed Operations)', () => {
   });
 
   it('displays operation type text in dark color for visibility', () => {
-    cy.visit(`/dashboard/vessel-visit-executions/edit/${testVve.id}`);
+    cy.visit(`/admin/vessel-visit-execution/edit/${testVve.id}`);
     cy.wait('@getVve');
     cy.wait('@getVvn', { timeout: 10000 });
     cy.wait('@getOperationPlans', { timeout: 10000 });
@@ -500,7 +479,7 @@ describe('UI - VVE Edit Form (US 4.1.9 - Executed Operations)', () => {
   });
 
   it('shows Crane ID and Staff ID in full without truncation', () => {
-    cy.visit(`/dashboard/vessel-visit-executions/edit/${testVve.id}`);
+    cy.visit(`/admin/vessel-visit-execution/edit/${testVve.id}`);
     cy.wait('@getVve');
     cy.wait('@getVvn', { timeout: 10000 });
     cy.wait('@getOperationPlans', { timeout: 10000 });

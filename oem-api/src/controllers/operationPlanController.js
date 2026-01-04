@@ -7,6 +7,7 @@ import {
   updatePlan,
   deletePlan,
   deletePlansByDate,
+  deletePlansByVvn,
   regeneratePlans
 } from '../services/operationPlanService.js';
 
@@ -60,6 +61,16 @@ export async function remove(req, res) {
 export async function removeByDate(req, res) {
   const result = await deletePlansByDate(req.params.targetDate);
   res.json({ message: `Deleted ${result.deletedCount} plan(s) for ${req.params.targetDate}`, deletedCount: result.deletedCount });
+}
+
+export async function removeByVvn(req, res) {
+  const { vvnId } = req.params;
+  const result = await deletePlansByVvn(vvnId);
+  const deletedCount = result.deletedCount || 0;
+  const message = deletedCount
+    ? `Deleted ${deletedCount} plan(s) containing VVN ${vvnId}`
+    : `No plans found for VVN ${vvnId}`;
+  res.json({ message, deletedCount, planIds: result.planIds || [] });
 }
 
 export async function regenerate(req, res) {

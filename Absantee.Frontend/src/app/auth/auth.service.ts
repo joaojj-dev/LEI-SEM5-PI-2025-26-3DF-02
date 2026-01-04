@@ -156,6 +156,10 @@ export class AuthService {
    * Start login flow: redirect user to Keycloak for authentication.
    */
   public login(): void {
+    if (this.isCypressE2E()) {
+      console.info('[Auth] Cypress E2E: skipping Keycloak login redirect.');
+      return;
+    }
     this.oauthService.initCodeFlow(); // Will use PKCE automatically if supported
 
     // Print token if available (may not be available until after redirect)
@@ -169,6 +173,10 @@ export class AuthService {
    * Logout: clear tokens and end Keycloak session.
    */
   public logout(): void {
+    if (this.isCypressE2E()) {
+      console.info('[Auth] Cypress E2E: skipping Keycloak logout redirect.');
+      return;
+    }
     // Build logout URL with id_token_hint (required by Keycloak when using post_logout_redirect_uri)
     const idToken = this.getIdToken();
     const postLogout = authConfig.postLogoutRedirectUri || window.location.origin;
@@ -227,6 +235,16 @@ export class AuthService {
    */
   public isAuthenticated(): boolean {
     return this.oauthService.hasValidAccessToken();
+  }
+
+  private isCypressE2E(): boolean {
+    if (typeof window === 'undefined' || !(window as any).Cypress) return false;
+    try {
+      return sessionStorage.getItem('cypressE2E') === 'true' ||
+        localStorage.getItem('cypressE2E') === 'true';
+    } catch {
+      return false;
+    }
   }
 
   /**

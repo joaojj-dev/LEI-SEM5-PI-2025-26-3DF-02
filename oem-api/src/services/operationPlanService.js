@@ -158,6 +158,20 @@ export async function deletePlansByDate(targetDate) {
   return operationPlanRepository.deleteByTargetDate(targetDate);
 }
 
+export async function deletePlansByVvn(vvnId) {
+  const notificationId = String(vvnId);
+  const plans = await operationPlanRepository.findByNotificationId(notificationId);
+  if (!plans.length) {
+    return { deletedCount: 0, planIds: [] };
+  }
+
+  const result = await operationPlanRepository.deleteByNotificationId(notificationId);
+  return {
+    deletedCount: result?.deletedCount ?? plans.length,
+    planIds: plans.map(plan => String(plan._id))
+  };
+}
+
 export async function regeneratePlans(req, payload) {
   const { targetDate, algorithm = 'auto', timeLimitSeconds, geneticParameters, createdBy } = payload || {};
   if (!targetDate) {

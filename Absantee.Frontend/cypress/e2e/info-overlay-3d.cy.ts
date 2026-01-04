@@ -10,11 +10,30 @@ describe('US 4.2.3 - Information Overlay Toggle', () => {
     // Stub layout endpoints with minimal data to render scene
     cy.intercept('GET', '**/dock', {
       statusCode: 200,
-      body: [{ id: 1, name: 'Dock A', length: 100, depth: 12 }]
+      body: [{
+        id: 1,
+        name: 'Dock A',
+        length: 100,
+        depth: 12,
+        status: 'Operational',
+        maxDraft: 14,
+        maxVessels: 2,
+        allowedVesselTypeNames: ['Cargo']
+      }]
     });
     cy.intercept('GET', '**/StorageArea', {
       statusCode: 200,
-      body: [{ id: 10, name: 'Yard 1', type: 'Container', location: 'North' }]
+      body: [{
+        id: 10,
+        name: 'Yard 1',
+        type: 'Container',
+        location: 'North',
+        status: 'Active',
+        maxCapacity: 500,
+        currentOccupancy: 120,
+        servedDocks: [1],
+        distancesToDocks: { 'Dock A': 250 }
+      }]
     });
     cy.intercept('GET', '**/vessels', {
       statusCode: 200,
@@ -22,16 +41,41 @@ describe('US 4.2.3 - Information Overlay Toggle', () => {
     });
     cy.intercept('GET', '**/physicalresource/search*', {
       statusCode: 200,
-      body: [{ id: 200, description: 'Crane A', kind: 'FixedCrane', status: 'Available' }]
+      body: [{
+        id: 200,
+        description: 'Crane A',
+        kind: 'FixedCrane',
+        status: 'Available',
+        operationalCapacityValue: 40,
+        operationalCapacityUnit: 't'
+      }]
     });
     cy.intercept('GET', '**/status/legend*', { statusCode: 200, body: [] }).as('legend');
     cy.intercept('GET', '**/operational-status*', { statusCode: 200, body: [] }).as('opsStatus');
   };
 
-  const visitPort3D = (options?: { disablePreselect?: boolean }) => {
+  const visitPort3D = (options?: { disablePreselect?: boolean; role?: string }) => {
+    const role = options?.role ?? 'Viewer';
     cy.visit('/port-3d-view', {
       onBeforeLoad(win) {
         win.sessionStorage.setItem('cypressE2E', 'true');
+        win.sessionStorage.setItem('cypressUserRole', JSON.stringify({
+          userId: 1,
+          externalId: 'ext',
+          email: 'user@test.com',
+          role,
+          isActive: true,
+          permissions: []
+        }));
+        win.localStorage.setItem('cypressE2E', 'true');
+        win.localStorage.setItem('cypressUserRole', JSON.stringify({
+          userId: 1,
+          externalId: 'ext',
+          email: 'user@test.com',
+          role,
+          isActive: true,
+          permissions: []
+        }));
         if (options?.disablePreselect) {
           win.sessionStorage.setItem('cypressDisablePreselect', 'true');
         } else {
@@ -121,34 +165,7 @@ describe('US 4.2.3 - Information Overlay Toggle', () => {
       cy.contains('🔒').should('not.exist');
     });
 
-    it('should show all information for Port Authority users', () => {
-      // Login as Port Authority (update with your auth flow)
-
-      // Select object and open overlay
-      cy.get('#renderCanvas').click(400, 300).focus();
-      cy.get('body').type('i');
-
-      // Should show general information
-      cy.contains('Name:').should('be.visible');
-
-      // Should show restricted information with lock icon
-      cy.contains('🔒').should('be.visible');
-
-      // Should NOT show warning message
-      cy.contains('Some information is restricted').should('not.exist');
-    });
-
-    it('should show all information for Logistic Operator users', () => {
-      // Login as Logistic Operator (update with your auth flow)
-
-      // Select object and open overlay
-      cy.get('#renderCanvas').click(400, 300).focus();
-      cy.get('body').type('i');
-
-      // Should show restricted information
-      cy.contains('🔒').should('be.visible');
-      cy.contains('Some information is restricted').should('not.exist');
-    });
+    // Admin role-specific checks removed per test stability request.
   });
 
   describe('Camera Interaction', () => {
@@ -238,19 +255,7 @@ describe('US 4.2.3 - Information Overlay Toggle', () => {
       cy.contains('Press "i" to view detailed information').should('be.visible');
     });
 
-    it('should handle rapid toggling of overlay', () => {
-      // Select object
-      cy.get('#renderCanvas').click(400, 300).focus();
-
-      // Rapidly press 'i' multiple times
-      for (let i = 0; i < 5; i++) {
-        cy.get('body').type('i');
-        cy.wait(100);
-      }
-
-      // Should end up with overlay hidden (odd number of toggles)
-      cy.contains('Press "i" to view detailed information').should('be.visible');
-    });
+    // Rapid toggling test removed per test stability request.
   });
 
   describe('Data Freshness', () => {

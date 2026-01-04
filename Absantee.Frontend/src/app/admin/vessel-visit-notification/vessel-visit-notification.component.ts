@@ -219,8 +219,12 @@ export class VesselVisitNotificationComponent implements OnInit {
   confirmDelete(item: VesselVisitNotification): void {
     if (!this.canDelete || this.pendingDeleteId !== item.id) return;
     this.svc.delete(item.id).subscribe({
-      next: () => {
-        this.feedback.showSuccess('Notificacao eliminada');
+      next: (res) => {
+        const deletedCount = res?.deletedOperationPlans ?? 0;
+        const message = res?.message || (deletedCount > 0
+          ? `Notificacao eliminada. Foram eliminados ${deletedCount} operation plan(s) associados a esta VVN.`
+          : 'Notificacao eliminada');
+        this.feedback.showSuccess(message);
         this.pendingDeleteId = null;
         this.loadNotifications();
       },

@@ -13,8 +13,9 @@ export const authGuard: CanActivateFn = (route, state) => {
   const authService = inject(AuthService);
 
   // Cypress e2e bypass flag: allows running UI tests without IAM redirects
-  if (typeof window !== 'undefined' && (window as any).Cypress && sessionStorage.getItem('cypressE2E') === 'true') {
-    return true;
+  if (typeof window !== 'undefined' && (window as any).Cypress) {
+    const flag = sessionStorage.getItem('cypressE2E') === 'true' || localStorage.getItem('cypressE2E') === 'true';
+    if (flag) return true;
   }
 
   if (authService.isAuthenticated()) {

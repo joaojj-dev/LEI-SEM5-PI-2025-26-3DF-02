@@ -12,7 +12,22 @@ export const roleGuard = (allowedRoles: string[]): CanActivateFn => {
     const authzService = inject(AuthorizationService);
     const router = inject(Router);
 
-    const userRole = authzService.getUserRole();
+    let userRole = authzService.getUserRole();
+
+    if (!userRole && typeof window !== 'undefined' && (window as any).Cypress) {
+      try {
+        const raw = window.sessionStorage.getItem('cypressUserRole') || window.localStorage.getItem('cypressUserRole');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.role) {
+            authzService.setUserRole(parsed);
+            userRole = parsed;
+          }
+        }
+      } catch (err) {
+        console.warn('Failed to read Cypress role override:', err);
+      }
+    }
 
     if (!userRole) {
       console.warn('No user role found - access denied to:', state.url);

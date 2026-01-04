@@ -341,6 +341,7 @@
     "NEW": "Nova Notificação",
     "EDIT": "Editar",
     "DELETE": "Eliminar",
+    "DELETE_WARNING": "Ao eliminar esta VVN, quaisquer operation plans associados serão eliminados.",
     "SEARCH": "Pesquisar por embarcação, IMO ou representante",
     "ID": "ID",
     "VESSEL": "Embarcação",

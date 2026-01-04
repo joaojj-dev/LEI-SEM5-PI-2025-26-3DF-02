@@ -8,7 +8,8 @@ import { Incident, IncidentType, CreateIncidentDto, UpdateIncidentDto, CreateInc
   providedIn: 'root'
 })
 export class IncidentService {
-  private apiUrl = `${environment.apiUrl}/incident`;
+  private apiUrl = `${environment.oemApiBaseUrl}/api/incidents`;
+  private incidentTypesUrl = `${environment.oemApiBaseUrl}/api/incident-types`;
 
   constructor(private http: HttpClient) { }
 
@@ -40,18 +41,18 @@ export class IncidentService {
   }
 
   getIncidentTypes(): Observable<IncidentType[]> {
-    return this.http.get<IncidentType[]>(`${this.apiUrl}/types`);
+    return this.http.get<IncidentType[]>(this.incidentTypesUrl);
   }
 
   createIncidentType(dto: CreateIncidentTypeDto): Observable<IncidentType> {
-    return this.http.post<IncidentType>(`${this.apiUrl}/types`, dto);
+    return this.http.post<IncidentType>(this.incidentTypesUrl, dto);
   }
 
   getIncidentType(id: string): Observable<IncidentType> {
-    return this.http.get<IncidentType>(`${this.apiUrl}/types/${id}`);
+    return this.http.get<IncidentType>(`${this.incidentTypesUrl}/${id}`);
   }
 
   updateIncidentType(id: string, dto: CreateIncidentTypeDto): Observable<IncidentType> {
-    return this.http.put<IncidentType>(`${this.apiUrl}/types/${id}`, dto);
+    return this.http.put<IncidentType>(`${this.incidentTypesUrl}/${id}`, dto);
   }
 }

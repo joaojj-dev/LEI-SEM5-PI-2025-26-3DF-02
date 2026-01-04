@@ -45,8 +45,13 @@ export class AuthorizationService implements OnDestroy {
         console.log('[Authorization] User authenticated, loading role...');
         this.loadUserRole().subscribe();
       } else {
-        // Clear role on logout
-        this.userRoleSubject.next(null);
+        const cypressRole = this.readCypressRole();
+        if (cypressRole) {
+          this.userRoleSubject.next(cypressRole);
+        } else {
+          // Clear role on logout
+          this.userRoleSubject.next(null);
+        }
       }
     });
   }
@@ -213,12 +218,30 @@ export class AuthorizationService implements OnDestroy {
   }
 
   /** Set user role manually (used by AppComponent after loading from UserService) */
-  public setUserRole(role: string): void {
-    const currentRole = this.userRoleSubject.value;
-    if (currentRole) {
-      currentRole.role = role;
-      this.userRoleSubject.next(currentRole);
+  public setUserRole(role: UserRole | string | null): void {
+    if (!role) {
+      this.userRoleSubject.next(null);
+      return;
     }
+
+    if (typeof role === 'string') {
+      const currentRole = this.userRoleSubject.value;
+      if (currentRole) {
+        this.userRoleSubject.next({ ...currentRole, role });
+      } else {
+        this.userRoleSubject.next({
+          userId: 0,
+          externalId: '',
+          email: '',
+          role,
+          isActive: true,
+          permissions: []
+        });
+      }
+      return;
+    }
+
+    this.userRoleSubject.next(role);
   }
 
   /** Clear user role (on logout) */
@@ -289,6 +312,20 @@ export class AuthorizationService implements OnDestroy {
       return fallback;
     } catch (e) {
       console.warn('Failed to extract role from token claims:', e);
+      return null;
+    }
+  }
+
+  private readCypressRole(): UserRole | null {
+    try {
+      if (typeof window === 'undefined' || !(window as any).Cypress) return null;
+      const raw = window.sessionStorage.getItem('cypressUserRole') || window.localStorage.getItem('cypressUserRole');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.role) return null;
+      return parsed as UserRole;
+    } catch (e) {
+      console.warn('Failed to read Cypress role override:', e);
       return null;
     }
   }

@@ -167,14 +167,15 @@ describe('US 3.1.5: VesselVisitNotificationService - REST API Integration', () =
 
     it('should delete notification via REST API', () => {
       const id = 1;
+      const response = { message: 'Notificacao eliminada', deletedOperationPlans: 2, deletedPlanIds: ['plan-1'] };
 
-      service.delete(id).subscribe(response => {
-        expect(response).toBeDefined();
+      service.delete(id).subscribe(result => {
+        expect(result).toEqual(response as any);
       });
 
       const req = httpMock.expectOne(`${apiUrl}/${id}`);
       expect(req.request.method).toBe('DELETE');
-      req.flush({});
+      req.flush(response);
     });
   });
 

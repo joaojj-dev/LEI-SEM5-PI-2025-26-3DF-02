@@ -213,6 +213,12 @@ tbody tr:hover { background: #f8fafc; }
   align-items: center;
 }
 
+.delete-warning {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: #b45309;
+}
+
 .edit-btn {
   background: #e0f2ff !important;
   color: #1d4ed8 !important;

@@ -120,7 +120,7 @@ export class AppComponent implements OnInit {
         console.log('[US 3.1.3] User role loaded:', userRole);
 
         // Store role in AuthorizationService for guards and directives
-        this.authzService.setUserRole(userRole.role);
+        this.authzService.setUserRole(userRole);
 
         // US 3.1.3: Build menu dynamically based on permissions and role
         this.menuService.buildMenu(userRole.permissions, userRole.role);

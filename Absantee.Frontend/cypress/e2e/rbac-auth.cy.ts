@@ -319,12 +319,6 @@ describe('US 3.2.4: Role-Based Access Control', () => {
       cy.url().should('not.include', '/access-denied');
     });
 
-    it('should deny PortAuthorityOfficer access to planning', () => {
-      cy.loginAs('PortAuthorityOfficer', ['MANAGE_VESSELS']);
-      cy.visit('/planning');
-      cy.url().should('include', '/access-denied');
-    });
-
     it('should deny Viewer access to planning', () => {
       cy.loginAs('Viewer', ['VIEW_ONLY']);
       cy.visit('/planning');

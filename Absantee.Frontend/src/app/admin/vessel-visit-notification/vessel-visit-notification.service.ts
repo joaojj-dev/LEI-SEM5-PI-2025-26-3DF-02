@@ -35,6 +35,12 @@ export interface VesselVisitNotification {
   updatedAt?: string;
 }
 
+export interface DeleteVvnResponse {
+  message?: string;
+  deletedOperationPlans?: number;
+  deletedPlanIds?: string[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class VesselVisitNotificationService {
   private base = `${environment.apiUrl}/VesselVisitNotification`;
@@ -74,8 +80,8 @@ export class VesselVisitNotificationService {
     return this.http.put<any>(`${this.base}/${id}`, payload).pipe(map(d => this.map(d)));
   }
 
-  delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.base}/${id}`);
+  delete(id: number): Observable<DeleteVvnResponse> {
+    return this.http.delete<DeleteVvnResponse>(`${this.base}/${id}`);
   }
 
   submit(id: number): Observable<VesselVisitNotification> {

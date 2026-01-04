@@ -6,7 +6,6 @@ import { PhysicalResource } from './physical-resource.model';
 import { FormsModule } from '@angular/forms';
 import { FeedbackService } from '../../services/feedback.service';
 import { PhysicalResourceFormComponent } from './physical-resource-form.component';
-import { environment } from '../../../environments/environment';
 import { sortList, toggleSort, SortState } from '../shared/sort-helpers';
 import { HasRoleDirective } from '../../auth/has-role.directive';
 
@@ -99,31 +98,32 @@ export class PhysicalResourceListComponent implements OnInit {
   }
 
   private loadQualifications(): void {
-    // Reuse simple fetch style as used in Staff components
-    fetch(`${environment.apiUrl}/qualifications`)
-      .then(r => r.json())
-      .then((data: any[]) => {
-        this.qualifications = (data || []).map(d => ({
-          id: d.id ?? d.Id,
-          code: String(d.code ?? d.Code ?? ''),
-          name: String(d.name ?? d.Name ?? '')
-        }));
-      })
-      .catch(err => console.error('[PhysicalResourceList] Failed to load qualifications', err));
+    this.svc.getQualifications().subscribe({
+      next: (data) => {
+        this.qualifications = data || [];
+      },
+      error: (err) => {
+        console.error('[PhysicalResourceList] Failed to load qualifications', err);
+      }
+    });
   }
 
   private loadResourceKinds(): void {
-    fetch(`${environment.apiUrl}/physicalresource/kinds`)
-      .then(r => r.json())
-      .then((data: string[]) => {
+    this.svc.getKinds().subscribe({
+      next: (data) => {
         this.availableKinds = data || [];
+        if (!this.availableKinds.length) {
+          // Fallback to default kinds if backend returns none
+          this.availableKinds = ['FixedCrane', 'MobileCrane', 'Truck', 'Forklift', 'ReachStacker', 'StraddleCarrier', 'OtherEquipment'];
+        }
         console.log('[PhysicalResourceList] Loaded resource kinds:', this.availableKinds);
-      })
-      .catch(err => {
+      },
+      error: (err) => {
         console.error('[PhysicalResourceList] Failed to load resource kinds', err);
         // Fallback to default kinds if backend fails
         this.availableKinds = ['FixedCrane', 'MobileCrane', 'Truck', 'Forklift', 'ReachStacker', 'StraddleCarrier', 'OtherEquipment'];
-      });
+      }
+    });
   }
 
   load(): void {
@@ -233,27 +233,21 @@ export class PhysicalResourceListComponent implements OnInit {
       return;
     }
     this.codeCheckInFlight = true;
-    fetch(`${environment.apiUrl}/physicalresource/code/${encodeURIComponent(code)}`)
-      .then(r => {
+    this.svc.checkCodeExists(code).subscribe({
+      next: (exists) => {
         this.codeCheckInFlight = false;
-        if (r.status === 200) {
-          // exists
-          this.codeExists = true;
+        this.codeExists = exists;
+        if (exists) {
           this.createValidationErrors = this.validateCreate();
-        } else if (r.status === 404) {
-          this.codeExists = false;
-        } else {
-          // other status: treat as not existing but log
-          this.codeExists = false;
-          console.warn('[PhysicalResourceList] unexpected response from code check', r.status);
         }
-      })
-      .catch(err => {
+      },
+      error: (err) => {
         this.codeCheckInFlight = false;
         console.error('[PhysicalResourceList] Failed to check code existence', err);
         // do not block create if check fails; backend will report later
         this.codeExists = false;
-      });
+      }
+    });
   }
 
   onCreate(): void {

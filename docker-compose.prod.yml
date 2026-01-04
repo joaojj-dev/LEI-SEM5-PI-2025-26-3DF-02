@@ -51,6 +51,7 @@ services:
       Keycloak__Authority: ${KEYCLOAK_URL}/realms/absantee
       Keycloak__RequireHttpsMetadata: "false"
       Frontend__Url: ${FRONTEND_URL}
+      OemApi__BaseUrl: http://oem-api:80
       Email__SmtpHost: ${EMAIL_SMTP_HOST}
       Email__SmtpPort: ${EMAIL_SMTP_PORT}
       Email__SmtpUser: ${EMAIL_SMTP_USER}

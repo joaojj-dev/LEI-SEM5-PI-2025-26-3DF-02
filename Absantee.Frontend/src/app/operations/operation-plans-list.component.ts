@@ -59,6 +59,7 @@ export class OperationPlansListComponent implements OnInit {
   regenerateForm: FormGroup;
   loading = false;
   error: string | null = null;
+  deletingId: string | null = null;
   rows: PlanRow[] = [];
   allRows: PlanRow[] = [];
   plans: OperationPlanResponse[] = [];
@@ -291,6 +292,28 @@ export class OperationPlansListComponent implements OnInit {
   getSortIcon(field: SortField): string {
     if (this.sortField !== field) return '';
     return this.sortDir === 'asc' ? '▲' : '▼';
+  }
+
+  deletePlan(row: PlanRow): void {
+    const label = row.planName ? `"${row.planName}"` : `plan ${row.id}`;
+    const confirmed = window.confirm(`Delete ${label}? This action cannot be undone.`);
+    if (!confirmed) return;
+
+    this.deletingId = row.id;
+    this.error = null;
+
+    this.oemService.deleteOperationPlan(row.id).subscribe({
+      next: () => {
+        this.plans = this.plans.filter(plan => plan.id !== row.id);
+        this.allRows = this.allRows.filter(planRow => planRow.id !== row.id);
+        this.applyFiltersAndSort();
+        this.deletingId = null;
+      },
+      error: (err: any) => {
+        this.error = err?.error?.message || err.message || 'Failed to delete operation plan';
+        this.deletingId = null;
+      }
+    });
   }
 
   private buildDockMap(docks: DockDto[]): Map<string, string> {

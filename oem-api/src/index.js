@@ -7,6 +7,7 @@ import operationPlansRouter from './routes/operationPlans.js';
 import vesselVisitRouter from './routes/vesselVisitNotifications.js';
 import vesselVisitExecutionsRouter from './routes/vesselVisitExecutions.js';
 import incidentTypesRouter from './routes/incidentTypes.js';
+import incidentsRouter from './routes/incidents.js';
 import resourceUtilizationRouter from './routes/resourceUtilization.js';
 import complementaryTasksRouter from './routes/complementaryTasks.js';
 import complementaryTaskCategoriesRouter from './routes/complementaryTaskCategories.js';
@@ -27,6 +28,7 @@ async function bootstrap() {
   app.use('/api/vessel-visit-notifications', vesselVisitRouter);
   app.use('/api/vessel-visit-executions', vesselVisitExecutionsRouter);
   app.use('/api/incident-types', incidentTypesRouter);
+  app.use('/api/incidents', incidentsRouter);
   app.use('/api/resource-utilization', resourceUtilizationRouter);
   app.use('/api/complementary-tasks', complementaryTasksRouter);
   app.use('/api/complementary-task-categories', complementaryTaskCategoriesRouter);

@@ -364,7 +364,8 @@ export const routes: Routes = [
     path: 'dashboard/organizations',
     loadComponent: () => import('./admin/organization').then(m => m.OrganizationListComponent),
     canActivate: [authGuard, privacyAckGuard, roleGuard(['Admin'])],
-    title: 'Organizations'
+    title: 'Organizations',
+    pathMatch: 'full'
   },
   {
     path: 'dashboard/organizations/new',

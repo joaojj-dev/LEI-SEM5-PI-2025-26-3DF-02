@@ -13,6 +13,14 @@ export const privacyAckGuard: CanActivateFn = (route, state) => {
   const privacySvc = inject(PrivacyPolicyService);
   const router = inject(Router);
 
+  // Cypress e2e bypass flag: avoids IAM/privacy policy calls during UI tests
+  if (typeof window !== 'undefined' && (window as any).Cypress) {
+    const flag =
+      window.sessionStorage.getItem('cypressE2E') === 'true' ||
+      window.localStorage.getItem('cypressE2E') === 'true';
+    if (flag) return true;
+  }
+
   // For authenticated users, does not block navigation (already handled by authGuard)
   if (!authService.isAuthenticated()) {
     return true;

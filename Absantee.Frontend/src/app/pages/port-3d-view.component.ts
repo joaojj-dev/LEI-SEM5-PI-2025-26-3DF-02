@@ -496,7 +496,13 @@ export class Port3DViewComponent implements OnInit, OnDestroy {
    * Restricted info is visible for Port Authorities or Logistic Operators
    */
   hasRestrictedAccess(): boolean {
-    return this.authorizationService.hasAnyRole(['PortAuthority', 'LogisticOperator', 'Admin']);
+    return this.authorizationService.hasAnyRole([
+      'PortAuthority',
+      'PortAuthorityOfficer',
+      'LogisticOperator',
+      'LogisticsOperator',
+      'Admin'
+    ]);
   }
 
   /**

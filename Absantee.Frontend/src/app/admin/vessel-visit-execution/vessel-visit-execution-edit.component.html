@@ -17,7 +17,7 @@
   </div>
 
   <div *ngIf="!loading && vve" class="form-card">
-    <form (ngSubmit)="onSubmit()" #editForm="ngForm">
+    <form class="vve-edit-form" (ngSubmit)="onSubmit()" #editForm="ngForm">
 
       <!-- Associated VVN (Disabled) -->
       <div class="form-row">
@@ -41,6 +41,13 @@
             class="form-control"
             [value]="vve.vesselName"
             disabled>
+        </div>
+      </div>
+
+      <div class="form-row" *ngIf="vve?.lastModifiedAt || vve?.lastModifiedBy">
+        <div class="form-group full-width">
+          <label>Last modified</label>
+          <div class="form-text">{{ getLastModificationInfo() }}</div>
         </div>
       </div>
 

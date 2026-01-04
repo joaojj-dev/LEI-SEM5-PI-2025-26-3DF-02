@@ -12,12 +12,13 @@ import { verifyToken, requireRole } from '../middleware/authz.js';
 
 const router = express.Router();
 
-router.use(verifyToken, requireRole(['port_authority_officer', 'admin']));
+router.use(verifyToken);
 
-router.get('/', getAll);
-router.get('/:id', getById);
+router.get('/', requireRole(['port_authority_officer', 'admin', 'logistics_operator']), getAll);
+router.get('/:id', requireRole(['port_authority_officer', 'admin', 'logistics_operator']), getById);
 router.post(
   '/',
+  requireRole(['port_authority_officer', 'admin']),
   body('code').notEmpty().isLength({ max: 30 }).matches(/^[A-Za-z0-9-]+$/),
   body('name').notEmpty(),
   body('description').notEmpty(),
@@ -26,6 +27,7 @@ router.post(
 );
 router.put(
   '/code/:code',
+  requireRole(['port_authority_officer', 'admin']),
   body('code')
     .optional()
     .custom((value, { req }) => {
@@ -39,6 +41,6 @@ router.put(
   body('severity').optional().isIn(['Minor', 'Major', 'Critical']),
   updateByCode
 );
-router.delete('/:code', removeByCode);
+router.delete('/:code', requireRole(['port_authority_officer', 'admin']), removeByCode);
 
 export default router;

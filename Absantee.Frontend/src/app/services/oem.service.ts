@@ -39,6 +39,10 @@ export class OemService {
     return this.http.put<UpdateResponse>(`${this.baseUrl}/operation-plans/${id}`, payload);
   }
 
+  deleteOperationPlan(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/operation-plans/${id}`);
+  }
+
   getVvnsWithoutPlans(filters?: { from?: string; to?: string }): Observable<VvnWithoutPlan[]> {
     const params: any = {};
     if (filters?.from) params.from = filters.from;

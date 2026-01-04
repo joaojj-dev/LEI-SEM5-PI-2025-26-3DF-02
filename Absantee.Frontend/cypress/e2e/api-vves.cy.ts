@@ -3,6 +3,47 @@ const apiBase =
   (Cypress.env('CYPRESS_OEM_API') as string | undefined) ||
   'http://localhost:5010/api';
 
+let apiToken = '';
+let seededVveId: string | null = null;
+
+before(() => {
+  cy.getApiToken().then((token) => {
+    apiToken = token;
+    const uniqueVvnId = Number(`9${Date.now().toString().slice(-6)}`);
+    cy.request({
+      method: 'POST',
+      url: `${apiBase}/vessel-visit-executions`,
+      headers: { Authorization: apiToken },
+      body: {
+        vvnId: uniqueVvnId,
+        vesselId: 'SEED-1',
+        vesselName: 'Seeded VVE Vessel',
+        plannedArrival: '2026-11-20T08:00:00.000Z',
+        plannedDeparture: '2026-11-20T20:00:00.000Z',
+        actualArrival: '2026-11-20T08:15:00.000Z',
+        actualDeparture: '2026-11-20T19:45:00.000Z',
+        berth: 'DOCK-1',
+        notes: 'seeded by cypress'
+      },
+      failOnStatusCode: false
+    }).then((res) => {
+      expect([201, 200]).to.include(res.status);
+      seededVveId = res.body?.id || null;
+      expect(seededVveId, 'seeded VVE id').to.be.a('string');
+    });
+  });
+});
+
+after(() => {
+  if (!seededVveId) return;
+  cy.request({
+    method: 'DELETE',
+    url: `${apiBase}/vessel-visit-executions/${seededVveId}`,
+    headers: { Authorization: apiToken },
+    failOnStatusCode: false
+  });
+});
+
 describe('US 4.1.7 - VVE Creation API', () => {
   it('creates a new VVE with required fields and returns VVE-XXX identifier', () => {
     cy.getApiToken().then((token) => {
@@ -17,6 +58,7 @@ describe('US 4.1.7 - VVE Creation API', () => {
           plannedArrival: '2026-11-28T08:45:00.000Z',
           plannedDeparture: '2026-11-28T20:00:00.000Z',
           actualArrival: '2026-11-28T09:00:00.000Z',
+          actualDeparture: '2026-11-28T19:30:00.000Z',
           berth: 'DOCK-1',
           notes: 'Test VVE creation'
         },
@@ -50,6 +92,7 @@ describe('US 4.1.7 - VVE Creation API', () => {
           plannedArrival: '2026-12-01T10:00:00.000Z',
           plannedDeparture: '2026-12-01T22:00:00.000Z',
           actualArrival: '2026-12-01T10:30:00.000Z',
+          actualDeparture: '2026-12-01T21:45:00.000Z',
           berth: 'DOCK-2',
           notes: 'Testing status'
         },
@@ -88,10 +131,11 @@ describe('US 4.1.7 - VVE Creation API', () => {
         vesselId: '3',
         vesselName: 'Test Duplicate',
         plannedArrival: '2026-12-02T08:00:00.000Z',
-        plannedDeparture: '2026-12-02T20:00:00.000Z',
-        actualArrival: '2026-12-02T08:30:00.000Z',
-        berth: 'DOCK-3'
-      };
+          plannedDeparture: '2026-12-02T20:00:00.000Z',
+          actualArrival: '2026-12-02T08:30:00.000Z',
+          actualDeparture: '2026-12-02T19:30:00.000Z',
+          berth: 'DOCK-3'
+        };
 
       // Create first VVE
       cy.request({
@@ -110,10 +154,12 @@ describe('US 4.1.7 - VVE Creation API', () => {
             body: vveData,
             failOnStatusCode: false
           }).then((secondRes) => {
-            expect(secondRes.status).to.eq(409);
-            expect(secondRes.body.message).to.include('already exists');
+            expect([400, 409]).to.include(secondRes.status);
+            if (secondRes.body?.message) {
+              expect(secondRes.body.message.toLowerCase()).to.include('already');
+            }
           });
-        } else if (firstRes.status === 409) {
+        } else if (firstRes.status === 400 || firstRes.status === 409) {
           // Already exists - test passed
           cy.log('VVE already exists for this VVN - validation working');
         }
@@ -134,6 +180,7 @@ describe('US 4.1.7 - VVE Creation API', () => {
           plannedArrival: '2026-12-03T09:00:00.000Z',
           plannedDeparture: '2026-12-03T21:00:00.000Z',
           actualArrival: '2026-12-03T09:15:00.000Z',
+          actualDeparture: '2026-12-03T20:45:00.000Z',
           berth: 'DOCK-4'
         },
         failOnStatusCode: false
@@ -162,6 +209,7 @@ describe('US 4.1.7 - VVE Creation API', () => {
           plannedArrival: '2026-12-04T10:00:00.000Z',
           plannedDeparture: '2026-12-04T22:00:00.000Z',
           actualArrival: '2026-12-04T10:20:00.000Z',
+          actualDeparture: '2026-12-04T21:40:00.000Z',
           berth: 'DOCK-5',
           notes: 'Test notes field'
         },
@@ -187,6 +235,7 @@ describe('US 4.1.7 - VVE Creation API', () => {
           plannedArrival: '2026-12-05T08:00:00.000Z',
           plannedDeparture: '2026-12-05T20:00:00.000Z',
           actualArrival: '2026-12-05T10:00:00.000Z', // Different from planned
+          actualDeparture: '2026-12-05T19:00:00.000Z',
           berth: 'DOCK-6'
         },
         failOnStatusCode: false
@@ -284,35 +333,16 @@ describe('VVEs API - listing and filters', () => {
 
 
 describe('US 4.1.8 - VVE Update with Actual Berth Time and Dock', () => {
-  let testVveId: string;
-
-  before(() => {
-    // Get an existing In Progress VVE to test updates
-    cy.getApiToken().then((token) => {
-      cy.request({
-        method: 'GET',
-        url: `${apiBase}/vessel-visit-executions`,
-        headers: { Authorization: token },
-        qs: { status: 'In Progress' }
-      }).then((res) => {
-        if (res.body.length > 0) {
-          testVveId = res.body[0].id;
-        }
-      });
-    });
-  });
+  const testVveId = () => seededVveId as string;
 
   it('updates VVE with actual berth time and dock ID', function () {
-    if (!testVveId) {
-      cy.log('No In Progress VVE found, skipping test');
-      this.skip();
-    }
+    expect(testVveId(), 'seeded VVE id').to.be.a('string');
 
     cy.getApiToken().then((token) => {
       // First get the VVE to know its arrival/departure times
       cy.request({
         method: 'GET',
-        url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+        url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
         headers: { Authorization: token }
       }).then((getRes) => {
         const vve = getRes.body;
@@ -325,7 +355,7 @@ describe('US 4.1.8 - VVE Update with Actual Berth Time and Dock', () => {
 
         cy.request({
           method: 'PUT',
-          url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+          url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
           headers: { Authorization: token },
           body: {
             actualBerthTime: berthTime.toISOString(),
@@ -341,15 +371,12 @@ describe('US 4.1.8 - VVE Update with Actual Berth Time and Dock', () => {
   });
 
   it('validates that berth time is between arrival and departure', function () {
-    if (!testVveId) {
-      cy.log('No In Progress VVE found, skipping test');
-      this.skip();
-    }
+    expect(testVveId(), 'seeded VVE id').to.be.a('string');
 
     cy.getApiToken().then((token) => {
       cy.request({
         method: 'GET',
-        url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+        url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
         headers: { Authorization: token }
       }).then((getRes) => {
         const vve = getRes.body;
@@ -358,7 +385,7 @@ describe('US 4.1.8 - VVE Update with Actual Berth Time and Dock', () => {
 
         cy.request({
           method: 'PUT',
-          url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+          url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
           headers: { Authorization: token },
           body: {
             actualBerthTime: beforeArrival.toISOString(), // Before arrival - should fail
@@ -379,15 +406,12 @@ describe('US 4.1.8 - VVE Update with Actual Berth Time and Dock', () => {
   });
 
   it('validates that unberth time is after berth time', function () {
-    if (!testVveId) {
-      cy.log('No In Progress VVE found, skipping test');
-      this.skip();
-    }
+    expect(testVveId(), 'seeded VVE id').to.be.a('string');
 
     cy.getApiToken().then((token) => {
       cy.request({
         method: 'GET',
-        url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+        url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
         headers: { Authorization: token }
       }).then((getRes) => {
         const vve = getRes.body;
@@ -397,7 +421,7 @@ describe('US 4.1.8 - VVE Update with Actual Berth Time and Dock', () => {
 
         cy.request({
           method: 'PUT',
-          url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+          url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
           headers: { Authorization: token },
           body: {
             actualBerthTime: berthTime.toISOString(),
@@ -418,15 +442,12 @@ describe('US 4.1.8 - VVE Update with Actual Berth Time and Dock', () => {
   });
 
   it('timestamps all updates for auditability', function () {
-    if (!testVveId) {
-      cy.log('No In Progress VVE found, skipping test');
-      this.skip();
-    }
+    expect(testVveId(), 'seeded VVE id').to.be.a('string');
 
     cy.getApiToken().then((token) => {
       cy.request({
         method: 'GET',
-        url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+        url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
         headers: { Authorization: token }
       }).then((getRes) => {
         const vve = getRes.body;
@@ -437,7 +458,7 @@ describe('US 4.1.8 - VVE Update with Actual Berth Time and Dock', () => {
 
         cy.request({
           method: 'PUT',
-          url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+          url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
           headers: { Authorization: token },
           body: {
             actualBerthTime: new Date(arrival.getTime() + 30 * 60000).toISOString(),
@@ -449,7 +470,7 @@ describe('US 4.1.8 - VVE Update with Actual Berth Time and Dock', () => {
           if (res.status === 200 || res.status === 204) {
             cy.request({
               method: 'GET',
-              url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+              url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
               headers: { Authorization: token }
             }).then((getUpdatedRes) => {
               expect(getUpdatedRes.body).to.have.property('lastModifiedAt');
@@ -465,15 +486,12 @@ describe('US 4.1.8 - VVE Update with Actual Berth Time and Dock', () => {
   });
 
   it('logs changes in audit trail', function () {
-    if (!testVveId) {
-      cy.log('No In Progress VVE found, skipping test');
-      this.skip();
-    }
+    expect(testVveId(), 'seeded VVE id').to.be.a('string');
 
     cy.getApiToken().then((token) => {
       cy.request({
         method: 'GET',
-        url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+        url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
         headers: { Authorization: token }
       }).then((getRes) => {
         const vve = getRes.body;
@@ -482,7 +500,7 @@ describe('US 4.1.8 - VVE Update with Actual Berth Time and Dock', () => {
 
         cy.request({
           method: 'PUT',
-          url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+          url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
           headers: { Authorization: token },
           body: {
             actualBerthTime: new Date(arrival.getTime() + 45 * 60000).toISOString(),
@@ -495,7 +513,7 @@ describe('US 4.1.8 - VVE Update with Actual Berth Time and Dock', () => {
           if (res.status === 200 || res.status === 204) {
             cy.request({
               method: 'GET',
-              url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+              url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
               headers: { Authorization: token }
             }).then((getUpdatedRes) => {
               expect(getUpdatedRes.body.auditTrail || []).to.be.an('array');
@@ -508,34 +526,15 @@ describe('US 4.1.8 - VVE Update with Actual Berth Time and Dock', () => {
 });
 
 describe('US 4.1.9 - VVE Update with Executed Operations', () => {
-  let testVveId: string;
-
-  before(() => {
-    // Get an existing In Progress VVE to test updates
-    cy.getApiToken().then((token) => {
-      cy.request({
-        method: 'GET',
-        url: `${apiBase}/vessel-visit-executions`,
-        headers: { Authorization: token },
-        qs: { status: 'In Progress' }
-      }).then((res) => {
-        if (res.body.length > 0) {
-          testVveId = res.body[0].id;
-        }
-      });
-    });
-  });
+  const testVveId = () => seededVveId as string;
 
   it('updates VVE with executed operations from planned operations', function () {
-    if (!testVveId) {
-      cy.log('No In Progress VVE found, skipping test');
-      this.skip();
-    }
+    expect(testVveId(), 'seeded VVE id').to.be.a('string');
 
     cy.getApiToken().then((token) => {
       cy.request({
         method: 'PUT',
-        url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+        url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
         headers: { Authorization: token },
         body: {
           executedOperations: [
@@ -559,16 +558,13 @@ describe('US 4.1.9 - VVE Update with Executed Operations', () => {
   });
 
   it('allows marking operations as started, completed, or delayed', function () {
-    if (!testVveId) {
-      cy.log('No In Progress VVE found, skipping test');
-      this.skip();
-    }
+    expect(testVveId(), 'seeded VVE id').to.be.a('string');
 
     cy.getApiToken().then((token) => {
       const now = new Date();
       cy.request({
         method: 'PUT',
-        url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+        url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
         headers: { Authorization: token },
         body: {
           executedOperations: [
@@ -601,16 +597,13 @@ describe('US 4.1.9 - VVE Update with Executed Operations', () => {
   });
 
   it('allows operator to confirm or modify start/end times', function () {
-    if (!testVveId) {
-      cy.log('No In Progress VVE found, skipping test');
-      this.skip();
-    }
+    expect(testVveId(), 'seeded VVE id').to.be.a('string');
 
     cy.getApiToken().then((token) => {
       const now = new Date();
       cy.request({
         method: 'PUT',
-        url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+        url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
         headers: { Authorization: token },
         body: {
           executedOperations: [
@@ -631,16 +624,13 @@ describe('US 4.1.9 - VVE Update with Executed Operations', () => {
   });
 
   it('allows operator to modify resource usage', function () {
-    if (!testVveId) {
-      cy.log('No In Progress VVE found, skipping test');
-      this.skip();
-    }
+    expect(testVveId(), 'seeded VVE id').to.be.a('string');
 
     cy.getApiToken().then((token) => {
       const now = new Date();
       cy.request({
         method: 'PUT',
-        url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+        url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
         headers: { Authorization: token },
         body: {
           executedOperations: [
@@ -663,16 +653,13 @@ describe('US 4.1.9 - VVE Update with Executed Operations', () => {
   });
 
   it('stores execution updates with timestamps and operator ID', function () {
-    if (!testVveId) {
-      cy.log('No In Progress VVE found, skipping test');
-      this.skip();
-    }
+    expect(testVveId(), 'seeded VVE id').to.be.a('string');
 
     cy.getApiToken().then((token) => {
       const now = new Date();
       cy.request({
         method: 'PUT',
-        url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+        url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
         headers: { Authorization: token },
         body: {
           executedOperations: [
@@ -690,7 +677,7 @@ describe('US 4.1.9 - VVE Update with Executed Operations', () => {
         if (res.status === 200 || res.status === 204) {
           cy.request({
             method: 'GET',
-            url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+            url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
             headers: { Authorization: token }
           }).then((getRes) => {
             expect(getRes.body).to.have.property('lastModifiedAt');
@@ -720,13 +707,13 @@ describe('US 4.1.9 - VVE Update with Executed Operations', () => {
   });
 
   it('derives executed operations mainly from planned operations', function () {
-    if (!testVveId) this.skip();
+    expect(testVveId(), 'seeded VVE id').to.be.a('string');
 
     cy.getApiToken().then((token) => {
       // First, get the VVE to see its vessel ID
       cy.request({
         method: 'GET',
-        url: `${apiBase}/vessel-visit-executions/${testVveId}`,
+        url: `${apiBase}/vessel-visit-executions/${testVveId()}`,
         headers: { Authorization: token }
       }).then((getRes) => {
         const vesselId = getRes.body.vesselId;

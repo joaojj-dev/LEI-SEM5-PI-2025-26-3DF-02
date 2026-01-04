@@ -122,7 +122,7 @@ public class PrivacyPolicyController : ControllerBase
         if (string.IsNullOrWhiteSpace(userExternalId)) return Unauthorized();
 
         var status = await _service.GetStatusAsync(userExternalId, email);
-        if (status == null) return NotFound();
+        if (status == null) return NoContent();
         return Ok(status);
     }
 

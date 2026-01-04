@@ -3,125 +3,141 @@ const apiBase =
   (Cypress.env('CYPRESS_OEM_API') as string | undefined) ||
   'http://localhost:5010/api';
 
-describe('US 4.1.4 - Update Operation Plan API', () => {
-  // ⚠️ IMPORTANT: These tests are currently SKIPPED because the backend Operation Plans API
-  // is not yet implemented. Once the backend endpoints are ready, remove .skip to enable tests.
+describe('US 4.1.4 - Operation Plans API', () => {
+  let apiToken = '';
+  let createdPlanId: string | null = null;
 
-  const vvnId: number = 123;
+  const targetDate = '2026-12-05';
+  const planName = `Cypress Plan ${Date.now()}`;
+  const vesselId = 'VESSEL-TEST-01';
+  const planPayload = {
+    planName,
+    targetDate,
+    status: 'Confirmed',
+    createdBy: 'cypress',
+    notes: 'seeded by cypress',
+    operations: [
+      {
+        taskId: 'TASK-001',
+        notificationId: 'TEST-VVN-001',
+        vesselId,
+        vesselName: 'Cypress Vessel',
+        dockId: 'DOCK-1',
+        craneId: 'CRANE-01',
+        staffId: 'STAFF-01',
+        startTime: '2026-12-05T10:00:00.000Z',
+        endTime: '2026-12-05T12:00:00.000Z',
+        operationType: 'LOAD',
+        delayMinutes: 5
+      }
+    ]
+  };
 
-  // All tests in this suite are skipped until backend is implemented
-  it.skip('placeholder - backend not yet implemented', () => {
-    // When backend is ready, replace all it.skip with it and remove this placeholder
-  });
-
-  it.skip('updates Operation Plan with valid crane assignment change', () => {
+  before(() => {
     cy.getApiToken().then((token) => {
+      apiToken = token;
       cy.request({
-        method: 'PUT',
-        url: `${apiBase}/operation-plans/${vvnId}`,
-        headers: { Authorization: token },
-        body: {
-          craneAssignment: 'CRANE-02',
-          reasonForChange: 'CRANE-01 is under maintenance',
-          author: 'LogisticsOperator'
-        },
+        method: 'POST',
+        url: `${apiBase}/operation-plans`,
+        headers: { Authorization: apiToken },
+        body: planPayload,
         failOnStatusCode: false
       }).then((res) => {
-        expect([200, 201, 204]).to.include(res.status);
-        if (res.body) {
-          expect(res.body).to.have.property('craneAssignment', 'CRANE-02');
-        }
+        expect(res.status).to.eq(201);
+        createdPlanId = res.body?.id || res.body?._id || null;
+        expect(createdPlanId, 'created plan id').to.be.a('string');
       });
     });
   });
 
-  it.skip('updates Operation Plan with timing adjustments', () => {
-    cy.getApiToken().then((token) => {
-      cy.request({
-        method: 'PUT',
-        url: `${apiBase}/operation-plans/${vvnId}`,
-        headers: { Authorization: token },
-        body: {
-          startTime: '2026-12-05T11:00:00.000Z',
-          endTime: '2026-12-05T19:00:00.000Z',
-          reasonForChange: 'Delayed vessel arrival - adjusting schedule',
-          author: 'LogisticsOperator'
-        },
-        failOnStatusCode: false
-      }).then((res) => {
-        expect([200, 201, 204]).to.include(res.status);
-        if (res.body) {
-          expect(res.body.startTime).to.include('2026-12-05T11:00');
-          expect(res.body.endTime).to.include('2026-12-05T19:00');
-        }
-      });
+  after(() => {
+    if (!createdPlanId) return;
+    cy.request({
+      method: 'DELETE',
+      url: `${apiBase}/operation-plans/${createdPlanId}`,
+      headers: { Authorization: apiToken },
+      failOnStatusCode: false
     });
   });
 
-  it.skip('updates Operation Plan with staff reassignment', () => {
-    // ...existing code...
+  it('creates and retrieves an operation plan', () => {
+    expect(createdPlanId).to.be.a('string');
+
+    cy.request({
+      method: 'GET',
+      url: `${apiBase}/operation-plans/${createdPlanId}`,
+      headers: { Authorization: apiToken }
+    }).then((res) => {
+      expect(res.status).to.eq(200);
+      expect(res.body).to.have.property('planName', planName);
+      expect(res.body).to.have.property('targetDate', targetDate);
+    });
   });
 
-  it.skip('validates and logs changes with metadata', () => {
-    // ...existing code...
+  it('lists plans filtered by date and vessel', () => {
+    cy.request({
+      method: 'GET',
+      url: `${apiBase}/operation-plans`,
+      headers: { Authorization: apiToken },
+      qs: {
+        from: '2026-12-01',
+        to: '2026-12-10',
+        vesselId
+      }
+    }).then((res) => {
+      expect(res.status).to.eq(200);
+      expect(res.body).to.be.an('array');
+      const match = res.body.find((plan: any) => plan.id === createdPlanId);
+      expect(match, 'filtered list includes created plan').to.exist;
+    });
   });
 
-  it.skip('alerts when update causes resource conflicts', () => {
-    // ...existing code...
+  it('updates a plan with modification reason', () => {
+    cy.request({
+      method: 'PUT',
+      url: `${apiBase}/operation-plans/${createdPlanId}`,
+      headers: { Authorization: apiToken },
+      body: {
+        planName: `${planName} Updated`,
+        status: 'Active',
+        modificationReason: 'Cypress update',
+        modifiedBy: 'cypress'
+      }
+    }).then((res) => {
+      expect(res.status).to.eq(200);
+      expect(res.body).to.have.property('message');
+      expect(res.body.plan).to.have.property('planName', `${planName} Updated`);
+      expect(res.body.plan).to.have.property('status', 'Active');
+      expect(res.body.plan).to.have.property('lastModificationReason', 'Cypress update');
+    });
   });
 
-  it.skip('alerts when update affects related VVNs', () => {
-    // ...existing code...
+  it('rejects update without modification reason', () => {
+    cy.request({
+      method: 'PUT',
+      url: `${apiBase}/operation-plans/${createdPlanId}`,
+      headers: { Authorization: apiToken },
+      body: {
+        planName: 'Invalid Update'
+      },
+      failOnStatusCode: false
+    }).then((res) => {
+      expect(res.status).to.eq(400);
+      expect(res.body?.message || '').to.include('Validation failed');
+    });
   });
 
-  it.skip('rejects update without reason for change', () => {
-    // ...existing code...
-  });
-
-  it.skip('rejects update without author information', () => {
-    // ...existing code...
-  });
-
-  it.skip('validates timing constraints (end time after start time)', () => {
-    // ...existing code...
-  });
-
-  it.skip('allows force update when acknowledging inconsistencies', () => {
-    // ...existing code...
-  });
-
-  it.skip('returns updated plan with version number incremented', () => {
-    cy.getApiToken().then((token) => {
-      // Get current version
-      cy.request({
-        method: 'GET',
-        url: `${apiBase}/operation-plans/${vvnId}`,
-        headers: { Authorization: token },
-        failOnStatusCode: false
-      }).then((getRes) => {
-        const currentVersion = getRes.body?.version || 1;
-
-        // Update the plan
-        cy.request({
-          method: 'PUT',
-          url: `${apiBase}/operation-plans/${vvnId}`,
-          headers: { Authorization: token },
-          body: {
-            craneAssignment: 'CRANE-06',
-            reasonForChange: 'Testing version increment',
-            author: 'LogisticsOperator'
-          },
-          failOnStatusCode: false
-        }).then((updateRes) => {
-          if (updateRes.body && updateRes.body.version) {
-            expect(updateRes.body.version).to.eq(currentVersion + 1);
-          }
-        });
-      });
+  it('deletes a plan', () => {
+    cy.request({
+      method: 'DELETE',
+      url: `${apiBase}/operation-plans/${createdPlanId}`,
+      headers: { Authorization: apiToken },
+      failOnStatusCode: false
+    }).then((res) => {
+      expect(res.status).to.eq(204);
+      createdPlanId = null;
     });
   });
 });
-
-
 
 export {};

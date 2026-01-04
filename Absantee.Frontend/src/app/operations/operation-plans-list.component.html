@@ -128,8 +128,15 @@
         <span class="author">{{ r.createdBy || '—' }}</span>
         <span class="badge-algo">{{ r.algorithm || '—' }}</span>
         <span>{{ r.createdAt ? (r.createdAt | date: 'short') : '—' }}</span>
-        <span>
+        <span class="actions-cell">
           <a [routerLink]="['/operations/plans/edit', r.id]" class="edit-link">✏️ Edit</a>
+          <button
+            type="button"
+            class="delete-btn"
+            (click)="deletePlan(r)"
+            [disabled]="deletingId === r.id">
+            {{ deletingId === r.id ? 'Deleting...' : 'Delete' }}
+          </button>
         </span>
       </div>
     </div>

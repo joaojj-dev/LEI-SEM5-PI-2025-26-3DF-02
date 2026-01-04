@@ -13,6 +13,12 @@ export const operationPlanRepository = {
   save(doc) {
     return doc.save();
   },
+  findByNotificationId(notificationId) {
+    return OperationPlan.find({ 'operations.notificationId': notificationId });
+  },
+  deleteByNotificationId(notificationId) {
+    return OperationPlan.deleteMany({ 'operations.notificationId': notificationId });
+  },
   delete(id) {
     return OperationPlan.findByIdAndDelete(id);
   },

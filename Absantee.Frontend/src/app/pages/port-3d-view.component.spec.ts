@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { Port3DViewComponent } from './port-3d-view.component';
 import { PortLayoutService } from '../services/port-layout.service';
@@ -72,6 +72,7 @@ describe('Port3DViewComponent (US 3.3.1 / 3.3.2)', () => {
     fixture.detectChanges();
 
     flushMicrotasks();
+    tick(5000); // wait for model loading timeout to clear loading state
     fixture.detectChanges();
 
     expect(component.loading).toBeFalse();

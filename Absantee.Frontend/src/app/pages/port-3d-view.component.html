@@ -11,10 +11,7 @@
       <div class="spinner"></div>
     </div>
 
-    <div style="margin-bottom: 10px; padding: 10px; background: #f0f0f0; border-radius: 4px; color: #000;">
-    <p>{{ error }}</p>
-    <button (click)="retryLoad()" style="padding: 8px 16px; cursor: pointer;">Retry</button>
-  </div>
+    <app-three-environment [size]="canvasSize" [objects]="objects"></app-three-environment>
 
   <div *ngIf="!loading && !error">
     <div style="margin-bottom: 10px; padding: 10px; background: #f0f0f0; border-radius: 4px; color: #000;">
@@ -49,8 +46,6 @@
         </div>
       </div>
     </div>
-
-    <app-three-environment [size]="canvasSize" [objects]="objects"></app-three-environment>
 
     <!-- US 4.2.3: Toggleable Information Overlay (Press "i" key) -->
     <div *ngIf="selectedObjectInfo && showInfoOverlay"
@@ -315,5 +310,10 @@
         Press "i" to view detailed information
       </div>
     </div>
+  </div>
+
+  <div *ngIf="error" style="margin-bottom: 10px; padding: 10px; background: #f0f0f0; border-radius: 4px; color: #000;">
+    <p>{{ error }}</p>
+    <button (click)="retryLoad()" style="padding: 8px 16px; cursor: pointer;">Retry</button>
   </div>
 </div>

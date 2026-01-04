@@ -26,6 +26,7 @@ export class ThreeEnvironment implements OnInit {
 
   private scene: THREE.Scene;
   private camera: THREE.Camera | null;
+  private initializedObjects = new WeakSet<ThreeObject>();
 
   @Input() public objects: ThreeObject[] = [];
 
@@ -63,15 +64,29 @@ export class ThreeEnvironment implements OnInit {
     });
   }
 
-  public Init(): void {
+  private initObject(object: ThreeObject): void {
+    if (this.initializedObjects.has(object)) return;
+    object.cameraUpdater = this.UpdateCamera.bind(this);
+    object.start(this.scene, this.rendererCanvas);
+    object.sizeUpdate(this.size);
+    if (this.camera && object.onCameraChanged) {
+      object.onCameraChanged(this.camera);
+    }
+    this.initializedObjects.add(object);
+  }
+
+  private ensureObjectsInitialized(): void {
     this.objects.forEach((object) => {
-      object.cameraUpdater = this.UpdateCamera.bind(this);
-      object.start(this.scene, this.rendererCanvas);
-      object.sizeUpdate(this.size);
-    })
+      this.initObject(object);
+    });
+  }
+
+  public Init(): void {
+    this.ensureObjectsInitialized();
   }
 
   public update(delta: number): void {
+    this.ensureObjectsInitialized();
     this.objects.forEach((object) => {
       object.update(delta);
     })
