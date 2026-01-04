@@ -177,7 +177,6 @@
                 <button mat-icon-button
                         [matMenuTriggerFor]="menu"
                         aria-label="Actions menu">
-                  <mat-icon>more_vert</mat-icon>
                 </button>
                 <mat-menu #menu="matMenu">
                   <button mat-menu-item disabled>
@@ -199,7 +198,6 @@
             <mat-expansion-panel *ngFor="let resource of utilizationData" class="resource-panel">
               <mat-expansion-panel-header>
                 <mat-panel-title>
-                  <mat-icon class="panel-icon">{{getResourceIcon(resource.resourceType)}}</mat-icon>
                   <strong>{{getResourceTypeLabel(resource.resourceType)}}: {{resource.resourceId}}</strong>
                 </mat-panel-title>
                 <mat-panel-description>
