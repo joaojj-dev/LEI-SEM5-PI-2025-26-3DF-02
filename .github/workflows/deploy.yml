@@ -33,9 +33,44 @@ jobs:
           cache: 'npm'
           cache-dependency-path: Absantee.Frontend/package-lock.json
 
-      - name: Start containers (postgres, keycloak, backend, planning-api, prolog, oem-api, oem-mongo, frontend, spa-lb)
+      - name: Ensure keycloak hostname resolves on runner
         run: |
-          docker compose up -d postgres keycloak backend planning-api prolog oem-mongo oem-api frontend spa-lb
+          if ! grep -qE '(^|\\s)keycloak(\\s|$)' /etc/hosts; then
+            echo "127.0.0.1 keycloak" | sudo tee -a /etc/hosts
+          fi
+
+      - name: Start containers (postgres, keycloak, backend, planning-api, prolog, oem-api, oem-mongo, frontend, spa-lb)
+        env:
+          KEYCLOAK_URL: http://keycloak:8080
+          KEYCLOAK_ADMIN_URL: http://keycloak:8080
+          API_URL: http://localhost:5005
+          OEM_API_URL: http://localhost:5010
+          PLANNING_API_URL: http://localhost:5003
+        run: |
+          docker compose up -d --build postgres keycloak backend planning-api prolog oem-mongo oem-api frontend spa-lb
+
+      - name: Wait for services
+        run: |
+          set -e
+          wait_for() {
+            local name="$1"
+            local url="$2"
+            local retries="${3:-60}"
+            local delay=2
+            echo "Waiting for $name at $url..."
+            for i in $(seq 1 "$retries"); do
+              if curl -fsS "$url" >/dev/null; then
+                echo "$name is ready."
+                return 0
+              fi
+              sleep "$delay"
+            done
+            echo "Timed out waiting for $name."
+            return 1
+          }
+          wait_for "Keycloak" "http://localhost:8080/health/ready" 60
+          wait_for "OEM API" "http://localhost:5010/health" 60
+          wait_for "Frontend" "http://localhost:4200" 120
 
       - name: Seed integration DB from dump (if available)
         run: |
@@ -94,6 +129,7 @@ jobs:
         working-directory: Absantee.Frontend
         env:
           CYPRESS_baseUrl: http://localhost:4200
+          CYPRESS_KC_URL: http://keycloak:8080
         run: |
           RESULTS_DIR="${{ github.workspace }}/test-results/${{ github.run_id }}/Frontend"
           mkdir -p "$RESULTS_DIR"
