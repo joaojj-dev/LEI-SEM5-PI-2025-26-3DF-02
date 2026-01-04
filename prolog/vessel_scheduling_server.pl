@@ -184,12 +184,12 @@ pick_algorithm(Metrics, Algorithm, Reason) :-
     TimeClass = Metrics.time_class,
     TimeLimit = Metrics.time_limit_seconds,
     Score = Metrics.score,
-    (   TimeClass = tight
-    ->  Algorithm = "genetic",
-        format(string(Reason), "Time limit (~2f s) is tight -> using genetic algorithm", [TimeLimit])
-    ;   Scale = small
+    (   Scale = small
     ->  Algorithm = "optimal",
         format(string(Reason), "Small instance (score=~2f) -> using optimal (EDD-based)", [Score])
+    ;   TimeClass = tight
+    ->  Algorithm = "genetic",
+        format(string(Reason), "Time limit (~2f s) is tight -> using genetic algorithm", [TimeLimit])
     ;   Scale = medium
     ->  Algorithm = "greedy",
         format(string(Reason), "Medium instance (score=~2f) -> using heuristic greedy", [Score])
