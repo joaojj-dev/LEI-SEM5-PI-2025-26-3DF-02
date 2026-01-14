@@ -2,9 +2,7 @@ name: CI Build, Tests, and Deploy
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '0 3 * * *'
-
+  
 jobs:
   build-and-push:
     runs-on: [ self-hosted, Linux, X64, build-runner ]
